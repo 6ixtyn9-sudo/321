@@ -1,6 +1,6 @@
 # 321 Soccer Analytics Platform
 
-A robust, production-oriented, red-team-engineered soccer statistics platform focusing exclusively on analytical modeling. Collects public HTML data from SoccerStats and Forebet, normalizes entities, builds features, and generates predictions using transparent baseline models.
+A robust, production-oriented, red-team-engineered soccer statistics platform focusing exclusively on analytical modeling. Collects public HTML data from SoccerStats, normalizes entities, builds features, and generates predictions using transparent baseline models.
 
 > **⚠️ NON-GOALS**: This is NOT a betting system.
 > - No odds are collected or calculated.
@@ -44,10 +44,10 @@ python -m soccer_factory.cli freeze --date 2026-07-23
 | Command | Description |
 |---------|-------------|
 | `collect` | Fetch fixture HTML (fixture copy or live HTTP) |
-| `validate` | Parse collected HTML → matches, observations, features |
+| `validate` | Parse collected HTML → matches, features |
 | `extract-results` | Losslessly extract result-detail pages from a collection run |
 | `extract-details` | Losslessly extract match detail pages from a collection run |
-| `build-features` | Cross-source feature building + identity reconciliation |
+| `build-features` | Feature building + identity reconciliation |
 | `predict` | Generate baseline predictions (1X2, Double Chance, O/U 2.5, BTTS) |
 | `freeze` | Freeze predictions into a dated, immutable report |
 | `grade` | Walk-forward evaluation (stub until ≥500 matches/league) |
@@ -106,13 +106,11 @@ A fixture is only `pre_match_eligible` when `lifecycle_state == "scheduled"` AND
 
 ```
 SoccerStats (HTML) ──→ collect ──→ validate ──→ build-features ──→ predict ──→ freeze
-Forebet (HTML)     ──→ collect ──→ validate ──→                          ↑
-                                              └── identity matcher ──────┘
 ```
 
 Data directories:
 - `data/raw/` — Immutable HTML snapshots (SHA-256 deduped)
-- `data/interim/` — Parsed matches, observations, features
+- `data/interim/` — Parsed matches, features
 - `data/processed/` — Joined records, reconciliation log, predictions
 - `data/reports/` — Frozen dated reports
 - `data/catalog/` — Bounded discovery outputs (fixture mode)

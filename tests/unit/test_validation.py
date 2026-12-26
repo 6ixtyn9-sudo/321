@@ -1,6 +1,5 @@
 import pytest
 from src.soccer_factory.sources.soccerstats.validators import validate_soccerstats_match, validate_soccerstats_feature, ValidationException as SoccerStatsValidationException
-from src.soccer_factory.sources.forebet.validators import validate_forebet_prediction, ValidationException as ForebetValidationException
 
 def test_soccerstats_match_validation_fails_closed():
     # Missing home team
@@ -19,23 +18,3 @@ def test_soccerstats_feature_validation_fails_closed():
     # Out of bounds percentage
     with pytest.raises(SoccerStatsValidationException, match="Rate out of bounds"):
         validate_soccerstats_feature({"home_btts_rate": 1.5})
-        
-def test_forebet_prediction_validation_fails_closed():
-    # Unsupported market
-    with pytest.raises(ForebetValidationException, match="Unsupported market"):
-        validate_forebet_prediction({
-            "home_team": "Arsenal", 
-            "away_team": "Chelsea",
-            "market": "Corners",
-            "selection": "Over 10.5"
-        })
-        
-    # Out of bounds probability
-    with pytest.raises(ForebetValidationException, match="Probability out of bounds"):
-        validate_forebet_prediction({
-            "home_team": "Arsenal", 
-            "away_team": "Chelsea",
-            "market": "1X2",
-            "selection": "1",
-            "probability": 1.5
-        })

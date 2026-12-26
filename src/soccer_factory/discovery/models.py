@@ -60,7 +60,6 @@ class DiscoveryConfig(BaseModel):
     robots_unavailable_blocks: bool = True
     record_external_links: bool = False
     fixture_map_soccerstats: Dict[str, str] = Field(default_factory=dict)
-    fixture_map_forebet: Dict[str, str] = Field(default_factory=dict)
 
 class CatalogEntry(BaseModel):
     source: str

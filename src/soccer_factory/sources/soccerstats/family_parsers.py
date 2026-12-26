@@ -2,7 +2,7 @@
 
 Routes every SoccerStats HTML snapshot to the main :class:`SoccerStatsParser`
 so downstream CLI tooling (which walks *every* captured HTML file) can produce
-usable match/feature/observation records regardless of which page family the
+usable match/feature records regardless of which page family the
 snapshot came from (daily index, pmatch preview, latest league page, etc.).
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from .parser import SoccerStatsParser
 
 
 def _empty():
-    return {"matches": [], "features": [], "observations": []}
+    return {"matches": [], "features": []}
 
 
 def parse_index(content: bytes, collected_at: datetime):
@@ -31,7 +31,7 @@ def parse_index(content: bytes, collected_at: datetime):
             features = parser.parse_index_features(content, collected_at)
         except Exception:
             features = []
-    return {"matches": matches, "features": features, "observations": []}
+    return {"matches": matches, "features": features}
 
 
 def parse_pmatch(content: bytes, collected_at: datetime):
@@ -48,7 +48,7 @@ def parse_round_details(content: bytes, collected_at: datetime):
         matches = parser.parse_matches(content, collected_at)
     except Exception:
         matches = []
-    return {"matches": matches, "features": [], "observations": []}
+    return {"matches": matches, "features": []}
 
 
 def parse_latest_league(content: bytes, collected_at: datetime):
@@ -57,7 +57,7 @@ def parse_latest_league(content: bytes, collected_at: datetime):
         matches = parser.parse_matches(content, collected_at)
     except Exception:
         matches = []
-    return {"matches": matches, "features": [], "observations": []}
+    return {"matches": matches, "features": []}
 
 
 def parse_generic(content: bytes, collected_at: datetime):
@@ -66,7 +66,7 @@ def parse_generic(content: bytes, collected_at: datetime):
         matches = parser.parse_matches(content, collected_at)
     except Exception:
         matches = []
-    return {"matches": matches, "features": [], "observations": []}
+    return {"matches": matches, "features": []}
 
 
 FAMILY_PARSERS = {

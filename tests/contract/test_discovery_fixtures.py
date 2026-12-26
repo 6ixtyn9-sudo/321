@@ -29,29 +29,6 @@ def ss_config():
         }
     )
 
-@pytest.fixture
-def fb_config():
-    return DiscoveryConfig(
-        max_depth=2,
-        fixture_map_forebet={
-            "https://www.forebet.com/en/football-tips-and-predictions-for-today": "forebet/daily_predictions.html",
-            "https://www.forebet.com/en/football-tips-and-predictions-for-tomorrow": "forebet/tomorrow_predictions.html",
-            "https://www.forebet.com/en/football-tips-and-predictions-for-the-weekend": "forebet/weekend_predictions.html",
-            "https://www.forebet.com/en/football-predictions-from-yesterday": "forebet/finished_predictions.html",
-            "https://www.forebet.com/en/live-football-tips": "forebet/live_predictions.html",
-            "https://www.forebet.com/en/football/matches/atletico-mineiro-bahia-2418076": "forebet/football_match.html",
-            "https://www.forebet.com/en/football-match-previews": "forebet/match_preview_index.html",
-            "https://www.forebet.com/en/football-match-previews/28554-atletico-mineiro-seek-home-edge-against-bahia-in-tricky-brasileiro-serie-a-clash": "forebet/match_preview_article.html",
-            "https://www.forebet.com/en/trends": "forebet/trends.html",
-            "https://www.forebet.com/en/trends/top": "forebet/top_trends.html",
-            "https://www.forebet.com/en/livescore": "forebet/livescore.html",
-            "https://www.forebet.com/en/injured-players": "forebet/injured_players.html",
-            "https://www.forebet.com/en/team-comparison": "forebet/team_comparison.html",
-            "https://www.forebet.com/en/teams/some-team": "forebet/team_page.html",
-            "https://www.forebet.com/en/prediction-lists": "forebet/prediction_list.html"
-        }
-    )
-
 def test_soccerstats_fixture_mode(ss_config):
     crawler = BoundedCrawler(config=ss_config)
     seeds = [
@@ -86,36 +63,3 @@ def test_soccerstats_fixture_mode(ss_config):
     assert "league_latest" in found_families
     assert "match_preview" in found_families
     assert "league_view" in found_families
-
-def test_forebet_fixture_mode(fb_config):
-    crawler = BoundedCrawler(config=fb_config)
-    seeds = [
-        "https://www.forebet.com/en/football-tips-and-predictions-for-today",
-        "https://www.forebet.com/en/football/matches/atletico-mineiro-bahia-2418076",
-        "https://www.forebet.com/en/football-match-previews",
-        "https://www.forebet.com/en/football-match-previews/28554-atletico-mineiro-seek-home-edge-against-bahia-in-tricky-brasileiro-serie-a-clash",
-        "https://www.forebet.com/en/trends",
-        "https://www.forebet.com/en/trends/top",
-        "https://www.forebet.com/en/livescore",
-        "https://www.forebet.com/en/injured-players",
-        "https://www.forebet.com/en/team-comparison",
-        "https://www.forebet.com/en/teams/some-team",
-        "https://www.forebet.com/en/prediction-lists"
-    ]
-    
-    entries, manifest = crawler.crawl("forebet", seeds, mode="fixture")
-    assert manifest.pages_failed == 0
-    
-    found_families = set(e.page_family for e in entries if e.page_family != "unknown")
-    
-    assert "daily_predictions" in found_families
-    assert "football_match" in found_families
-    assert "match_preview_index" in found_families
-    assert "match_preview_article" in found_families
-    assert "trends" in found_families
-    assert "top_trends" in found_families
-    assert "livescore" in found_families
-    assert "injured_players" in found_families
-    assert "team_comparison" in found_families
-    assert "team_page" in found_families
-    assert "prediction_list" in found_families

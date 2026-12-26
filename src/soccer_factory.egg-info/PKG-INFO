@@ -1,7 +1,7 @@
 Metadata-Version: 2.4
 Name: soccer_factory
 Version: 0.1.0
-Summary: SoccerStats + Forebet soccer analytics and prediction system
+Summary: SoccerStats soccer analytics and prediction system
 Requires-Python: >=3.11
 Requires-Dist: requests
 Requires-Dist: beautifulsoup4

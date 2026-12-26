@@ -232,7 +232,7 @@ class BoundedCrawler:
         if source == "soccerstats":
             raw = self.config.fixture_map_soccerstats
         else:
-            raw = self.config.fixture_map_forebet
+            raw = {}
 
         import os
         self._fixture_map = {}

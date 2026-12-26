@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 import os
 
 from src.soccer_factory.sources.soccerstats.parser import SoccerStatsParser
-from src.soccer_factory.sources.forebet.parser import ForebetParser
 
 def load_fixture(name: str) -> bytes:
     path = os.path.join("tests", "fixtures", name)
@@ -50,41 +49,3 @@ def test_soccerstats_pmatch_complete():
     assert f.home_goals_conceded_avg == 0.9
     assert f.btts_rate_home == 0.5
     assert f.over_25_rate_away == 0.5
-
-def test_forebet_predictions_today():
-    parser = ForebetParser()
-    content = load_fixture("forebet_predictions_today.html")
-    dt = datetime(2026, 7, 21, 10, 0, tzinfo=timezone.utc)
-    obs = parser.parse_predictions(content, dt)
-    
-    # We expect 5 rows.
-    # Row 1: 1X2 (1), UO (Over), BTTS (Yes) -> 3 obs
-    # Row 2: 1X2 (X), UO (Under), BTTS (Yes) -> 3 obs
-    # Row 3: DC (1X), UO (Under), BTTS (No) -> 3 obs
-    # Row 4: 1X2 (2), UO (Under), BTTS (No) -> 3 obs
-    # Row 5: 1X2 (1), UO (Over), BTTS (No) -> 3 obs
-    assert len(obs) == 15
-    
-    m1 = [o for o in obs if o.match_identity == "Manchester United FC vs Arsenal FC"]
-    assert len(m1) == 3
-    for o in m1:
-        if o.market == "1x2":
-            assert o.selection == "1"
-            assert o.probability_if_present == 0.5
-        elif o.market == "over25":
-            assert o.selection == "Over 2.5"
-            assert o.probability_if_present is None
-            
-def test_forebet_predictions_live_finished():
-    parser = ForebetParser()
-    dt = datetime(2026, 7, 21, 10, 0, tzinfo=timezone.utc)
-    
-    content_live = load_fixture("forebet_predictions_live.html")
-    obs = parser.parse_predictions(content_live, dt)
-    assert obs[0].source_status == "live"
-    assert obs[0].is_live is True
-    
-    content_fin = load_fixture("forebet_predictions_finished.html")
-    obs2 = parser.parse_predictions(content_fin, dt)
-    assert obs2[0].source_status == "finished"
-    assert obs2[0].is_finished is True

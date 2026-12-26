@@ -12,7 +12,7 @@ from src.soccer_factory.schemas.results import Result
 from src.soccer_factory.schemas.snapshots import RawSnapshot
 from src.soccer_factory.schemas.matches import Match
 from src.soccer_factory.schemas.features import Features
-from src.soccer_factory.schemas.predictions import Prediction, SourceObservation
+from src.soccer_factory.schemas.predictions import Prediction
 from src.soccer_factory.sources.http_collector import HttpCollector, CircuitBreakerError, RateLimitError
 from src.soccer_factory.sources.playwright_fallback import PlaywrightFallback
 from src.soccer_factory.sources.registry import register_collector, get_collector
@@ -76,59 +76,6 @@ class TestSchemas:
         )
         assert snap.response_status == 200
         assert snap.http_error is None
-
-    def test_source_observation_is_pre_match(self):
-        obs = SourceObservation(
-            match_identity="Team A vs Team B",
-            source="forebet",
-            source_status="pre-match",
-            market="1x2",
-            selection="1",
-            probability_if_present=0.55,
-            collected_at=NOW,
-            source_url="https://forebet.com/matches",
-            parser_version="1.0",
-            is_pre_match=True,
-            is_live=False,
-            is_finished=False,
-        )
-        assert obs.is_pre_match
-        assert not obs.is_live
-        assert not obs.is_finished
-
-    def test_source_observation_is_live(self):
-        obs = SourceObservation(
-            match_identity="Team A vs Team B",
-            source="forebet",
-            source_status="live",
-            market="1x2",
-            selection="1",
-            collected_at=NOW,
-            source_url="https://forebet.com/matches",
-            parser_version="1.0",
-            is_pre_match=False,
-            is_live=True,
-            is_finished=False,
-        )
-        assert obs.is_live
-        assert not obs.is_pre_match
-
-    def test_source_observation_probability_none(self):
-        obs = SourceObservation(
-            match_identity="A vs B",
-            source="forebet",
-            source_status="pre-match",
-            market="Over/Under 2.5",
-            selection="Over 2.5",
-            collected_at=NOW,
-            source_url="https://forebet.com/matches",
-            parser_version="1.0",
-            is_pre_match=True,
-            is_live=False,
-            is_finished=False,
-        )
-        assert obs.probability_if_present is None
-
 
 # ---------------------------------------------------------------------------
 # Validators tests
@@ -519,10 +466,10 @@ class TestQuarantine:
 
     def test_file_contains_reason(self, tmp_path):
         qm = Quarantine(quarantine_dir=str(tmp_path / "quarantine"))
-        path = qm.quarantine_match({"home_team": "X"}, "No forebet match")
+        path = qm.quarantine_match({"home_team": "X"}, "No matching fixture")
         with open(path) as f:
             data = json.load(f)
-        assert data["reason"] == "No forebet match"
+        assert data["reason"] == "No matching fixture"
 
     def test_file_contains_match_data(self, tmp_path):
         qm = Quarantine(quarantine_dir=str(tmp_path / "quarantine"))

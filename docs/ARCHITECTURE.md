@@ -10,7 +10,6 @@
 collect → validate → build-features → predict → freeze → grade → report
                            ↗
               soccerstats (index + preview)
-              forebet    (prediction tips)
 ```
 
 All stages operate in **`--mode fixture`** (default, zero network requests) or **`--mode live`** (requires `--confirm-live`).
@@ -37,22 +36,20 @@ All stages operate in **`--mode fixture`** (default, zero network requests) or *
 
 Parses collected HTML through source-specific parsers:
 - **SoccerStatsParser** (`sources/soccerstats/parser.py`) — daily index (legacy `#btable` + live markup), preview features
-- **ForebetParser** (`sources/forebet/parser.py`) — `div.rcnt` rows with 1X2, O/U 2.5, BTTS, Double Chance
 
 Outputs to `data/interim/`:
 - `matches.json` — pre-match only
-- `observations.json` — Forebet pre-match observations
 - `features.json` — merged features (index + preview enrichment)
 
 Run-scoped: `--run-id` isolates validation to a single collection run.
 
 ### 3. Build Features (`soccer_factory.cli build-features`)
 
-Matches SoccerStats fixtures with Forebet observations via `match_teams()` (fuzzy identity matching). Produces:
-- `data/processed/joined.json` — cross-source matched records
+Attaches SoccerStats features to each fixture by `match_id`. Produces:
+- `data/processed/joined.json` — matched fixture/feature records
 - `data/processed/reconciliation.json` — every fixture's identity + feature + prediction status
 - **Quarantine**: Ambiguous matches (reserve teams, U21, Women's) are rejected.
-- **Leakage protection**: Post-kickoff observations are excluded from pre-match features.
+- **Leakage protection**: Only pre-match fixtures receive features; post-kickoff data is excluded.
 
 ### 4. Predict (`soccer_factory.cli predict`)
 
@@ -93,7 +90,6 @@ Prints manifests from each pipeline stage.
 | `Features` | `schemas/features.py` | Model inputs: PPG, win rates, avg goals, BTTS/O2.5 rates, streaks |
 | `Prediction` | `schemas/predictions.py` | Model output: market, selection, probability, confidence grade |
 | `NoPrediction` | `schemas/predictions.py` | Explicit no-prediction record with reason |
-| `SourceObservation` | `schemas/predictions.py` | Forebet parsed observation |
 | `CatalogEntry` | `discovery/models.py` | Discovery crawl result |
 | `DiscoveryConfig` | `discovery/models.py` | Crawler limits and fixture maps |
 | `DiscoveryManifest` | `discovery/models.py` | Run metadata |
@@ -125,7 +121,6 @@ data/
 ├── interim/                     # Parsed/validated data
 │   ├── manifest.json
 │   ├── matches.json
-│   ├── observations.json
 │   └── features.json
 ├── processed/                   # Joined + predicted
 │   ├── manifest.json
@@ -158,7 +153,7 @@ See [SOURCE_CATALOG.md](SOURCE_CATALOG.md) for the full reference.
 
 ## Source Policy
 
-- **Permitted**: Public SoccerStats & Forebet pages only.
+- **Permitted**: Public SoccerStats pages only.
 - **Prohibited**: Member content, bypassing access controls, excessive scraping.
 - **Rate limits**: 50 requests/run, 3s delay, circuit breaker at 3 consecutive 403/429s.
 - **Caching**: Snapshots are content-hash-deduplicated; HTML is stored immutably.

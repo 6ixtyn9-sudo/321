@@ -60,20 +60,3 @@ class NoPrediction(BaseModel):
     data_quality: str
     created_at: datetime
 
-
-class SourceObservation(BaseModel):
-    model_config = ConfigDict(strict=True)
-
-    source: str
-    match_identity: str
-    market: str
-    selection: str
-    predicted_score: Optional[str] = None
-    probability_if_present: Optional[float] = None
-    source_status: str
-    collected_at: datetime
-    source_url: str
-    parser_version: str
-    is_pre_match: bool
-    is_live: bool
-    is_finished: bool
