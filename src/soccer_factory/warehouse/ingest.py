@@ -6,7 +6,7 @@ from .db import Warehouse
 from ..schemas.snapshots import RawSnapshot
 from ..schemas.matches import Match
 from ..schemas.features import Features
-from ..schemas.predictions import Prediction, SourceObservation
+from ..schemas.predictions import Prediction
 from ..schemas.results import Result, Grading
 
 def ingest_snapshots(warehouse: Warehouse, snapshots: List[RawSnapshot]) -> None:
@@ -61,22 +61,6 @@ def ingest_features(warehouse: Warehouse, features: List[Features]) -> None:
             f.away_goals_scored_avg, f.away_goals_conceded_avg,
             f.btts_rate_home, f.btts_rate_away, f.over_25_rate_home, f.over_25_rate_away,
             f.sample_size_home, f.sample_size_away
-        ))
-
-def ingest_forecasts(warehouse: Warehouse, observations: List[SourceObservation]) -> None:
-    """Ingest Forebet observations - covers ALL Forebet families"""
-    conn = warehouse.get_connection()
-    for o in observations:
-        conn.execute('''
-            INSERT OR REPLACE INTO source_forecasts (
-                source, match_id, market, selection, predicted_score_if_available,
-                collected_at, source_status, source_url, parser_version,
-                is_pre_match, is_live, is_finished
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (
-            o.source, o.match_identity, o.market, o.selection, o.predicted_score,
-            o.collected_at, o.source_status, o.source_url, o.parser_version,
-            o.is_pre_match, o.is_live, o.is_finished
         ))
 
 def ingest_predictions(warehouse: Warehouse, predictions: List[Prediction]) -> None:

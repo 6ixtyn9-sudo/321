@@ -38,10 +38,6 @@ src/soccer_factory/sources/base.py
 src/soccer_factory/sources/http_collector.py
 src/soccer_factory/sources/playwright_fallback.py
 src/soccer_factory/sources/registry.py
-src/soccer_factory/sources/forebet/collector.py
-src/soccer_factory/sources/forebet/parser.py
-src/soccer_factory/sources/forebet/urls.py
-src/soccer_factory/sources/forebet/validators.py
 src/soccer_factory/sources/soccerstats/collector.py
 src/soccer_factory/sources/soccerstats/live.py
 src/soccer_factory/sources/soccerstats/parser.py

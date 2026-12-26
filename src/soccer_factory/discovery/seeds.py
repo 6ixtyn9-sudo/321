@@ -4,7 +4,6 @@ Default seed URLs for bounded page-family discovery.
 Patched to ensure EVERY link family is discovered and produces stats end-to-end.
 
 SoccerStats: 60+ seeds covering all 40+ families
-Forebet: 35+ seeds covering all families
 """
 
 from __future__ import annotations
@@ -71,64 +70,10 @@ SOCCERSTATS_SEEDS: List[str] = [
     "https://www.soccerstats.com/teamstats.asp?league=brazil&stats=u2653-botafogo",
 ]
 
-# ---------------------------------------------------------------------------
-# Forebet — Comprehensive seeds for ALL families
-# ---------------------------------------------------------------------------
-
-FOREBET_SEEDS: List[str] = [
-    # Daily predictions (core)
-    "https://www.forebet.com/en/football-tips-and-predictions-for-today",
-    "https://www.forebet.com/en/football-tips-and-predictions-for-tomorrow",
-    "https://www.forebet.com/en/football-tips-and-predictions-for-the-weekend",
-    "https://www.forebet.com/en/football-predictions-from-yesterday",
-    "https://www.forebet.com/en/live-football-tips",
-    "https://www.forebet.com/en/livescore",
-    # Match previews
-    "https://www.forebet.com/en/football-match-previews",
-    "https://www.forebet.com/en/football-match-previews/28554-atletico-mineiro-seek-home-edge-against-bahia-in-tricky-brasileiro-serie-a-clash",
-    "https://www.forebet.com/en/football/matches/atletico-mineiro-bahia-2418076",
-    # Team and trends
-    "https://www.forebet.com/en/teams/1192-botafogo-rj",
-    "https://www.forebet.com/en/teams/some-team",
-    "https://www.forebet.com/en/trends",
-    "https://www.forebet.com/en/trends/top",
-    "https://www.forebet.com/en/injured-players",
-    "https://www.forebet.com/en/team-comparison",
-    "https://www.forebet.com/en/prediction-lists",
-    "https://www.forebet.com/en/prediction-lists/over-under",
-    "https://www.forebet.com/en/prediction-lists/btts",
-    "https://www.forebet.com/en/prediction-lists/double-chance",
-    "https://www.forebet.com/en/prediction-lists/asian-handicap",
-    "https://www.forebet.com/en/prediction-lists/corners",
-    "https://www.forebet.com/en/prediction-lists/cards",
-    "https://www.forebet.com/en/prediction-lists/goalscorers",
-    # Country / competition pages
-    "https://www.forebet.com/en/football-predictions/brazil/serie-a",
-    "https://www.forebet.com/en/football-predictions/england/premier-league",
-    "https://www.forebet.com/en/football-predictions/spain/la-liga",
-    "https://www.forebet.com/en/football-predictions/germany/bundesliga",
-    # Markets
-    "https://www.forebet.com/en/football-predictions/1x2",
-    "https://www.forebet.com/en/football-predictions/over-under-25",
-    "https://www.forebet.com/en/football-predictions/over-under-15",
-    "https://www.forebet.com/en/football-predictions/over-under-35",
-    "https://www.forebet.com/en/football-predictions/both-teams-to-score",
-    "https://www.forebet.com/en/football-predictions/double-chance",
-    "https://www.forebet.com/en/football-predictions/asian-handicap",
-    "https://www.forebet.com/en/football-predictions/corners",
-    "https://www.forebet.com/en/football-predictions/cards",
-    "https://www.forebet.com/en/football-predictions/goalscorers",
-    "https://www.forebet.com/en/football-predictions/half-time",
-    "https://www.forebet.com/en/football-predictions/half-time-full-time",
-]
-
-
 def get_seeds(source: str, overrides: List[str] | None = None) -> List[str]:
     """Return the seed list for *source*, applying any configured overrides."""
     if overrides:
         return list(overrides)
     if source == "soccerstats":
         return list(SOCCERSTATS_SEEDS)
-    if source == "forebet":
-        return list(FOREBET_SEEDS)
     return []

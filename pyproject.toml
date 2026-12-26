@@ -1,7 +1,7 @@
 [project]
 name = "soccer_factory"
 version = "0.1.0"
-description = "SoccerStats + Forebet soccer analytics and prediction system"
+description = "SoccerStats soccer analytics and prediction system"
 requires-python = ">=3.11"
 dependencies = [
     "requests",

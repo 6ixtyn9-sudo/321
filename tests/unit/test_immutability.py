@@ -2,10 +2,9 @@
 Tests proving immutability constraints:
 1. Repeated collection does not duplicate the same snapshot.
 2. Changed source content creates a new snapshot with distinct hash.
-3. A revised Forebet prediction creates a distinct observation/snapshot record.
-4. Frozen reports cannot be overwritten.
-5. Duplicate official predictions are rejected/handled deterministically.
-6. Old feature records remain reproducible from stored snapshots.
+3. Frozen reports cannot be overwritten.
+4. Duplicate official predictions are rejected/handled deterministically.
+5. Old feature records remain reproducible from stored snapshots.
 """
 import pytest
 import os
@@ -14,7 +13,6 @@ import json
 from datetime import datetime, timezone
 
 from src.soccer_factory.schemas.snapshots import RawSnapshot
-from src.soccer_factory.sources.forebet.parser import ForebetParser
 from src.soccer_factory.features.build import build_features
 from src.soccer_factory.schemas.matches import Match
 from src.soccer_factory.warehouse.db import Warehouse
@@ -66,38 +64,6 @@ class TestImmutability:
         hash1 = hashlib.sha256(content1).hexdigest()
         hash2 = hashlib.sha256(content2).hexdigest()
         assert hash1 != hash2, "Changed content must produce different content hash"
-
-    def test_revised_forebet_prediction_creates_new_observation(self):
-        parser = ForebetParser()
-        orig_html = """
-        <div class="schema">
-          <div class="rcnt tr_0">
-            <div class="date_m">2026-07-21 15:00</div>
-            <div class="tnms"><span class="homeTeam">A</span><span class="awayTeam">B</span></div>
-            <div class="predict"><span class="pr">1</span></div>
-            <div class="fprc"><span>50</span><span>30</span><span>20</span></div>
-          </div>
-        </div>
-        """.encode('utf-8')
-        
-        revised_html = """
-        <div class="schema">
-          <div class="rcnt tr_0">
-            <div class="date_m">2026-07-21 15:00</div>
-            <div class="tnms"><span class="homeTeam">A</span><span class="awayTeam">B</span></div>
-            <div class="predict"><span class="pr">X</span></div>
-            <div class="fprc"><span>35</span><span>35</span><span>30</span></div>
-          </div>
-        </div>
-        """.encode('utf-8')
-
-        obs1 = parser.parse_predictions(orig_html, NOW)
-        obs2 = parser.parse_predictions(revised_html, NOW)
-
-        assert obs1[0].selection == "1"
-        assert obs2[0].selection == "X"
-        assert obs1[0].probability_if_present == 0.50
-        assert obs2[0].probability_if_present == 0.35
 
     def test_frozen_report_immutability(self, tmp_path):
         report_file = tmp_path / "report_2026-07-21.json"

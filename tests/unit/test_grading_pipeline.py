@@ -101,7 +101,7 @@ class TestAggregate:
              "market": "1x2", "confidence_grade": "B", "competition": "PL", "status": "graded"},
             {"correct": False, "probability": 0.6, "brier": (0.6-0)**2, "source": "baseline",
              "market": "1x2", "confidence_grade": "B", "competition": "PL", "status": "graded"},
-            {"correct": True, "probability": 0.8, "brier": (0.8-1)**2, "source": "forebet",
+            {"correct": True, "probability": 0.8, "brier": (0.8-1)**2, "source": "soccerstats",
              "market": "btts", "confidence_grade": "A", "competition": "PL", "status": "graded"},
             {"status": "unmatched_result", "correct": None},
         ]
@@ -113,4 +113,4 @@ class TestAggregate:
         assert summary["unmatched_results"] == 1
         assert "1x2" in summary["by_market"]
         assert summary["by_market"]["1x2"]["settled"] == 2
-        assert summary["by_source"]["forebet"]["wins"] == 1
+        assert summary["by_source"]["soccerstats"]["wins"] == 1

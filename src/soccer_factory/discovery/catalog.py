@@ -249,9 +249,6 @@ def _known_parser_families(source: str) -> frozenset[str]:
         # All families now have generic parsers via family_parsers.py
         from .classifier import all_families
         return frozenset(all_families("soccerstats"))
-    if source == "forebet":
-        from .classifier import all_families
-        return frozenset(all_families("forebet"))
     return frozenset()
 
 
@@ -266,12 +263,6 @@ def _complete_parser_families(source: str) -> frozenset[str]:
             "matches", "match_preview", "league_latest", "home_away", "form_table",
             "trends", "team_stats", "statistical_overview", "round_details",
             "league_view", "leagueview_team", "results"
-        })
-    if source == "forebet":
-        return frozenset({
-            "daily_predictions", "tomorrow_predictions", "weekend_predictions",
-            "finished_predictions", "live_predictions", "livescore",
-            "match_preview_index", "match_preview_article", "football_match"
         })
     return frozenset()
 

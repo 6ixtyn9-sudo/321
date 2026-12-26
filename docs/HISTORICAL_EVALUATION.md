@@ -12,7 +12,7 @@ The MVP foundation is complete:
 - ✅ **Live collection** — SoccerStats index + preview + result collection with lifecycle tracking
 - ✅ **Fixture links** — `fixture_links.jsonl` with `lifecycle_state`, `kickoff_utc`, `pre_match_eligible`
 - ✅ **Data schemas** — Pydantic-validated contracts for every stage
-- ✅ **Parsers** — SoccerStats (index + preview) and Forebet (predictions)
+- ✅ **Parsers** — SoccerStats (index + preview)
 - ✅ **Baseline model** — PPG heuristic for 1X2, Double Chance, O/U 2.5, BTTS
 - ✅ **Identity matcher** — Fuzzy team matching with quarantine for ambiguous entities
 - ✅ **Leakage protection** — `collected_at < kickoff_utc` enforced
@@ -38,7 +38,6 @@ The MVP foundation is complete:
 | Brier Score per market | ≤0.25 | ≥500 matches/league |
 | ECE across deciles | ≤0.10 | ≥500 matches/league |
 | Accuracy (1X2) | TBD | ≥1000 matches |
-| Agreement vs disagreement analysis | Model vs Forebet | ≥500 matches |
 
 ### Phase 3: Model Improvements (only after Phase 1+2)
 
@@ -64,8 +63,6 @@ Every recorded prediction MUST capture these fields for walk-forward evaluation:
 | `market` | VARCHAR | 1X2, double_chance, over25, btts |
 | `selection` | VARCHAR | Predicted selection |
 | `model_probability` | DOUBLE | Internal model probability |
-| `forebet_selection` | VARCHAR | Forebet selection (if available) |
-| `forebet_probability` | DOUBLE | Forebet probability (if available) |
 | `confidence_grade` | VARCHAR | A, B, C, X |
 | `final_score` | VARCHAR | Verified final score (e.g. `2-1`) |
 | `actual_outcome` | VARCHAR | Verified 1X2 outcome (`1`, `X`, `2`) |

@@ -28,7 +28,6 @@ from typing import Dict, Optional
 # Both www.{domain} and {domain} are accepted.
 ALLOWED_BASE_DOMAINS: Dict[str, str] = {
     "soccerstats": "soccerstats.com",
-    "forebet": "forebet.com",
 }
 
 # ---------------------------------------------------------------------------
@@ -247,7 +246,7 @@ def is_allowed(
     url:
         URL to evaluate.
     source:
-        "soccerstats" or "forebet".
+        "soccerstats".
     check_robots:
         When True, also consult the cached robots.txt.
         Set False in fixture mode to avoid network calls.

@@ -58,22 +58,6 @@ CREATE TABLE IF NOT EXISTS matches (
     updated_at TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS source_forecasts (
-    source VARCHAR,
-    match_id VARCHAR,
-    market VARCHAR,
-    selection VARCHAR,
-    predicted_score_if_available VARCHAR,
-    collected_at TIMESTAMP,
-    source_status VARCHAR,
-    source_url VARCHAR,
-    parser_version VARCHAR,
-    is_pre_match BOOLEAN,
-    is_live BOOLEAN,
-    is_finished BOOLEAN,
-    PRIMARY KEY (source, match_id, market)
-);
-
 CREATE TABLE IF NOT EXISTS features (
     match_id VARCHAR PRIMARY KEY,
     collected_at TIMESTAMP,

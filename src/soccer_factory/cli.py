@@ -6,14 +6,11 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 from src.soccer_factory.sources.soccerstats.parser import SoccerStatsParser
-from src.soccer_factory.sources.forebet.parser import ForebetParser
 from src.soccer_factory.sources.http_collector import HttpCollector
 from src.soccer_factory.sources.soccerstats.live import collect_daily_bundle
 from src.soccer_factory.sources.soccerstats.results import extract_result_detail, summarize_result_detail
-from src.soccer_factory.identity.matcher import match_teams, match_match, normalize_team_name
 from src.soccer_factory.models.baseline import generate_predictions, generate_no_predictions
 from src.soccer_factory.schemas.features import Features
-from src.soccer_factory.schemas.predictions import SourceObservation
 
 DATA_RAW = "data/raw"
 DATA_INTERIM = "data/interim"
@@ -33,9 +30,8 @@ def parse_args() -> argparse.Namespace:
     parent_parser.add_argument("--as-of", type=str, help="Deterministic as-of timestamp (e.g. 2026-07-21T00:00:00Z)", required=False)
     parent_parser.add_argument("--mode", type=str, choices=["fixture", "live"], default="fixture", help="Run mode")
     parent_parser.add_argument("--confirm-live", action="store_true", help="Confirm live mode execution")
-    parent_parser.add_argument("--source", type=str, choices=["soccerstats", "forebet", "all"], default="soccerstats", help="Target source for collect/validate/discover/smoke/catalog")
+    parent_parser.add_argument("--source", type=str, choices=["soccerstats"], default="soccerstats", help="Target source for collect/validate/discover/smoke/catalog")
     parent_parser.add_argument("--max-previews", type=int, default=20, help="Maximum scheduled SoccerStats preview pages in a live collection (bounded by source request policy)")
-    parent_parser.add_argument("--extended-markets", action="store_true", help="(Forebet) Fetch extended markets (ht/htft/ah/corners) in addition to core 1x2/uo/bts")
     parent_parser.add_argument("--run-id", type=str, help="SoccerStats live collection run ID to validate; isolates that run from fixture files")
     parent_parser.add_argument("--browser-fallback", action="store_true", help="Compare public SoccerStats index HTML with a browser-rendered response and retain the fuller page")
 
@@ -104,45 +100,24 @@ def do_collect(args: argparse.Namespace) -> None:
         "target_date": requested_date.isoformat(),
         "sources": {},
     }
-    sources_to_run = ("soccerstats", "forebet") if source == "all" else (source,)
-    for src in sources_to_run:
-        try:
-            if src == "soccerstats":
-                snapshots = collect_daily_bundle(
-                    target=requested_date,
-                    today=local_today,
-                    output_dir=Path(DATA_RAW),
-                    contact_email=contact_email,
-                    parser_version=SoccerStatsParser().version,
-                    max_previews=args.max_previews,
-                    browser_fallback=args.browser_fallback,
-                )
-                successful = sum(1 for s in snapshots if s.validation_status == "fetched")
-                manifest["sources"]["soccerstats"] = {
-                    "collected": successful,
-                    "requested": len(snapshots),
-                }
-                print(f"Live SoccerStats collection complete. {successful}/{len(snapshots)} snapshots fetched.")
-            elif src == "forebet":
-                from src.soccer_factory.sources.forebet.live import collect_daily_bundle as fb_collect
-                from src.soccer_factory.sources.forebet.parser import ForebetParser
-                fb_snapshots = fb_collect(
-                    target=requested_date,
-                    today=local_today,
-                    output_dir=Path(DATA_RAW),
-                    contact_email=contact_email,
-                    parser_version=ForebetParser().version,
-                    extended_markets=bool(getattr(args, "extended_markets", False)),
-                )
-                fb_success = sum(1 for s in fb_snapshots if s.validation_status == "fetched")
-                manifest["sources"]["forebet"] = {
-                    "collected": fb_success,
-                    "requested": len(fb_snapshots),
-                    "extended_markets": bool(getattr(args, "extended_markets", False)),
-                }
-                print(f"Live Forebet collection complete. {fb_success}/{len(fb_snapshots)} snapshots fetched.")
-        except ValueError as exc:
-            raise SystemExit(f"Error ({src}): {exc}") from None
+    try:
+        snapshots = collect_daily_bundle(
+            target=requested_date,
+            today=local_today,
+            output_dir=Path(DATA_RAW),
+            contact_email=contact_email,
+            parser_version=SoccerStatsParser().version,
+            max_previews=args.max_previews,
+            browser_fallback=args.browser_fallback,
+        )
+    except ValueError as exc:
+        raise SystemExit(f"Error (soccerstats): {exc}") from None
+    successful = sum(1 for s in snapshots if s.validation_status == "fetched")
+    manifest["sources"]["soccerstats"] = {
+        "collected": successful,
+        "requested": len(snapshots),
+    }
+    print(f"Live SoccerStats collection complete. {successful}/{len(snapshots)} snapshots fetched.")
 
     manifest["collected"] = sum(s.get("collected", 0) for s in manifest["sources"].values())
     with open(f"{DATA_RAW}/manifest.json", "w") as f:
@@ -219,32 +194,25 @@ def do_extract_details(args: argparse.Namespace) -> None:
 def do_validate(args: argparse.Namespace) -> None:
     setup_dirs()
     ss_parser = SoccerStatsParser()
-    fb_parser = ForebetParser()
     dt = get_as_of(args)
-    source = getattr(args, "source", "soccerstats")
 
     matches = []
     seen_match_ids = set()
-    obs = []
     features = []
 
     # A run-scoped live validation must never mix old fixture-mode HTML or a
     # different collection run with its raw snapshots.
     scan_root = DATA_RAW
     run_id = getattr(args, "run_id", None)
-    # If a specific run_id is given, scope to that run directory for BOTH sources.
+    # If a specific run_id is given, scope to that run directory.
     if run_id:
         if os.path.basename(run_id) != run_id or run_id in {".", ".."}:
             raise SystemExit("Error: --run-id must be a single collection-run directory name.")
-        # Determine which source subdir the run lives in by probing
-        for probe_src in ("soccerstats", "forebet"):
-            probe = os.path.join(DATA_RAW, probe_src, run_id)
-            if os.path.isdir(probe):
-                scan_root = probe
-                source = probe_src
-                break
+        probe = os.path.join(DATA_RAW, "soccerstats", run_id)
+        if os.path.isdir(probe):
+            scan_root = probe
         else:
-            raise SystemExit(f"Error: no collection run found with id {run_id!r} under data/raw/soccerstats/ or data/raw/forebet/.")
+            raise SystemExit(f"Error: no collection run found with id {run_id!r} under data/raw/soccerstats/.")
 
     # Read durable index-to-preview links before parsing preview snapshots.
     # A preview feature is attached only through this source-produced linkage.
@@ -263,8 +231,6 @@ def do_validate(args: argparse.Namespace) -> None:
     # RED-TEAM HARDENED: walk ALL html files and try EVERY parser family
     # This ensures every discovered link family produces usable stats end-to-end
     from src.soccer_factory.sources.soccerstats.family_parsers import parse_by_family as ss_family_parse
-    from src.soccer_factory.sources.forebet.family_parsers import parse_by_family as fb_family_parse
-    from src.soccer_factory.discovery.classifier import classify, classify_soccerstats, classify_forebet
 
     def _guess_family_from_path(path: str, content: bytes) -> str:
         # Try to infer family from file name or URL inside manifest
@@ -290,11 +256,6 @@ def do_validate(args: argparse.Namespace) -> None:
             return "league_view"
         if "stats" in path:
             return "statistical_overview"
-        if "forebet" in path:
-            # Forebet family via content check for rcnt
-            if b"rcnt" in content:
-                return "daily_predictions"
-            return "unknown"
         return "unknown"
 
     # Raw live snapshots are kept in source/run subdirectories; fixture mode
@@ -303,56 +264,6 @@ def do_validate(args: argparse.Namespace) -> None:
         for file in sorted(names):
             path = os.path.join(root, file)
             relative_path = os.path.relpath(path, DATA_RAW)
-
-            # ---- Forebet JSON bundles first (the live collector produces these) ----
-            if file.endswith(".json") and ("forebet" in relative_path.lower() or "merged_" in file):
-                try:
-                    with open(path, "rb") as f:
-                        json_bytes = f.read()
-                    data = json.loads(json_bytes.decode("utf-8", "replace"))
-                    # matches.json is a list of Match dicts; merged_*.json is a list of record dicts.
-                    if file == "matches.json" or (isinstance(data, list) and data and isinstance(data[0], dict)
-                                                  and "match_id" in data[0] and "home_team" in data[0]):
-                        for m in (data if isinstance(data, list) else []):
-                            try:
-                                from src.soccer_factory.schemas.matches import Match
-                                mobj = Match.model_validate(m)
-                                if mobj.match_id not in seen_match_ids:
-                                    matches.append(mobj)
-                                    seen_match_ids.add(mobj.match_id)
-                            except Exception:
-                                pass
-                    else:
-                        # merged_<date>.json -> list of raw forebet records
-                        from src.soccer_factory.sources.forebet.parser import ForebetParser as _FP
-                        fb_p = _FP()
-                        records = data if isinstance(data, list) else []
-                        for m in fb_p.matches_from_records(records, dt):
-                            if m.match_id not in seen_match_ids:
-                                matches.append(m)
-                                seen_match_ids.add(m.match_id)
-                        obs.extend(fb_p.observations_from_records(records, dt))
-                except Exception:
-                    pass
-                continue
-
-            if file.endswith(".jsonl") and ("forebet" in relative_path.lower() or file == "observations.jsonl"):
-                try:
-                    with open(path, "r", encoding="utf-8") as f:
-                        for line in f:
-                            line = line.strip()
-                            if not line:
-                                continue
-                            obj = json.loads(line)
-                            if "market" in obj and "match_identity" in obj:
-                                try:
-                                    obs.append(SourceObservation.model_validate(obj))
-                                except Exception:
-                                    # Fixture links aren't observations
-                                    pass
-                except Exception:
-                    pass
-                continue
 
             if not file.endswith(".html"):
                 continue
@@ -389,21 +300,6 @@ def do_validate(args: argparse.Namespace) -> None:
                         features.extend(ss_parser.parse_index_features(content, dt, feature_scope=scope))
                     except Exception:
                         pass
-            # FOREBET FAMILIES
-            if "forebet" in file.lower() or "rcnt" in content.decode('utf-8', errors='ignore')[:1000]:
-                try:
-                    obs.extend(fb_parser.parse_predictions(content, dt))
-                except Exception:
-                    pass
-                try:
-                    fb_result = fb_family_parse(content, family, dt)
-                    obs.extend(fb_result.get("observations", []))
-                    for m in fb_result.get("matches", []):
-                        if m.match_id not in seen_match_ids:
-                            matches.append(m)
-                            seen_match_ids.add(m.match_id)
-                except Exception:
-                    pass
             # PREVIEW FEATURES - must use fixture-link manifest for live
             if "soccerstats_pmatch" in file or file.startswith("pmatch_preview_") or "pmatch.asp" in file:
                 try:
@@ -441,67 +337,35 @@ def do_validate(args: argparse.Namespace) -> None:
     # Save valid parsed data to interim
     with open(os.path.join(DATA_INTERIM, "matches.json"), "w") as f:
         json.dump([m.model_dump(mode='json') for m in matches if m.status == "pre-match"], f)
-        
-    with open(os.path.join(DATA_INTERIM, "observations.json"), "w") as f:
-        json.dump([o.model_dump(mode='json') for o in obs if o.is_pre_match], f)
-        
+
     with open(os.path.join(DATA_INTERIM, "features.json"), "w") as f:
         json.dump([f.model_dump(mode='json') for f in features], f)
 
-    manifest = {"matches_parsed": len(matches), "obs_parsed": len(obs), "features_parsed": len(features),
+    manifest = {"matches_parsed": len(matches), "features_parsed": len(features),
                 "validation_scope": getattr(args, "run_id", None) or "all_raw"}
     with open(f"{DATA_INTERIM}/manifest.json", "w") as f:
         json.dump(manifest, f)
     print(f"Validate complete. {manifest}")
 
 def do_build_features(args):
-    """Join matches with observations (cross-source via pair-level matching)
-    and attach per-match features.
+    """Attach per-match features and record identity/feature status.
 
-    The original implementation matched observations by looking at home-team
-    name ONLY, which reproduced the Edge-Factory bug where matches with the
-    same home-team prefix (e.g. multiple Guangzhou teams on the same day)
-    got cross-linked.  We now use :func:`match_match` which requires BOTH
-    home and away to agree — with a best-candidate scorer to resolve
-    one-to-many matches without swapping.
+    Features are matched to fixtures by ``match_id`` (index- and
+    preview-derived records for the same fixture are merged, most complete
+    first).  Only pre-match fixtures can receive features; anything else is
+    recorded in the reconciliation log as rejected.
     """
-    DATA_INTERIM="data/interim"
-    DATA_PROCESSED="data/processed"
+    DATA_INTERIM = "data/interim"
+    DATA_PROCESSED = "data/processed"
     with open(os.path.join(DATA_INTERIM, "matches.json"), "r") as f:
         matches = json.load(f)
-    with open(os.path.join(DATA_INTERIM, "observations.json"), "r") as f:
-        obs = json.load(f)
     with open(os.path.join(DATA_INTERIM, "features.json"), "r") as f:
         features = json.load(f)
 
-    # Pre-index observations by date (where available via match_id or
-    # match_identity) so we don't O(n*m) across all days.  For observations
-    # that don't carry a date, we still compare against all matches.
-    def _split_identity(ident: str):
-        if " vs " in ident:
-            h, a = ident.split(" vs ", 1)
-            return h.strip(), a.strip()
-        return ident.strip(), ""
-
-    # Group observations by (home_norm, away_norm) buckets using exact-match
-    # keys after normalization — this gives O(1) lookup for the common case.
-    obs_by_key: Dict[Tuple[str, str], List[dict]] = {}
-    unmatched_obs: List[dict] = []
-    for o in obs:
-        oh, oa = _split_identity(o.get("match_identity", ""))
-        if not oh:
-            continue
-        key = (normalize_team_name(oh), normalize_team_name(oa)) if oa else (normalize_team_name(oh), "")
-        obs_by_key.setdefault(key, []).append(o)
-        if not oa:
-            unmatched_obs.append((key[0], o))
-
     joined = []
-    quarantined = []
     reconciliation = []
     features_created_count = 0
     features_rejected_count = 0
-    ambiguous_count = 0
 
     for m in matches:
         match_id = m['match_id']
@@ -509,56 +373,12 @@ def do_build_features(args):
         away = m['away_team']
         status = m.get('status', 'pre-match')
 
-        # --- Pair-level observation matching ---
-        nh, na = normalize_team_name(home), normalize_team_name(away)
-        found_ob = []
-        # Exact normalized key first
-        for key in ((nh, na), (nh, "")):
-            found_ob.extend(obs_by_key.get(key, []))
-        # Fall back to fuzzy pair matching across remaining obs (dedup by id)
-        seen_obs_ids = {id(o) for o in found_ob}
-        fuzzy_candidates = []
-        for o in obs:
-            if id(o) in seen_obs_ids:
-                continue
-            oh, oa = _split_identity(o.get("match_identity", ""))
-            if not oh:
-                continue
-            ok, sim, reason = match_match(home, away, oh, oa) if oa else match_teams(home, oh)
-            if ok:
-                fuzzy_candidates.append((sim, o))
-        # Take the best fuzzy candidate per match; warn if top two are close.
-        if fuzzy_candidates:
-            fuzzy_candidates.sort(key=lambda x: -x[0])
-            best_sim, best_o = fuzzy_candidates[0]
-            if len(fuzzy_candidates) > 1 and fuzzy_candidates[0][0] - fuzzy_candidates[1][0] < 0.05:
-                # Two observations tied too closely -> quarantine this match
-                quarantined.append(match_id)
-                reconciliation.append({
-                    "match_id": match_id,
-                    "home_team": home,
-                    "away_team": away,
-                    "matched_sources": ["soccerstats", "forebet"],
-                    "identity_status": "ambiguous",
-                    "feature_status": "rejected",
-                    "feature_rejection_reason": "ambiguous_observation_match",
-                    "prediction_status": "no_prediction",
-                    "quarantine_status": "quarantined",
-                })
-                ambiguous_count += 1
-                features_rejected_count += 1
-                continue
-            found_ob.append(best_o)
-
-        matched_sources = sorted({o.get("source", "?") for o in found_ob} |
-                                 ({m.get("source_urls", {}).get("soccerstats") and "soccerstats" or "?"}))
-        # Dedupe sources: if match came from soccerstats, always include it
-        base_sources = set()
-        if m.get("match_id", "").startswith("match:soccerstats|"):
-            base_sources.add("soccerstats")
-        if m.get("match_id", "").startswith("match:forebet|"):
-            base_sources.add("forebet")
-        matched_sources = sorted(base_sources | {o.get("source") for o in found_ob if o.get("source")})
+        matched_sources = []
+        if match_id.startswith("match:soccerstats|"):
+            matched_sources.append("soccerstats")
+        elif isinstance(m.get("source_urls"), dict) and m["source_urls"].get("soccerstats"):
+            matched_sources.append("soccerstats")
+        identity_status = "matched" if matched_sources else "unmatched"
 
         if status != "pre-match":
             reconciliation.append({
@@ -566,7 +386,7 @@ def do_build_features(args):
                 "home_team": home,
                 "away_team": away,
                 "matched_sources": matched_sources,
-                "identity_status": "matched" if found_ob else "unmatched",
+                "identity_status": identity_status,
                 "feature_status": "rejected",
                 "feature_rejection_reason": "fixture_status_invalid",
                 "prediction_status": "no_prediction",
@@ -599,15 +419,14 @@ def do_build_features(args):
             "home_team": home,
             "away_team": away,
             "matched_sources": matched_sources,
-            "identity_status": "matched" if found_ob else "unmatched",
+            "identity_status": identity_status,
             "feature_status": feature_status,
             "feature_rejection_reason": feature_reason,
             "prediction_status": "predicted" if match_feats else "no_prediction",
             "quarantine_status": "clear",
-            "forebet_observations": len([o for o in found_ob if o.get("source") == "forebet"]),
         }
         reconciliation.append(rec_row)
-        joined.append({"match": m, "observations": found_ob, "features": match_feats, "reconciliation": rec_row})
+        joined.append({"match": m, "features": match_feats, "reconciliation": rec_row})
 
     with open(os.path.join(DATA_PROCESSED, "joined.json"), "w") as f:
         json.dump(joined, f, default=str)
@@ -617,11 +436,9 @@ def do_build_features(args):
 
     manifest = {
         "joined": len(joined),
-        "quarantined": len(quarantined),
-        "ambiguous_observation_match": ambiguous_count,
+        "quarantined": sum(1 for r in reconciliation if r.get("quarantine_status") == "quarantined"),
         "features_created": features_created_count,
         "features_rejected": features_rejected_count,
-        "forebet_observations_joined": sum(1 for r in reconciliation if "forebet" in r.get("matched_sources", [])),
     }
     with open(f"{DATA_PROCESSED}/manifest.json", "w") as f:
         json.dump(manifest, f, indent=2)
@@ -758,13 +575,13 @@ def do_smoke_test(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     source = getattr(args, "source", "soccerstats")
-    if source == "all":
-        raise SystemExit("Error: smoke-test requires a single --source (soccerstats or forebet).")
+    if source != "soccerstats":
+        raise SystemExit("Error: smoke-test requires --source soccerstats.")
     date_str = getattr(args, "date", None) or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     setup_dirs()
-    
+
     collector = HttpCollector(user_agent="SoccerFactory-SmokeTest/1.0", delay=2.0, max_requests=2)
-    url = "https://www.soccerstats.com/matches.asp?matchday=1" if source == "soccerstats" else "https://www.forebet.com/en/football-tips-and-predictions-for-today"
+    url = "https://www.soccerstats.com/matches.asp?matchday=1"
         
     print(f"Executing smoke-test for source={source}, url={url}...")
     code, content, headers, err = collector.fetch(url)
@@ -778,15 +595,9 @@ def do_smoke_test(args: argparse.Namespace) -> None:
         f.write(content)
         
     dt = get_as_of(args)
-    if source == "soccerstats":
-        ss_parser = SoccerStatsParser()
-        matches = ss_parser.parse_matches(content, dt)
-        print(f"Smoke test SUCCESS: fetched {len(content)} bytes. Parsed {len(matches)} matches from SoccerStats.")
-    else:
-        fb_parser = ForebetParser()
-        matches = fb_parser.parse_matches(content, dt)
-        preds = fb_parser.parse_predictions(content, dt)
-        print(f"Smoke test SUCCESS: fetched {len(content)} bytes. Parsed {len(matches)} matches and {len(preds)} observations from Forebet.")
+    ss_parser = SoccerStatsParser()
+    matches = ss_parser.parse_matches(content, dt)
+    print(f"Smoke test SUCCESS: fetched {len(content)} bytes. Parsed {len(matches)} matches from SoccerStats.")
 
 
 def do_discover(args: argparse.Namespace) -> None:
@@ -797,8 +608,8 @@ def do_discover(args: argparse.Namespace) -> None:
     from src.soccer_factory.discovery.seeds import get_seeds
     from src.soccer_factory.sources.http_collector import HttpCollector
 
-    if args.source == "all":
-        raise SystemExit("Error: discover requires a single --source (soccerstats or forebet).")
+    if getattr(args, "source", "soccerstats") != "soccerstats":
+        raise SystemExit("Error: discover requires --source soccerstats.")
     config_path = "discovery_config.toml"
     with open(config_path, "rb") as fh:
         raw_config = tomllib.load(fh)
@@ -817,7 +628,6 @@ def do_discover(args: argparse.Namespace) -> None:
         robots_unavailable_blocks=raw_config.get("defaults", {}).get("robots_unavailable_blocks", True),
         record_external_links=raw_config.get("defaults", {}).get("record_external_links", False),
         fixture_map_soccerstats=raw_config.get("fixtures", {}).get("soccerstats", {}),
-        fixture_map_forebet=raw_config.get("fixtures", {}).get("forebet", {}),
     )
     seeds_override = raw_config.get("seeds", {}).get(args.source, {}).get("urls", [])
     seeds = get_seeds(args.source, seeds_override)
@@ -866,8 +676,8 @@ def do_lifecycle_audit(args: argparse.Namespace) -> None:
 
 def do_catalog(args: argparse.Namespace) -> None:
     from src.soccer_factory.discovery.catalog import CatalogStore
-    if args.source == "all":
-        raise SystemExit("Error: catalog requires a single --source (soccerstats or forebet).")
+    if getattr(args, "source", "soccerstats") != "soccerstats":
+        raise SystemExit("Error: catalog requires --source soccerstats.")
     mode = getattr(args, 'mode', 'fixture')
     catalog_dir = "data/catalog_live_audit" if mode == "live" else "data/catalog"
     store = CatalogStore(catalog_dir=catalog_dir)

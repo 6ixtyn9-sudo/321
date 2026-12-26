@@ -28,7 +28,6 @@ class TestPolicy:
     def test_same_domain_allowlist(self):
         assert is_same_domain("https://soccerstats.com/matches", "soccerstats")
         assert is_same_domain("https://www.soccerstats.com/matches", "soccerstats")
-        assert is_same_domain("https://www.forebet.com/tips", "forebet")
         
     def test_external_domain_rejection(self):
         assert not is_same_domain("https://data.soccerstats.com/foo", "soccerstats")
@@ -62,30 +61,6 @@ class TestClassification:
         assert classify("https://soccerstats.com/stats.asp?type=over_under", "soccerstats") == "over_under"
         assert classify("https://soccerstats.com/stats.asp?type=home_advantage", "soccerstats") == "home_advantage"
 
-    def test_forebet_families(self):
-        assert classify("https://forebet.com/en/football-tips-and-predictions-for-today", "forebet") == "daily_predictions"
-        assert classify("https://forebet.com/en/football-tips-and-predictions-for-tomorrow", "forebet") == "tomorrow_predictions"
-        assert classify("https://forebet.com/en/football-tips-and-predictions-for-the-weekend", "forebet") == "weekend_predictions"
-        assert classify("https://forebet.com/en/football-predictions-from-yesterday", "forebet") == "finished_predictions"
-        assert classify("https://forebet.com/en/live-football-tips", "forebet") == "live_predictions"
-        assert classify("https://forebet.com/en/football/matches/atletico-mineiro-bahia-2418076", "forebet") == "football_match"
-        # Accented / URL-encoded match detail
-        assert classify("https://forebet.com/en/football/matches/atl%C3%A9tico-mineiro-bah%C3%ADa-2418076", "forebet") == "football_match"
-        assert classify("https://forebet.com/en/football/matches/atlético-mineiro-bahía-2418076", "forebet") == "football_match"
-        assert classify("https://forebet.com/en/football-match-previews/28554-atletico-mineiro-seek-home-edge-against-bahia-in-tricky-brasileiro-serie-a-clash", "forebet") == "match_preview_article"
-        # Accented / URL-encoded match preview
-        assert classify("https://forebet.com/en/football-match-previews/28554-atl%C3%A9tico-mineiro-seek-home-edge", "forebet") == "match_preview_article"
-        assert classify("https://forebet.com/en/football-match-previews/28554-atlético-mineiro-seek-home", "forebet") == "match_preview_article"
-        assert classify("https://forebet.com/en/football-match-previews", "forebet") == "match_preview_index"
-        assert classify("https://forebet.com/en/livescore", "forebet") == "livescore"
-        assert classify("https://forebet.com/en/injured-players", "forebet") == "injured_players"
-        assert classify("https://forebet.com/en/team-comparison", "forebet") == "team_comparison"
-        
-    def test_values_and_non_soccer(self):
-        assert classify_outcome("https://forebet.com/en/value-bets", "forebet") == ("values_or_odds", "values_or_odds")
-        assert classify_outcome("https://forebet.com/en/basketball", "forebet") == ("non_soccer", "non_soccer")
-        assert classify_outcome("https://forebet.com/en/tennis", "forebet") == ("non_soccer", "non_soccer")
-        
     def test_unknown_family(self):
         assert classify("https://soccerstats.com/some-unknown-path.asp", "soccerstats") == "unknown"
         
@@ -110,13 +85,10 @@ class TestClassification:
         # Enforce that deprecated aliases are never classified or present in canonical sets
         deprecated = {"match_detail", "today", "tomorrow", "live", "finished", "weekend"}
         
-        from src.soccer_factory.discovery.classifier import FB_FAMILIES
         from src.soccer_factory.discovery.classifier import SS_FAMILIES
-        
+
         for alias in deprecated:
-            assert alias not in FB_FAMILIES
             assert alias not in SS_FAMILIES
-            assert alias not in all_families("forebet")
             assert alias not in all_families("soccerstats")
 
 class TestCrawlerLimits:
