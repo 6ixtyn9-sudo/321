@@ -12,13 +12,20 @@ def test_end_to_end_fixture_mode(tmp_path, monkeypatch):
     args = ["cli", "automation", "--action", "auto", "--date", "2026-12-27", "--as-of", "2026-12-26T10:00:00Z", "--mode", "fixture", "--fixture-dir", "tests/fixtures/automation", "--state", str(state), "--output", str(output), "--sports", "soccer", "--workers", "1", "--freeze-before-minutes", "90"]
     monkeypatch.setattr("sys.argv", args)
     main()
-    assert state.exists() and (output / "latest.json").exists()
+    assert state.exists()
+    # No duplicate latest.json report: the ledger is the durable record and
+    # latest.txt/latest.md are the human-readable diagnostics.
+    assert not (output / "latest.json").exists()
+    assert (output / "latest.txt").exists() and (output / "latest.md").exists()
     assert (output / "PICKS_2026-12-27.txt").exists()
-    assert len(json.loads(state.read_text())["fixtures"]) == 2
-    report = json.loads((output / "latest.json").read_text())
-    assert report["discovery"]["source"] == "espn"
-    assert report["freeze_before_minutes"] == 90
-    assert all(row["model_version"] == MODEL_VERSION and row["freeze_before_minutes"] == 90 for row in report["predictions"])
+    ledger = json.loads(state.read_text())
+    assert len(ledger["fixtures"]) == 2
+    assert all(row["model_version"] == MODEL_VERSION and row["freeze_before_minutes"] == 90 for row in ledger["fixtures"].values())
+    # Only the compact calibration state is persisted in the ledger.
+    assert "pairwise_comparisons" not in json.dumps(ledger.get("calibration", {}))
+    text = (output / "latest.txt").read_text()
+    assert "LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)" in text
+    assert "unproven_insufficient_settled_frozen_picks" in text
 
 
 def test_live_mode_refusal(monkeypatch, capsys):

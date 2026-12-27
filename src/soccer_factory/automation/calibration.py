@@ -22,6 +22,35 @@ def compatible_version(value: object) -> bool:
         return False
     suffix = value.removeprefix("reliability-")
     return len(suffix) > 1 and suffix[0].isalpha() and suffix[1:].replace(".", "", 1).isdigit()
+
+
+def compact_summary(summary: object) -> dict:
+    """Return the ledger-storable subset of a calibration summary.
+
+    The full summary carries pairwise comparison tables that are diagnostic
+    only; persisting them in the append-only ledger every run bloats the
+    durable record. ``Calibration.from_summary`` only needs the scope bins,
+    counts and provenance fields retained here, so a compacted summary
+    restores exactly the same curves.
+    """
+    if not isinstance(summary, dict):
+        return {}
+    compact: dict = {}
+    for key, value in summary.items():
+        if key == "scopes" and isinstance(value, dict):
+            scopes = {}
+            for scope, data in value.items():
+                if not isinstance(data, dict):
+                    continue
+                scopes[scope] = {
+                    field: data[field]
+                    for field in ("sport", "market", "status", "fixtures", "observations", "sources", "market_counts", "bins", "restored")
+                    if field in data
+                }
+            compact[key] = scopes
+        elif key in ("version", "soccer_model_version", "as_of", "restored_scopes"):
+            compact[key] = value
+    return compact
 MIN_FIXTURES = 20
 MIN_BIN = 10
 PRIOR_STRENGTH = 10.0
@@ -255,6 +284,15 @@ def frozen_observations(records: Iterable[dict], as_of: datetime | None = None) 
         market, selection = row.get("market"), row.get("selection")
         if not _valid_selection(sport, market, selection) or not _score_matches(row, sport, market, selection):
             continue
+        if sport == "soccer":
+            # Picks issued by a superseded soccer model stay in the ledger as
+            # live evidence, but their outcomes must not feed calibration for
+            # a materially different model version.
+            from .model import MODEL_VERSION
+
+            issued_version = row.get("model_version_at_issuance") or row.get("model_version")
+            if issued_version is not None and issued_version != MODEL_VERSION:
+                continue
         probability = frozen_raw_probability(row)
         if probability is None:
             continue
@@ -535,8 +573,11 @@ class Calibration:
                 continue
             if sport == "soccer":
                 from .model import MODEL_VERSION
-                dynamic = any(key.startswith(("soccer:1x2_over25", "soccer:1x2_btts")) for key in summary["scopes"] if isinstance(key, str))
-                if summary.get("soccer_model_version") != MODEL_VERSION and not dynamic:
+                # Soccer feedback belongs to the exact model that produced it.
+                # A model change (for example the top-band shrink in v2) must
+                # not inherit reliability curves fitted to a different raw
+                # probability distribution.
+                if summary.get("soccer_model_version") != MODEL_VERSION:
                     continue
             bins = data.get("bins")
             if not isinstance(bins, list) or len(bins) != BIN_COUNT:

@@ -346,6 +346,8 @@ def test_workflow_is_autonomous_global_and_durable():
     assert list(document["on"]) == ["schedule", "workflow_dispatch"]
     assert document["on"]["schedule"] == [{"cron": "17 */3 * * *"}]
     assert document["on"]["workflow_dispatch"]["inputs"]["leagues"]["default"] == "all"
+    # Experimental NBA/NFL models are opt-in via the CLI/runner defaults
+    # (soccer); the scheduled job passes no --sports, so it inherits them.
     assert document["on"]["workflow_dispatch"]["inputs"]["days"]["options"] == [str(day) for day in range(1, 15)]
     assert document["on"]["workflow_dispatch"]["inputs"]["settlement_policy"]["type"] == "string"
     assert document["permissions"]["contents"] == "write"
@@ -362,6 +364,9 @@ def test_workflow_is_autonomous_global_and_durable():
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
     assert "inputs.mode || 'live'" in persist["if"] and "inputs.action || 'auto'" in persist["if"]
     assert "data/PICKS*.txt" in persist["run"] and "auto_tickets_*.txt" not in persist["run"] and "picks_*.txt" not in persist["run"]
+    # The duplicate latest.json report is no longer generated, so the
+    # guarded add loop simply skips it.
+    assert 'if [ -f "$file" ]' in persist["run"]
 
 
 def test_active_workflow_persists_single_picks_file_and_summary():

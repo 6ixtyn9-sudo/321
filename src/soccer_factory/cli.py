@@ -18,7 +18,7 @@ def parse_args() -> argparse.Namespace:
     automation.add_argument("--as-of", help="Timezone-aware ISO timestamp (fixture/benchmark only for live mode)")
     automation.add_argument("--days", type=int, default=3, help="Prediction horizon (1–14 SAST dates)")
     automation.add_argument("--freeze-before-minutes", type=int, default=DEFAULT_FREEZE_BEFORE_MINUTES, help="Close new picks this many minutes before kickoff (0–1440; default: 60)")
-    automation.add_argument("--sports", default="all", help="all, soccer, nba, nfl, or comma-separated sports")
+    automation.add_argument("--sports", default="soccer", help="soccer (default), all, nba, nfl, or comma-separated sports; NBA/NFL are experimental and opt-in")
     automation.add_argument("--leagues", default="all", help="All discovered leagues or comma-separated filters")
     automation.add_argument("--workers", type=int, default=6, help="Concurrent ESPN requests (1–12)")
     automation.add_argument("--max-leagues", type=int, default=0, help="Optional discovery limit; zero scans all matches")

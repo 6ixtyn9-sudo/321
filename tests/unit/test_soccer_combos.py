@@ -66,7 +66,7 @@ def test_combo_outcomes_require_both_legs(market, selection, score, won):
 
 
 def test_model_labels_are_descriptive():
-    assert model.MODEL_VERSION == "soccer-dynamic"
+    assert model.MODEL_VERSION == "soccer-dynamic-v2"
     assert sports_model.MODEL_VERSION == "espn-winner"
     assert CALIBRATION_VERSION == "reliability-full-band"
     assert runner.compatible_version("reliability-" + "a1.0")
@@ -188,7 +188,10 @@ def test_descriptive_labels_migrate_without_rewriting_decisions(tmp_path):
     assert loaded["fixtures"]["espn:nba:nba-1"]["model_version"] == sports_model.MODEL_VERSION
     assert loaded["fixtures"]["espn:999:2001"]["selection"] == "1"
     assert loaded["fixtures"]["espn:nba:nba-1"]["selection"] == "home"
-    assert loaded["ticket_days"] == {"2026-12-27": {"sports": ["soccer"], "soccer_model_version": model.MODEL_VERSION, "status": "no_picks"}, "2026-12-28": {"sports": ["nba"], "status": "no_picks"}}
+    # The frozen soccer decision is retained but tagged with the model that
+    # issued it; stale soccer no-pick evidence does not carry into v2.
+    assert loaded["fixtures"]["espn:999:2001"]["model_version_at_issuance"] == "soccer-dynamic-previous-label"
+    assert loaded["ticket_days"] == {"2026-12-28": {"sports": ["nba"], "status": "no_picks"}}
 
 
 def test_historical_dynamic_soccer_label_requires_a_positive_minor_identifier():
@@ -197,7 +200,7 @@ def test_historical_dynamic_soccer_label_requires_a_positive_minor_identifier():
     assert not runner._prior_dynamic_soccer_label("soccer-dc-unknown")
 
 
-def test_dynamic_calibration_scopes_survive_label_migration(tmp_path):
+def test_stale_soccer_calibration_is_invalidated_by_model_change(tmp_path):
     observations = [Observation("soccer", "1x2_btts", "1 & Yes", 0.60, index < 2, f"espn:999:{index}", date(2026, 12, 1), f"Home {index}", f"Away {index}") for index in range(20)]
     summary = Calibration.fit(observations, sports=("soccer",)).summary()
     summary["soccer_model_version"] = "soccer-dynamic-previous-label"
@@ -206,7 +209,10 @@ def test_dynamic_calibration_scopes_survive_label_migration(tmp_path):
     path = tmp_path / "ledger.json"
     path.write_text(json.dumps({"schema_version": 1, "fixtures": {}, "calibration": summary}))
     loaded = runner.load_state(path)["calibration"]
-    assert loaded["soccer_model_version"] == model.MODEL_VERSION
+    # Feedback fitted to the superseded soccer model must not be restored
+    # into soccer-dynamic-v2, whatever markets it covers.
+    assert "soccer_model_version" not in loaded
     assert loaded["version"] == CALIBRATION_VERSION
-    assert loaded["restored_scopes"] == ["soccer:1x2_btts"]
-    assert Calibration.from_summary(loaded).curve("soccer", "1x2_btts").active
+    assert loaded["restored_scopes"] == []
+    assert not any(key.startswith("soccer:") for key in loaded["scopes"])
+    assert Calibration.from_summary(loaded).curve("soccer", "1x2_btts") is None

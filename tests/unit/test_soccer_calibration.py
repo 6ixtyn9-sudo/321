@@ -352,7 +352,7 @@ def test_sports_winner_feedback_can_reverse_a_raw_favorite(sport):
 
 
 def test_runner_uses_durable_frozen_feedback_without_rewriting_receipts(tmp_path):
-    records = [ledger_record(index, probability=0.9) for index in range(20)]
+    records = [ledger_record(index, probability=0.7) for index in range(20)]
     state = {"schema_version": 1, "fixtures": {f"{row['league']}:{row['fixture_id']}": row for row in records}}
     (tmp_path / "ledger.json").write_text(json.dumps(state))
     original = copy.deepcopy(state["fixtures"])
@@ -375,7 +375,7 @@ def test_runner_uses_durable_frozen_feedback_without_rewriting_receipts(tmp_path
 
 @pytest.mark.parametrize(("offset", "restored"), [(-1, True), (1, False)])
 def test_runner_restores_only_prior_calibration_known_at_the_run_time(tmp_path, monkeypatch, offset, restored):
-    prior = Calibration.fit(samples(0.9, 2), sports=("soccer",)).summary(PRE + timedelta(hours=offset))
+    prior = Calibration.fit(samples(0.7, 2), sports=("soccer",)).summary(PRE + timedelta(hours=offset))
     (tmp_path / "ledger.json").write_text(json.dumps({"schema_version": 1, "fixtures": {}, "calibration": prior}))
     monkeypatch.setattr(runner, "calibration_observations", lambda *args, **kwargs: [])
     report, ok = execute(tmp_path)
@@ -386,7 +386,7 @@ def test_runner_restores_only_prior_calibration_known_at_the_run_time(tmp_path, 
 
 
 def test_auto_settles_before_learning_for_new_picks(tmp_path, monkeypatch):
-    records = [ledger_record(index) for index in range(19)]
+    records = [ledger_record(index, probability=0.7) for index in range(19)]
     pending = ledger_record(19, probability=0.8, result="pending", fixture_id="2001", home="Alpha", away="Beta", kickoff=datetime(2026, 12, 27, 15, tzinfo=UTC))
     records.append(pending)
     state = {"schema_version": 1, "fixtures": {f"{row['league']}:{row['fixture_id']}": row for row in records}}
