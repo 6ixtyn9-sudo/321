@@ -12,8 +12,17 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from . import sports_model
+from .calibration import Calibration, frozen_observations, merge_observations
 from .espn import EspnData, add_history, discover, raw_paths
-from .model import MODEL_STATUS, MODEL_VERSION, benchmark, forecast, outcome, pick
+from .model import (
+    MODEL_STATUS,
+    MODEL_VERSION,
+    benchmark,
+    calibration_observations,
+    forecast,
+    outcome,
+    pick,
+)
 from .source import (
     DEFAULT_LEAGUES,
     DIRECTORY_URL,
@@ -166,10 +175,13 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         "market": selection.market,
         "selection": selection.selection,
         "probability": round(selection.probability, 6),
+        "raw_probability": round(selection.raw_probability if selection.raw_probability is not None else selection.probability, 6),
         "baseline": round(selection.baseline, 6),
         "edge": round(selection.edge, 6),
         "reasons": selection.reasons,
         "probabilities": value.probabilities,
+        "raw_probabilities": value.raw_probabilities or value.probabilities,
+        "calibration": selection.calibration,
         "history": {"league": value.league_games, "home_venue": value.home_venue_games, "away_venue": value.away_venue_games},
         "result": "pending",
         "score": None,
@@ -252,8 +264,9 @@ def _metrics(state: dict) -> dict:
         settled = [row for row in rows if row.get("result") in {"win", "loss"}]
         wins = sum(row["result"] == "win" for row in settled)
         model = sum((row["probability"] - int(row["result"] == "win")) ** 2 for row in settled)
+        raw = sum(((row.get("raw_probability") if row.get("raw_probability") is not None else row["probability"]) - int(row["result"] == "win")) ** 2 for row in settled)
         baseline = sum((row["baseline"] - int(row["result"] == "win")) ** 2 for row in settled)
-        return {"issued": len(rows), "pending": counts["pending"] + counts["hold"], "won": wins, "lost": len(settled) - wins, "void": counts["void"], "hit_rate": round(wins / len(settled), 4) if settled else None, "model_brier": round(model / len(settled), 5) if settled else None, "baseline_brier": round(baseline / len(settled), 5) if settled else None, "verdict": "insufficient_sample" if len(settled) < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
+        return {"issued": len(rows), "pending": counts["pending"] + counts["hold"], "won": wins, "lost": len(settled) - wins, "void": counts["void"], "hit_rate": round(wins / len(settled), 4) if settled else None, "model_brier": round(model / len(settled), 5) if settled else None, "calibrated_model_brier": round(model / len(settled), 5) if settled else None, "raw_model_brier": round(raw / len(settled), 5) if settled else None, "baseline_brier": round(baseline / len(settled), 5) if settled else None, "verdict": "insufficient_sample" if len(settled) < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
     by_league = defaultdict(list)
     by_market = defaultdict(list)
     by_sport = defaultdict(list)
@@ -307,7 +320,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
     for sport, picks in _ticket_sports(rows).items():
         lines.extend([sport_label(sport).upper(), "-"])
         if sport in SPORTS:
-            lines.append("EXPERIMENTAL — not calibrated or validated on live outcomes.")
+            lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         for row in picks:
             kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
             edge = _edge(row) * 100
@@ -379,7 +392,80 @@ def _ticket_line(row: dict) -> str:
         line += f" | {row['hold_reason']}"
     if moved:
         line += f" | rescheduled from {_ticket_stamp(original)}"
-    return line + f" | ID {row['league']}:{row['fixture_id']}"
+    line += f" | ID {row['league']}:{row['fixture_id']}"
+    calibration = row.get("calibration") or {}
+    if calibration.get("applied") and row.get("raw_probability") is not None:
+        line += f" | raw {row['raw_probability']:.1%}; calibration {calibration.get('adjustment_pp', 0):+.1f} pp"
+    return line
+
+
+def _calibration_lines(report: dict) -> list[str]:
+    calibration = report.get("calibration", {})
+    if not calibration:
+        return []
+    lines = [f"Full-band reliability: 0–100% in {calibration.get('band_width', 10)}-point anchors; {calibration.get('minimum_fixtures', 20)} distinct fixtures and {calibration.get('minimum_bin_observations', 10)} observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank."]
+    for scope, data in calibration.get("scopes", {}).items():
+        sources = data.get("sources", {})
+        restored = " | restored from prior ledger calibration" if data.get("restored") else ""
+        markets = data.get("market_counts")
+        market_text = " | markets: " + ", ".join(f"{key} {count}" for key, count in markets.items()) if markets and scope == "soccer:all" else ""
+        lines.append(f"{scope}: {data['status']} | {data['fixtures']} fixtures, {data['observations']} selection-outcome observations | frozen {sources.get('frozen', 0)}, walk-forward {sources.get('walk_forward', 0)}{market_text}{restored}")
+        bands = data.get("bins", [])
+        for start in range(0, len(bands), 4):
+            parts = []
+            for item in bands[start:start + 4]:
+                label = f"{item['label']}%"
+                if item["n"]:
+                    text = f"{label} {item['wins']}/{item['n']} ({item['win_rate']:.1%} observed)"
+                else:
+                    text = f"{label} n=0"
+                if item.get("mean_probability") is not None and item.get("observed_error_pp") is not None:
+                    text += f", mean raw {item['mean_probability']:.1%}, gap {item['observed_error_pp']:+.1f} pp"
+                if item.get("calibrated") is not None:
+                    adjustment = item.get("adjustment_pp")
+                    if adjustment is None:
+                        adjustment = (item["calibrated"] - item["label"] / 100) * 100
+                    observed_rank = item.get("observed_rank") or "—"
+                    calibrated_rank = item.get("calibrated_rank") or "—"
+                    text += f" → {item['calibrated']:.1%} ({adjustment:+.1f} pp; obs rank {observed_rank}, adj rank {calibrated_rank})"
+                elif item["n"]:
+                    text += "; raw (insufficient band evidence)"
+                else:
+                    text += "; raw"
+                parts.append(text)
+            if parts:
+                lines.append("  Bands: " + "; ".join(parts))
+        ece, maximum = data.get("expected_calibration_error"), data.get("max_calibration_error")
+        if ece is not None:
+            suffix = f" | max direct-band gap: {maximum * 100:.1f} pp" if maximum is not None else ""
+            lines.append(f"  Full-band ECE (descriptive): {ece * 100:.1f} pp{suffix} | supported bands: {data.get('supported_bands', 0)}/{len(bands)}.")
+        comparisons = [row for row in data.get("band_comparisons", []) if row.get("status") == "observed"]
+        if comparisons:
+            details = []
+            for row in comparisons:
+                observed = ">" if row["direction"] == "lower_wins_more" else "<" if row["direction"] == "lower_wins_less" else "="
+                calibrated_direction = row.get("calibrated_direction") or ("lower_more" if row.get("calibrated_difference_pp", 0) > 0 else "lower_less" if row.get("calibrated_difference_pp", 0) < 0 else "equal")
+                adjusted = ">" if calibrated_direction == "lower_more" else "<" if calibrated_direction == "lower_less" else "="
+                details.append(f"{row['lower_label']}% {observed} {row['higher_label']}% observed ({row['observed_difference_pp']:+.1f} pp); {adjusted} adjusted ({row.get('calibrated_difference_pp', 0):+.1f} pp)")
+            for start in range(0, len(details), 3):
+                lines.append("  Adjacent ranks: " + "; ".join(details[start:start + 3]))
+        else:
+            lines.append("  Adjacent ranks: insufficient direct evidence to compare bands.")
+        if data.get("pairwise_comparisons"):
+            lines.append(f"  Pairwise comparisons: {data.get('eligible_pair_count', 0)}/{len(data['pairwise_comparisons'])} eligible; full list in latest.json.")
+        inversions = data.get("rank_inversions", [])
+        if inversions:
+            details = [f"{row['lower_label']}% {row['lower']['win_rate']:.1%} > {row['higher_label']}% {row['higher']['win_rate']:.1%} ({row['observed_difference_pp']:+.1f} pp; adjusted {row['calibrated_lower']:.1%} vs {row['calibrated_higher']:.1%})" for row in inversions]
+            for start in range(0, len(details), 3):
+                lines.append("  Observed rank inversions (all pairs): " + "; ".join(details[start:start + 3]))
+        elif data.get("eligible_pair_count"):
+            lines.append("  Observed rank inversions (all pairs): none among eligible bands.")
+        calibrated_only = [row for row in data.get("calibrated_rank_inversions", []) if not row.get("rank_inversion")]
+        if calibrated_only:
+            details = [f"{row['lower_label']}% {row['calibrated_lower']:.1%} > {row['higher_label']}% {row['calibrated_higher']:.1%}" for row in calibrated_only]
+            for start in range(0, len(details), 3):
+                lines.append("  Adjusted-only rank inversions: " + "; ".join(details[start:start + 3]))
+    return lines
 
 
 def _ticket_coverage(report: dict) -> list[str]:
@@ -430,7 +516,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
         for sport, picks in _ticket_sports(rows).items():
             lines.extend([sport_label(sport).upper(), "-"])
             if sport in SPORTS:
-                lines.append("EXPERIMENTAL — not calibrated or validated on live outcomes.")
+                lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
             else:
                 lines.append("Soccer model: not proven optimal.")
             lines.extend(_ticket_line(row) for row in picks)
@@ -460,8 +546,9 @@ def _plain_latest(report: dict) -> str:
     if "soccer" in report.get("sports", ["soccer"]):
         lines.append("Soccer: not proven optimal.")
     if any(sport in report.get("sports", []) for sport in SPORTS):
-        lines.append("NBA/NFL: experimental; not calibrated or validated on live outcomes.")
-    lines.extend(["", "PREDICTIONS"])
+        active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(("nba:", "nfl:")))
+        lines.append("NBA/NFL: experimental; probability feedback active, not independently validated on live outcomes." if active else "NBA/NFL: experimental; not calibrated or validated on live outcomes.")
+    lines.extend(["", "PROBABILITY CALIBRATION", *(_calibration_lines(report) or ["No reliability observations are available."]), "", "PREDICTIONS"])
     if report.get("predictions"):
         for day, sports in _group_picks(_ticket_unique(report["predictions"])).items():
             lines.extend([day.strftime("%A %d %B %Y"), "-"])
@@ -500,22 +587,24 @@ def _plain_latest(report: dict) -> str:
     lines.extend(["", "ACCURACY"])
     overall = report["metrics"]["overall"]
     lines.append(f"Frozen picks: {overall['issued']} | won {overall['won']} | lost {overall['lost']} | pending/held {overall['pending']} | void {overall['void']}.")
-    lines.append(f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'} | {overall['verdict']}.")
+    lines.append(f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | raw model Brier: {overall.get('raw_model_brier') if overall.get('raw_model_brier') is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'} | {overall['verdict']}.")
     if report.get("benchmark"):
         lines.extend(["", "BENCHMARK"])
         for league, data in report["benchmark"].items():
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
-            lines.append(f"{league} | {market} | model Brier {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
+            lines.append(f"{league} | {market} | model Brier (calibrated) {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | raw model Brier {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
     lines.extend(["", "No bookmaker odds, staking or ROI. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
 
-def _ticket_performance(metrics: dict) -> str:
+def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
     overall = metrics["overall"]
-    lines = ["321 AUTO TICKETS PERFORMANCE", "============================", f"Frozen picks: {overall['issued']} | won {overall['won']} | lost {overall['lost']} | pending/held {overall['pending']} | void {overall['void']}", f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'}", f"Verdict: {overall['verdict']}. Fewer than 30 comparable observations is insufficient sample."]
+    lines = ["321 AUTO TICKETS PERFORMANCE", "============================", f"Frozen picks: {overall['issued']} | won {overall['won']} | lost {overall['lost']} | pending/held {overall['pending']} | void {overall['void']}", f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | raw model Brier: {overall.get('raw_model_brier') if overall.get('raw_model_brier') is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'}", f"Verdict: {overall['verdict']}. Fewer than 30 comparable observations is insufficient sample."]
     for sport, row in metrics.get("by_sport", {}).items():
         lines.append(f"{sport_label(sport)}: {row['issued']} frozen | won {row['won']} | lost {row['lost']} | pending/held {row['pending']} | void {row['void']}")
+    if calibration:
+        lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
     lines.extend(["", "No bookmaker odds, staking or ROI. This is an analytical record, not a betting or profit claim."])
     return "\n".join(lines) + "\n"
 
@@ -568,7 +657,7 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
         if day in window or day in settled_dates:
             tickets.append({"date": day.isoformat(), "file": path.name, "status": status, **_ticket_counts(rows)})
     if not preserved or state["fixtures"]:
-        _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"]))
+        _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
     if preserved and not state["fixtures"] and STALE_TICKET_WARNING not in report["warnings"]:
         report["warnings"].append(STALE_TICKET_WARNING)
     return tickets
@@ -579,7 +668,8 @@ def _markdown(report: dict) -> str:
     if "soccer" in report.get("sports", ["soccer"]):
         status.append("soccer is not proven optimal")
     if any(sport in report.get("sports", []) for sport in SPORTS):
-        status.append("NBA/NFL are experimental and not calibrated or validated on live outcomes")
+        active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(("nba:", "nfl:")))
+        status.append("NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes" if active else "NBA/NFL are experimental and not calibrated or validated on live outcomes")
     lines = ["# Sports picks and settlement", "", f"Run: **{report['as_of_sast']}** · {report['action']} · {report['mode']} · horizon {report['days']} day(s)", ""]
     if status:
         lines.extend([f"Model status: {'; '.join(status)}.", ""])
@@ -633,12 +723,15 @@ def _markdown(report: dict) -> str:
     lines += ["", "## Accuracy", "", "Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.", ""]
     overall = report["metrics"]["overall"]
     lines.append(f"Frozen picks: {overall['issued']} · won {overall['won']} · lost {overall['lost']} · pending/held {overall['pending']} · void {overall['void']}.")
+    if report.get("calibration"):
+        lines.extend(["", "## Probability calibration", ""])
+        lines.extend(f"- {line}" for line in _calibration_lines(report))
     if report.get("benchmark"):
-        lines += ["", "| League | Market | Model Brier | Baseline Brier | n |", "|---|---|---:|---:|---:|"]
+        lines += ["", "| League | Market | Model Brier (calibrated) | Raw model Brier | Baseline Brier | n |", "|---|---|---:|---:|---:|---:|"]
         for league, data in report["benchmark"].items():
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
-            lines.append(f"| {league} | {market} | {row['model_brier'] if row['model_brier'] is not None else '—'} | {row['baseline_brier'] if row['baseline_brier'] is not None else '—'} | {row['n']} |")
+            lines.append(f"| {league} | {market} | {row['model_brier'] if row['model_brier'] is not None else '—'} | {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else '—'} | {row['baseline_brier'] if row['baseline_brier'] is not None else '—'} | {row['n']} |")
     return "\n".join(lines) + "\n"
 
 
@@ -677,7 +770,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     client = client or (Client() if mode == "live" else None)
     state = load_state(state_path) if action != "benchmark" else {"schema_version": STATE_VERSION, "fixtures": {}}
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"} and league_sport(row["league"]) in sports}
-    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state), "tickets": []}
+    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": []}
     if legacy_policy:
         report["warnings"].append("Legacy SoccerStats settlement policy requested; live automation is ESPN-only, so crosscheck is used without contacting SoccerStats.")
     directory_snapshot = None
@@ -807,7 +900,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         report["errors"].append("No selected ESPN league data could be fetched or parsed" if mode == "live" else "No selected league matchlists could be fetched or parsed")
     elif selected and len(fixtures_by_league) < (len(selected) + 1) // 2 and espn_data is None and mode == "fixture":
         report["errors"].append(f"Only {len(fixtures_by_league)} of {len(selected)} selected SoccerStats league matchlists were available")
-    if action in {"auto", "predict"}:
+    def predict() -> None:
         for league in selected:
             fixtures = fixtures_by_league.get(league.key, [])
             snapshot = snapshots.get(league.key)
@@ -841,12 +934,12 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     report["no_predictions"].append(_no_prediction(league, fixture, "kickoff already passed; no retroactive pick"))
                     continue
                 sport = league_sport(league.key)
-                value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date()) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date())
+                value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration)
                 if value is None:
                     reason = f"insufficient prior league or team samples (30 league, {SPORTS[sport].min_team_games} per team)" if sport in SPORTS else "insufficient prior league or venue samples (30 league, 3 per venue)"
                     report["no_predictions"].append(_no_prediction(league, fixture, reason))
                     continue
-                selection = sports_model.pick(value) if sport in SPORTS else pick(value)
+                selection = sports_model.pick(value, sport=sport) if sport in SPORTS else pick(value)
                 if not selection:
                     report["no_predictions"].append(_no_prediction(league, fixture, "no market clears its probability and 5-point baseline-edge gates"))
                     continue
@@ -943,11 +1036,33 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         for error in espn_errors.values():
             if error not in report["warnings"]:
                 report["warnings"].append(error)
+    history_observations = []
+    for league in selected:
+        fixtures = fixtures_by_league.get(league.key, [])
+        sport = league_sport(league.key)
+        if sport in SPORTS:
+            history_observations.extend(sports_model.calibration_observations(fixtures, sport, now.astimezone(SAST).date(), include_as_of=action == "benchmark"))
+        else:
+            history_observations.extend(calibration_observations(fixtures, now.astimezone(SAST).date(), include_as_of=action == "benchmark"))
+    observations = merge_observations(history_observations, frozen_observations(state["fixtures"].values(), as_of=now if action != "benchmark" else None))
+    calibration = Calibration.fit(observations, sports=sports, before_day=now.astimezone(SAST).date() + timedelta(days=1) if action == "benchmark" else None, as_of=now if action != "benchmark" else None)
+    prior_summary = state.get("calibration") if action != "benchmark" else None
+    if isinstance(prior_summary, dict) and prior_summary.get("as_of"):
+        try:
+            prior_time = datetime.fromisoformat(prior_summary["as_of"])
+            if prior_time.tzinfo is not None and prior_time.astimezone(UTC) <= now:
+                calibration = calibration.with_prior(Calibration.from_summary(prior_summary))
+        except (TypeError, ValueError):
+            pass
+    report["calibration"] = calibration.summary(now)
+    if action in {"auto", "predict"}:
+        predict()
     if action == "benchmark":
+        cache = {}
         for league in selected:
             fixtures = fixtures_by_league.get(league.key)
             if fixtures:
-                report["benchmark"][league.key] = sports_model.benchmark(fixtures, as_of_day=now.astimezone(SAST).date()) if league_sport(league.key) in SPORTS else benchmark(fixtures, as_of_day=now.astimezone(SAST).date())
+                report["benchmark"][league.key] = sports_model.benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache) if league_sport(league.key) in SPORTS else benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache)
     if action != "benchmark":
         for row in state["fixtures"].values():
             if row.get("result") not in {"pending", "hold"} or league_sport(row["league"]) not in sports:
@@ -963,6 +1078,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 report["predictions"].append({**row, "already_frozen": True})
     report["metrics"] = _metrics(state)
     if action != "benchmark":
+        state["calibration"] = report["calibration"]
         report["tickets"] = _dated_picks(output, state, target, days, report)
         if state["fixtures"] or STALE_TICKET_WARNING not in report["warnings"]:
             atomic_json(state_path, state)
