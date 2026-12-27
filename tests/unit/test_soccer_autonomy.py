@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import requests
 
-from soccer_factory.automation import espn, sports_model
+from soccer_factory.automation import espn, runner, sports_model
 from soccer_factory.automation.runner import _same_event_match, _ticket_unique, load_state, run
 from soccer_factory.automation.source import (
     ESPN_API_ROOT,
@@ -26,6 +26,13 @@ from soccer_factory.automation.source import (
 from soccer_factory.automation.sports import requested_sports
 
 FIXTURES = Path("tests/fixtures/automation")
+FIXED_NOW = datetime(2026, 12, 27, 6, tzinfo=UTC)
+
+
+class _FixedDateTime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return FIXED_NOW.astimezone(tz) if tz else FIXED_NOW.replace(tzinfo=None)
 
 
 class FakeClient:
@@ -112,9 +119,10 @@ def test_client_reports_both_espn_failures_and_retries_transient(monkeypatch):
     assert len(calls) == 2
 
 
-def test_live_uses_espn_and_freezes_once(tmp_path):
-    now = datetime.now(UTC)
-    target = now.astimezone(SAST).date() + timedelta(days=1)
+def test_live_uses_espn_and_freezes_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    now = FIXED_NOW
+    target = date(2026, 12, 27)
     client = FakeClient(generic_events(target), now)
     args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1, "sports": "soccer"}
     report, ok = run(**args)
@@ -228,9 +236,10 @@ def test_sports_model_is_point_in_time_and_benchmarks_winners(sport):
     assert sports_model.benchmark(history, as_of_day=target)["winner"]["n"] > 0
 
 
-def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path):
-    now = datetime.now(UTC)
-    target = now.astimezone(SAST).date() + timedelta(days=1)
+def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    now = FIXED_NOW
+    target = date(2026, 12, 27)
     client = FakeClient(generic_events(target), now, {sport: sports_history(sport, target) for sport in ("nba", "nfl")})
     args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 2, "sports": "all"}
     report, ok = run(**args)
@@ -246,7 +255,7 @@ def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path):
     assert "Basketball · NBA" in markdown and "American football · NFL" in markdown
     assert "experimental" in markdown and "not calibrated or validated" in markdown
     picks_name = f"PICKS_{target}.txt"
-    assert picks_name in markdown and "Edge" in markdown and "Match winner: Strong" not in markdown
+    assert picks_name in markdown and "Edge" in markdown and "Match winner: Strong" in markdown
     picks = (tmp_path / "reports" / picks_name).read_text()
     assert "321 SPORTS PICKS" in picks and "Model" in picks and "pp" in picks and "EXPERIMENTAL" in picks
     assert "BASKETBALL · NBA" in picks and "AMERICAN FOOTBALL · NFL" in picks

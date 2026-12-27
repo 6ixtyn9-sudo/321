@@ -27,7 +27,8 @@ FIXTURES = Path("tests/fixtures/automation")
 ACTIVE_WORKFLOW = Path(".github/workflows/soccer-automation.yml")
 NORTH = "espn:999"
 SOUTH = "espn:998"
-PRE = datetime(2026, 12, 26, 10, tzinfo=UTC)
+# Matchday morning (08:00 SAST) so Dec 27 fixtures are inside the 12-hour freeze window.
+PRE = datetime(2026, 12, 27, 6, tzinfo=UTC)
 POST = datetime(2026, 12, 27, 18, tzinfo=UTC)
 PICKS = "PICKS_2026-12-27.txt"
 
@@ -151,7 +152,7 @@ def test_rescheduled_pick_follows_current_kickoff_date_and_preserves_original(tm
     assert row["original_kickoff_utc"] == original and row["selection"] == selection
     assert row["freeze_deadline_utc"] == "2026-12-28T14:00:00Z"
     assert row["freeze_deadline_sast"] == "2026-12-28 16:00 SAST"
-    assert row["schedule_changes"] == [{"from": original, "to": "2026-12-28T15:00:00Z", "observed_at": "2026-12-26T10:00:00Z"}]
+    assert row["schedule_changes"] == [{"from": original, "to": "2026-12-28T15:00:00Z", "observed_at": "2026-12-27T06:00:00Z"}]
 
 
 @pytest.mark.parametrize("minutes", [-1, 1441, True, 1.5])
@@ -182,12 +183,15 @@ def test_kickoff_date_file_uses_existing_ledger_and_refreshes_settlement(tmp_pat
     initial = path.read_text()
     assert "321 SPORTS PICKS" in initial and "=== 2026-12-27 ===" in initial
     assert "File date: 2026-12-27 (SAST kickoff date)" in initial
-    assert "Freeze policy: new picks close 60 minutes before kickoff" in initial
-    assert "Decision frozen at: 2026-12-26 12:00 SAST" in initial
+    assert "Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff" in initial
+    assert "Decision frozen at: 2026-12-27 08:00 SAST" in initial
     assert "ID espn:999:2001" in initial and "Alpha to win + BTTS No" in initial
     assert "Combo markets evaluated" in initial and "Frozen combo picks: 2" in initial
     assert "No bookmaker odds, staking or ROI" in initial
     assert "321 SPORTS AUTOMATION REPORT" in (tmp_path / "reports" / "latest.txt").read_text()
+    markdown = (tmp_path / "reports" / "latest.md").read_text()
+    assert "| Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |" in markdown
+    assert "**⚪ PENDING**" in markdown
     (tmp_path / "reports" / "auto_tickets_2026-12-27.txt").write_text("old duplicate")
     (tmp_path / "reports" / "picks_2026-12-27.txt").write_text("old duplicate")
     execute(tmp_path, now=datetime(2026, 12, 26, 11, tzinfo=UTC))
@@ -197,12 +201,26 @@ def test_kickoff_date_file_uses_existing_ledger_and_refreshes_settlement(tmp_pat
     frozen = load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"]
     execute(tmp_path, action="settle", now=POST)
     settled = path.read_text()
-    assert "WON | score 2–0 | espn" in settled and "PENDING" in settled
-    assert "Decision frozen at: 2026-12-26 12:00 SAST" in settled
+    assert "🟢 WON" in settled and "score 2–0 | espn" in settled and "⚪ PENDING" in settled
+    assert "Kickoff (SAST)" in settled and "League" in settled
+    pick_lines = [line for line in settled.splitlines() if " vs " in line and "Model " in line]
+    assert pick_lines and len({line.index("Model") for line in pick_lines}) == 1
+    assert "**🟢 WON**" in (tmp_path / "reports" / "latest.md").read_text()
+    assert "Decision frozen at: 2026-12-27 08:00 SAST" in settled
     assert load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"] == frozen
     execute(tmp_path, action="settle", now=datetime(2026, 12, 27, 19, tzinfo=UTC))
     assert path.read_text() == settled
     assert "won 1" in (tmp_path / "reports" / "auto_tickets_performance.txt").read_text()
+
+
+def test_freeze_window_opens_12_hours_before_kickoff(tmp_path):
+    early, ok = execute(tmp_path, now=datetime(2026, 12, 26, 10, tzinfo=UTC))
+    assert ok and not early["predictions"]
+    assert any("freeze opens 12 hours before kickoff" in row["reason"] for row in early["no_predictions"])
+    assert load_state(tmp_path / "ledger.json")["fixtures"] == {}
+    later, ok = execute(tmp_path, now=datetime(2026, 12, 27, 6, tzinfo=UTC))
+    assert ok and later["predictions"]
+    assert {row["fixture_id"] for row in later["predictions"]} == {"2001", "2002"}
 
 
 def test_no_pick_ticket_records_empty_scan_without_replacing_it_on_failure(tmp_path, monkeypatch):
