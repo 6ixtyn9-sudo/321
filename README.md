@@ -1,6 +1,6 @@
 # 321 Soccer Analytics Platform
 
-A robust, production-oriented, red-team-engineered soccer statistics platform focusing exclusively on analytical modeling. Collects public HTML data from SoccerStats, normalizes entities, builds features, and generates predictions using transparent baseline models.
+A robust, production-oriented, red-team-engineered soccer statistics platform focusing exclusively on analytical modeling. Collects public HTML data from SoccerStats with a global ESPN fallback, normalizes entities, builds features, and generates predictions using transparent baseline models.
 
 > **⚠️ NON-GOALS**: This is NOT a betting system.
 > - No odds are collected or calculated.
@@ -37,15 +37,15 @@ python -m soccer_factory.cli predict --date 2026-07-23
 python -m soccer_factory.cli freeze --date 2026-07-23
 ```
 
-### Manual GitHub Actions automation (global)
+### Autonomous GitHub Actions automation (global)
 
-[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) is manually triggered (`workflow_dispatch` only; no schedule). After the workflow is on the repository's default branch, open **Actions → Soccer predictions and settlement → Run workflow**. The default is `auto`, `live`, `all` discovered SoccerStats leagues and three SAST dates starting today; the workflow and CLI support any window from 1 to 14 days.
+[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) runs automatically on the default branch every three hours at `17 */3 * * *` UTC (approximately 02:17, 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 and 23:17 SAST; GitHub may delay scheduled jobs). The schedule and optional manual dispatch both default to `auto`, `live`, `all` discovered leagues and three SAST dates starting today. The workflow and CLI support any window from 1 to 14 days; no user action is required for scheduled runs.
 
 - Discovers leagues from SoccerStats' global league directory; there is no hard-coded league list or per-league implementation. Matchlists are fetched concurrently for all matching leagues (six workers by default). Optional filters are generic country/league/path substrings, for example `england` or `scotland/premiership`.
-- SoccerStats is the primary fixture/history source. The global ESPN scoreboard is an optional cross-check for settlement; it is not used as a bookmaker or odds source.
-- Predictions are frozen once per SoccerStats fixture ID and never reissued retroactively. The durable ledger is `data/automation/ledger.json`; live runs commit it and metrics back to the selected branch. Reports and raw snapshots are uploaded as a 30-day workflow artifact; latest JSON/Markdown is also committed for live prediction/settlement runs.
+- If direct SoccerStats access is denied or challenged, the workflow tries public Jina Reader in its default Markdown mode (no key or HTML override), then SoccerStats' public sitemap. Jina's URL provenance is checked and challenge/empty responses are rejected; failed matchlist probes are bounded so a blocked relay cannot stall global discovery. If SoccerStats still cannot supply coverage, ESPN dynamically discovers active competitions and loads up to 120 days of global history; its alternate public host is also tried on HTTP 403. ESPN fallback is labeled in the report; it is not a bookmaker or odds source, and coverage is limited to what ESPN publishes.
+- Predictions are frozen once per source fixture ID and never reissued retroactively; matching fixtures across SoccerStats and ESPN are not frozen twice. The durable ledger is `data/automation/ledger.json`; live runs commit it and metrics back to the selected branch. Reports and source snapshots are uploaded as a 30-day workflow artifact; latest JSON/Markdown is also committed for live prediction/settlement runs.
 - `auto` predicts and settles; `predict` only freezes; `settle` only grades existing frozen records; `benchmark` runs walk-forward diagnostics without writing the canonical ledger. Missing finals stay pending, source disagreement is held, and explicit cancellation/abandonment is void. Regulation is 90 minutes plus stoppage; extra time/penalties are not silently treated as regulation.
-- Fixture mode is an offline synthetic smoke test and cannot write the canonical ledger. It uses a single generic directory/history fixture, not league-specific files.
+- Fixture mode is an offline synthetic smoke test and cannot write the canonical ledger. It uses a single generic directory/history fixture, not league-specific files. Manual dispatch remains available for overrides and troubleshooting, not for normal operation.
 
 ```bash
 # Offline demonstration; writes only to /tmp
@@ -77,7 +77,7 @@ The model reports Brier scores against a smoothed league baseline and marks fewe
 | `discover` | Bounded page-family discovery on a source |
 | `catalog` | Print catalog summary for a source |
 | `run-daily` | Full pipeline: collect → validate → build-features → predict → freeze → grade → report |
-| `automation` | Global SoccerStats discovery, automatic prediction/settlement, durable ledger and walk-forward benchmark |
+| `automation` | Global SoccerStats/ESPN discovery, automatic prediction/settlement, durable ledger and walk-forward benchmark |
 
 ### Common Flags
 
@@ -155,4 +155,4 @@ Data directories:
 - The legacy `collect`/`run-daily` pipeline still has its original fixture and date-window limitations; the new `automation` command discovers leagues globally from SoccerStats.
 - Playwright fallback is disabled by default.
 - Prediction accuracy is not established against external reference projects without comparable frozen data; the automation benchmark reports its own internal baseline and sample size.
-- Public SoccerStats availability and HTML layout can change; individual fetch failures are reported as warnings, while an unavailable directory or fewer than half of the selected matchlists being available is an error.
+- Public SoccerStats availability and HTML layout can change; Jina Reader Markdown, the sitemap and global ESPN fallback are attempted automatically. The report records the transport and raw Jina Markdown (including its provenance header) when it succeeds. Individual fetch failures are warnings; if neither provider can supply usable coverage, the run reports an error and the next scheduled run retries.
