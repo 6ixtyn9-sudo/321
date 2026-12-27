@@ -124,8 +124,9 @@ def unwrap_reader(content: bytes | str, expected_url: str) -> str:
     sources = [line.removeprefix("URL Source: ").strip() for line in header.splitlines() if line.startswith("URL Source: ")]
     if sources != [expected_url]:
         raise JinaError("Jina Markdown: source URL mismatch")
-    if re.search(r"^Warning:\s*Target URL returned error (?:401|403|404|429|5\d\d)\b", header, re.IGNORECASE | re.MULTILINE):
-        raise JinaError("Jina Markdown: upstream error reported in reader warning")
+    warning = re.search(r"^Warning:\s*Target URL returned error (401|403|404|429|5\d\d)\b", header, re.IGNORECASE | re.MULTILINE)
+    if warning:
+        raise JinaError(f"Jina Markdown: upstream error (HTTP {warning.group(1)}) reported in reader warning")
     if _challenge(body):
         raise JinaError("Jina Markdown: upstream access challenge or block")
     if not body.strip():

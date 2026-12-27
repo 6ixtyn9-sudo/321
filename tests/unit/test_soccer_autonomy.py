@@ -232,7 +232,7 @@ def test_jina_markdown_sitemap_accepts_xml_fences_and_compact_links():
     (f"URL Source: {DIRECTORY_URL}\n{JINA_MARKER}data\n{JINA_MARKER}again".encode(), "marker count"),
     (f"URL Source: https://example.test/wrong\n{JINA_MARKER}data".encode(), "source URL mismatch"),
     (reader(DIRECTORY_URL, "Just a moment... Checking your browser"), "access challenge"),
-    (f"URL Source: {DIRECTORY_URL}\nWarning: Target URL returned error 403: Forbidden\n{JINA_MARKER}content".encode(), "upstream error"),
+    (f"URL Source: {DIRECTORY_URL}\nWarning: Target URL returned error 403: Forbidden\n{JINA_MARKER}content".encode(), "upstream error \\(HTTP 403\\)"),
     (reader(DIRECTORY_URL, ""), "empty body"),
 ])
 def test_jina_markdown_rejects_invalid_provenance_and_challenges(body, message):
