@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-27 21:13 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-27 21:30 SAST** · auto · live · horizon 3 day(s)
 
 Model status: soccer is not proven optimal; NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -15,50 +15,48 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze at least 60 minutes before kickoff; existing decisions never rotate.
 
-**50 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in their kickoff-date file.
+**55 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in their kickoff-date file.
 
 
 ## Settlement
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| KAA Gent – Antwerp | pending | — | ESPN has no full-time result yet |
+| KAA Gent – Antwerp | win | 3–0 | espn |
 | Crystal Palace – Arsenal | pending | — | ESPN has no full-time result yet |
 
 ## Coverage / no prediction
 
 Discovered **17** ESPN leagues; selected **17**; sports `soccer, nba, nfl`; filter `all`.
-- **A-League Women**: 42 fixtures parsed; 40 finished; 1 scheduled; snapshot `f389379414ed`
-- **Liga FPD**: 69 fixtures parsed; 69 finished; 0 scheduled; snapshot `9463922fb78a`
-- **English Premier League**: 162 fixtures parsed; 158 finished; 3 scheduled; snapshot `8b37bbbfa3f1`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `2d9950d1ef6b`
-- **SPFL Premiership**: 104 fixtures parsed; 104 finished; 0 scheduled; snapshot `b31fcf2e94f1`
-- **A-League Men**: 51 fixtures parsed; 49 finished; 2 scheduled; snapshot `302d4bdc0a01`
-- **Liga Portugal**: 115 fixtures parsed; 110 finished; 5 scheduled; snapshot `03cd561c450c`
-- **AFC Champions League Elite**: 96 fixtures parsed; 96 finished; 0 scheduled; snapshot `5e81c19e0d0b`
-- **Belgian Pro League**: 119 fixtures parsed; 117 finished; 0 scheduled; snapshot `1f33afc0ad91`
-- **Italian Serie B**: 179 fixtures parsed; 178 finished; 0 scheduled; snapshot `ecf25ecafdbb`
-- **Club Friendly**: 401 fixtures parsed; 396 finished; 5 scheduled; snapshot `e9071ee0e29d`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `8562552705fb`
-- **EFL Championship**: 263 fixtures parsed; 251 finished; 12 scheduled; snapshot `756a862f3dce`
-- **EFL League One**: 232 fixtures parsed; 220 finished; 12 scheduled; snapshot `083b5313c3a8`
-- **EFL League Two**: 238 fixtures parsed; 226 finished; 12 scheduled; snapshot `981671727be6`
-- **NBA**: 482 fixtures parsed; 466 finished; 16 scheduled; snapshot `096dbd4d6e78`
-- **NFL**: 240 fixtures parsed; 230 finished; 4 scheduled; snapshot `b180d5a1e92b`
+- **A-League Women**: 42 fixtures parsed; 40 finished; 1 scheduled; snapshot `b08082ab9222`
+- **Liga FPD**: 69 fixtures parsed; 69 finished; 0 scheduled; snapshot `9fd2fa67f7a2`
+- **English Premier League**: 162 fixtures parsed; 158 finished; 3 scheduled; snapshot `cade48c035ba`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `64867b25e4bb`
+- **SPFL Premiership**: 104 fixtures parsed; 104 finished; 0 scheduled; snapshot `249e7f29bfd9`
+- **A-League Men**: 51 fixtures parsed; 49 finished; 2 scheduled; snapshot `5b8ca10f4690`
+- **Liga Portugal**: 115 fixtures parsed; 110 finished; 5 scheduled; snapshot `b4d9e99ef165`
+- **AFC Champions League Elite**: 96 fixtures parsed; 96 finished; 0 scheduled; snapshot `f8f3ab6765af`
+- **Belgian Pro League**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `1eb0fb3f2c3f`
+- **Italian Serie B**: 179 fixtures parsed; 178 finished; 0 scheduled; snapshot `0a33e763c392`
+- **Club Friendly**: 401 fixtures parsed; 396 finished; 5 scheduled; snapshot `cd87d554cb1f`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `6428ec374e3d`
+- **EFL Championship**: 263 fixtures parsed; 251 finished; 12 scheduled; snapshot `dd652478c8cc`
+- **EFL League One**: 232 fixtures parsed; 220 finished; 12 scheduled; snapshot `8d3f5b1212d8`
+- **EFL League Two**: 238 fixtures parsed; 226 finished; 12 scheduled; snapshot `4255cc50991e`
+- **NBA**: 482 fixtures parsed; 466 finished; 16 scheduled; snapshot `b416f388a7c7`
+- **NFL**: 240 fixtures parsed; 230 finished; 4 scheduled; snapshot `8a57047e7d0a`
 - Melbourne City – Sydney FC  (A-League Women): not scheduled: finished
 - Adelaide United  – Central Coast Mariners (A-League Women): not scheduled: finished
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
 - Cartaginés – Alajuelense (Liga FPD): not scheduled: finished
 - Coventry City – Chelsea (English Premier League): not scheduled: finished
 - Manchester United – Nottingham Forest (English Premier League): not scheduled: finished
-- Hull City – Leeds United (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Saudi Arabia – Qatar (Men's International Friendly): not scheduled: cancelled
 - Heart of Midlothian – Hibernian (SPFL Premiership): not scheduled: finished
 - Melbourne City FC – Auckland FC (A-League Men): not scheduled: finished
 - Adelaide United FC – Central Coast Mariners FC (A-League Men): not scheduled: finished
 - Sydney FC – Macarthur FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
 - Santa Clara – Estrela (Liga Portugal): not scheduled: finished
-- Gil Vicente – Arouca (Liga Portugal): no market clears its probability, baseline-edge and evidence gates
 - Al Nassr – Al Wasl (AFC Champions League Elite): not scheduled: finished
 - Anderlecht – Sint-Truidense (Belgian Pro League): not scheduled: finished
 - Racing Genk – Lommel SK (Belgian Pro League): not scheduled: finished
@@ -80,7 +78,6 @@ Discovered **17** ESPN leagues; selected **17**; sports `soccer, nba, nfl`; filt
 - Tamworth – Kidderminster Harriers (National League): no market clears its probability, baseline-edge and evidence gates
 - Altrincham – Barrow (National League): no market clears its probability, baseline-edge and evidence gates
 - Swansea City – Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Millwall – Portsmouth (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 - Burnley – Lincoln City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 - Southampton – West Ham United (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 - Wycombe Wanderers – Stevenage (EFL League One): no market clears its probability, baseline-edge and evidence gates
@@ -88,21 +85,24 @@ Discovered **17** ESPN leagues; selected **17**; sports `soccer, nba, nfl`; filt
 - Plymouth Argyle – Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
 - Leyton Orient – Leicester City (EFL League One): no market clears its probability, baseline-edge and evidence gates
 - Cambridge United – Doncaster Rovers (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Barnsley – Burton Albion (EFL League One): no market clears its probability, baseline-edge and evidence gates
 - York City – Fleetwood Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 - Walsall – Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Swindon Town – Exeter City (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 - Northampton Town – Cheltenham Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 - Gillingham – Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 - Crewe Alexandra – Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- … 21 additional no-prediction entries are omitted from this text report.
+- Colchester United – Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+- Utah Jazz – Indiana Pacers (NBA): not scheduled: finished
+- Brooklyn Nets – New Orleans Pelicans (NBA): not scheduled: finished
+- Orlando Magic – Toronto Raptors (NBA): not scheduled: finished
+- Chicago Bulls – Detroit Pistons (NBA): not scheduled: finished
+- … 16 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 52 · won 0 · lost 0 · pending/held 52 · void 0.
-Live accuracy basis: settled frozen picks only (0 settled, 0 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
+Frozen picks: 57 · won 1 · lost 0 · pending/held 56 · void 0.
+Live accuracy basis: settled frozen picks only (1 settled, 0 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration
 

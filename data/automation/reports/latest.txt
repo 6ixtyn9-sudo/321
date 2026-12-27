@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-27 21:13 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-27 21:30 SAST | auto | live | horizon 3 day(s)
 Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
 Source: ESPN available.
 
@@ -11,8 +11,8 @@ data/PICKS_2026-12-27.txt
 data/PICKS_2026-12-28.txt
 data/PICKS_2026-12-29.txt
 2026-12-27 | frozen | 3 frozen pick(s) | data/PICKS_2026-12-27.txt
-2026-12-28 | frozen | 18 frozen pick(s) | data/PICKS_2026-12-28.txt
-2026-12-29 | frozen | 31 frozen pick(s) | data/PICKS_2026-12-29.txt
+2026-12-28 | frozen | 19 frozen pick(s) | data/PICKS_2026-12-28.txt
+2026-12-29 | frozen | 35 frozen pick(s) | data/PICKS_2026-12-29.txt
 
 MODEL STATUS
 Soccer: not proven optimal.
@@ -104,10 +104,10 @@ nfl:winner: active | 181 fixtures, 543 selection-outcome observations | frozen 0
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-50 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+55 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-KAA Gent vs Antwerp | pending | score — | ESPN has no full-time result yet
+KAA Gent vs Antwerp | win | score 3–0 | espn
 Crystal Palace vs Arsenal | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
@@ -120,7 +120,7 @@ SPFL Premiership: 104 fixtures; 104 finished; 0 scheduled.
 A-League Men: 51 fixtures; 49 finished; 2 scheduled.
 Liga Portugal: 115 fixtures; 110 finished; 5 scheduled.
 AFC Champions League Elite: 96 fixtures; 96 finished; 0 scheduled.
-Belgian Pro League: 119 fixtures; 117 finished; 0 scheduled.
+Belgian Pro League: 119 fixtures; 118 finished; 0 scheduled.
 Italian Serie B: 179 fixtures; 178 finished; 0 scheduled.
 Club Friendly: 401 fixtures; 396 finished; 5 scheduled.
 National League: 242 fixtures; 230 finished; 12 scheduled.
@@ -135,14 +135,12 @@ Melbourne Victory  vs Wellington Phoenix (A-League Women): not scheduled: postpo
 Cartaginés vs Alajuelense (Liga FPD): not scheduled: finished
 Coventry City vs Chelsea (English Premier League): not scheduled: finished
 Manchester United vs Nottingham Forest (English Premier League): not scheduled: finished
-Hull City vs Leeds United (English Premier League): no market clears its probability, baseline-edge and evidence gates
 Saudi Arabia vs Qatar (Men's International Friendly): not scheduled: cancelled
 Heart of Midlothian vs Hibernian (SPFL Premiership): not scheduled: finished
 Melbourne City FC vs Auckland FC (A-League Men): not scheduled: finished
 Adelaide United FC vs Central Coast Mariners FC (A-League Men): not scheduled: finished
 Sydney FC vs Macarthur FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
 Santa Clara vs Estrela (Liga Portugal): not scheduled: finished
-Gil Vicente vs Arouca (Liga Portugal): no market clears its probability, baseline-edge and evidence gates
 Al Nassr vs Al Wasl (AFC Champions League Elite): not scheduled: finished
 Anderlecht vs Sint-Truidense (Belgian Pro League): not scheduled: finished
 Racing Genk vs Lommel SK (Belgian Pro League): not scheduled: finished
@@ -164,7 +162,6 @@ Tigres UANL vs Club Jaiba Brava (Club Friendly): insufficient prior league or ve
 Tamworth vs Kidderminster Harriers (National League): no market clears its probability, baseline-edge and evidence gates
 Altrincham vs Barrow (National League): no market clears its probability, baseline-edge and evidence gates
 Swansea City vs Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-Millwall vs Portsmouth (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Burnley vs Lincoln City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Southampton vs West Ham United (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Wycombe Wanderers vs Stevenage (EFL League One): no market clears its probability, baseline-edge and evidence gates
@@ -172,19 +169,22 @@ Stockport County vs Huddersfield Town (EFL League One): no market clears its pro
 Plymouth Argyle vs Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
 Leyton Orient vs Leicester City (EFL League One): no market clears its probability, baseline-edge and evidence gates
 Cambridge United vs Doncaster Rovers (EFL League One): no market clears its probability, baseline-edge and evidence gates
-Barnsley vs Burton Albion (EFL League One): no market clears its probability, baseline-edge and evidence gates
 York City vs Fleetwood Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 Walsall vs Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-Swindon Town vs Exeter City (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 Northampton Town vs Cheltenham Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 Gillingham vs Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 Crewe Alexandra vs Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-21 additional no-prediction entries are omitted from this text report.
+Colchester United vs Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+Utah Jazz vs Indiana Pacers (NBA): not scheduled: finished
+Brooklyn Nets vs New Orleans Pelicans (NBA): not scheduled: finished
+Orlando Magic vs Toronto Raptors (NBA): not scheduled: finished
+Chicago Bulls vs Detroit Pistons (NBA): not scheduled: finished
+16 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 52 | won 0 | lost 0 | pending/held 52 | void 0.
-Hit rate: not measured | model Brier: not measured | raw model Brier: not measured | baseline Brier: not measured | insufficient_sample.
-Basis: 0 settled frozen pick(s) (0 from the current model version); status unproven_insufficient_settled_frozen_picks.
+Frozen picks: 57 | won 1 | lost 0 | pending/held 56 | void 0.
+Hit rate: 1.0 | model Brier: 0.05342 | raw model Brier: 0.03301 | baseline Brier: 0.10501 | insufficient_sample.
+Basis: 1 settled frozen pick(s) (0 from the current model version); status unproven_insufficient_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
 
 No bookmaker odds, staking or ROI. Model probabilities are not guarantees; no sport is claimed optimal.

@@ -1,11 +1,11 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 52 | won 0 | lost 0 | pending/held 52 | void 0
-Hit rate: not measured | model Brier: not measured | raw model Brier: not measured | baseline Brier: not measured
+Frozen picks: 57 | won 1 | lost 0 | pending/held 56 | void 0
+Hit rate: 1.0 | model Brier: 0.05342 | raw model Brier: 0.03301 | baseline Brier: 0.10501
 Verdict: insufficient_sample. Fewer than 30 comparable observations is insufficient sample.
 Basketball · NBA: 12 frozen | won 0 | lost 0 | pending/held 12 | void 0
 American football · NFL: 1 frozen | won 0 | lost 0 | pending/held 1 | void 0
-Soccer: 39 frozen | won 0 | lost 0 | pending/held 39 | void 0
+Soccer: 44 frozen | won 1 | lost 0 | pending/held 43 | void 0
 
 PROBABILITY CALIBRATION
 Full-band reliability: 0–100% in 10-point anchors; 20 distinct fixtures and 10 observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank.
