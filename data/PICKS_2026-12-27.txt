@@ -24,8 +24,8 @@ SOCCER
 -
 Soccer model: not proven optimal.
 Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (45% probability and 8 pp edge, with component support).
-19:30 SAST | Belgian Pro League | KAA Gent vs Antwerp | KAA Gent or draw | Model 76.9% | Baseline 67.6% | Edge +9.3 pp | PENDING | ID espn:3901:401878904 | raw 81.8%; calibration -4.9 pp
-21:00 SAST | English Premier League | Crystal Palace vs Arsenal | Arsenal or draw | Model 75.7% | Baseline 58.2% | Edge +17.5 pp | PENDING | ID espn:700:401878735 | raw 80.0%; calibration -4.2 pp
+19:30 SAST | Belgian Pro League | KAA Gent vs Antwerp | KAA Gent or draw | Model 76.9% | Baseline 67.6% | Edge +9.3 pp | PENDING | ESPN has no full-time result yet | ID espn:3901:401878904 | raw 81.8%; calibration -4.9 pp
+21:00 SAST | English Premier League | Crystal Palace vs Arsenal | Arsenal or draw | Model 75.7% | Baseline 58.2% | Edge +17.5 pp | PENDING | ESPN has no full-time result yet | ID espn:700:401878735 | raw 80.0%; calibration -4.2 pp
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

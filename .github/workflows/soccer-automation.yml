@@ -42,9 +42,9 @@ on:
         type: string
         default: all
       sports:
-        description: soccer is the default; all also enables the experimental NBA/NFL winner models
+        description: all sports by default (soccer, NBA, NFL); pass soccer, nba or nfl to narrow the run. NBA/NFL models are experimental
         type: string
-        default: soccer
+        default: all
       mode:
         description: Live uses public sources; fixture is an offline smoke test and never writes canonical state
         type: choice
@@ -99,7 +99,7 @@ jobs:
           DATE: ${{ inputs.date || '' }}
           DAYS: ${{ inputs.days || '3' }}
           LEAGUES: ${{ inputs.leagues || 'all' }}
-          SPORTS: ${{ inputs.sports || 'soccer' }}
+          SPORTS: ${{ inputs.sports || 'all' }}
           MODE: ${{ inputs.mode || 'live' }}
           POLICY: ${{ inputs.settlement_policy || 'crosscheck' }}
           AS_OF: ${{ inputs.as_of || '' }}
