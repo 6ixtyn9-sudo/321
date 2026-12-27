@@ -16,8 +16,15 @@ from .calibration import (
 )
 from .source import SAST, Fixture, normalise_team
 
-MODEL_VERSION = "soccer-dynamic"
+MODEL_VERSION = "soccer-dynamic-v2"
 MODEL_STATUS = "not_proven_optimal"
+# Walk-forward replay showed the raw model was overconfident only in the top
+# bands (70-80% selections observed far less often), while mid bands were
+# near-calibrated. Shrink a market distribution toward its league baseline
+# when its leading selection exceeds 60%, ramping to a 40% shrink at 80%.
+TOP_SHRINK_THRESHOLD = 0.60
+TOP_SHRINK_FULL = 0.80
+TOP_SHRINK_MAX = 0.40
 HALF_LIFE_DAYS = 120.0
 PRIOR_GAMES = 4.0
 MIN_LEAGUE = 30
@@ -431,6 +438,55 @@ def _blend_form(base: dict[str, dict[str, float]], form: dict) -> dict[str, dict
     return {market: {selection: (1 - weight) * probability + weight * form["probabilities"][market][selection] for selection, probability in values.items()} for market, values in base.items()}
 
 
+def _shrink_top_band(
+    raw: dict[str, dict[str, float]], baseline: dict[str, dict[str, float]]
+) -> dict[str, dict[str, float]]:
+    """Shrink overconfident leading selections toward the league baseline.
+
+    Mid-range probabilities (at or below ``TOP_SHRINK_THRESHOLD``) are left
+    untouched because replay showed those bands were already near-calibrated.
+    Each market stays a distribution: a convex mix with a baseline
+    distribution that sums to one.
+    """
+    def shrink(values: dict[str, float], market: str) -> dict[str, float]:
+        top = max(values.values()) if values else 0.0
+        if top <= TOP_SHRINK_THRESHOLD or not values:
+            return dict(values)
+        ramp = min(1.0, (top - TOP_SHRINK_THRESHOLD) / (TOP_SHRINK_FULL - TOP_SHRINK_THRESHOLD))
+        amount = TOP_SHRINK_MAX * ramp
+        base = baseline.get(market, {})
+        uniform = 1.0 / len(values)
+        mixed = {
+            selection: (1 - amount) * probability + amount * base.get(selection, uniform)
+            for selection, probability in values.items()
+        }
+        total = sum(mixed.values())
+        return (
+            {selection: value / total for selection, value in mixed.items()}
+            if total > 0
+            else dict(values)
+        )
+
+    # Shrink the primary marginals, then rebuild derived markets from them
+    # so joint coherence (combo marginals == 1X2 / goals marginals) holds.
+    result: dict[str, dict[str, float]] = {}
+    for market in ("1x2", "over25", "btts"):
+        if market in raw:
+            result[market] = shrink(raw[market], market)
+    for market, values in raw.items():
+        if market not in result:
+            result[market] = dict(values)
+    if "double_chance" in raw and {"1", "X", "2"} <= result.get("1x2", {}).keys():
+        singles = result["1x2"]
+        result["double_chance"] = {"1X": singles["1"] + singles["X"], "X2": singles["X"] + singles["2"], "12": singles["1"] + singles["2"]}
+    for market, binary_market in (("1x2_over25", "over25"), ("1x2_btts", "btts")):
+        if market in raw and "1x2" in result and binary_market in result:
+            result[market] = joint_distribution(market, raw[market], result["1x2"], result[binary_market])
+        elif market in raw:
+            result[market] = shrink(raw[market], market)
+    return result
+
+
 def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None) -> Forecast | None:
     reference = min(fixture.day, as_of_day) if as_of_day else fixture.day
     rows = [row for row in prior_results(history, reference) if row.league == fixture.league]
@@ -454,7 +510,7 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
     base = _matrix_probabilities(matrix)
     baseline = _league_baseline(rows, reference)
     form = _form(fixture, rows, reference, baseline, rate, matrix)
-    raw = _blend_form(base, form)
+    raw = _shrink_top_band(_blend_form(base, form), baseline)
     probabilities = calibration.transform("soccer", raw) if calibration else raw
     return Forecast(probabilities, baseline, home_rate, away_rate, rho, len(rows), home_venue, away_venue, home_total, away_total, raw, calibration, form, base)
 

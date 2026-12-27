@@ -189,7 +189,7 @@ def sports_history(sport, target):
 
 
 def test_sports_aliases_and_validation():
-    assert requested_sports() == ("soccer", "nba", "nfl")
+    assert requested_sports() == ("soccer",)  # experimental sports are opt-in only
     assert requested_sports("basketball,american-football") == ("nba", "nfl")
     assert requested_sports("football") == ("soccer",)
     with pytest.raises(ValueError, match="unknown sport"):
@@ -228,11 +228,11 @@ def test_sports_model_is_point_in_time_and_benchmarks_winners(sport):
     assert sports_model.benchmark(history, as_of_day=target)["winner"]["n"] > 0
 
 
-def test_live_defaults_to_all_sports_and_writes_human_readable_picks(tmp_path):
+def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path):
     now = datetime.now(UTC)
     target = now.astimezone(SAST).date() + timedelta(days=1)
     client = FakeClient(generic_events(target), now, {sport: sports_history(sport, target) for sport in ("nba", "nfl")})
-    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 2}
+    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 2, "sports": "all"}
     report, ok = run(**args)
     assert ok, report["errors"]
     assert report["sports"] == ["soccer", "nba", "nfl"]
