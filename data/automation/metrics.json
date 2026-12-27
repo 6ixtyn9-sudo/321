@@ -1,13 +1,180 @@
 {
-  "by_league": {},
-  "by_market": {},
+  "by_league": {
+    "espn:18992": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 1,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 1,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3901": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 4,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 4,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3906": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 3,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 3,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3914": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 10,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 10,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3915": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 7,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 7,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3916": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 7,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 7,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3917": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 9,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 9,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:3931": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 6,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 6,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:700": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 6,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 6,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:715": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 6,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 6,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "espn:735": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 1,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 1,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    }
+  },
+  "by_market": {
+    "1x2": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 22,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 22,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "btts": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 3,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 3,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "double_chance": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 21,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 21,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    },
+    "over25": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 14,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 14,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    }
+  },
   "overall": {
     "baseline_brier": null,
     "hit_rate": null,
-    "issued": 0,
+    "issued": 60,
     "lost": 0,
     "model_brier": null,
-    "pending": 0,
+    "pending": 60,
     "verdict": "insufficient_sample",
     "void": 0,
     "won": 0

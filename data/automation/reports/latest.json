@@ -1,44 +1,4163 @@
 {
   "action": "auto",
-  "as_of": "2026-12-27T04:59:38Z",
-  "as_of_sast": "2026-12-27 06:59 SAST",
+  "as_of": "2026-12-27T06:19:12Z",
+  "as_of_sast": "2026-12-27 08:19 SAST",
   "benchmark": {},
-  "coverage": [],
+  "coverage": [
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 39,
+      "fixtures": 42,
+      "league": "espn:18992",
+      "league_name": "A-League Women",
+      "scheduled": 1,
+      "sha256": "5cf5f4e200b2622c6225eef81c1ac888ea171d3d284a0dc56cb2c00ce7bc9c76",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=18992"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 69,
+      "fixtures": 69,
+      "league": "espn:4005",
+      "league_name": "Liga FPD",
+      "scheduled": 0,
+      "sha256": "d538259f4f78394fe68ac422e11b083b9542ad426b2cb883d7baf2de9e21647d",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=4005"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 156,
+      "fixtures": 162,
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "scheduled": 6,
+      "sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 118,
+      "fixtures": 119,
+      "league": "espn:3922",
+      "league_name": "Men's International Friendly",
+      "scheduled": 0,
+      "sha256": "f54225e3b6d8fcbb9183952473d70dd760ef12d92969aa80cc0fb586772043d2",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3922"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 103,
+      "fixtures": 104,
+      "league": "espn:735",
+      "league_name": "SPFL Premiership",
+      "scheduled": 1,
+      "sha256": "22d70fed0e4385ababa0ada8c97d876b86e808d6e86f3b088fd376b306902c6b",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=735"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 47,
+      "fixtures": 51,
+      "league": "espn:3906",
+      "league_name": "A-League Men",
+      "scheduled": 4,
+      "sha256": "37a415bc4d7c82dee02a76be0f10aaf1835ad3fa86594c8fe105c801a1ff984f",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3906"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 109,
+      "fixtures": 115,
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "scheduled": 6,
+      "sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 95,
+      "fixtures": 96,
+      "league": "espn:3902",
+      "league_name": "AFC Champions League Elite",
+      "scheduled": 1,
+      "sha256": "7f9c4a8d5ede44ca2393b66fb37c938c78815cf5f77abf4f76e4ce8efe278ad0",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3902"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 115,
+      "fixtures": 119,
+      "league": "espn:3901",
+      "league_name": "Belgian Pro League",
+      "scheduled": 4,
+      "sha256": "6726f35a285db2ecfec276dc741a8791fbc530616b5b9abb46b50a36fafbdd74",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3901"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 170,
+      "fixtures": 179,
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "scheduled": 9,
+      "sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 396,
+      "fixtures": 401,
+      "league": "espn:19834",
+      "league_name": "Club Friendly",
+      "scheduled": 5,
+      "sha256": "4e3d73896648a65e022e9d630c09022d4e1df36741f8e3f4a4a1f9d5f8868da2",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=19834"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 230,
+      "fixtures": 242,
+      "league": "espn:3917",
+      "league_name": "National League",
+      "scheduled": 12,
+      "sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 251,
+      "fixtures": 263,
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "scheduled": 12,
+      "sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 220,
+      "fixtures": 232,
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "scheduled": 12,
+      "sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915"
+    },
+    {
+      "fetched_at": "2026-12-27T06:19:21Z",
+      "finished": 226,
+      "fixtures": 238,
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "scheduled": 12,
+      "sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "source": "espn",
+      "status": "ok",
+      "transport": "direct",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916"
+    }
+  ],
   "days": 3,
   "discovery": {
-    "directory_leagues": 0,
-    "directory_sha256": null,
-    "directory_url": "https://www.soccerstats.com/en-gb/leagues",
+    "directory_leagues": 15,
+    "directory_sha256": "49c6b08071df241496e53a3a9e370aa9aa4ec8b1a8a3f375dabf7477702ca342",
+    "directory_transport": "direct",
+    "directory_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard",
+    "fallback_active": true,
+    "fallback_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard",
+    "history_available": true,
     "max_leagues": 0,
-    "selected_leagues": 0,
+    "selected_leagues": 15,
+    "source": "espn",
     "workers": 6
   },
-  "errors": [
-    "SoccerStats league directory unavailable; no leagues could be discovered"
-  ],
+  "errors": [],
   "league_filter": "all",
   "metrics": {
-    "by_league": {},
-    "by_market": {},
+    "by_league": {
+      "espn:18992": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 1,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 1,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3901": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 4,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 4,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3906": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 3,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 3,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3914": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 10,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 10,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3915": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 7,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 7,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3916": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 7,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 7,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3917": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 9,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 9,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:3931": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 6,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 6,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:700": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 6,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 6,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:715": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 6,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 6,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "espn:735": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 1,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 1,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      }
+    },
+    "by_market": {
+      "1x2": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 22,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 22,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "btts": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 3,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 3,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "double_chance": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 21,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 21,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      },
+      "over25": {
+        "baseline_brier": null,
+        "hit_rate": null,
+        "issued": 14,
+        "lost": 0,
+        "model_brier": null,
+        "pending": 14,
+        "verdict": "insufficient_sample",
+        "void": 0,
+        "won": 0
+      }
+    },
     "overall": {
       "baseline_brier": null,
       "hit_rate": null,
-      "issued": 0,
+      "issued": 60,
       "lost": 0,
       "model_brier": null,
-      "pending": 0,
+      "pending": 60,
       "verdict": "insufficient_sample",
       "void": 0,
       "won": 0
     }
   },
   "mode": "live",
-  "no_predictions": [],
-  "predictions": [],
+  "no_predictions": [
+    {
+      "away": "Sydney FC ",
+      "home": "Melbourne City",
+      "league": "espn:18992",
+      "league_name": "A-League Women",
+      "reason": "not scheduled: finished"
+    },
+    {
+      "away": "Central Coast Mariners",
+      "home": "Adelaide United ",
+      "league": "espn:18992",
+      "league_name": "A-League Women",
+      "reason": "not scheduled: live"
+    },
+    {
+      "away": "Wellington Phoenix",
+      "home": "Melbourne Victory ",
+      "league": "espn:18992",
+      "league_name": "A-League Women",
+      "reason": "not scheduled: postponed"
+    },
+    {
+      "away": "Alajuelense",
+      "home": "Cartaginés",
+      "league": "espn:4005",
+      "league_name": "Liga FPD",
+      "reason": "not scheduled: finished"
+    },
+    {
+      "away": "Qatar",
+      "home": "Saudi Arabia",
+      "league": "espn:3922",
+      "league_name": "Men's International Friendly",
+      "reason": "not scheduled: cancelled"
+    },
+    {
+      "away": "Macarthur FC",
+      "home": "Sydney FC",
+      "league": "espn:3906",
+      "league_name": "A-League Men",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Al Wasl",
+      "home": "Al Nassr",
+      "league": "espn:3902",
+      "league_name": "AFC Champions League Elite",
+      "reason": "insufficient prior league or venue samples (30 league, 3 per venue)"
+    },
+    {
+      "away": "Ascoli",
+      "home": "Cremonese",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Vicenza",
+      "home": "Arezzo",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Hellas Verona",
+      "home": "Sampdoria",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Club Atlético Morelia",
+      "home": "Necaxa",
+      "league": "espn:19834",
+      "league_name": "Club Friendly",
+      "reason": "insufficient prior league or venue samples (30 league, 3 per venue)"
+    },
+    {
+      "away": "Puebla",
+      "home": "Tijuana",
+      "league": "espn:19834",
+      "league_name": "Club Friendly",
+      "reason": "insufficient prior league or venue samples (30 league, 3 per venue)"
+    },
+    {
+      "away": "Operário MS",
+      "home": "Londrina",
+      "league": "espn:19834",
+      "league_name": "Club Friendly",
+      "reason": "insufficient prior league or venue samples (30 league, 3 per venue)"
+    },
+    {
+      "away": "Rayo Cantabria",
+      "home": "Tropezón",
+      "league": "espn:19834",
+      "league_name": "Club Friendly",
+      "reason": "insufficient prior league or venue samples (30 league, 3 per venue)"
+    },
+    {
+      "away": "Club Jaiba Brava",
+      "home": "Tigres UANL",
+      "league": "espn:19834",
+      "league_name": "Club Friendly",
+      "reason": "insufficient prior league or venue samples (30 league, 3 per venue)"
+    },
+    {
+      "away": "Kidderminster Harriers",
+      "home": "Tamworth",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Barrow",
+      "home": "Altrincham",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Solihull Moors",
+      "home": "Forest Green Rovers",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Queens Park Rangers",
+      "home": "Swansea City",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Lincoln City",
+      "home": "Burnley",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Stevenage",
+      "home": "Wycombe Wanderers",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Huddersfield Town",
+      "home": "Stockport County",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Milton Keynes Dons",
+      "home": "Plymouth Argyle",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Leicester City",
+      "home": "Leyton Orient",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Doncaster Rovers",
+      "home": "Cambridge United",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Chesterfield",
+      "home": "Walsall",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Cheltenham Town",
+      "home": "Northampton Town",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Barnet",
+      "home": "Gillingham",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Tranmere Rovers",
+      "home": "Crewe Alexandra",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    },
+    {
+      "away": "Crawley Town",
+      "home": "Colchester United",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "reason": "no market clears its probability and 5-point baseline-edge gates"
+    }
+  ],
+  "predictions": [
+    {
+      "away": "Canberra United ",
+      "baseline": 0.651628,
+      "edge": 0.108312,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401913213",
+      "history": {
+        "away_venue": 3,
+        "home_venue": 4,
+        "league": 38
+      },
+      "home": "Western Sydney ",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 08:00 SAST",
+      "kickoff_utc": "2026-12-28T06:00:00Z",
+      "league": "espn:18992",
+      "league_name": "A-League Women",
+      "league_path": "espn/18992",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T06:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2400598133476671,
+          "2": 0.5072864044070475,
+          "X": 0.2526537822452853
+        },
+        "btts": {
+          "No": 0.4996624488475936,
+          "Yes": 0.5003375511524064
+        },
+        "double_chance": {
+          "12": 0.7473462177547147,
+          "1X": 0.49271359559295236,
+          "X2": 0.7599401866523328
+        },
+        "over25": {
+          "Over 2.5": 0.4742244598376176,
+          "Under 2.5": 0.5257755401623825
+        }
+      },
+      "probability": 0.75994,
+      "reasons": [
+        "38 prior league results; home venue 4, away venue 3",
+        "Expected goals: home 1.00, away 1.57; 120-day decay and venue shrinkage",
+        "Model 76.0% versus 65.2% prior league baseline; edge 10.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5cf5f4e200b2622c6225eef81c1ac888ea171d3d284a0dc56cb2c00ce7bc9c76",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=18992",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401913213"
+    },
+    {
+      "away": "Chelsea",
+      "baseline": 0.502843,
+      "edge": 0.24586,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878736",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 8,
+        "league": 156
+      },
+      "home": "Coventry City",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 16:00 SAST",
+      "kickoff_utc": "2026-12-27T14:00:00Z",
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "league_path": "espn/700",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T14:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2807044338452962,
+          "2": 0.5085895450217608,
+          "X": 0.210706021132943
+        },
+        "btts": {
+          "No": 0.27075788905936393,
+          "Yes": 0.7292421109406361
+        },
+        "double_chance": {
+          "12": 0.789293978867057,
+          "1X": 0.4914104549782392,
+          "X2": 0.7192955661547038
+        },
+        "over25": {
+          "Over 2.5": 0.7487032866004818,
+          "Under 2.5": 0.2512967133995182
+        }
+      },
+      "probability": 0.748703,
+      "reasons": [
+        "156 prior league results; home venue 8, away venue 6",
+        "Expected goals: home 1.66, away 2.25; 120-day decay and venue shrinkage",
+        "Model 74.9% versus 50.3% prior league baseline; edge 24.6% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878736"
+    },
+    {
+      "away": "Nottingham Forest",
+      "baseline": 0.520851,
+      "edge": 0.110545,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879195",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 7,
+        "league": 156
+      },
+      "home": "Manchester United",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 18:30 SAST",
+      "kickoff_utc": "2026-12-27T16:30:00Z",
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "league_path": "espn/700",
+      "market": "btts",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T16:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.35864602810892765,
+          "2": 0.39117472659644276,
+          "X": 0.2501792452946296
+        },
+        "btts": {
+          "No": 0.36860382097961175,
+          "Yes": 0.6313961790203882
+        },
+        "double_chance": {
+          "12": 0.7498207547053704,
+          "1X": 0.6088252734035573,
+          "X2": 0.6413539718910723
+        },
+        "over25": {
+          "Over 2.5": 0.6048161300633992,
+          "Under 2.5": 0.3951838699366008
+        }
+      },
+      "probability": 0.631396,
+      "reasons": [
+        "156 prior league results; home venue 7, away venue 8",
+        "Expected goals: home 1.53, away 1.60; 120-day decay and venue shrinkage",
+        "Model 63.1% versus 52.1% prior league baseline; edge 11.1% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Yes",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879195"
+    },
+    {
+      "away": "Arsenal",
+      "baseline": 0.277389,
+      "edge": 0.307579,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878735",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 6,
+        "league": 156
+      },
+      "home": "Crystal Palace",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 21:00 SAST",
+      "kickoff_utc": "2026-12-27T19:00:00Z",
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "league_path": "espn/700",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T19:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2036153068944256,
+          "2": 0.5849678079037327,
+          "X": 0.21141688520184165
+        },
+        "btts": {
+          "No": 0.3607359857069198,
+          "Yes": 0.6392640142930802
+        },
+        "double_chance": {
+          "12": 0.7885831147981583,
+          "1X": 0.4150321920962673,
+          "X2": 0.7963846931055744
+        },
+        "over25": {
+          "Over 2.5": 0.6696119714270785,
+          "Under 2.5": 0.3303880285729215
+        }
+      },
+      "probability": 0.584968,
+      "reasons": [
+        "156 prior league results; home venue 6, away venue 8",
+        "Expected goals: home 1.25, away 2.20; 120-day decay and venue shrinkage",
+        "Model 58.5% versus 27.7% prior league baseline; edge 30.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878735"
+    },
+    {
+      "away": "Brighton & Hove Albion",
+      "baseline": 0.497157,
+      "edge": 0.207385,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879186",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 156
+      },
+      "home": "Tottenham Hotspur",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:30 SAST",
+      "kickoff_utc": "2026-12-29T19:30:00Z",
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "league_path": "espn/700",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2254443889188269,
+          "2": 0.45057523130814753,
+          "X": 0.3239803797730256
+        },
+        "btts": {
+          "No": 0.6343406510709246,
+          "Yes": 0.3656593489290754
+        },
+        "double_chance": {
+          "12": 0.6760196202269744,
+          "1X": 0.5494247686918525,
+          "X2": 0.7745556110811731
+        },
+        "over25": {
+          "Over 2.5": 0.2954581009569616,
+          "Under 2.5": 0.7045418990430383
+        }
+      },
+      "probability": 0.704542,
+      "reasons": [
+        "156 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 0.74, away 1.16; 120-day decay and venue shrinkage",
+        "Model 70.5% versus 49.7% prior league baseline; edge 20.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879186"
+    },
+    {
+      "away": "Leeds United",
+      "baseline": 0.497157,
+      "edge": 0.205309,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879190",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 8,
+        "league": 156
+      },
+      "home": "Hull City",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:30 SAST",
+      "kickoff_utc": "2026-12-29T19:30:00Z",
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "league_path": "espn/700",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.4082075601259181,
+          "2": 0.2621772163953001,
+          "X": 0.3296152234787818
+        },
+        "btts": {
+          "No": 0.6220310528062065,
+          "Yes": 0.37796894719379354
+        },
+        "double_chance": {
+          "12": 0.6703847765212182,
+          "1X": 0.7378227836046999,
+          "X2": 0.5917924398740819
+        },
+        "over25": {
+          "Over 2.5": 0.2975339413418853,
+          "Under 2.5": 0.7024660586581146
+        }
+      },
+      "probability": 0.702466,
+      "reasons": [
+        "156 prior league results; home venue 8, away venue 8",
+        "Expected goals: home 1.09, away 0.82; 120-day decay and venue shrinkage",
+        "Model 70.2% versus 49.7% prior league baseline; edge 20.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879190"
+    },
+    {
+      "away": "Manchester City",
+      "baseline": 0.582059,
+      "edge": 0.204209,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879192",
+      "history": {
+        "away_venue": 7,
+        "home_venue": 7,
+        "league": 156
+      },
+      "home": "Everton",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 22:15 SAST",
+      "kickoff_utc": "2026-12-29T20:15:00Z",
+      "league": "espn:700",
+      "league_name": "English Premier League",
+      "league_path": "espn/700",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T20:15:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.21373244438575767,
+          "2": 0.5499603002358284,
+          "X": 0.23630725537841393
+        },
+        "btts": {
+          "No": 0.42520089327247046,
+          "Yes": 0.5747991067275295
+        },
+        "double_chance": {
+          "12": 0.7636927446215861,
+          "1X": 0.4500396997641716,
+          "X2": 0.7862675556142423
+        },
+        "over25": {
+          "Over 2.5": 0.5762330266851486,
+          "Under 2.5": 0.42376697331485136
+        }
+      },
+      "probability": 0.786268,
+      "reasons": [
+        "156 prior league results; home venue 7, away venue 7",
+        "Expected goals: home 1.11, away 1.89; 120-day decay and venue shrinkage",
+        "Model 78.6% versus 58.2% prior league baseline; edge 20.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b12b9497d1a263c69e9eb86fdd031588b62745e38892aec569992a1553dd86ef",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=700",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879192"
+    },
+    {
+      "away": "Hibernian",
+      "baseline": 0.417418,
+      "edge": 0.312121,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878299",
+      "history": {
+        "away_venue": 7,
+        "home_venue": 8,
+        "league": 103
+      },
+      "home": "Heart of Midlothian",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 14:00 SAST",
+      "kickoff_utc": "2026-12-27T12:00:00Z",
+      "league": "espn:735",
+      "league_name": "SPFL Premiership",
+      "league_path": "espn/735",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T12:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.729539685358912,
+          "2": 0.13298552781116535,
+          "X": 0.13747478682992265
+        },
+        "btts": {
+          "No": 0.2998035849236639,
+          "Yes": 0.7001964150763361
+        },
+        "double_chance": {
+          "12": 0.8625252131700774,
+          "1X": 0.8670144721888347,
+          "X2": 0.270460314641088
+        },
+        "over25": {
+          "Over 2.5": 0.8190087388190284,
+          "Under 2.5": 0.18099126118097164
+        }
+      },
+      "probability": 0.72954,
+      "reasons": [
+        "103 prior league results; home venue 8, away venue 7",
+        "Expected goals: home 3.11, away 1.33; 120-day decay and venue shrinkage",
+        "Model 73.0% versus 41.7% prior league baseline; edge 31.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "22d70fed0e4385ababa0ada8c97d876b86e808d6e86f3b088fd376b306902c6b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=735",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878299"
+    },
+    {
+      "away": "Auckland FC",
+      "baseline": 0.615097,
+      "edge": 0.104927,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401892115",
+      "history": {
+        "away_venue": 4,
+        "home_venue": 3,
+        "league": 47
+      },
+      "home": "Melbourne City FC",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 09:00 SAST",
+      "kickoff_utc": "2026-12-27T07:00:00Z",
+      "league": "espn:3906",
+      "league_name": "A-League Men",
+      "league_path": "espn/3906",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T07:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2799757897640387,
+          "2": 0.4719808026129809,
+          "X": 0.24804340762298036
+        },
+        "btts": {
+          "No": 0.44985053979964096,
+          "Yes": 0.550149460200359
+        },
+        "double_chance": {
+          "12": 0.7519565923770196,
+          "1X": 0.5280191973870191,
+          "X2": 0.7200242102359613
+        },
+        "over25": {
+          "Over 2.5": 0.522670047271237,
+          "Under 2.5": 0.477329952728763
+        }
+      },
+      "probability": 0.720024,
+      "reasons": [
+        "47 prior league results; home venue 3, away venue 4",
+        "Expected goals: home 1.17, away 1.60; 120-day decay and venue shrinkage",
+        "Model 72.0% versus 61.5% prior league baseline; edge 10.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "37a415bc4d7c82dee02a76be0f10aaf1835ad3fa86594c8fe105c801a1ff984f",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3906",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401892115"
+    },
+    {
+      "away": "Central Coast Mariners FC",
+      "baseline": 0.615097,
+      "edge": 0.136191,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401892114",
+      "history": {
+        "away_venue": 4,
+        "home_venue": 4,
+        "league": 47
+      },
+      "home": "Adelaide United FC",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 11:00 SAST",
+      "kickoff_utc": "2026-12-27T09:00:00Z",
+      "league": "espn:3906",
+      "league_name": "A-League Men",
+      "league_path": "espn/3906",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T09:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2487118703516589,
+          "2": 0.5194428345460053,
+          "X": 0.23184529510233584
+        },
+        "btts": {
+          "No": 0.42409790728624464,
+          "Yes": 0.5759020927137554
+        },
+        "double_chance": {
+          "12": 0.7681547048976641,
+          "1X": 0.48055716545399474,
+          "X2": 0.7512881296483411
+        },
+        "over25": {
+          "Over 2.5": 0.5696739248756331,
+          "Under 2.5": 0.43032607512436694
+        }
+      },
+      "probability": 0.751288,
+      "reasons": [
+        "47 prior league results; home venue 4, away venue 4",
+        "Expected goals: home 1.17, away 1.80; 120-day decay and venue shrinkage",
+        "Model 75.1% versus 61.5% prior league baseline; edge 13.6% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "37a415bc4d7c82dee02a76be0f10aaf1835ad3fa86594c8fe105c801a1ff984f",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3906",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401892114"
+    },
+    {
+      "away": "Wellington Phoenix",
+      "baseline": 0.30657,
+      "edge": 0.287237,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401892112",
+      "history": {
+        "away_venue": 3,
+        "home_venue": 3,
+        "league": 47
+      },
+      "home": "Melbourne Victory",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 10:45 SAST",
+      "kickoff_utc": "2026-12-29T08:45:00Z",
+      "league": "espn:3906",
+      "league_name": "A-League Men",
+      "league_path": "espn/3906",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T08:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.1945724207390367,
+          "2": 0.5938075489016579,
+          "X": 0.2116200303593054
+        },
+        "btts": {
+          "No": 0.4308104387774152,
+          "Yes": 0.5691895612225848
+        },
+        "double_chance": {
+          "12": 0.7883799696406946,
+          "1X": 0.4061924510983421,
+          "X2": 0.8054275792609633
+        },
+        "over25": {
+          "Over 2.5": 0.5961425555077852,
+          "Under 2.5": 0.40385744449221483
+        }
+      },
+      "probability": 0.593808,
+      "reasons": [
+        "47 prior league results; home venue 3, away venue 3",
+        "Expected goals: home 1.07, away 2.02; 120-day decay and venue shrinkage",
+        "Model 59.4% versus 30.7% prior league baseline; edge 28.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "37a415bc4d7c82dee02a76be0f10aaf1835ad3fa86594c8fe105c801a1ff984f",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3906",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401892112"
+    },
+    {
+      "away": "Estrela",
+      "baseline": 0.625366,
+      "edge": 0.110509,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401885351",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 6,
+        "league": 109
+      },
+      "home": "Santa Clara",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 17:30 SAST",
+      "kickoff_utc": "2026-12-27T15:30:00Z",
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "league_path": "espn/715",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T15:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.4979909447532937,
+          "2": 0.2641254611818404,
+          "X": 0.23788359406486587
+        },
+        "btts": {
+          "No": 0.4393281613631357,
+          "Yes": 0.5606718386368643
+        },
+        "double_chance": {
+          "12": 0.7621164059351341,
+          "1X": 0.7358745388181596,
+          "X2": 0.5020090552467062
+        },
+        "over25": {
+          "Over 2.5": 0.5445565936301797,
+          "Under 2.5": 0.4554434063698203
+        }
+      },
+      "probability": 0.735875,
+      "reasons": [
+        "109 prior league results; home venue 6, away venue 6",
+        "Expected goals: home 1.69, away 1.17; 120-day decay and venue shrinkage",
+        "Model 73.6% versus 62.5% prior league baseline; edge 11.1% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1X",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401885351"
+    },
+    {
+      "away": "Braga",
+      "baseline": 0.374634,
+      "edge": 0.214387,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401885354",
+      "history": {
+        "away_venue": 7,
+        "home_venue": 5,
+        "league": 109
+      },
+      "home": "Maritimo",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 20:00 SAST",
+      "kickoff_utc": "2026-12-28T18:00:00Z",
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "league_path": "espn/715",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T18:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.18476883425235335,
+          "2": 0.5890210702900922,
+          "X": 0.22621009545755438
+        },
+        "btts": {
+          "No": 0.5066140504824999,
+          "Yes": 0.49338594951750014
+        },
+        "double_chance": {
+          "12": 0.7737899045424456,
+          "1X": 0.41097892970990774,
+          "X2": 0.8152311657476465
+        },
+        "over25": {
+          "Over 2.5": 0.506491605281139,
+          "Under 2.5": 0.493508394718861
+        }
+      },
+      "probability": 0.589021,
+      "reasons": [
+        "109 prior league results; home venue 5, away venue 7",
+        "Expected goals: home 0.90, away 1.80; 120-day decay and venue shrinkage",
+        "Model 58.9% versus 37.5% prior league baseline; edge 21.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401885354"
+    },
+    {
+      "away": "Arouca",
+      "baseline": 0.443772,
+      "edge": 0.318758,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401885355",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 6,
+        "league": 109
+      },
+      "home": "Gil Vicente",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 20:45 SAST",
+      "kickoff_utc": "2026-12-28T18:45:00Z",
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "league_path": "espn/715",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T18:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.32697513402479783,
+          "2": 0.3327713408041799,
+          "X": 0.34025352517102225
+        },
+        "btts": {
+          "No": 0.6784604211952142,
+          "Yes": 0.3215395788047858
+        },
+        "double_chance": {
+          "12": 0.6597464748289777,
+          "1X": 0.6672286591958201,
+          "X2": 0.6730248659752022
+        },
+        "over25": {
+          "Over 2.5": 0.23747003294369867,
+          "Under 2.5": 0.7625299670563013
+        }
+      },
+      "probability": 0.76253,
+      "reasons": [
+        "109 prior league results; home venue 6, away venue 6",
+        "Expected goals: home 0.83, away 0.85; 120-day decay and venue shrinkage",
+        "Model 76.3% versus 44.4% prior league baseline; edge 31.9% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401885355"
+    },
+    {
+      "away": "C.D. Nacional",
+      "baseline": 0.385872,
+      "edge": 0.387503,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401885352",
+      "history": {
+        "away_venue": 5,
+        "home_venue": 5,
+        "league": 109
+      },
+      "home": "FC Porto",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 22:45 SAST",
+      "kickoff_utc": "2026-12-28T20:45:00Z",
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "league_path": "espn/715",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T20:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.7733744756521509,
+          "2": 0.0905801307363168,
+          "X": 0.1360453936115323
+        },
+        "btts": {
+          "No": 0.45067970861049567,
+          "Yes": 0.5493202913895043
+        },
+        "double_chance": {
+          "12": 0.8639546063884677,
+          "1X": 0.9094198692636832,
+          "X2": 0.2266255243478491
+        },
+        "over25": {
+          "Over 2.5": 0.7125596922094385,
+          "Under 2.5": 0.2874403077905615
+        }
+      },
+      "probability": 0.773374,
+      "reasons": [
+        "109 prior league results; home venue 5, away venue 5",
+        "Expected goals: home 2.81, away 0.88; 120-day decay and venue shrinkage",
+        "Model 77.3% versus 38.6% prior league baseline; edge 38.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401885352"
+    },
+    {
+      "away": "FC Famalicao",
+      "baseline": 0.614128,
+      "edge": 0.159246,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401885357",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 6,
+        "league": 109
+      },
+      "home": "Casa Pia",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 20:45 SAST",
+      "kickoff_utc": "2026-12-29T18:45:00Z",
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "league_path": "espn/715",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T18:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2266258587389865,
+          "2": 0.5247183222764407,
+          "X": 0.24865581898457295
+        },
+        "btts": {
+          "No": 0.5127573214001953,
+          "Yes": 0.4872426785998048
+        },
+        "double_chance": {
+          "12": 0.7513441810154271,
+          "1X": 0.47528167772355945,
+          "X2": 0.7733741412610136
+        },
+        "over25": {
+          "Over 2.5": 0.46686251500592063,
+          "Under 2.5": 0.5331374849940793
+        }
+      },
+      "probability": 0.773374,
+      "reasons": [
+        "109 prior league results; home venue 6, away venue 6",
+        "Expected goals: home 0.95, away 1.59; 120-day decay and venue shrinkage",
+        "Model 77.3% versus 61.4% prior league baseline; edge 15.9% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401885357"
+    },
+    {
+      "away": "Sporting CP",
+      "baseline": 0.556228,
+      "edge": 0.161368,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401885350",
+      "history": {
+        "away_venue": 5,
+        "home_venue": 6,
+        "league": 109
+      },
+      "home": "Benfica",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 22:45 SAST",
+      "kickoff_utc": "2026-12-29T20:45:00Z",
+      "league": "espn:715",
+      "league_name": "Liga Portugal",
+      "league_path": "espn/715",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T20:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5122227898154318,
+          "2": 0.2822731185358883,
+          "X": 0.20550409164867992
+        },
+        "btts": {
+          "No": 0.3015620234231666,
+          "Yes": 0.6984379765768334
+        },
+        "double_chance": {
+          "12": 0.7944959083513201,
+          "1X": 0.7177268814641117,
+          "X2": 0.4877772101845682
+        },
+        "over25": {
+          "Over 2.5": 0.7175959936042486,
+          "Under 2.5": 0.28240400639575136
+        }
+      },
+      "probability": 0.717596,
+      "reasons": [
+        "109 prior league results; home venue 6, away venue 5",
+        "Expected goals: home 2.15, away 1.57; 120-day decay and venue shrinkage",
+        "Model 71.8% versus 55.6% prior league baseline; edge 16.1% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "30e9c0a6c49bbe33b1d1bd20596c2f98f2c0b3fe9cf478c1be4f04f0133fc118",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401885350"
+    },
+    {
+      "away": "Sint-Truidense",
+      "baseline": 0.427938,
+      "edge": 0.18381,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878901",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 6,
+        "league": 115
+      },
+      "home": "Anderlecht",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 14:30 SAST",
+      "kickoff_utc": "2026-12-27T12:30:00Z",
+      "league": "espn:3901",
+      "league_name": "Belgian Pro League",
+      "league_path": "espn/3901",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T12:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6117477754302545,
+          "2": 0.2040877188052669,
+          "X": 0.1841645057644786
+        },
+        "btts": {
+          "No": 0.36652637422865486,
+          "Yes": 0.6334736257713451
+        },
+        "double_chance": {
+          "12": 0.8158354942355214,
+          "1X": 0.7959122811947331,
+          "X2": 0.3882522245697455
+        },
+        "over25": {
+          "Over 2.5": 0.6832819398525355,
+          "Under 2.5": 0.3167180601474645
+        }
+      },
+      "probability": 0.611748,
+      "reasons": [
+        "115 prior league results; home venue 6, away venue 6",
+        "Expected goals: home 2.28, away 1.24; 120-day decay and venue shrinkage",
+        "Model 61.2% versus 42.8% prior league baseline; edge 18.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "6726f35a285db2ecfec276dc741a8791fbc530616b5b9abb46b50a36fafbdd74",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3901",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878901"
+    },
+    {
+      "away": "Lommel SK",
+      "baseline": 0.675953,
+      "edge": 0.067818,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878905",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 5,
+        "league": 115
+      },
+      "home": "Racing Genk",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 17:00 SAST",
+      "kickoff_utc": "2026-12-27T15:00:00Z",
+      "league": "espn:3901",
+      "league_name": "Belgian Pro League",
+      "league_path": "espn/3901",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5247943373326232,
+          "2": 0.25622956587486684,
+          "X": 0.21897609679251
+        },
+        "btts": {
+          "No": 0.434361738678002,
+          "Yes": 0.565638261321998
+        },
+        "double_chance": {
+          "12": 0.7810239032074899,
+          "1X": 0.7437704341251332,
+          "X2": 0.47520566266737685
+        },
+        "over25": {
+          "Over 2.5": 0.565092756072187,
+          "Under 2.5": 0.434907243927813
+        }
+      },
+      "probability": 0.74377,
+      "reasons": [
+        "115 prior league results; home venue 5, away venue 6",
+        "Expected goals: home 1.78, away 1.17; 120-day decay and venue shrinkage",
+        "Model 74.4% versus 67.6% prior league baseline; edge 6.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1X",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "6726f35a285db2ecfec276dc741a8791fbc530616b5b9abb46b50a36fafbdd74",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3901",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878905"
+    },
+    {
+      "away": "Antwerp",
+      "baseline": 0.427938,
+      "edge": 0.213642,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878904",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 6,
+        "league": 115
+      },
+      "home": "KAA Gent",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 19:30 SAST",
+      "kickoff_utc": "2026-12-27T17:30:00Z",
+      "league": "espn:3901",
+      "league_name": "Belgian Pro League",
+      "league_path": "espn/3901",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T17:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6415800986767409,
+          "2": 0.16959977089375267,
+          "X": 0.1888201304295064
+        },
+        "btts": {
+          "No": 0.46223314431675655,
+          "Yes": 0.5377668556832434
+        },
+        "double_chance": {
+          "12": 0.8111798695704936,
+          "1X": 0.8304002291062473,
+          "X2": 0.35841990132325907
+        },
+        "over25": {
+          "Over 2.5": 0.5924565030580065,
+          "Under 2.5": 0.40754349694199354
+        }
+      },
+      "probability": 0.64158,
+      "reasons": [
+        "115 prior league results; home venue 6, away venue 6",
+        "Expected goals: home 2.10, away 0.97; 120-day decay and venue shrinkage",
+        "Model 64.2% versus 42.8% prior league baseline; edge 21.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "6726f35a285db2ecfec276dc741a8791fbc530616b5b9abb46b50a36fafbdd74",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3901",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878904"
+    },
+    {
+      "away": "Zulte-Waregem",
+      "baseline": 0.518364,
+      "edge": 0.13851,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401878900",
+      "history": {
+        "away_venue": 7,
+        "home_venue": 6,
+        "league": 115
+      },
+      "home": "KV Mechelen",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 20:15 SAST",
+      "kickoff_utc": "2026-12-27T18:15:00Z",
+      "league": "espn:3901",
+      "league_name": "Belgian Pro League",
+      "league_path": "espn/3901",
+      "market": "btts",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T18:15:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.3918664967222609,
+          "2": 0.39303848703194877,
+          "X": 0.21509501624579033
+        },
+        "btts": {
+          "No": 0.34312633558472194,
+          "Yes": 0.6568736644152781
+        },
+        "double_chance": {
+          "12": 0.7849049837542097,
+          "1X": 0.6069615129680512,
+          "X2": 0.6081335032777391
+        },
+        "over25": {
+          "Over 2.5": 0.6539819537149224,
+          "Under 2.5": 0.3460180462850776
+        }
+      },
+      "probability": 0.656874,
+      "reasons": [
+        "115 prior league results; home venue 6, away venue 7",
+        "Expected goals: home 1.68, away 1.69; 120-day decay and venue shrinkage",
+        "Model 65.7% versus 51.8% prior league baseline; edge 13.9% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Yes",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "6726f35a285db2ecfec276dc741a8791fbc530616b5b9abb46b50a36fafbdd74",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3901",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401878900"
+    },
+    {
+      "away": "Palermo",
+      "baseline": 0.689734,
+      "edge": 0.071833,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401899473",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 170
+      },
+      "home": "Modena",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 13:30 SAST",
+      "kickoff_utc": "2026-12-27T11:30:00Z",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "league_path": "espn/3931",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T11:30:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5030312012812473,
+          "2": 0.25853527567622214,
+          "X": 0.23843352304253054
+        },
+        "btts": {
+          "No": 0.42418923588222834,
+          "Yes": 0.5758107641177717
+        },
+        "double_chance": {
+          "12": 0.7615664769574695,
+          "1X": 0.7414647243237779,
+          "X2": 0.49696879871875266
+        },
+        "over25": {
+          "Over 2.5": 0.5624756022848731,
+          "Under 2.5": 0.43752439771512686
+        }
+      },
+      "probability": 0.761566,
+      "reasons": [
+        "170 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.75, away 1.19; 120-day decay and venue shrinkage",
+        "Model 76.2% versus 69.0% prior league baseline; edge 7.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "12",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401899473"
+    },
+    {
+      "away": "Benevento",
+      "baseline": 0.571015,
+      "edge": 0.18194,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401899470",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 9,
+        "league": 170
+      },
+      "home": "Virtus Entella",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 16:00 SAST",
+      "kickoff_utc": "2026-12-27T14:00:00Z",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "league_path": "espn/3931",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T14:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.24704475542141352,
+          "2": 0.4651333683428843,
+          "X": 0.2878218762357022
+        },
+        "btts": {
+          "No": 0.5760369774180039,
+          "Yes": 0.4239630225819961
+        },
+        "double_chance": {
+          "12": 0.7121781237642979,
+          "1X": 0.5348666316571158,
+          "X2": 0.7529552445785865
+        },
+        "over25": {
+          "Over 2.5": 0.36920741325911155,
+          "Under 2.5": 0.6307925867408885
+        }
+      },
+      "probability": 0.752955,
+      "reasons": [
+        "170 prior league results; home venue 9, away venue 8",
+        "Expected goals: home 0.87, away 1.30; 120-day decay and venue shrinkage",
+        "Model 75.3% versus 57.1% prior league baseline; edge 18.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401899470"
+    },
+    {
+      "away": "Carrarese",
+      "baseline": 0.425944,
+      "edge": 0.22834,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401899471",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 8,
+        "league": 170
+      },
+      "home": "Sudtirol",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 16:00 SAST",
+      "kickoff_utc": "2026-12-27T14:00:00Z",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "league_path": "espn/3931",
+      "market": "btts",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T14:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.3126118241708596,
+          "2": 0.35193456809728013,
+          "X": 0.33545360773186034
+        },
+        "btts": {
+          "No": 0.6542838788616687,
+          "Yes": 0.34571612113833133
+        },
+        "double_chance": {
+          "12": 0.6645463922681397,
+          "1X": 0.6480654319027199,
+          "X2": 0.6873881758291405
+        },
+        "over25": {
+          "Over 2.5": 0.26098625713141005,
+          "Under 2.5": 0.7390137428685899
+        }
+      },
+      "probability": 0.654284,
+      "reasons": [
+        "170 prior league results; home venue 8, away venue 8",
+        "Expected goals: home 0.85, away 0.92; 120-day decay and venue shrinkage",
+        "Model 65.4% versus 42.6% prior league baseline; edge 22.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "No",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401899471"
+    },
+    {
+      "away": "Padova",
+      "baseline": 0.428985,
+      "edge": 0.146104,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401899474",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 9,
+        "league": 170
+      },
+      "home": "Mantova",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 16:00 SAST",
+      "kickoff_utc": "2026-12-27T14:00:00Z",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "league_path": "espn/3931",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T14:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5750881925745475,
+          "2": 0.1797675173907001,
+          "X": 0.24514429003475244
+        },
+        "btts": {
+          "No": 0.5478541537798514,
+          "Yes": 0.45214584622014864
+        },
+        "double_chance": {
+          "12": 0.7548557099652475,
+          "1X": 0.8202324826092999,
+          "X2": 0.42491180742545254
+        },
+        "over25": {
+          "Over 2.5": 0.4500814813526449,
+          "Under 2.5": 0.5499185186473551
+        }
+      },
+      "probability": 0.575088,
+      "reasons": [
+        "170 prior league results; home venue 9, away venue 8",
+        "Expected goals: home 1.66, away 0.81; 120-day decay and venue shrinkage",
+        "Model 57.5% versus 42.9% prior league baseline; edge 14.6% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401899474"
+    },
+    {
+      "away": "Empoli",
+      "baseline": 0.485335,
+      "edge": 0.203281,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401899477",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 8,
+        "league": 170
+      },
+      "home": "Catanzaro",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 16:00 SAST",
+      "kickoff_utc": "2026-12-27T14:00:00Z",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "league_path": "espn/3931",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T14:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.60276699687495,
+          "2": 0.20043475022600793,
+          "X": 0.19679825289904213
+        },
+        "btts": {
+          "No": 0.3543109157923636,
+          "Yes": 0.6456890842076364
+        },
+        "double_chance": {
+          "12": 0.8032017471009578,
+          "1X": 0.799565249773992,
+          "X2": 0.39723300312505005
+        },
+        "over25": {
+          "Over 2.5": 0.6886160133541489,
+          "Under 2.5": 0.3113839866458511
+        }
+      },
+      "probability": 0.688616,
+      "reasons": [
+        "170 prior league results; home venue 8, away venue 9",
+        "Expected goals: home 2.29, away 1.26; 120-day decay and venue shrinkage",
+        "Model 68.9% versus 48.5% prior league baseline; edge 20.3% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401899477"
+    },
+    {
+      "away": "Pisa",
+      "baseline": 0.689734,
+      "edge": 0.051858,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401899476",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 8,
+        "league": 170
+      },
+      "home": "Cesena",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-27 18:15 SAST",
+      "kickoff_utc": "2026-12-27T16:15:00Z",
+      "league": "espn:3931",
+      "league_name": "Italian Serie B",
+      "league_path": "espn/3931",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-27T16:15:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.4731438342909198,
+          "2": 0.2684481582348515,
+          "X": 0.2584080074742287
+        },
+        "btts": {
+          "No": 0.4790604222970466,
+          "Yes": 0.5209395777029534
+        },
+        "double_chance": {
+          "12": 0.7415919925257712,
+          "1X": 0.7315518417651485,
+          "X2": 0.5268561657090802
+        },
+        "over25": {
+          "Over 2.5": 0.4859224332349691,
+          "Under 2.5": 0.5140775667650309
+        }
+      },
+      "probability": 0.741592,
+      "reasons": [
+        "170 prior league results; home venue 8, away venue 9",
+        "Expected goals: home 1.53, away 1.09; 120-day decay and venue shrinkage",
+        "Model 74.2% versus 69.0% prior league baseline; edge 5.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "12",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5d5b1966f2eaa1001c40675d7fdca18948e7a3b722fca545ee4905d2b2eb5db5",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3931",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401899476"
+    },
+    {
+      "away": "Aldershot Town",
+      "baseline": 0.655336,
+      "edge": 0.111537,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889114",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 230
+      },
+      "home": "Worthing",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5502721913647504,
+          "2": 0.23312736628350014,
+          "X": 0.2166004423517495
+        },
+        "btts": {
+          "No": 0.4161845055389175,
+          "Yes": 0.5838154944610825
+        },
+        "double_chance": {
+          "12": 0.7833995576482505,
+          "1X": 0.7668726337164998,
+          "X2": 0.44972780863524964
+        },
+        "over25": {
+          "Over 2.5": 0.5939897053296362,
+          "Under 2.5": 0.40601029467036376
+        }
+      },
+      "probability": 0.766873,
+      "reasons": [
+        "230 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.91, away 1.17; 120-day decay and venue shrinkage",
+        "Model 76.7% versus 65.5% prior league baseline; edge 11.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1X",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889114"
+    },
+    {
+      "away": "Yeovil Town",
+      "baseline": 0.653477,
+      "edge": 0.147005,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889115",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 9,
+        "league": 230
+      },
+      "home": "Woking",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.3786610900818973,
+          "2": 0.4257359694981201,
+          "X": 0.1956029404199826
+        },
+        "btts": {
+          "No": 0.2234042217390131,
+          "Yes": 0.7765957782609869
+        },
+        "double_chance": {
+          "12": 0.8043970595800174,
+          "1X": 0.5742640305018799,
+          "X2": 0.6213389099181027
+        },
+        "over25": {
+          "Over 2.5": 0.8004819860366751,
+          "Under 2.5": 0.19951801396332491
+        }
+      },
+      "probability": 0.800482,
+      "reasons": [
+        "230 prior league results; home venue 9, away venue 8",
+        "Expected goals: home 2.08, away 2.20; 120-day decay and venue shrinkage",
+        "Model 80.0% versus 65.3% prior league baseline; edge 14.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889115"
+    },
+    {
+      "away": "Southend United",
+      "baseline": 0.538139,
+      "edge": 0.255771,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889118",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 9,
+        "league": 230
+      },
+      "home": "Sutton United",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.20608919801962403,
+          "2": 0.5843860167194324,
+          "X": 0.20952478526094367
+        },
+        "btts": {
+          "No": 0.43079557806353563,
+          "Yes": 0.5692044219364644
+        },
+        "double_chance": {
+          "12": 0.7904752147390564,
+          "1X": 0.4156139832805677,
+          "X2": 0.793910801980376
+        },
+        "over25": {
+          "Over 2.5": 0.5928832390995926,
+          "Under 2.5": 0.4071167609004074
+        }
+      },
+      "probability": 0.793911,
+      "reasons": [
+        "230 prior league results; home venue 9, away venue 10",
+        "Expected goals: home 1.09, away 1.98; 120-day decay and venue shrinkage",
+        "Model 79.4% versus 53.8% prior league baseline; edge 25.6% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889118"
+    },
+    {
+      "away": "Scunthorpe United",
+      "baseline": 0.461861,
+      "edge": 0.345182,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889120",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 230
+      },
+      "home": "FC Halifax Town",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.8070430807758464,
+          "2": 0.07123977612529857,
+          "X": 0.12171714309885502
+        },
+        "btts": {
+          "No": 0.5074059122730235,
+          "Yes": 0.4925940877269765
+        },
+        "double_chance": {
+          "12": 0.8782828569011449,
+          "1X": 0.9287602238747015,
+          "X2": 0.1929569192241536
+        },
+        "over25": {
+          "Over 2.5": 0.6961022961349782,
+          "Under 2.5": 0.3038977038650218
+        }
+      },
+      "probability": 0.807043,
+      "reasons": [
+        "230 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 2.85, away 0.74; 120-day decay and venue shrinkage",
+        "Model 80.7% versus 46.2% prior league baseline; edge 34.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889120"
+    },
+    {
+      "away": "Hartlepool United",
+      "baseline": 0.655336,
+      "edge": 0.087051,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889121",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 230
+      },
+      "home": "Carlisle United",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.527283602989066,
+          "2": 0.2576135613923325,
+          "X": 0.21510283561860155
+        },
+        "btts": {
+          "No": 0.3804246533098341,
+          "Yes": 0.6195753466901659
+        },
+        "double_chance": {
+          "12": 0.7848971643813984,
+          "1X": 0.7423864386076675,
+          "X2": 0.47271639701093404
+        },
+        "over25": {
+          "Over 2.5": 0.6280012409036205,
+          "Under 2.5": 0.37199875909637947
+        }
+      },
+      "probability": 0.742386,
+      "reasons": [
+        "230 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.94, away 1.30; 120-day decay and venue shrinkage",
+        "Model 74.2% versus 65.5% prior league baseline; edge 8.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1X",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889121"
+    },
+    {
+      "away": "Gateshead",
+      "baseline": 0.461861,
+      "edge": 0.208125,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889124",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 9,
+        "league": 230
+      },
+      "home": "AFC Fylde",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.669985591030468,
+          "2": 0.14196522894122163,
+          "X": 0.18804918002831042
+        },
+        "btts": {
+          "No": 0.49240688756834117,
+          "Yes": 0.5075931124316588
+        },
+        "double_chance": {
+          "12": 0.8119508199716896,
+          "1X": 0.8580347710587783,
+          "X2": 0.33001440896953205
+        },
+        "over25": {
+          "Over 2.5": 0.577953870871061,
+          "Under 2.5": 0.422046129128939
+        }
+      },
+      "probability": 0.669986,
+      "reasons": [
+        "230 prior league results; home venue 9, away venue 10",
+        "Expected goals: home 2.14, away 0.86; 120-day decay and venue shrinkage",
+        "Model 67.0% versus 46.2% prior league baseline; edge 20.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889124"
+    },
+    {
+      "away": "Boreham Wood",
+      "baseline": 0.538139,
+      "edge": 0.281867,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889410",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 230
+      },
+      "home": "AFC Hornchurch",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-28 17:00 SAST",
+      "kickoff_utc": "2026-12-28T15:00:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-28T15:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.17999371107731302,
+          "2": 0.6204246625855603,
+          "X": 0.19958162633712673
+        },
+        "btts": {
+          "No": 0.4429251010388471,
+          "Yes": 0.5570748989611529
+        },
+        "double_chance": {
+          "12": 0.8004183736628733,
+          "1X": 0.3795753374144397,
+          "X2": 0.820006288922687
+        },
+        "over25": {
+          "Over 2.5": 0.5991606873909463,
+          "Under 2.5": 0.4008393126090537
+        }
+      },
+      "probability": 0.820006,
+      "reasons": [
+        "230 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.02, away 2.08; 120-day decay and venue shrinkage",
+        "Model 82.0% versus 53.8% prior league baseline; edge 28.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889410"
+    },
+    {
+      "away": "Eastleigh",
+      "baseline": 0.655336,
+      "edge": 0.084396,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889116",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 230
+      },
+      "home": "Wealdstone",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.523950742046003,
+          "2": 0.26026846850801993,
+          "X": 0.21578078944597706
+        },
+        "btts": {
+          "No": 0.38015449486177266,
+          "Yes": 0.6198455051382273
+        },
+        "double_chance": {
+          "12": 0.7842192105540229,
+          "1X": 0.7397315314919801,
+          "X2": 0.476049257953997
+        },
+        "over25": {
+          "Over 2.5": 0.6271605719113209,
+          "Under 2.5": 0.3728394280886791
+        }
+      },
+      "probability": 0.739732,
+      "reasons": [
+        "230 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.93, away 1.30; 120-day decay and venue shrinkage",
+        "Model 74.0% versus 65.5% prior league baseline; edge 8.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1X",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889116"
+    },
+    {
+      "away": "Harrogate Town",
+      "baseline": 0.538139,
+      "edge": 0.244523,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401889122",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 10,
+        "league": 230
+      },
+      "home": "Boston United",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3917",
+      "league_name": "National League",
+      "league_path": "espn/3917",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.21733763328637842,
+          "2": 0.5544562289992736,
+          "X": 0.22820613771434797
+        },
+        "btts": {
+          "No": 0.4785857341396763,
+          "Yes": 0.5214142658603237
+        },
+        "double_chance": {
+          "12": 0.771793862285652,
+          "1X": 0.4455437710007264,
+          "X2": 0.7826623667136215
+        },
+        "over25": {
+          "Over 2.5": 0.5219119411911062,
+          "Under 2.5": 0.4780880588088938
+        }
+      },
+      "probability": 0.782662,
+      "reasons": [
+        "230 prior league results; home venue 10, away venue 9",
+        "Expected goals: home 1.00, away 1.76; 120-day decay and venue shrinkage",
+        "Model 78.3% versus 53.8% prior league baseline; edge 24.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "d34248ba36ece698d394e516ddb60ae0c02e24ccc01f7f2d6926ae72befa36b1",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3917",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401889122"
+    },
+    {
+      "away": "Blackburn Rovers",
+      "baseline": 0.433842,
+      "edge": 0.194242,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879666",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 9,
+        "league": 251
+      },
+      "home": "Wrexham",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 20:00 SAST",
+      "kickoff_utc": "2026-12-29T18:00:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T18:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6280837381502782,
+          "2": 0.16153994801492824,
+          "X": 0.21037631383479358
+        },
+        "btts": {
+          "No": 0.50659123938171,
+          "Yes": 0.4934087606182899
+        },
+        "double_chance": {
+          "12": 0.7896236861652064,
+          "1X": 0.8384600519850718,
+          "X2": 0.3719162618497218
+        },
+        "over25": {
+          "Over 2.5": 0.531334163176023,
+          "Under 2.5": 0.468665836823977
+        }
+      },
+      "probability": 0.628084,
+      "reasons": [
+        "251 prior league results; home venue 9, away venue 10",
+        "Expected goals: home 1.94, away 0.86; 120-day decay and venue shrinkage",
+        "Model 62.8% versus 43.4% prior league baseline; edge 19.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879666"
+    },
+    {
+      "away": "Preston North End",
+      "baseline": 0.433842,
+      "edge": 0.147252,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879667",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "West Bromwich Albion",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5810940866018215,
+          "2": 0.16798831690893928,
+          "X": 0.2509175964892392
+        },
+        "btts": {
+          "No": 0.605765110199668,
+          "Yes": 0.39423488980033194
+        },
+        "double_chance": {
+          "12": 0.7490824035107608,
+          "1X": 0.8320116830910607,
+          "X2": 0.4189059133981785
+        },
+        "over25": {
+          "Over 2.5": 0.39099856675343236,
+          "Under 2.5": 0.6090014332465676
+        }
+      },
+      "probability": 0.581094,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.55, away 0.70; 120-day decay and venue shrinkage",
+        "Model 58.1% versus 43.4% prior league baseline; edge 14.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879667"
+    },
+    {
+      "away": "Wolverhampton Wanderers",
+      "baseline": 0.566158,
+      "edge": 0.204423,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879668",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Watford",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.22941883559110993,
+          "2": 0.5300732451424015,
+          "X": 0.24050791926648857
+        },
+        "btts": {
+          "No": 0.4886418674458435,
+          "Yes": 0.5113581325541565
+        },
+        "double_chance": {
+          "12": 0.7594920807335115,
+          "1X": 0.4699267548575985,
+          "X2": 0.77058116440889
+        },
+        "over25": {
+          "Over 2.5": 0.49787858475470304,
+          "Under 2.5": 0.502121415245297
+        }
+      },
+      "probability": 0.770581,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.00, away 1.66; 120-day decay and venue shrinkage",
+        "Model 77.1% versus 56.6% prior league baseline; edge 20.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879668"
+    },
+    {
+      "away": "Charlton Athletic",
+      "baseline": 0.433842,
+      "edge": 0.21524,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879671",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Norwich City",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6490813081701264,
+          "2": 0.14275479696408885,
+          "X": 0.2081638948657847
+        },
+        "btts": {
+          "No": 0.543546026250648,
+          "Yes": 0.4564539737493521
+        },
+        "double_chance": {
+          "12": 0.7918361051342153,
+          "1X": 0.8572452030359111,
+          "X2": 0.35091869182987356
+        },
+        "over25": {
+          "Over 2.5": 0.5052774595723412,
+          "Under 2.5": 0.49472254042765884
+        }
+      },
+      "probability": 0.649081,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.93, away 0.77; 120-day decay and venue shrinkage",
+        "Model 64.9% versus 43.4% prior league baseline; edge 21.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879671"
+    },
+    {
+      "away": "Portsmouth",
+      "baseline": 0.484303,
+      "edge": 0.179138,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879672",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Millwall",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.44403699746911124,
+          "2": 0.2621510809274203,
+          "X": 0.29381192160346853
+        },
+        "btts": {
+          "No": 0.6021897022514467,
+          "Yes": 0.39781029774855325
+        },
+        "double_chance": {
+          "12": 0.7061880783965315,
+          "1X": 0.7378489190725798,
+          "X2": 0.5559630025308888
+        },
+        "over25": {
+          "Over 2.5": 0.3365586795061613,
+          "Under 2.5": 0.6634413204938387
+        }
+      },
+      "probability": 0.663441,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.20, away 0.85; 120-day decay and venue shrinkage",
+        "Model 66.3% versus 48.4% prior league baseline; edge 17.9% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879672"
+    },
+    {
+      "away": "Bolton Wanderers",
+      "baseline": 0.515697,
+      "edge": 0.197779,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879673",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Middlesbrough",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6240502248959434,
+          "2": 0.19184775982962077,
+          "X": 0.18410201527443582
+        },
+        "btts": {
+          "No": 0.3431378931177327,
+          "Yes": 0.6568621068822673
+        },
+        "double_chance": {
+          "12": 0.8158979847255642,
+          "1X": 0.8081522401703792,
+          "X2": 0.3759497751040566
+        },
+        "over25": {
+          "Over 2.5": 0.7134758578347481,
+          "Under 2.5": 0.2865241421652519
+        }
+      },
+      "probability": 0.713476,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 2.41, away 1.28; 120-day decay and venue shrinkage",
+        "Model 71.3% versus 51.6% prior league baseline; edge 19.8% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879673"
+    },
+    {
+      "away": "Sheffield United",
+      "baseline": 0.566158,
+      "edge": 0.19619,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879674",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Derby County",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2376514795322361,
+          "2": 0.505202043670339,
+          "X": 0.25714647679742486
+        },
+        "btts": {
+          "No": 0.5286721092613932,
+          "Yes": 0.4713278907386068
+        },
+        "double_chance": {
+          "12": 0.7428535232025751,
+          "1X": 0.49479795632966095,
+          "X2": 0.7623485204677639
+        },
+        "over25": {
+          "Over 2.5": 0.44065489127266155,
+          "Under 2.5": 0.5593451087273384
+        }
+      },
+      "probability": 0.762349,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 0.94, away 1.50; 120-day decay and venue shrinkage",
+        "Model 76.2% versus 56.6% prior league baseline; edge 19.6% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879674"
+    },
+    {
+      "away": "Stoke City",
+      "baseline": 0.278508,
+      "edge": 0.2854,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879676",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Bristol City",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.18863304499029998,
+          "2": 0.563907175721979,
+          "X": 0.247459779287721
+        },
+        "btts": {
+          "No": 0.5642709692489601,
+          "Yes": 0.43572903075103986
+        },
+        "double_chance": {
+          "12": 0.752540220712279,
+          "1X": 0.436092824278021,
+          "X2": 0.8113669550097
+        },
+        "over25": {
+          "Over 2.5": 0.4271169078590519,
+          "Under 2.5": 0.5728830921409481
+        }
+      },
+      "probability": 0.563907,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 0.80, away 1.59; 120-day decay and venue shrinkage",
+        "Model 56.4% versus 27.9% prior league baseline; edge 28.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879676"
+    },
+    {
+      "away": "Cardiff City",
+      "baseline": 0.433842,
+      "edge": 0.242125,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879677",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Birmingham City",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 22:00 SAST",
+      "kickoff_utc": "2026-12-29T20:00:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T20:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6759669292979823,
+          "2": 0.15369032521818987,
+          "X": 0.17034274548382783
+        },
+        "btts": {
+          "No": 0.37473014892635315,
+          "Yes": 0.6252698510736469
+        },
+        "double_chance": {
+          "12": 0.8296572545161722,
+          "1X": 0.8463096747818102,
+          "X2": 0.3240330707020177
+        },
+        "over25": {
+          "Over 2.5": 0.7095798909914611,
+          "Under 2.5": 0.2904201090085389
+        }
+      },
+      "probability": 0.675967,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 2.53, away 1.14; 120-day decay and venue shrinkage",
+        "Model 67.6% versus 43.4% prior league baseline; edge 24.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879677"
+    },
+    {
+      "away": "West Ham United",
+      "baseline": 0.515697,
+      "edge": 0.1469,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401879670",
+      "history": {
+        "away_venue": 10,
+        "home_venue": 10,
+        "league": 251
+      },
+      "home": "Southampton",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 22:15 SAST",
+      "kickoff_utc": "2026-12-29T20:15:00Z",
+      "league": "espn:3914",
+      "league_name": "EFL Championship",
+      "league_path": "espn/3914",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T20:15:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.4267128674280236,
+          "2": 0.3509664606982972,
+          "X": 0.2223206718736792
+        },
+        "btts": {
+          "No": 0.3330701685930937,
+          "Yes": 0.6669298314069063
+        },
+        "double_chance": {
+          "12": 0.7776793281263208,
+          "1X": 0.6490335393017028,
+          "X2": 0.5732871325719764
+        },
+        "over25": {
+          "Over 2.5": 0.6625968991257211,
+          "Under 2.5": 0.33740310087427894
+        }
+      },
+      "probability": 0.662597,
+      "reasons": [
+        "251 prior league results; home venue 10, away venue 10",
+        "Expected goals: home 1.80, away 1.61; 120-day decay and venue shrinkage",
+        "Model 66.3% versus 51.6% prior league baseline; edge 14.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "11e42fd2d3e83dc8e3e89dd02430523e44ce4f516e0be5c88906777e7a7f1c8b",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3914",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401879670"
+    },
+    {
+      "away": "Notts County",
+      "baseline": 0.508551,
+      "edge": 0.203278,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880028",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 9,
+        "league": 220
+      },
+      "home": "Wigan Athletic",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.23212149274612653,
+          "2": 0.4411796939743782,
+          "X": 0.32669881327949524
+        },
+        "btts": {
+          "No": 0.6390598392581859,
+          "Yes": 0.3609401607418142
+        },
+        "double_chance": {
+          "12": 0.6733011867205048,
+          "1X": 0.5588203060256218,
+          "X2": 0.7678785072538734
+        },
+        "over25": {
+          "Over 2.5": 0.2881706455828467,
+          "Under 2.5": 0.7118293544171532
+        }
+      },
+      "probability": 0.711829,
+      "reasons": [
+        "220 prior league results; home venue 9, away venue 8",
+        "Expected goals: home 0.74, away 1.13; 120-day decay and venue shrinkage",
+        "Model 71.2% versus 50.9% prior league baseline; edge 20.3% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880028"
+    },
+    {
+      "away": "Mansfield Town",
+      "baseline": 0.694844,
+      "edge": 0.069081,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880030",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 9,
+        "league": 220
+      },
+      "home": "Sheffield Wednesday",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5176423554207596,
+          "2": 0.23607490999194192,
+          "X": 0.24628273458729844
+        },
+        "btts": {
+          "No": 0.4331808625261667,
+          "Yes": 0.5668191374738333
+        },
+        "double_chance": {
+          "12": 0.7537172654127016,
+          "1X": 0.7639250900080581,
+          "X2": 0.48235764457924035
+        },
+        "over25": {
+          "Over 2.5": 0.552998727619879,
+          "Under 2.5": 0.447001272380121
+        }
+      },
+      "probability": 0.763925,
+      "reasons": [
+        "220 prior league results; home venue 9, away venue 8",
+        "Expected goals: home 1.77, away 1.13; 120-day decay and venue shrinkage",
+        "Model 76.4% versus 69.5% prior league baseline; edge 6.9% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1X",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880030"
+    },
+    {
+      "away": "Oxford United",
+      "baseline": 0.305156,
+      "edge": 0.386284,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880034",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 8,
+        "league": 220
+      },
+      "home": "Bromley",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.10408714509468173,
+          "2": 0.6914398164141329,
+          "X": 0.20447303849118537
+        },
+        "btts": {
+          "No": 0.5796522410942078,
+          "Yes": 0.42034775890579223
+        },
+        "double_chance": {
+          "12": 0.7955269615088146,
+          "1X": 0.3085601835858671,
+          "X2": 0.8959128549053182
+        },
+        "over25": {
+          "Over 2.5": 0.5001067494849268,
+          "Under 2.5": 0.49989325051507316
+        }
+      },
+      "probability": 0.69144,
+      "reasons": [
+        "220 prior league results; home venue 8, away venue 9",
+        "Expected goals: home 0.65, away 2.02; 120-day decay and venue shrinkage",
+        "Model 69.1% versus 30.5% prior league baseline; edge 38.6% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880034"
+    },
+    {
+      "away": "Bradford City",
+      "baseline": 0.508551,
+      "edge": 0.214007,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880035",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 9,
+        "league": 220
+      },
+      "home": "Blackpool",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.2759917263928247,
+          "2": 0.3862982901012502,
+          "X": 0.3377099835059251
+        },
+        "btts": {
+          "No": 0.637462125088324,
+          "Yes": 0.362537874911676
+        },
+        "double_chance": {
+          "12": 0.6622900164940749,
+          "1X": 0.6137017098987498,
+          "X2": 0.7240082736071753
+        },
+        "over25": {
+          "Over 2.5": 0.27744238112349096,
+          "Under 2.5": 0.722557618876509
+        }
+      },
+      "probability": 0.722558,
+      "reasons": [
+        "220 prior league results; home venue 9, away venue 8",
+        "Expected goals: home 0.81, away 1.02; 120-day decay and venue shrinkage",
+        "Model 72.3% versus 50.9% prior league baseline; edge 21.4% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880035"
+    },
+    {
+      "away": "Burton Albion",
+      "baseline": 0.491449,
+      "edge": 0.165019,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880036",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 220
+      },
+      "home": "Barnsley",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.4444073920080748,
+          "2": 0.32031032580142815,
+          "X": 0.2352822821904971
+        },
+        "btts": {
+          "No": 0.33374594110031375,
+          "Yes": 0.6662540588996863
+        },
+        "double_chance": {
+          "12": 0.7647177178095029,
+          "1X": 0.6796896741985718,
+          "X2": 0.5555926079919252
+        },
+        "over25": {
+          "Over 2.5": 0.6564681122304661,
+          "Under 2.5": 0.3435318877695339
+        }
+      },
+      "probability": 0.656468,
+      "reasons": [
+        "220 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.84, away 1.54; 120-day decay and venue shrinkage",
+        "Model 65.6% versus 49.1% prior league baseline; edge 16.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880036"
+    },
+    {
+      "away": "Luton Town",
+      "baseline": 0.305156,
+      "edge": 0.3324,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880037",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 8,
+        "league": 220
+      },
+      "home": "AFC Wimbledon",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.14653621827879884,
+          "2": 0.6375557854608576,
+          "X": 0.2159079962603436
+        },
+        "btts": {
+          "No": 0.49265677501101757,
+          "Yes": 0.5073432249889824
+        },
+        "double_chance": {
+          "12": 0.7840920037396564,
+          "1X": 0.36244421453914244,
+          "X2": 0.8534637817212012
+        },
+        "over25": {
+          "Over 2.5": 0.5506710181121485,
+          "Under 2.5": 0.44932898188785153
+        }
+      },
+      "probability": 0.637556,
+      "reasons": [
+        "220 prior league results; home venue 8, away venue 9",
+        "Expected goals: home 0.86, away 2.02; 120-day decay and venue shrinkage",
+        "Model 63.8% versus 30.5% prior league baseline; edge 33.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880037"
+    },
+    {
+      "away": "Peterborough United",
+      "baseline": 0.4053,
+      "edge": 0.215234,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880026",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 220
+      },
+      "home": "Reading",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 22:00 SAST",
+      "kickoff_utc": "2026-12-29T20:00:00Z",
+      "league": "espn:3915",
+      "league_name": "EFL League One",
+      "league_path": "espn/3915",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T20:00:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.620533876284355,
+          "2": 0.1607280884693005,
+          "X": 0.21873803524634453
+        },
+        "btts": {
+          "No": 0.46896695989287074,
+          "Yes": 0.5310330401071293
+        },
+        "double_chance": {
+          "12": 0.7812619647536555,
+          "1X": 0.8392719115306995,
+          "X2": 0.37946612371564503
+        },
+        "over25": {
+          "Over 2.5": 0.5655739425473739,
+          "Under 2.5": 0.4344260574526261
+        }
+      },
+      "probability": 0.620534,
+      "reasons": [
+        "220 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 2.02, away 0.93; 120-day decay and venue shrinkage",
+        "Model 62.1% versus 40.5% prior league baseline; edge 21.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b446dc5b06e17a34521ac07c2dbe1a8f17785786893daab2f17e76621c1105c4",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3915",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880026"
+    },
+    {
+      "away": "Fleetwood Town",
+      "baseline": 0.69621,
+      "edge": 0.063043,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880677",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "York City",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.5066241934476555,
+          "2": 0.2526291574762933,
+          "X": 0.2407466490760512
+        },
+        "btts": {
+          "No": 0.37487628100098347,
+          "Yes": 0.6251237189990165
+        },
+        "double_chance": {
+          "12": 0.7592533509239487,
+          "1X": 0.7473708425237067,
+          "X2": 0.4933758065523445
+        },
+        "over25": {
+          "Over 2.5": 0.6178394280894708,
+          "Under 2.5": 0.3821605719105292
+        }
+      },
+      "probability": 0.759253,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.90, away 1.29; 120-day decay and venue shrinkage",
+        "Model 75.9% versus 69.6% prior league baseline; edge 6.3% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "12",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880677"
+    },
+    {
+      "away": "Exeter City",
+      "baseline": 0.502481,
+      "edge": 0.271747,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880679",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "Swindon Town",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "over25",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.3322289980912634,
+          "2": 0.29769734893084576,
+          "X": 0.37007365297789085
+        },
+        "btts": {
+          "No": 0.6776548463675043,
+          "Yes": 0.3223451536324957
+        },
+        "double_chance": {
+          "12": 0.6299263470221091,
+          "1X": 0.7023026510691542,
+          "X2": 0.6677710019087366
+        },
+        "over25": {
+          "Over 2.5": 0.2257716320775761,
+          "Under 2.5": 0.7742283679224239
+        }
+      },
+      "probability": 0.774228,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 0.85, away 0.79; 120-day decay and venue shrinkage",
+        "Model 77.4% versus 50.2% prior league baseline; edge 27.2% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Under 2.5",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880679"
+    },
+    {
+      "away": "Salford City",
+      "baseline": 0.536315,
+      "edge": 0.232646,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880680",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "Rochdale",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "double_chance",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.231039079605122,
+          "2": 0.5284225042882488,
+          "X": 0.24053841610662915
+        },
+        "btts": {
+          "No": 0.39689953264852473,
+          "Yes": 0.6031004673514753
+        },
+        "double_chance": {
+          "12": 0.7594615838933707,
+          "1X": 0.4715774957117511,
+          "X2": 0.768960920394878
+        },
+        "over25": {
+          "Over 2.5": 0.5990841232796805,
+          "Under 2.5": 0.4009158767203195
+        }
+      },
+      "probability": 0.768961,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.20, away 1.90; 120-day decay and venue shrinkage",
+        "Model 76.9% versus 53.6% prior league baseline; edge 23.3% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "X2",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880680"
+    },
+    {
+      "away": "Bristol Rovers",
+      "baseline": 0.463685,
+      "edge": 0.230257,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880681",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "Port Vale",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.693942205019329,
+          "2": 0.10306161005912992,
+          "X": 0.20299618492154106
+        },
+        "btts": {
+          "No": 0.5538945502274245,
+          "Yes": 0.4461054497725755
+        },
+        "double_chance": {
+          "12": 0.797003815078459,
+          "1X": 0.89693838994087,
+          "X2": 0.306057794980671
+        },
+        "over25": {
+          "Over 2.5": 0.5294733785522676,
+          "Under 2.5": 0.4705266214477324
+        }
+      },
+      "probability": 0.693942,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 2.10, away 0.69; 120-day decay and venue shrinkage",
+        "Model 69.4% versus 46.4% prior league baseline; edge 23.0% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880681"
+    },
+    {
+      "away": "Shrewsbury Town",
+      "baseline": 0.463685,
+      "edge": 0.150208,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880683",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "Newport County",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6138930629323328,
+          "2": 0.1719383426687752,
+          "X": 0.214168594398892
+        },
+        "btts": {
+          "No": 0.4069516686489979,
+          "Yes": 0.5930483313510021
+        },
+        "double_chance": {
+          "12": 0.785831405601108,
+          "1X": 0.8280616573312248,
+          "X2": 0.3861069370676672
+        },
+        "over25": {
+          "Over 2.5": 0.630742689018387,
+          "Under 2.5": 0.36925731098161296
+        }
+      },
+      "probability": 0.613893,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 2.17, away 1.08; 120-day decay and venue shrinkage",
+        "Model 61.4% versus 46.4% prior league baseline; edge 15.0% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880683"
+    },
+    {
+      "away": "Oldham Athletic",
+      "baseline": 0.463685,
+      "edge": 0.137005,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880684",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "Grimsby Town",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6006901067832169,
+          "2": 0.1469375318742897,
+          "X": 0.2523723613424934
+        },
+        "btts": {
+          "No": 0.5652246771176231,
+          "Yes": 0.43477532288237686
+        },
+        "double_chance": {
+          "12": 0.7476276386575066,
+          "1X": 0.8530624681257103,
+          "X2": 0.3993098932167831
+        },
+        "over25": {
+          "Over 2.5": 0.44283895575828497,
+          "Under 2.5": 0.557161044241715
+        }
+      },
+      "probability": 0.60069,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 1.72, away 0.73; 120-day decay and venue shrinkage",
+        "Model 60.1% versus 46.4% prior league baseline; edge 13.7% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880684"
+    },
+    {
+      "away": "Rotherham United",
+      "baseline": 0.463685,
+      "edge": 0.204846,
+      "feature_cutoff": "2026-12-27T06:19:12Z",
+      "fixture_id": "401880688",
+      "history": {
+        "away_venue": 9,
+        "home_venue": 9,
+        "league": 226
+      },
+      "home": "Accrington Stanley",
+      "issued_at": "2026-12-27T06:19:12Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "1x2",
+      "model_version": "soccer-dc-v1.0",
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.6685317519416584,
+          "2": 0.12699719446090552,
+          "X": 0.20447105359743611
+        },
+        "btts": {
+          "No": 0.4837331130129321,
+          "Yes": 0.5162668869870679
+        },
+        "double_chance": {
+          "12": 0.7955289464025639,
+          "1X": 0.8730028055390945,
+          "X2": 0.33146824805834163
+        },
+        "over25": {
+          "Over 2.5": 0.5831976354714411,
+          "Under 2.5": 0.4168023645285589
+        }
+      },
+      "probability": 0.668532,
+      "reasons": [
+        "226 prior league results; home venue 9, away venue 9",
+        "Expected goals: home 2.18, away 0.85; 120-day decay and venue shrinkage",
+        "Model 66.9% versus 46.4% prior league baseline; edge 20.5% (not calibrated)"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "1",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "88dc60c20cf2923907d5572874b2d8cc9ea030ad13a307243ec80ccfdf3e64b2",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-27T06:19:21Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880688"
+    }
+  ],
   "settlement_policy": "crosscheck",
   "settlements": [],
   "target_date": "2026-12-27",
   "warnings": [
-    "https://www.soccerstats.com/en-gb/leagues: HTTP 403"
+    "SoccerStats direct: https://www.soccerstats.com/en-gb/leagues: HTTP 403; Jina Markdown: upstream error (HTTP 403) reported in reader warning",
+    "SoccerStats direct: https://www.soccerstats.com/spsitemapssl.xml: HTTP 403; Jina Markdown: upstream error (HTTP 403) reported in reader warning"
   ]
 }
