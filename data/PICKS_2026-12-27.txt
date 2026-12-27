@@ -3,7 +3,7 @@
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-27 (SAST kickoff date)
 Frozen picks for this date: 3
-Freeze policy: new picks close 60 minutes before kickoff; existing decisions never rotate.
+Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-27 ===
 Kickoff date: Sunday 27 December 2026 (SAST, UTC+02:00)
@@ -16,20 +16,24 @@ Latest selection frozen at: 2026-12-27 18:19 SAST
 FROZEN PICKS
 
 BASKETBALL · NBA
--
+────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-22:30 SAST | NBA | Houston Rockets vs Oklahoma City Thunder | Match winner: Houston Rockets | Model 61.7% | Baseline 49.8% | Edge +12.0 pp | PENDING | ID espn:nba:401910195 | raw 67.8%; calibration -6.1 pp
+Kickoff (SAST) | League | Match                                    | Selection                     | Model       | Baseline       | Edge          | Status   
+───────────────┼────────┼──────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+22:30 SAST     | NBA    | Houston Rockets vs Oklahoma City Thunder | Match winner: Houston Rockets | Model 61.7% | Baseline 49.8% | Edge +12.0 pp | ⚪ PENDING | ID espn:nba:401910195 | raw 67.8%; calibration -6.1 pp
 
 SOCCER
--
+──────
 Soccer model: not proven optimal.
 Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
-19:30 SAST | Belgian Pro League | KAA Gent vs Antwerp | KAA Gent or draw | Model 76.9% | Baseline 67.6% | Edge +9.3 pp | WON | score 3–0 | espn | ID espn:3901:401878904 | raw 81.8%; calibration -4.9 pp
-21:00 SAST | English Premier League | Crystal Palace vs Arsenal | Arsenal or draw | Model 75.7% | Baseline 58.2% | Edge +17.5 pp | PENDING | ESPN has no full-time result yet | ID espn:700:401878735 | raw 80.0%; calibration -4.2 pp
+Kickoff (SAST) | League                 | Match                     | Selection        | Model       | Baseline       | Edge          | Status   
+───────────────┼────────────────────────┼───────────────────────────┼──────────────────┼─────────────┼────────────────┼───────────────┼──────────
+19:30 SAST     | Belgian Pro League     | KAA Gent vs Antwerp       | KAA Gent or draw | Model 76.9% | Baseline 67.6% | Edge +9.3 pp  | 🟢 WON     | score 3–0 | espn | ID espn:3901:401878904 | raw 81.8%; calibration -4.9 pp
+21:00 SAST     | English Premier League | Crystal Palace vs Arsenal | Arsenal or draw  | Model 75.7% | Baseline 58.2% | Edge +17.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:700:401878735 | raw 80.0%; calibration -4.2 pp
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
-Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added before the freeze cutoff; existing decisions never change.
+Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.
 Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
-Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.
+Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.
 No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.

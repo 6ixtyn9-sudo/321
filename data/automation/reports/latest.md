@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-27 21:30 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-27 21:43 SAST** · auto · live · horizon 3 day(s)
 
 Model status: soccer is not proven optimal; NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -13,38 +13,95 @@ One human-readable file per SAST kickoff date:
 - `data/PICKS_2026-12-28.txt`
 - `data/PICKS_2026-12-29.txt`
 
-New picks freeze at least 60 minutes before kickoff; existing decisions never rotate.
+New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**55 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in their kickoff-date file.
+**55 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+
+| Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
+|---|---|---|---|---|---|---|---|
+| 2026-12-27 22:30 | NBA | Houston Rockets – Oklahoma City Thunder | Match winner: Houston Rockets | 61.7% | 49.8% | +12.0 pp | **⚪ PENDING** |
+| 2026-12-28 01:00 | NBA | Cleveland Cavaliers – Washington Wizards | Match winner: Cleveland Cavaliers | 61.3% | 49.8% | +11.5 pp | **⚪ PENDING** |
+| 2026-12-28 01:00 | NBA | Miami Heat – Charlotte Hornets | Match winner: Miami Heat | 61.7% | 49.8% | +11.9 pp | **⚪ PENDING** |
+| 2026-12-28 01:00 | NBA | Orlando Magic – Milwaukee Bucks | Match winner: Orlando Magic | 82.6% | 49.8% | +32.9 pp | **⚪ PENDING** |
+| 2026-12-28 02:00 | NBA | Detroit Pistons – Portland Trail Blazers | Match winner: Detroit Pistons | 60.5% | 49.8% | +10.8 pp | **⚪ PENDING** |
+| 2026-12-28 02:00 | NBA | San Antonio Spurs – Atlanta Hawks | Match winner: San Antonio Spurs | 61.9% | 49.8% | +12.1 pp | **⚪ PENDING** |
+| 2026-12-28 03:00 | NBA | Denver Nuggets – Indiana Pacers | Match winner: Denver Nuggets | 61.3% | 49.8% | +11.6 pp | **⚪ PENDING** |
+| 2026-12-28 04:00 | NBA | LA Clippers – Philadelphia 76ers | Match winner: Philadelphia 76ers | 61.3% | 50.2% | +11.1 pp | **⚪ PENDING** |
+| 2026-12-28 04:00 | NBA | Los Angeles Lakers – Memphis Grizzlies | Match winner: Los Angeles Lakers | 61.2% | 49.8% | +11.4 pp | **⚪ PENDING** |
+| 2026-12-28 08:00 | A-League Women | Western Sydney  – Canberra United  | Canberra United  or draw | 75.0% | 65.2% | +9.9 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | AFC Fylde – Gateshead | AFC Fylde or draw | 78.1% | 65.5% | +12.6 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | AFC Hornchurch – Boreham Wood | Boreham Wood or draw | 75.9% | 53.8% | +22.1 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | Carlisle United – Hartlepool United | Carlisle United or draw | 74.6% | 65.5% | +9.1 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | FC Halifax Town – Scunthorpe United | FC Halifax Town to win | 68.1% | 46.2% | +21.9 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | Sutton United – Southend United | Southend United or draw | 77.2% | 53.8% | +23.4 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | Woking – Yeovil Town | Over 2.5 goals (3 or more) | 73.6% | 65.3% | +8.2 pp | **⚪ PENDING** |
+| 2026-12-28 17:00 | National League | Worthing – Aldershot Town | Worthing or draw | 76.1% | 65.5% | +10.5 pp | **⚪ PENDING** |
+| 2026-12-28 20:00 | Liga Portugal | Maritimo – Braga | Braga or draw | 76.7% | 61.4% | +15.3 pp | **⚪ PENDING** |
+| 2026-12-28 20:45 | Liga Portugal | Gil Vicente – Arouca | Under 2.5 goals (0–2) | 56.9% | 44.4% | +12.5 pp | **⚪ PENDING** |
+| 2026-12-28 22:45 | Liga Portugal | FC Porto – C.D. Nacional | FC Porto to win | 65.3% | 38.6% | +26.7 pp | **⚪ PENDING** |
+| 2026-12-29 02:30 | NBA | Toronto Raptors – New Orleans Pelicans | Match winner: Toronto Raptors | 61.8% | 49.8% | +12.1 pp | **⚪ PENDING** |
+| 2026-12-29 03:00 | NBA | Boston Celtics – Cleveland Cavaliers | Match winner: Boston Celtics | 79.7% | 49.8% | +29.9 pp | **⚪ PENDING** |
+| 2026-12-29 03:15 | NFL | Detroit Lions – New York Giants | Match winner: Detroit Lions | 68.1% | 50.7% | +17.3 pp | **⚪ PENDING** |
+| 2026-12-29 04:00 | NBA | Phoenix Suns – Golden State Warriors | Match winner: Phoenix Suns | 61.3% | 49.8% | +11.6 pp | **⚪ PENDING** |
+| 2026-12-29 10:45 | A-League Men | Melbourne Victory – Wellington Phoenix | Wellington Phoenix or draw | 75.6% | 61.5% | +14.1 pp | **⚪ PENDING** |
+| 2026-12-29 20:00 | EFL Championship | Wrexham – Blackburn Rovers | Wrexham to win | 56.9% | 43.4% | +13.6 pp | **⚪ PENDING** |
+| 2026-12-29 20:45 | Liga Portugal | Casa Pia – FC Famalicao | FC Famalicao or draw | 74.5% | 61.4% | +13.1 pp | **⚪ PENDING** |
+| 2026-12-29 21:00 | National League | Forest Green Rovers – Solihull Moors | Forest Green Rovers or draw | 73.8% | 65.5% | +8.3 pp | **⚪ PENDING** |
+| 2026-12-29 21:30 | English Premier League | Hull City – Leeds United | Under 2.5 goals (0–2) | 57.0% | 49.7% | +7.3 pp | **⚪ PENDING** |
+| 2026-12-29 21:30 | English Premier League | Tottenham Hotspur – Brighton & Hove Albion | Brighton & Hove Albion or draw | 74.4% | 58.2% | +16.2 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | Bristol City – Stoke City | Stoke City or draw | 76.2% | 56.6% | +19.6 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | Derby County – Sheffield United | Sheffield United or draw | 73.8% | 56.6% | +17.2 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | Middlesbrough – Bolton Wanderers | Middlesbrough or draw | 77.4% | 72.1% | +5.3 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | Millwall – Portsmouth | Under 2.5 goals (0–2) | 56.7% | 48.4% | +8.3 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | Norwich City – Charlton Athletic | Norwich City or draw | 83.3% | 72.1% | +11.1 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | Watford – Wolverhampton Wanderers | Wolverhampton Wanderers or draw | 74.7% | 56.6% | +18.0 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL Championship | West Bromwich Albion – Preston North End | West Bromwich Albion or draw | 78.4% | 72.1% | +6.2 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League One | AFC Wimbledon – Luton Town | Luton Town or draw | 78.8% | 59.5% | +19.3 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League One | Barnsley – Burton Albion | Over 2.5 goals (3 or more) | 56.5% | 49.1% | +7.3 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League One | Blackpool – Bradford City | Bradford City or draw | 73.7% | 59.5% | +14.2 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League One | Bromley – Oxford United | Oxford United or draw | 85.1% | 59.5% | +25.6 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League One | Sheffield Wednesday – Mansfield Town | Sheffield Wednesday or draw | 74.5% | 69.5% | +5.0 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League One | Wigan Athletic – Notts County | Notts County or draw | 74.8% | 59.5% | +15.4 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League Two | Accrington Stanley – Rotherham United | Accrington Stanley to win | 58.8% | 46.4% | +12.4 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League Two | Grimsby Town – Oldham Athletic | Grimsby Town or draw | 82.5% | 76.7% | +5.8 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League Two | Newport County – Shrewsbury Town | Newport County or Shrewsbury Town (no draw) | 76.7% | 69.6% | +7.1 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League Two | Port Vale – Bristol Rovers | Port Vale to win | 61.2% | 46.4% | +14.9 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League Two | Rochdale – Salford City | Salford City or draw | 74.0% | 53.6% | +20.4 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | EFL League Two | Swindon Town – Exeter City | Both teams to score: no | 55.0% | 41.2% | +13.9 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | National League | Boston United – Harrogate Town | Harrogate Town or draw | 75.3% | 53.8% | +21.5 pp | **⚪ PENDING** |
+| 2026-12-29 21:45 | National League | Wealdstone – Eastleigh | Wealdstone or draw | 75.1% | 65.5% | +9.6 pp | **⚪ PENDING** |
+| 2026-12-29 22:00 | EFL Championship | Birmingham City – Cardiff City | Birmingham City to win | 56.3% | 43.4% | +12.9 pp | **⚪ PENDING** |
+| 2026-12-29 22:00 | EFL League One | Reading – Peterborough United | Reading or draw | 77.2% | 69.5% | +7.8 pp | **⚪ PENDING** |
+| 2026-12-29 22:15 | English Premier League | Everton – Manchester City | Manchester City or draw | 75.6% | 58.2% | +17.4 pp | **⚪ PENDING** |
+| 2026-12-29 22:45 | Liga Portugal | Benfica – Sporting CP | Benfica or draw | 73.1% | 62.5% | +10.6 pp | **⚪ PENDING** |
 
 
 ## Settlement
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| KAA Gent – Antwerp | win | 3–0 | espn |
-| Crystal Palace – Arsenal | pending | — | ESPN has no full-time result yet |
+| Crystal Palace – Arsenal | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Coverage / no prediction
 
 Discovered **17** ESPN leagues; selected **17**; sports `soccer, nba, nfl`; filter `all`.
-- **A-League Women**: 42 fixtures parsed; 40 finished; 1 scheduled; snapshot `b08082ab9222`
-- **Liga FPD**: 69 fixtures parsed; 69 finished; 0 scheduled; snapshot `9fd2fa67f7a2`
-- **English Premier League**: 162 fixtures parsed; 158 finished; 3 scheduled; snapshot `cade48c035ba`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `64867b25e4bb`
-- **SPFL Premiership**: 104 fixtures parsed; 104 finished; 0 scheduled; snapshot `249e7f29bfd9`
-- **A-League Men**: 51 fixtures parsed; 49 finished; 2 scheduled; snapshot `5b8ca10f4690`
-- **Liga Portugal**: 115 fixtures parsed; 110 finished; 5 scheduled; snapshot `b4d9e99ef165`
-- **AFC Champions League Elite**: 96 fixtures parsed; 96 finished; 0 scheduled; snapshot `f8f3ab6765af`
-- **Belgian Pro League**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `1eb0fb3f2c3f`
-- **Italian Serie B**: 179 fixtures parsed; 178 finished; 0 scheduled; snapshot `0a33e763c392`
-- **Club Friendly**: 401 fixtures parsed; 396 finished; 5 scheduled; snapshot `cd87d554cb1f`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `6428ec374e3d`
-- **EFL Championship**: 263 fixtures parsed; 251 finished; 12 scheduled; snapshot `dd652478c8cc`
-- **EFL League One**: 232 fixtures parsed; 220 finished; 12 scheduled; snapshot `8d3f5b1212d8`
-- **EFL League Two**: 238 fixtures parsed; 226 finished; 12 scheduled; snapshot `4255cc50991e`
-- **NBA**: 482 fixtures parsed; 466 finished; 16 scheduled; snapshot `b416f388a7c7`
-- **NFL**: 240 fixtures parsed; 230 finished; 4 scheduled; snapshot `8a57047e7d0a`
+- **A-League Women**: 42 fixtures parsed; 40 finished; 1 scheduled; snapshot `5a93b91cf315`
+- **Liga FPD**: 69 fixtures parsed; 69 finished; 0 scheduled; snapshot `d8e9df054546`
+- **English Premier League**: 162 fixtures parsed; 158 finished; 3 scheduled; snapshot `bf86bc5f2743`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `a5da95ca9cc9`
+- **SPFL Premiership**: 104 fixtures parsed; 104 finished; 0 scheduled; snapshot `b51597822519`
+- **A-League Men**: 51 fixtures parsed; 49 finished; 2 scheduled; snapshot `89a815564eb9`
+- **Liga Portugal**: 115 fixtures parsed; 110 finished; 5 scheduled; snapshot `d1bb8d2a3f91`
+- **AFC Champions League Elite**: 96 fixtures parsed; 96 finished; 0 scheduled; snapshot `abca323cb5d3`
+- **Belgian Pro League**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `bfd6d2785adc`
+- **Italian Serie B**: 179 fixtures parsed; 178 finished; 0 scheduled; snapshot `d6aa78a4233c`
+- **Club Friendly**: 401 fixtures parsed; 396 finished; 5 scheduled; snapshot `32d510eb700d`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `75e1bb662157`
+- **EFL Championship**: 263 fixtures parsed; 251 finished; 12 scheduled; snapshot `67e3f7df6211`
+- **EFL League One**: 232 fixtures parsed; 220 finished; 12 scheduled; snapshot `c45af5157cf1`
+- **EFL League Two**: 238 fixtures parsed; 226 finished; 12 scheduled; snapshot `bf2486d4d188`
+- **NBA**: 482 fixtures parsed; 466 finished; 16 scheduled; snapshot `258e5dfa1497`
+- **NFL**: 240 fixtures parsed; 230 finished; 4 scheduled; snapshot `f449460e6d9d`
 - Melbourne City – Sydney FC  (A-League Women): not scheduled: finished
 - Adelaide United  – Central Coast Mariners (A-League Women): not scheduled: finished
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
@@ -55,7 +112,7 @@ Discovered **17** ESPN leagues; selected **17**; sports `soccer, nba, nfl`; filt
 - Heart of Midlothian – Hibernian (SPFL Premiership): not scheduled: finished
 - Melbourne City FC – Auckland FC (A-League Men): not scheduled: finished
 - Adelaide United FC – Central Coast Mariners FC (A-League Men): not scheduled: finished
-- Sydney FC – Macarthur FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
+- Sydney FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-27 22:00 SAST); not frozen yet
 - Santa Clara – Estrela (Liga Portugal): not scheduled: finished
 - Al Nassr – Al Wasl (AFC Champions League Elite): not scheduled: finished
 - Anderlecht – Sint-Truidense (Belgian Pro League): not scheduled: finished
@@ -70,27 +127,27 @@ Discovered **17** ESPN leagues; selected **17**; sports `soccer, nba, nfl`; filt
 - Arezzo – Vicenza (Italian Serie B): not scheduled: finished
 - Cesena – Pisa (Italian Serie B): not scheduled: finished
 - Sampdoria – Hellas Verona (Italian Serie B): not scheduled: live
-- Necaxa – Club Atlético Morelia (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
-- Tijuana – Puebla (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
-- Londrina – Operário MS (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
-- Tropezón – Rayo Cantabria (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
-- Tigres UANL – Club Jaiba Brava (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
-- Tamworth – Kidderminster Harriers (National League): no market clears its probability, baseline-edge and evidence gates
-- Altrincham – Barrow (National League): no market clears its probability, baseline-edge and evidence gates
-- Swansea City – Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Burnley – Lincoln City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Southampton – West Ham United (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Wycombe Wanderers – Stevenage (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Stockport County – Huddersfield Town (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Plymouth Argyle – Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Leyton Orient – Leicester City (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Cambridge United – Doncaster Rovers (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- York City – Fleetwood Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Walsall – Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Northampton Town – Cheltenham Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Gillingham – Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Crewe Alexandra – Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Colchester United – Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+- Necaxa – Club Atlético Morelia (Club Friendly): freeze opens 12 hours before kickoff (2026-12-28 10:00 SAST); not frozen yet
+- Tijuana – Puebla (Club Friendly): freeze opens 12 hours before kickoff (2026-12-28 10:00 SAST); not frozen yet
+- Londrina – Operário MS (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 03:00 SAST); not frozen yet
+- Tropezón – Rayo Cantabria (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 08:00 SAST); not frozen yet
+- Tigres UANL – Club Jaiba Brava (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 10:00 SAST); not frozen yet
+- Tamworth – Kidderminster Harriers (National League): freeze opens 12 hours before kickoff (2026-12-28 05:00 SAST); not frozen yet
+- Altrincham – Barrow (National League): freeze opens 12 hours before kickoff (2026-12-28 05:00 SAST); not frozen yet
+- Swansea City – Queens Park Rangers (EFL Championship): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Burnley – Lincoln City (EFL Championship): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Southampton – West Ham United (EFL Championship): freeze opens 12 hours before kickoff (2026-12-29 10:15 SAST); not frozen yet
+- Wycombe Wanderers – Stevenage (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Stockport County – Huddersfield Town (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Plymouth Argyle – Milton Keynes Dons (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Leyton Orient – Leicester City (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Cambridge United – Doncaster Rovers (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- York City – Fleetwood Town (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Walsall – Chesterfield (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Northampton Town – Cheltenham Town (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Gillingham – Barnet (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Crewe Alexandra – Tranmere Rovers (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+- Colchester United – Crawley Town (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
 - Utah Jazz – Indiana Pacers (NBA): not scheduled: finished
 - Brooklyn Nets – New Orleans Pelicans (NBA): not scheduled: finished
 - Orlando Magic – Toronto Raptors (NBA): not scheduled: finished

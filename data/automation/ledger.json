@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-27T19:30:08Z",
+    "as_of": "2026-12-27T19:43:19Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -504,7 +504,7 @@
             "n": 1057,
             "observed_error_pp": 3.465448,
             "observed_rank": 6,
-            "probability_sum": 219.37021390617,
+            "probability_sum": 219.370213906171,
             "range": [
               0.15,
               0.25
