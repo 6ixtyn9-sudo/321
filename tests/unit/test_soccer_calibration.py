@@ -63,8 +63,8 @@ def ledger_record(index, probability=0.8, result="loss", *, fixture_id=None, hom
     }
 
 
-def execute(tmp_path, action="predict", now=PRE):
-    return runner.run(action=action, target=date(2026, 12, 27), days=1, leagues="northland", mode="fixture", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", fixture_dir=FIXTURES, now=now, workers=1, sports="soccer")
+def execute(tmp_path, action="predict", now=PRE, **kwargs):
+    return runner.run(action=action, target=date(2026, 12, 27), days=1, leagues="northland", mode="fixture", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", fixture_dir=FIXTURES, now=now, workers=1, sports="soccer", **kwargs)
 
 
 @pytest.mark.parametrize(("left_wins", "right_wins", "direction", "inversion"), [(8, 16, "50_wins_less", False), (16, 8, "50_wins_more", True)])
@@ -393,7 +393,7 @@ def test_auto_settles_before_learning_for_new_picks(tmp_path, monkeypatch):
     (tmp_path / "ledger.json").write_text(json.dumps(state))
     monkeypatch.setattr(runner, "calibration_observations", lambda *args, **kwargs: [])
     now = datetime(2026, 12, 27, 17, tzinfo=UTC)
-    report, ok = execute(tmp_path, action="auto", now=now)
+    report, ok = execute(tmp_path, action="auto", now=now, freeze_before_minutes=0)
     assert ok
     assert report["calibration"]["scopes"]["soccer:1x2"]["fixtures"] == 20
     assert report["calibration"]["scopes"]["soccer:1x2"]["status"] == "active"

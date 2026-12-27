@@ -78,6 +78,18 @@ def test_combo_aliases_are_canonicalized():
     assert model.combo_parts("1x2_btts", "Away & BTTS Yes") == ("2", "Yes")
 
 
+def test_picks_explain_when_no_combo_qualified():
+    row = {"league": "espn:999", "sport": "soccer", "market": "1x2", "selection": "1", "selection_evidence": {"combo_forecasts": [{"qualifies": False}, {"qualifies": False}]}}
+    note = runner._combo_note([row])
+    assert "None met the gates" in note and "45% probability and 8 pp edge" in note
+    assert "Frozen combo picks: 1" in runner._combo_note([{**row, "market": "1x2_btts", "selection": "1 & Yes"}])
+    qualifying = {**row, "selection_evidence": {"combo_forecasts": [{"qualifies": True}]}}
+    assert "higher-ranked frozen selection is shown (one market per fixture)" in runner._combo_note([qualifying])
+    assert "Historical combo evidence is unavailable" in runner._combo_note([{**row, "selection_evidence": {}}])
+    legacy_candidates = {**row, "selection_evidence": {"combo_candidates": [{"selection": "1 & Yes"}]}}
+    assert "1 qualifying combo candidate(s)" in runner._combo_note([legacy_candidates])
+
+
 def test_joint_probabilities_are_normalized_and_match_single_marginals():
     value = model.forecast(target(), history(), as_of_day=date(2026, 12, 26))
     for market, binary in (("1x2_over25", "over25"), ("1x2_btts", "btts")):

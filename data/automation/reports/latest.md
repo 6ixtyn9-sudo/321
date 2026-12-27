@@ -8,9 +8,14 @@ Sports: Soccer, Basketball · NBA, American football · NFL.
 
 ## Picks
 
-Single human-readable picks file: `data/PICKS_2026-12-27.txt`.
+One human-readable file per SAST kickoff date:
+- `data/PICKS_2026-12-27.txt`
+- `data/PICKS_2026-12-28.txt`
+- `data/PICKS_2026-12-29.txt`
 
-**50 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in the picks file.
+New picks freeze at least 60 minutes before kickoff; existing decisions never rotate.
+
+**50 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in their kickoff-date file.
 
 
 ## Settlement

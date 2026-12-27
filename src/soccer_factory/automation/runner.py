@@ -13,14 +13,15 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import sports_model
-from .calibration import VERSION as CALIBRATION_VERSION
 from .calibration import (
+    COMBO_MARKETS,
     Calibration,
     compatible_version,
     frozen_observations,
     frozen_raw_probability,
     merge_observations,
 )
+from .calibration import VERSION as CALIBRATION_VERSION
 from .espn import EspnData, add_history, discover, raw_paths
 from .model import (
     MODEL_STATUS,
@@ -54,6 +55,7 @@ STATE_VERSION = 1
 DEFAULT_STATE = Path("data/automation/ledger.json")
 DEFAULT_OUTPUT = Path("data/automation/reports")
 DEFAULT_PICKS_DIR = Path("data")
+DEFAULT_FREEZE_BEFORE_MINUTES = 60
 PICKS_PATTERN = "PICKS_????-??-??.txt"
 PICKS_RESET_NOTE = "Only decisions from the current ESPN model are published; an empty ledger is not backfilled from old files."
 
@@ -64,6 +66,10 @@ def utc_text(value: datetime) -> str:
 
 def local_text(value: datetime) -> str:
     return value.astimezone(SAST).strftime("%Y-%m-%d %H:%M SAST")
+
+
+def _freeze_window(minutes: int) -> str:
+    return f"{minutes} minute{'s' if minutes != 1 else ''}"
 
 
 def atomic_json(path: Path, data: object) -> None:
@@ -205,9 +211,10 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
     return parse_espn(payload, day, snapshot.url, sport)
 
 
-def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime) -> dict:
+def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
+    deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
     record = {
         "league": fixture.league,
         "league_name": league.name,
@@ -222,6 +229,9 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         "neutral_site": fixture.neutral_site,
         "issued_at": utc_text(now),
         "feature_cutoff": utc_text(now),
+        "freeze_before_minutes": freeze_before_minutes,
+        "freeze_deadline_utc": utc_text(deadline),
+        "freeze_deadline_sast": local_text(deadline),
         "model_version": sports_model.MODEL_VERSION if league_sport(league.key) != "soccer" else MODEL_VERSION,
         "model_status": sports_model.MODEL_STATUS if league_sport(league.key) != "soccer" else MODEL_STATUS,
         "sport": league_sport(league.key),
@@ -293,6 +303,10 @@ def _schedule_update(record: dict, fixture: Fixture, now: datetime) -> None:
         record["kickoff_utc"] = new_kickoff
         record["kickoff_sast"] = local_text(fixture.kickoff)
         record["kickoff_confidence"] = fixture.kickoff_confidence
+        if isinstance(record.get("freeze_before_minutes"), int):
+            deadline = fixture.kickoff - timedelta(minutes=record["freeze_before_minutes"])
+            record["freeze_deadline_utc"] = utc_text(deadline)
+            record["freeze_deadline_sast"] = local_text(deadline)
         record["result"] = "pending"
         record.pop("hold_reason", None)
 
@@ -402,7 +416,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
 
 
 def _ticket_day(row: dict) -> date:
-    return datetime.fromisoformat(row.get("original_kickoff_utc") or row["kickoff_utc"]).astimezone(SAST).date()
+    return datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).date()
 
 
 def _ticket_unique(rows: list[dict]) -> list[dict]:
@@ -437,6 +451,24 @@ def _ticket_scope(report: dict, rows: list[dict] | None = None) -> str:
 def _ticket_counts(rows: list[dict]) -> dict:
     counts = Counter(row.get("result", "pending") for row in rows)
     return {"picks": len(rows), "pending": counts["pending"], "held": counts["hold"], "won": counts["win"], "lost": counts["loss"], "void": counts["void"]}
+
+
+def _combo_note(rows: list[dict]) -> str | None:
+    soccer = [row for row in rows if (row.get("sport") or league_sport(row["league"])) == "soccer"]
+    if not soccer:
+        return None
+    prefix = "Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS."
+    selected = sum(row.get("market") in COMBO_MARKETS for row in soccer)
+    if selected:
+        return f"{prefix} Frozen combo picks: {selected}."
+    forecasts = [item for row in soccer for item in (row.get("selection_evidence") or {}).get("combo_forecasts", []) if isinstance(item, dict)]
+    candidates = [item for row in soccer for item in (row.get("selection_evidence") or {}).get("combo_candidates", []) if isinstance(item, dict)]
+    if not forecasts and not candidates:
+        return f"{prefix} Historical combo evidence is unavailable for these picks."
+    qualifying = sum(bool(item.get("qualifies")) for item in forecasts) if forecasts else len(candidates)
+    if qualifying:
+        return f"{prefix} {qualifying} qualifying combo candidate(s) were evaluated; the higher-ranked frozen selection is shown (one market per fixture)."
+    return f"{prefix} None met the gates for these soccer fixtures (45% probability and 8 pp edge, with component support)."
 
 
 def _ticket_stamp(value: str | None) -> str | None:
@@ -589,6 +621,9 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
                 lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
             else:
                 lines.append("Soccer model: not proven optimal.")
+                note = _combo_note(picks)
+                if note:
+                    lines.append(note)
             lines.extend(_ticket_line(row) for row in picks)
             lines.append("")
     else:
@@ -600,23 +635,27 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added before kickoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added before the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _report_picks_files(report: dict) -> list[str]:
+    paths = report.get("picks_files") or [ticket["file"] for ticket in report.get("tickets", [])]
+    if not paths and report.get("picks_file"):
+        paths = [report["picks_file"]]
+    return list(dict.fromkeys(paths))
 
 
 def _plain_latest(report: dict) -> str:
     lines = ["321 SPORTS AUTOMATION REPORT", "=" * 28, f"Run: {report['as_of_sast']} | {report['action']} | {report['mode']} | horizon {report['days']} day(s)", _ticket_scope(report)]
     if report.get("provenance"):
         lines.append(f"Evidence: {report['provenance']}")
-    lines.extend(["", "PICKS FILE"])
-    if report.get("picks_file"):
-        lines.append(f"Single human-readable picks file: {report['picks_file']}")
-    else:
-        lines.append("Single human-readable picks file: data/PICKS_YYYY-MM-DD.txt")
+    lines.extend(["", "PICKS FILES", "One human-readable file per SAST kickoff date.", f"New picks freeze at least {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate."])
+    lines.extend(_report_picks_files(report))
     for ticket in report.get("tickets", []):
-        lines.append(f"{ticket['date']} | {ticket['status']} | {ticket['picks']} frozen pick(s)")
+        lines.append(f"{ticket['date']} | {ticket['status']} | {ticket['picks']} frozen pick(s) | {ticket['file']}")
     if not report.get("tickets") and report.get("action") == "benchmark":
-        lines.append("Benchmark mode does not issue picks or write the picks file.")
+        lines.append("Benchmark mode does not issue picks or write picks files.")
     lines.extend(["", "MODEL STATUS"])
     if "soccer" in report.get("sports", ["soccer"]):
         lines.append("Soccer: not proven optimal.")
@@ -625,7 +664,7 @@ def _plain_latest(report: dict) -> str:
         lines.append("NBA/NFL: experimental; probability feedback active, not independently validated on live outcomes." if active else "NBA/NFL: experimental; not calibrated or validated on live outcomes.")
     lines.extend(["", "PROBABILITY CALIBRATION", *(_calibration_lines(report) or ["No reliability observations are available."]), "", "PREDICTIONS"])
     if report.get("predictions"):
-        lines.append(f"{len(_ticket_unique(report['predictions']))} frozen pick(s) in this window; selections are listed once in {report.get('picks_file') or 'data/PICKS_YYYY-MM-DD.txt'}.")
+        lines.append(f"{len(_ticket_unique(report['predictions']))} frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.")
     else:
         lines.append("UNAVAILABLE — source coverage failed; no-pick not established." if report.get("errors") else "Benchmark mode does not issue picks." if report.get("action") == "benchmark" else "No qualifying pre-match picks were issued in this window.")
     lines.extend(["", "SETTLEMENT"])
@@ -722,18 +761,16 @@ def _picks_label(path: Path) -> str:
         return path.name
 
 
-def _picks_document(sections: list[str], total: int, file_date: date) -> str:
-    lines = ["321 SPORTS PICKS", "================", "Single file: current ESPN picks, grouped by SAST kickoff date.", f"File date: {file_date.isoformat()} (SAST scan date)", f"Frozen picks in ledger: {total}"]
-    if not total:
+def _picks_document(section: str, day: date, count: int, ledger_total: int, freeze_before_minutes: int) -> str:
+    lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
+    if not ledger_total:
         lines.append(PICKS_RESET_NOTE)
-    lines.extend(["", *[text for section in sections for text in (section.rstrip(), "")]])
-    lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added before kickoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added before the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
 def _dated_picks(output: Path, state: dict, target: date, days: int, report: dict) -> list[dict]:
     output.mkdir(parents=True, exist_ok=True)
-    path = _picks_path(output, target)
     existing_paths = _picks_files(_picks_directory(output))
     window = {target + timedelta(days=offset) for offset in range(days)}
     grouped = defaultdict(list)
@@ -746,8 +783,13 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
             dates.add(date.fromisoformat(value))
         except ValueError:
             continue
-    tickets, sections = [], []
+    tickets = []
+    wanted = set()
+    ledger_total = len(_ticket_unique(list(state["fixtures"].values())))
+    freeze_before_minutes = report.get("freeze_before_minutes", DEFAULT_FREEZE_BEFORE_MINUTES)
     for day in sorted(dates):
+        path = _picks_path(output, day)
+        wanted.add(path)
         rows = _ticket_unique(grouped.get(day, []))
         current = report if day in window else {"action": "settle", "sports": list(_ticket_sports(rows)), "league_filter": "all"}
         empty = state.get("ticket_days", {}).get(day.isoformat())
@@ -756,17 +798,18 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
             if "soccer" in empty["sports"]:
                 empty["soccer_model_version"] = MODEL_VERSION
             state.setdefault("ticket_days", {})[day.isoformat()] = empty
-        sections.append(_auto_ticket(rows, day, current, empty, footer=False).rstrip())
+        section = _auto_ticket(rows, day, current, empty, footer=False)
         status = "frozen" if rows else "no_picks_preserved" if empty and _ticket_coverage(current) else "no_picks" if empty else "unavailable" if _ticket_coverage(current) else "not_scanned" if current.get("action") == "settle" or day < datetime.fromisoformat(report["as_of"]).astimezone(SAST).date() else "no_picks"
+        _write_ticket(path, _picks_document(section, day, len(rows), ledger_total, freeze_before_minutes))
         if day in window or day in settled_dates:
             tickets.append({"date": day.isoformat(), "file": _picks_label(path), "status": status, **_ticket_counts(rows)})
-    _write_ticket(path, _picks_document(sections, len(_ticket_unique(list(state["fixtures"].values()))), target))
     for previous in existing_paths:
-        if previous != path and previous.exists():
+        if previous not in wanted and previous.exists():
             previous.unlink()
     for pattern in ("auto_tickets_????-??-??.txt", "picks_????-??-??.txt"):
         for duplicate in output.glob(pattern):
             duplicate.unlink()
+    report["picks_files"] = [_picks_label(_picks_path(output, day)) for day in sorted(dates)]
     _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
     return tickets
 
@@ -783,9 +826,9 @@ def _markdown(report: dict) -> str:
         lines.extend([f"Model status: {'; '.join(status)}.", ""])
     if report.get("sports"):
         lines.extend([f"Sports: {', '.join(sport_label(sport) for sport in report['sports'])}.", ""])
-    lines.extend(["## Picks", "", f"Single human-readable picks file: `{report.get('picks_file') or 'data/PICKS_YYYY-MM-DD.txt'}`.", ""])
+    lines.extend(["## Picks", "", "One human-readable file per SAST kickoff date:", *[f"- `{path}`" for path in _report_picks_files(report)], "", f"New picks freeze at least {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate.", ""])
     if report["predictions"]:
-        lines.extend([f"**{len(_ticket_unique(report['predictions']))} frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in the picks file.", ""])
+        lines.extend([f"**{len(_ticket_unique(report['predictions']))} frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in their kickoff-date file.", ""])
     else:
         lines.append("No pre-match picks were issued because source coverage failed." if report["errors"] else "No qualifying pre-match picks were issued in this window.")
     lines += ["", "## Settlement", ""]
@@ -832,7 +875,7 @@ def _markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all") -> tuple[dict, bool]:
+def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> tuple[dict, bool]:
     if action not in {"auto", "predict", "settle", "benchmark"}:
         raise ValueError("action must be auto, predict, settle or benchmark")
     if mode not in {"live", "fixture"}:
@@ -841,6 +884,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         raise ValueError("days must be between 1 and 14")
     if not 1 <= workers <= 12 or max_leagues < 0:
         raise ValueError("workers must be 1–12 and max-leagues must be zero or positive")
+    if isinstance(freeze_before_minutes, bool) or not isinstance(freeze_before_minutes, int) or not 0 <= freeze_before_minutes <= 1440:
+        raise ValueError("freeze-before-minutes must be an integer between 0 and 1440")
     if settlement_policy != "crosscheck":
         raise ValueError("settlement policy must be crosscheck (ESPN)")
     requested = sports
@@ -866,7 +911,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     client = client or (Client() if mode == "live" else FixtureClient(fixture_dir, now))
     state = load_state(state_path) if action != "benchmark" else {"schema_version": STATE_VERSION, "fixtures": {}}
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"} and league_sport(row["league"]) in sports}
-    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None}
+    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
     directory_snapshot = None
     directory = []
     directory_source = "espn"
@@ -1005,6 +1050,12 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 if fixture.kickoff <= now:
                     report["no_predictions"].append(_no_prediction(league, fixture, "kickoff already passed; no retroactive pick"))
                     continue
+                deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
+                if now > deadline:
+                    row = _no_prediction(league, fixture, f"freeze cutoff passed ({_freeze_window(freeze_before_minutes)} before kickoff); no new pick")
+                    row.update({"freeze_before_minutes": freeze_before_minutes, "freeze_deadline_utc": utc_text(deadline), "freeze_deadline_sast": local_text(deadline)})
+                    report["no_predictions"].append(row)
+                    continue
                 sport = league_sport(league.key)
                 value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration)
                 if value is None:
@@ -1018,7 +1069,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_forecasts"] = combo_forecasts(value)
                     report["no_predictions"].append(row)
                     continue
-                record = _record(fixture, league, selection, value, snapshot, now)
+                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes)
                 state["fixtures"][fixture.key] = record
                 report["predictions"].append(record)
     if action in {"auto", "settle"}:

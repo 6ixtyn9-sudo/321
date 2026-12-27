@@ -1,14 +1,27 @@
 import json
 import shutil
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 import yaml
 
 from soccer_factory.automation.model import forecast, outcome, pick, prior_results
-from soccer_factory.automation.runner import DEFAULT_STATE, load_state, run
-from soccer_factory.automation.source import SAST, SourceError, espn_url, parse_espn, team_matches
+from soccer_factory.automation.runner import (
+    DEFAULT_STATE,
+    _schedule_update,
+    _ticket_day,
+    load_state,
+    run,
+)
+from soccer_factory.automation.source import (
+    SAST,
+    Fixture,
+    SourceError,
+    espn_url,
+    parse_espn,
+    team_matches,
+)
 
 FIXTURES = Path("tests/fixtures/automation")
 ACTIVE_WORKFLOW = Path(".github/workflows/soccer-automation.yml")
@@ -82,6 +95,7 @@ def test_point_in_time_model_and_market_outcomes():
 def test_runner_predicts_globally_and_freezes_once(tmp_path):
     report, ok = execute(tmp_path)
     assert ok and report["discovery"]["directory_leagues"] == 2
+    assert report["freeze_before_minutes"] == 60
     assert {row["league"] for row in report["predictions"]} == {NORTH}
     assert len(report["predictions"]) == 2
     assert any(row["league"] == SOUTH and "insufficient" in row["reason"] for row in report["no_predictions"])
@@ -92,6 +106,58 @@ def test_runner_predicts_globally_and_freezes_once(tmp_path):
     assert ok and len(second["predictions"]) == 2
     assert all(row.get("already_frozen") for row in second["predictions"])
     assert load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"] == issued
+
+
+@pytest.mark.parametrize(("now", "minutes", "allowed"), [
+    (datetime(2026, 12, 27, 14, 0, tzinfo=UTC), 60, True),
+    (datetime(2026, 12, 27, 14, 1, tzinfo=UTC), 60, False),
+    (datetime(2026, 12, 27, 13, 0, tzinfo=UTC), 120, True),
+    (datetime(2026, 12, 27, 13, 1, tzinfo=UTC), 120, False),
+    (datetime(2026, 12, 27, 14, 59, tzinfo=UTC), 0, True),
+])
+def test_new_picks_close_at_the_configured_kickoff_cutoff(tmp_path, now, minutes, allowed):
+    report, ok = execute(tmp_path, now=now, freeze_before_minutes=minutes)
+    assert ok and report["freeze_before_minutes"] == minutes
+    state = load_state(tmp_path / "ledger.json")
+    record = state["fixtures"].get(f"{NORTH}:2001")
+    if allowed:
+        assert record and record["freeze_before_minutes"] == minutes
+        assert record["freeze_deadline_utc"] == (datetime(2026, 12, 27, 15, tzinfo=UTC) - timedelta(minutes=minutes)).isoformat().replace("+00:00", "Z")
+    else:
+        assert record is None
+        reason = next(row for row in report["no_predictions"] if row["home"] == "Alpha")
+        assert "freeze cutoff passed" in reason["reason"] and reason["freeze_before_minutes"] == minutes
+
+
+def test_existing_frozen_pick_remains_visible_after_cutoff(tmp_path):
+    execute(tmp_path)
+    original = load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"]
+    report, ok = execute(tmp_path, now=datetime(2026, 12, 27, 14, 30, tzinfo=UTC))
+    assert ok
+    alpha = next(row for row in report["predictions"] if row["fixture_id"] == "2001")
+    assert alpha["already_frozen"] and alpha["issued_at"] == original
+    assert not any(row["home"] == "Alpha" and "freeze cutoff" in row["reason"] for row in report["no_predictions"])
+
+
+def test_rescheduled_pick_follows_current_kickoff_date_and_preserves_original(tmp_path):
+    execute(tmp_path)
+    row = load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]
+    original = row["original_kickoff_utc"]
+    selection = row["selection"]
+    new_kickoff = datetime(2026, 12, 28, 15, tzinfo=UTC)
+    fixture = Fixture(NORTH, "2001", "Alpha", "Beta", new_kickoff.date(), new_kickoff, "scheduled")
+    _schedule_update(row, fixture, PRE)
+    assert _ticket_day(row) == date(2026, 12, 28)
+    assert row["original_kickoff_utc"] == original and row["selection"] == selection
+    assert row["freeze_deadline_utc"] == "2026-12-28T14:00:00Z"
+    assert row["freeze_deadline_sast"] == "2026-12-28 16:00 SAST"
+    assert row["schedule_changes"] == [{"from": original, "to": "2026-12-28T15:00:00Z", "observed_at": "2026-12-26T10:00:00Z"}]
+
+
+@pytest.mark.parametrize("minutes", [-1, 1441, True, 1.5])
+def test_invalid_freeze_cutoff_is_rejected(tmp_path, minutes):
+    with pytest.raises(ValueError, match="freeze-before-minutes"):
+        execute(tmp_path, freeze_before_minutes=minutes)
 
 
 def test_global_settlement_is_idempotent_and_leaves_missing_results_pending(tmp_path):
@@ -108,15 +174,18 @@ def test_global_settlement_is_idempotent_and_leaves_missing_results_pending(tmp_
     assert load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["settled_at"] == first_settled
 
 
-def test_single_picks_file_uses_existing_ledger_and_refreshes_settlement(tmp_path):
+def test_kickoff_date_file_uses_existing_ledger_and_refreshes_settlement(tmp_path):
     first, ok = execute(tmp_path)
     assert ok and first["tickets"][0]["file"] == PICKS
+    assert first["picks_files"] == [PICKS]
     path = tmp_path / "reports" / PICKS
     initial = path.read_text()
     assert "321 SPORTS PICKS" in initial and "=== 2026-12-27 ===" in initial
-    assert "File date: 2026-12-27 (SAST scan date)" in initial
+    assert "File date: 2026-12-27 (SAST kickoff date)" in initial
+    assert "Freeze policy: new picks close 60 minutes before kickoff" in initial
     assert "Decision frozen at: 2026-12-26 12:00 SAST" in initial
     assert "ID espn:999:2001" in initial and "Alpha to win + BTTS No" in initial
+    assert "Combo markets evaluated" in initial and "Frozen combo picks: 2" in initial
     assert "No bookmaker odds, staking or ROI" in initial
     assert "321 SPORTS AUTOMATION REPORT" in (tmp_path / "reports" / "latest.txt").read_text()
     (tmp_path / "reports" / "auto_tickets_2026-12-27.txt").write_text("old duplicate")
@@ -166,7 +235,7 @@ def test_benchmark_does_not_write_picks_file(tmp_path):
     assert "Benchmark mode does not issue picks" in (tmp_path / "reports" / "latest.txt").read_text()
 
 
-def test_default_layout_places_single_picks_file_at_data_root(tmp_path):
+def test_default_layout_places_kickoff_date_picks_at_data_root(tmp_path):
     output = tmp_path / "data" / "automation" / "reports"
     report, ok = run(action="predict", target=date(2026, 12, 27), days=1, leagues="northland", mode="fixture", state_path=tmp_path / "data" / "automation" / "ledger.json", output=output, fixture_dir=FIXTURES, now=PRE)
     assert ok and report["picks_file"] == PICKS
@@ -175,7 +244,7 @@ def test_default_layout_places_single_picks_file_at_data_root(tmp_path):
     assert not list(output.glob("auto_tickets_????-??-??.txt"))
 
 
-def test_dated_picks_roll_once_and_preserve_current_dates(tmp_path):
+def test_dated_picks_keep_each_kickoff_date_separate(tmp_path):
     execute(tmp_path)
     directory = tmp_path / "reports"
     original = directory / PICKS
@@ -186,11 +255,30 @@ def test_dated_picks_roll_once_and_preserve_current_dates(tmp_path):
     assert not undated.exists() and original.read_text() == initial
     report, ok = run(action="predict", target=date(2026, 12, 28), days=1, leagues="northland", mode="fixture", state_path=tmp_path / "ledger.json", output=directory, fixture_dir=FIXTURES, now=PRE)
     assert ok and report["picks_file"] == "PICKS_2026-12-28.txt"
-    assert not original.exists() and not undated.exists()
-    assert [path.name for path in directory.glob("PICKS*.txt")] == ["PICKS_2026-12-28.txt"]
+    assert report["picks_files"] == ["PICKS_2026-12-27.txt", "PICKS_2026-12-28.txt"]
+    assert original.exists() and not undated.exists()
+    assert sorted(path.name for path in directory.glob("PICKS*.txt")) == ["PICKS_2026-12-27.txt", "PICKS_2026-12-28.txt"]
     rolled = (directory / "PICKS_2026-12-28.txt").read_text()
-    assert "File date: 2026-12-28 (SAST scan date)" in rolled
-    assert "=== 2026-12-27 ===" in rolled and rolled.count("ID espn:999:2001") == 1
+    assert "File date: 2026-12-28 (SAST kickoff date)" in rolled
+    assert "=== 2026-12-27 ===" not in rolled and "ID espn:999:2001" not in rolled
+    assert original.read_text() == initial
+
+
+def test_picks_files_never_mix_kickoff_dates(tmp_path):
+    execute(tmp_path)
+    from soccer_factory.automation import runner
+    state = load_state(tmp_path / "ledger.json")
+    original = state["fixtures"][f"{NORTH}:2001"]
+    next_day = {**original, "fixture_id": "2003", "home": "Third", "away": "Fourth", "kickoff_utc": "2026-12-28T15:00:00Z", "original_kickoff_utc": "2026-12-28T15:00:00Z", "kickoff_sast": "2026-12-28 17:00 SAST"}
+    state["fixtures"][f"{NORTH}:2003"] = next_day
+    runner.atomic_json(tmp_path / "ledger.json", state)
+    report, ok = run(action="predict", target=date(2026, 12, 27), days=2, leagues="northland", mode="fixture", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", fixture_dir=FIXTURES, now=PRE)
+    assert ok and report["picks_files"] == ["PICKS_2026-12-27.txt", "PICKS_2026-12-28.txt"]
+    first = (tmp_path / "reports" / "PICKS_2026-12-27.txt").read_text()
+    second = (tmp_path / "reports" / "PICKS_2026-12-28.txt").read_text()
+    assert "ID espn:999:2001" in first and "Third vs Fourth" not in first
+    assert "Third vs Fourth" in second and "ID espn:999:2001" not in second
+    assert first.count("=== ") == second.count("=== ") == 1
 
 
 def test_empty_checkout_does_not_republish_unbacked_old_picks(tmp_path):

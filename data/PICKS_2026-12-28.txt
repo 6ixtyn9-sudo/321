@@ -1,0 +1,49 @@
+321 SPORTS PICKS
+================
+One file per SAST kickoff date; this file contains only the date below.
+File date: 2026-12-28 (SAST kickoff date)
+Frozen picks for this date: 17
+Freeze policy: new picks close 60 minutes before kickoff; existing decisions never rotate.
+
+=== 2026-12-28 ===
+Kickoff date: Monday 28 December 2026 (SAST, UTC+02:00)
+Scope: Basketball · NBA, Soccer | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 17 | pending 17 | held 0 | won 0 | lost 0 | void 0
+Decision frozen at: 2026-12-27 13:31 SAST
+Latest selection frozen at: 2026-12-27 18:19 SAST
+
+FROZEN PICKS
+
+BASKETBALL · NBA
+-
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+01:00 SAST | NBA | Cleveland Cavaliers vs Washington Wizards | Match winner: Cleveland Cavaliers | Model 61.3% | Baseline 49.8% | Edge +11.5 pp | PENDING | ID espn:nba:401910196 | raw 62.7%; calibration -1.4 pp
+01:00 SAST | NBA | Miami Heat vs Charlotte Hornets | Match winner: Miami Heat | Model 61.7% | Baseline 49.8% | Edge +11.9 pp | PENDING | ID espn:nba:401910197 | raw 67.7%; calibration -6.0 pp
+01:00 SAST | NBA | Orlando Magic vs Milwaukee Bucks | Match winner: Orlando Magic | Model 82.6% | Baseline 49.8% | Edge +32.9 pp | PENDING | ID espn:nba:401910199 | raw 77.5%; calibration +5.1 pp
+02:00 SAST | NBA | Detroit Pistons vs Portland Trail Blazers | Match winner: Detroit Pistons | Model 60.5% | Baseline 49.8% | Edge +10.8 pp | PENDING | ID espn:nba:401910201 | raw 59.6%; calibration +1.0 pp
+02:00 SAST | NBA | San Antonio Spurs vs Atlanta Hawks | Match winner: San Antonio Spurs | Model 61.9% | Baseline 49.8% | Edge +12.1 pp | PENDING | ID espn:nba:401910202 | raw 69.8%; calibration -7.9 pp
+03:00 SAST | NBA | Denver Nuggets vs Indiana Pacers | Match winner: Denver Nuggets | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | PENDING | ID espn:nba:401910203 | raw 63.5%; calibration -2.2 pp
+04:00 SAST | NBA | LA Clippers vs Philadelphia 76ers | Match winner: Philadelphia 76ers | Model 61.3% | Baseline 50.2% | Edge +11.1 pp | PENDING | ID espn:nba:401910205 | raw 63.3%; calibration -2.0 pp
+04:00 SAST | NBA | Los Angeles Lakers vs Memphis Grizzlies | Match winner: Los Angeles Lakers | Model 61.2% | Baseline 49.8% | Edge +11.4 pp | PENDING | ID espn:nba:401910206 | raw 61.7%; calibration -0.6 pp
+
+SOCCER
+-
+Soccer model: not proven optimal.
+Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (45% probability and 8 pp edge, with component support).
+08:00 SAST | A-League Women | Western Sydney  vs Canberra United  | Canberra United  or draw | Model 75.0% | Baseline 65.2% | Edge +9.9 pp | PENDING | ID espn:18992:401913213 | raw 77.3%; calibration -2.3 pp
+17:00 SAST | National League | AFC Fylde vs Gateshead | AFC Fylde or draw | Model 78.1% | Baseline 65.5% | Edge +12.6 pp | PENDING | ID espn:3917:401889124 | raw 84.0%; calibration -5.9 pp
+17:00 SAST | National League | AFC Hornchurch vs Boreham Wood | Boreham Wood or draw | Model 75.9% | Baseline 53.8% | Edge +22.1 pp | PENDING | ID espn:3917:401889410 | raw 80.3%; calibration -4.4 pp
+17:00 SAST | National League | Carlisle United vs Hartlepool United | Carlisle United or draw | Model 74.6% | Baseline 65.5% | Edge +9.1 pp | PENDING | ID espn:3917:401889121 | raw 73.6%; calibration +1.0 pp
+17:00 SAST | National League | FC Halifax Town vs Scunthorpe United | FC Halifax Town to win | Model 68.1% | Baseline 46.2% | Edge +21.9 pp | PENDING | ID espn:3917:401889120 | raw 79.5%; calibration -11.4 pp
+17:00 SAST | National League | Sutton United vs Southend United | Southend United or draw | Model 77.2% | Baseline 53.8% | Edge +23.4 pp | PENDING | ID espn:3917:401889118 | raw 78.3%; calibration -1.1 pp
+17:00 SAST | National League | Worthing vs Aldershot Town | Worthing or draw | Model 76.1% | Baseline 65.5% | Edge +10.5 pp | PENDING | ID espn:3917:401889114 | raw 76.4%; calibration -0.3 pp
+20:00 SAST | Liga Portugal | Maritimo vs Braga | Braga or draw | Model 76.7% | Baseline 61.4% | Edge +15.3 pp | PENDING | ID espn:715:401885354 | raw 81.5%; calibration -4.8 pp
+22:45 SAST | Liga Portugal | FC Porto vs C.D. Nacional | FC Porto to win | Model 65.3% | Baseline 38.6% | Edge +26.7 pp | PENDING | ID espn:715:401885352 | raw 75.2%; calibration -9.9 pp
+
+Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
+Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
+Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added before the freeze cutoff; existing decisions never change.
+Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
+Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.
+No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.
