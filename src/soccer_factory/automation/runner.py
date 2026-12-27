@@ -86,6 +86,10 @@ def _snapshot(url: str, path: Path | None, mode: str, client: Client | None, as_
     return Snapshot(url, as_of, content, hashlib.sha256(content).hexdigest())
 
 
+def _raw_extension(snapshot: Snapshot, default: str) -> str:
+    return "md" if snapshot.transport == "jina_markdown" else default
+
+
 def _directory(mode: str, fixture_dir: Path | None, client: Client | None, as_of: datetime) -> tuple[Snapshot, list[League]]:
     path = fixture_dir / "directory.html" if fixture_dir else None
     snapshot = _snapshot(DIRECTORY_URL, path, mode, client, as_of)
@@ -148,6 +152,7 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         "source_url": fixture.source_url,
         "snapshot_url": snapshot.url,
         "snapshot_sha256": snapshot.sha256,
+        "snapshot_transport": snapshot.transport,
         "source_observed_at": utc_text(snapshot.fetched_at),
         "market": selection.market,
         "selection": selection.selection,
@@ -258,11 +263,13 @@ def _markdown(report: dict) -> str:
     discovery = report.get("discovery", {})
     if discovery:
         source = {"soccerstats": "SoccerStats", "soccerstats_sitemap": "SoccerStats (sitemap)", "espn": "ESPN", "soccerstats+espn": "SoccerStats/ESPN"}.get(discovery.get("source"), "SoccerStats")
-        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** {source} leagues; selected **{discovery.get('selected_leagues', 0)}**; filter `{report.get('league_filter', 'all')}`.")
+        transport = "; transport Jina Markdown" if discovery.get("directory_transport") == "jina_markdown" else ""
+        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** {source} leagues; selected **{discovery.get('selected_leagues', 0)}**; filter `{report.get('league_filter', 'all')}`{transport}.")
     if report["coverage"]:
         for row in report["coverage"]:
             if row.get("status") == "ok":
-                lines.append(f"- **{row.get('league_name', row['league'])}**: {row['fixtures']} fixtures parsed; {row['finished']} finished; {row['scheduled']} scheduled; snapshot `{row['sha256'][:12]}`")
+                transport = "; Jina Markdown" if row.get("transport") == "jina_markdown" else ""
+                lines.append(f"- **{row.get('league_name', row['league'])}**: {row['fixtures']} fixtures parsed; {row['finished']} finished; {row['scheduled']} scheduled; snapshot `{row['sha256'][:12]}`{transport}")
             else:
                 lines.append(f"- **{row.get('league_name', row['league'])}**: unavailable ({row.get('error', 'unknown')})")
     if report["no_predictions"]:
@@ -399,13 +406,14 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         add_history(espn_data, espn_daily, client, selected, now, workers)
         report["warnings"].extend(warning for warning in espn_data.warnings if warning not in report["warnings"])
         raw_paths(output, espn_data)
-    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else DIRECTORY_URL, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
+    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else DIRECTORY_URL, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_transport": directory_snapshot.transport if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
     if espn_data is not None:
         report["discovery"]["fallback_url"] = f"{ESPN_BASE}/all/scoreboard"
         report["discovery"]["fallback_active"] = True
         report["discovery"]["history_available"] = espn_data.history_available
     if directory_snapshot:
-        raw = output / "raw" / ("directory.xml" if directory_snapshot.url == SITEMAP_URL else "directory.json" if directory_source == "espn" else "directory.html")
+        extension = _raw_extension(directory_snapshot, "xml" if directory_snapshot.url == SITEMAP_URL else "json" if directory_source == "espn" else "html")
+        raw = output / "raw" / f"directory.{extension}"
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(directory_snapshot.content)
     fixtures_by_league = {}
@@ -431,10 +439,11 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             assert snapshot is not None
         fixtures_by_league[league.key] = fixtures
         snapshots[league.key] = snapshot
-        raw = output / "raw" / f"{hashlib.sha256(league.key.encode()).hexdigest()[:16]}.{'json' if league.source == 'espn' else 'html'}"
+        extension = _raw_extension(snapshot, "json" if league.source == "espn" else "html")
+        raw = output / "raw" / f"{hashlib.sha256(league.key.encode()).hexdigest()[:16]}.{extension}"
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(snapshot.content)
-        report["coverage"].append({"league": league.key, "league_name": league.name, "source": league.source, "status": "ok", "fixtures": len(fixtures), "finished": sum(row.status == "finished" for row in fixtures), "scheduled": sum(row.status == "scheduled" for row in fixtures), "url": snapshot.url, "sha256": snapshot.sha256, "fetched_at": utc_text(snapshot.fetched_at)})
+        report["coverage"].append({"league": league.key, "league_name": league.name, "source": league.source, "status": "ok", "fixtures": len(fixtures), "finished": sum(row.status == "finished" for row in fixtures), "scheduled": sum(row.status == "scheduled" for row in fixtures), "url": snapshot.url, "sha256": snapshot.sha256, "transport": snapshot.transport, "fetched_at": utc_text(snapshot.fetched_at)})
     if selected and not fixtures_by_league and (action != "settle" or settlement_policy == "soccerstats"):
         report["errors"].append("No selected league matchlists or ESPN fallback data could be fetched or parsed")
     elif selected and len(fixtures_by_league) < (len(selected) + 1) // 2 and espn_data is None:

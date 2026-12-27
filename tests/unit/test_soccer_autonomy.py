@@ -4,7 +4,9 @@ from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import pytest
 import requests
+from bs4 import BeautifulSoup
 
 from soccer_factory.automation import espn
 from soccer_factory.automation.runner import _cross_source_match, load_state, run
@@ -13,15 +15,22 @@ from soccer_factory.automation.source import (
     DIRECTORY_URL,
     ESPN_BASE,
     ESPN_WEB_BASE,
+    JINA_BASE,
+    JINA_HEADERS,
+    JINA_MARKER,
     SAST,
     SITEMAP_URL,
     USER_AGENT,
     Client,
     Fixture,
+    JinaError,
     League,
     Snapshot,
     SourceError,
+    parse_directory,
+    parse_matchlist,
     parse_sitemap,
+    unwrap_reader,
 )
 
 
@@ -46,6 +55,42 @@ class FakeClient:
             events = []
         content = json.dumps({"leagues": [{"calendar": []}], "events": events}).encode()
         return Snapshot(url, self.now, content, hashlib.sha256(content).hexdigest())
+
+
+def response(status, content=b""):
+    result = requests.Response()
+    result.status_code = status
+    result._content = content
+    return result
+
+
+def reader(url, body):
+    return f"Title: SoccerStats\nURL Source: {url}\n{JINA_MARKER}{body}\n".encode()
+
+
+NORTH = League("northland/first-division/northland", "Northland - First Division", "/en-gb/leagues/northland/first-division/northland")
+SOUTH = League("southland/premier/southland", "Southland - Premier", "/en-gb/leagues/southland/premier/southland")
+DIRECTORY_MARKDOWN = f"""# Leagues
+| Leagues | GP |
+| --- | --- |
+| ![flag](https://flagcdn.com/flag.png)[Northland\\- First Division]({BASE}{NORTH.path})<br>[![flag](https://flagcdn.com/flag.png)NTH-\\<br>First Division]({BASE}{NORTH.path}) | 42 |
+| [Southland - Premier]({BASE}{SOUTH.path}) | 2 |
+"""
+
+
+def matchlist_markdown():
+    soup = BeautifulSoup(Path("tests/fixtures/automation/history.html").read_bytes(), "lxml")
+    lines = ["2026/2027 ▼", "## Match List", "|  |  |  | Res. | HT |", "| --- | --- | --- | --- | --- |"]
+    for row in soup.select("tbody tr"):
+        cells = []
+        for cell in row.find_all("td", recursive=False):
+            anchor = cell.find("a", href=True)
+            if anchor:
+                cells.append(f"[{anchor.get_text(strip=True)}]({BASE}{anchor['href']})")
+            else:
+                cells.append(cell.get_text(strip=True))
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
 
 
 def event(row, target):
@@ -160,3 +205,155 @@ def test_espn_monthly_cap_splits_into_daily_history(monkeypatch):
     espn.add_history(data, [], client, [league], datetime(2026, 12, 27, tzinfo=UTC), 1)
     assert data.history_available
     assert any(len(parse_qs(urlparse(url).query)["dates"][0]) == 8 for url in client.calls)
+
+
+def test_jina_markdown_parses_real_table_and_directory_shapes():
+    leagues = parse_directory(reader(DIRECTORY_URL, DIRECTORY_MARKDOWN))
+    assert [(league.key, league.name) for league in leagues] == [(NORTH.key, NORTH.name), (SOUTH.key, SOUTH.name)]
+    rows = parse_matchlist(reader(NORTH.url, matchlist_markdown()), NORTH, date(2026, 12, 26))
+    assert len(rows) == 44
+    assert sum(row.status == "finished" for row in rows) == 42
+    first = next(row for row in rows if row.fixture_id == "1001")
+    assert (first.home, first.away, first.day, first.score, first.half_time) == ("Alpha", "Delta", date(2026, 11, 1), (3, 0), (1, 0))
+    target = next(row for row in rows if row.fixture_id == "2001")
+    assert (target.home, target.away, target.status, target.kickoff, target.score) == ("Alpha", "Beta", "scheduled", datetime(2026, 12, 27, 15, tzinfo=UTC), None)
+
+
+def test_jina_markdown_sitemap_accepts_xml_fences_and_compact_links():
+    xml = f'<urlset><url><loc>{BASE}{NORTH.path}/matchlist</loc></url><url><loc>{BASE}{SOUTH.path}</loc></url></urlset>'
+    assert [league.key for league in parse_sitemap(reader(SITEMAP_URL, f"```xml\n{xml}\n```"))] == [NORTH.key, SOUTH.key]
+    compact = f"{BASE}{NORTH.path}0.8{BASE}{SOUTH.path}/matchlist0.4{BASE}/en-gb/1.0"
+    assert [league.key for league in parse_sitemap(reader(SITEMAP_URL, compact))] == [NORTH.key, SOUTH.key]
+    assert [league.key for league in parse_sitemap(reader(SITEMAP_URL, f"[Northland]({BASE}{NORTH.path})"))] == [NORTH.key]
+
+
+@pytest.mark.parametrize(("body", "message"), [
+    (b"not a reader envelope", "marker count"),
+    (f"URL Source: {DIRECTORY_URL}\n{JINA_MARKER}data\n{JINA_MARKER}again".encode(), "marker count"),
+    (f"URL Source: https://example.test/wrong\n{JINA_MARKER}data".encode(), "source URL mismatch"),
+    (reader(DIRECTORY_URL, "Just a moment... Checking your browser"), "access challenge"),
+    (f"URL Source: {DIRECTORY_URL}\nWarning: Target URL returned error 403: Forbidden\n{JINA_MARKER}content".encode(), "upstream error"),
+    (reader(DIRECTORY_URL, ""), "empty body"),
+])
+def test_jina_markdown_rejects_invalid_provenance_and_challenges(body, message):
+    with pytest.raises(JinaError, match=message):
+        unwrap_reader(body, DIRECTORY_URL)
+
+
+def test_direct_challenge_falls_back_to_jina_default_markdown_headers(monkeypatch):
+    client = Client(sleep=lambda _: None)
+    calls = []
+    wrapped = reader(DIRECTORY_URL, DIRECTORY_MARKDOWN)
+
+    def get(url, **kwargs):
+        calls.append((url, kwargs))
+        if url == DIRECTORY_URL:
+            return response(200, b"<html><title>Just a moment...</title></html>")
+        return response(200, wrapped)
+
+    monkeypatch.setattr(client.session, "get", get)
+    snapshot = client.get(DIRECTORY_URL)
+    assert (snapshot.url, snapshot.transport, snapshot.content) == (DIRECTORY_URL, "jina_markdown", wrapped)
+    assert snapshot.sha256 == hashlib.sha256(wrapped).hexdigest()
+    assert [url for url, _ in calls] == [DIRECTORY_URL, JINA_BASE + DIRECTORY_URL]
+    assert calls[1][1]["headers"] == JINA_HEADERS
+    assert "X-Return-Format" not in calls[1][1]["headers"]
+    assert calls[1][1]["timeout"] >= 45
+    assert parse_directory(snapshot.content)[0].key == NORTH.key
+
+
+def test_jina_retries_transient_errors_but_not_permanent_errors(monkeypatch):
+    client = Client(sleep=lambda _: None)
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        if url == DIRECTORY_URL:
+            return response(403)
+        if calls.count(url) == 1:
+            return response(429)
+        return response(200, reader(DIRECTORY_URL, DIRECTORY_MARKDOWN))
+
+    monkeypatch.setattr(client.session, "get", get)
+    assert client.get(DIRECTORY_URL).transport == "jina_markdown"
+    assert calls.count(JINA_BASE + DIRECTORY_URL) == 2
+    calls.clear()
+
+    def permanent(url, **kwargs):
+        calls.append(url)
+        return response(403, b"403 Forbidden")
+
+    monkeypatch.setattr(client.session, "get", permanent)
+    with pytest.raises(SourceError, match="SoccerStats direct: .*HTTP 403; Jina Markdown: .*HTTP 403"):
+        client.get(SITEMAP_URL)
+    assert calls == [SITEMAP_URL, JINA_BASE + SITEMAP_URL]
+
+
+def test_jina_stops_after_two_failed_matchlists_but_direct_still_runs(monkeypatch):
+    client = Client(sleep=lambda _: None)
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        return response(403)
+
+    monkeypatch.setattr(client.session, "get", get)
+    for index in range(3):
+        target = f"{BASE}/en-gb/leagues/country/league-{index}/country/matchlist"
+        with pytest.raises(SourceError, match="Jina Markdown"):
+            client.get(target)
+    targets = [f"{BASE}/en-gb/leagues/country/league-{index}/country/matchlist" for index in range(3)]
+    assert calls == [targets[0], JINA_BASE + targets[0], targets[1], JINA_BASE + targets[1], targets[2]]
+
+
+def test_live_jina_success_records_transport_and_raw_envelope(tmp_path, monkeypatch):
+    client = Client(sleep=lambda _: None)
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        if url.startswith(JINA_BASE):
+            target = url.removeprefix(JINA_BASE)
+            body = DIRECTORY_MARKDOWN if target == DIRECTORY_URL else matchlist_markdown()
+            return response(200, reader(target, body))
+        return response(403)
+
+    monkeypatch.setattr(client.session, "get", get)
+    report, ok = run(action="benchmark", target=date(2026, 12, 27), days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=datetime(2026, 12, 26, 10, tzinfo=UTC), client=client, workers=1)
+    assert ok, report["errors"]
+    assert report["discovery"]["directory_transport"] == "jina_markdown"
+    assert report["discovery"]["source"] == "soccerstats"
+    assert report["benchmark"][NORTH.key]["1x2"]["n"] == 6
+    assert all(row["transport"] == "jina_markdown" for row in report["coverage"])
+    assert not any(url.startswith(ESPN_BASE) for url in calls)
+    raw = tmp_path / "reports" / "raw" / "directory.md"
+    assert raw.read_bytes() == reader(DIRECTORY_URL, DIRECTORY_MARKDOWN)
+    assert hashlib.sha256(raw.read_bytes()).hexdigest() == report["discovery"]["directory_sha256"]
+    league_raw = tmp_path / "reports" / "raw" / f"{hashlib.sha256(NORTH.key.encode()).hexdigest()[:16]}.md"
+    assert league_raw.read_bytes() == reader(NORTH.url, matchlist_markdown())
+    assert "Jina Markdown" in (tmp_path / "reports" / "latest.md").read_text()
+
+
+def test_live_jina_failure_keeps_global_espn_fallback(tmp_path, monkeypatch):
+    now = datetime.now(UTC)
+    target = now.astimezone(SAST).date() + timedelta(days=1)
+    fake = FakeClient(generic_events(target), now)
+    client = Client(sleep=lambda _: None)
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        if url.startswith(JINA_BASE):
+            return response(403, b"403 Forbidden")
+        if urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com"}:
+            return response(403)
+        return response(200, fake.get(url).content)
+
+    monkeypatch.setattr(client.session, "get", get)
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now, client=client, workers=1)
+    assert ok, report["errors"]
+    assert report["discovery"]["source"] == "espn"
+    assert any("Jina Markdown" in warning and "HTTP 403" in warning for warning in report["warnings"])
+    assert len(report["predictions"]) == 2
+    assert all(row["league"] == "espn:999" for row in report["predictions"])
+    assert JINA_BASE + DIRECTORY_URL in calls and JINA_BASE + SITEMAP_URL in calls

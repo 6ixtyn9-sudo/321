@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import re
+import threading
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -20,6 +22,9 @@ BASE = "https://www.soccerstats.com"
 ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 ESPN_WEB_BASE = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+JINA_BASE = "https://r.jina.ai/"
+JINA_MARKER = "Markdown Content:\n"
+JINA_HEADERS = {"User-Agent": "EdgeFactory/1.0", "Accept": "text/plain", "X-No-Cache": "true"}
 
 
 @dataclass(frozen=True)
@@ -66,6 +71,7 @@ class Snapshot:
     fetched_at: datetime
     content: bytes
     sha256: str
+    transport: str = "direct"
 
 
 @dataclass(frozen=True)
@@ -89,11 +95,53 @@ class SourceError(RuntimeError):
     pass
 
 
+class JinaError(SourceError):
+    def __init__(self, message: str, *, global_failure: bool = False):
+        super().__init__(message)
+        self.global_failure = global_failure
+
+
+_CHALLENGE = re.compile(
+    r"just a moment|attention required|verify (?:that )?you are human|checking your browser|"
+    r"performing security verification|enable javascript and cookies to continue|challenge-platform|cf-chl|"
+    r"(?:^|\n)\s*(?:access denied|request blocked|(?:error\s+)?(?:401|403|429)\s*[: -]\s*forbidden|403\s+forbidden)\b|"
+    r"<title[^>]*>\s*(?:access denied|forbidden|error 403)", re.IGNORECASE,
+)
+
+
+def _challenge(content: bytes | str) -> bool:
+    text = content.decode("utf-8", "replace") if isinstance(content, bytes) else content
+    return bool(_CHALLENGE.search(text[:16000]))
+
+
+def unwrap_reader(content: bytes | str, expected_url: str) -> str:
+    """Validate Jina's default Markdown envelope before using its body."""
+    text = content.decode("utf-8", "replace") if isinstance(content, bytes) else content
+    text = text.replace("\r\n", "\n")
+    if text.count(JINA_MARKER) != 1:
+        raise JinaError("Jina Markdown: unexpected wrapper marker count")
+    header, body = text.split(JINA_MARKER, 1)
+    sources = [line.removeprefix("URL Source: ").strip() for line in header.splitlines() if line.startswith("URL Source: ")]
+    if sources != [expected_url]:
+        raise JinaError("Jina Markdown: source URL mismatch")
+    if re.search(r"^Warning:\s*Target URL returned error (?:401|403|404|429|5\d\d)\b", header, re.IGNORECASE | re.MULTILINE):
+        raise JinaError("Jina Markdown: upstream error reported in reader warning")
+    if _challenge(body):
+        raise JinaError("Jina Markdown: upstream access challenge or block")
+    if not body.strip():
+        raise JinaError("Jina Markdown: empty body")
+    return body.strip()
+
+
 class Client:
     def __init__(self, timeout: int = 18, sleep: Callable[[float], None] = time.sleep):
         self.timeout = timeout
         self.sleep = sleep
         self.session = requests.Session()
+        self._jina_lock = threading.Lock()
+        self._jina_matchlist_failures = 0
+        self._jina_matchlist_open = False
+        self._jina_global_failure: str | None = None
 
     @staticmethod
     def _headers(url: str) -> dict[str, str]:
@@ -101,37 +149,80 @@ class Client:
             return {"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-GB,en;q=0.9", "Referer": f"{BASE}/en-gb/"}
         return {"User-Agent": requests.utils.default_user_agent(), "Accept": "application/json,text/plain,*/*;q=0.8"}
 
-    def _get(self, url: str) -> Snapshot:
+    def _request(self, url: str, *, jina: bool = False) -> Snapshot:
+        endpoint = JINA_BASE + url if jina else url
         for attempt in range(3):
             try:
-                response = self.session.get(url, headers=self._headers(url), timeout=self.timeout)
+                response = self.session.get(endpoint, headers=JINA_HEADERS if jina else self._headers(url), timeout=max(self.timeout, 45) if jina else self.timeout)
                 if response.status_code in (401, 403, 404):
+                    if jina:
+                        challenge = "; upstream access challenge" if _challenge(response.content) else ""
+                        raise JinaError(f"Jina Markdown: {url}: HTTP {response.status_code}{challenge}", global_failure=response.status_code == 401)
                     raise SourceError(f"{url}: HTTP {response.status_code}")
-                if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                if response.status_code in (408, 425, 429, 500, 502, 503, 504) and attempt < 2:
                     retry_after = response.headers.get("Retry-After", "")
                     delay = float(retry_after) if retry_after.isdigit() else 2 ** (attempt + 1)
                     self.sleep(min(delay, 10))
                     continue
+                if jina and response.status_code >= 400:
+                    raise JinaError(f"Jina Markdown: {url}: HTTP {response.status_code}", global_failure=response.status_code == 429)
                 response.raise_for_status()
                 if not response.content:
-                    raise SourceError(f"empty response: {url}")
-                return Snapshot(url, datetime.now(UTC), response.content, hashlib.sha256(response.content).hexdigest())
+                    raise JinaError("Jina Markdown: empty response") if jina else SourceError(f"empty response: {url}")
+                if jina:
+                    unwrap_reader(response.content, url)
+                elif urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com"} and _challenge(response.content):
+                    raise SourceError(f"{url}: access challenge or block (HTTP {response.status_code})")
+                return Snapshot(url, datetime.now(UTC), response.content, hashlib.sha256(response.content).hexdigest(), "jina_markdown" if jina else "direct")
+            except JinaError:
+                raise
             except SourceError as exc:
-                if "HTTP 401" in str(exc) or "HTTP 403" in str(exc) or "HTTP 404" in str(exc):
+                if "HTTP 401" in str(exc) or "HTTP 403" in str(exc) or "HTTP 404" in str(exc) or "access challenge" in str(exc):
                     raise
                 if attempt == 2:
                     raise SourceError(f"{url}: {exc}") from exc
                 self.sleep(2 ** (attempt + 1))
             except requests.RequestException as exc:
                 if attempt == 2:
+                    if jina:
+                        raise JinaError(f"Jina Markdown: {url}: {exc}", global_failure=True) from exc
                     raise SourceError(f"{url}: {exc}") from exc
                 self.sleep(2 ** (attempt + 1))
         raise AssertionError("unreachable")
+
+    def _jina(self, url: str) -> Snapshot:
+        matchlist = urlparse(url).path.endswith("/matchlist")
+        with self._jina_lock:
+            if self._jina_global_failure:
+                raise JinaError(f"Jina Markdown: skipped after {self._jina_global_failure}")
+            if matchlist and self._jina_matchlist_failures >= 2 and not self._jina_matchlist_open:
+                raise JinaError("Jina Markdown: skipped after two matchlist probes failed")
+            if not matchlist or not self._jina_matchlist_open:
+                try:
+                    snapshot = self._request(url, jina=True)
+                except JinaError as exc:
+                    if exc.global_failure:
+                        self._jina_global_failure = str(exc)
+                    if matchlist:
+                        self._jina_matchlist_failures += 1
+                    raise
+                if matchlist:
+                    self._jina_matchlist_open = True
+                return snapshot
+        return self._request(url, jina=True)
+
+    def _get(self, url: str) -> Snapshot:
+        return self._request(url)
 
     def get(self, url: str) -> Snapshot:
         try:
             return self._get(url)
         except SourceError as exc:
+            if urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com"}:
+                try:
+                    return self._jina(url)
+                except JinaError as jina_exc:
+                    raise SourceError(f"SoccerStats direct: {exc}; {jina_exc}") from jina_exc
             if url.startswith(ESPN_BASE + "/") and "HTTP 403" in str(exc):
                 alternate = ESPN_WEB_BASE + url[len(ESPN_BASE):]
                 try:
@@ -155,6 +246,79 @@ _TIME = re.compile(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?!\d)")
 _SCORE = re.compile(r"(?<!\d)(\d{1,2})\s*[:–-]\s*(\d{1,2})(?!\d)")
 _NON_REG = re.compile(r"\b(?:AET|ET|PEN|PENS|PENALTIES|SHOOT[ -]?OUT|EXTRA[ -]?TIME|AFTER[ -]?PENALTIES)\b", re.IGNORECASE)
 _SEASON = re.compile(r"\b(20\d{2})\s*[/–-]\s*(20\d{2})\b")
+_MD_IMAGE = re.compile(r"!\[[^\]\n]*\]\([^\)\n]*\)")
+_MD_LINK = re.compile(r"(?<!!)\[([^\]\n]*)\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+[\"'][^\n]*?[\"'])?\s*\)")
+_MD_PLAIN_URL = re.compile(r"(?<![\w(/=])https?://(?:www\.)?soccerstats\.com/[^\s<>\"'\])]+")
+_SITEMAP_URL = re.compile(r"https?://(?:www\.)?soccerstats\.com/en-gb/leagues/[A-Za-z0-9_%./~-]+?(?=https?://|[<\s\"'\])]|$|\d+\.\d+(?=https?://|[<\s\"'\])]|$))")
+
+
+def _markdown_text(value: str) -> str:
+    value = re.sub(r"\\?<br\s*/?>", " ", value, flags=re.IGNORECASE)
+    value = re.sub(r"\\([\\`*_{}\[\]()#+.!|>\-])", r"\1", value)
+    value = re.sub(r"(?<!\w)(\*\*|__|`)(.+?)\1(?!\w)", r"\2", value)
+    return " ".join(html.unescape(value).split())
+
+
+def _markdown_inline(value: str) -> str:
+    value = _MD_IMAGE.sub("", value)
+    pieces = []
+    position = 0
+    for match in _MD_LINK.finditer(value):
+        pieces.append(html.escape(_markdown_text(value[position:match.start()])))
+        label = _markdown_text(match.group(1))
+        href = html.unescape(match.group(2).strip("<>"))
+        pieces.append(f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>')
+        position = match.end()
+    tail = value[position:]
+    last = 0
+    for match in _MD_PLAIN_URL.finditer(tail):
+        pieces.append(html.escape(_markdown_text(tail[last:match.start()])))
+        href = html.unescape(match.group())
+        pieces.append(f'<a href="{html.escape(href, quote=True)}">{html.escape(href)}</a>')
+        last = match.end()
+    pieces.append(html.escape(_markdown_text(tail[last:])))
+    return "".join(pieces)
+
+
+def _markdown_html(body: str) -> str:
+    output = []
+    table = False
+    for line in body.splitlines():
+        stripped = line.strip()
+        cells = re.split(r"(?<!\\)\|", stripped) if "|" in stripped else []
+        if len(cells) >= 3 and (stripped.startswith("|") or stripped.endswith("|")):
+            if stripped.startswith("|"):
+                cells.pop(0)
+            if stripped.endswith("|"):
+                cells.pop()
+            if all(re.fullmatch(r"\s*:?-{3,}:?\s*", cell) for cell in cells):
+                continue
+            if not table:
+                output.append("<table>")
+                table = True
+            output.append("<tr>" + "".join(f"<td>{_markdown_inline(cell.strip())}</td>" for cell in cells) + "</tr>")
+        else:
+            if table:
+                output.append("</table>")
+                table = False
+            heading = re.match(r"^(#{1,6})\s+(.+)$", stripped)
+            if heading:
+                level = len(heading.group(1))
+                output.append(f"<h{level}>{_markdown_inline(heading.group(2))}</h{level}>")
+            elif stripped:
+                output.append(f"<div>{_markdown_inline(stripped)}</div>")
+    if table:
+        output.append("</table>")
+    return "".join(output)
+
+
+def _page_soup(content: bytes, expected_url: str) -> BeautifulSoup:
+    text = content.decode("utf-8", "replace")
+    if JINA_MARKER in text or text.startswith(("Title:", "URL Source:")):
+        return BeautifulSoup(_markdown_html(unwrap_reader(content, expected_url)), "lxml")
+    if not text.lstrip().startswith("<") and re.search(r"(?m)^\s*(?:#{1,6}\s|\|)|\[[^\]\n]+\]\([^\)]+\)", text):
+        return BeautifulSoup(_markdown_html(text), "lxml")
+    return BeautifulSoup(content, "lxml")
 
 
 def normalise_team(value: str) -> str:
@@ -194,7 +358,7 @@ def league_from_path(path: str, name: str = "") -> League | None:
 
 
 def parse_directory(content: bytes) -> list[League]:
-    soup = BeautifulSoup(content, "lxml")
+    soup = _page_soup(content, DIRECTORY_URL)
     found: dict[str, League] = {}
     for anchor in soup.find_all("a", href=True):
         path = _canonical_path(urlparse(urljoin(BASE, str(anchor["href"]))).path)
@@ -210,15 +374,25 @@ def parse_directory(content: bytes) -> list[League]:
 
 
 def parse_sitemap(content: bytes) -> list[League]:
+    text = content.decode("utf-8", "replace")
+    if JINA_MARKER in text or text.startswith(("Title:", "URL Source:")):
+        text = unwrap_reader(content, SITEMAP_URL)
+    if text.startswith("```"):
+        text = re.sub(r"^```[^\n]*\n|\n```$", "", text).strip()
+    if "&lt;" in text and "&gt;" in text and "<urlset" not in text:
+        text = html.unescape(text)
+    urls = []
     try:
-        root = ET.fromstring(content)
-    except ET.ParseError as exc:
-        raise SourceError("SoccerStats sitemap is not valid XML") from exc
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        if text.lstrip().startswith("<") and not text.lstrip().startswith(("<p", "<div", "<a", "<html")):
+            raise SourceError("SoccerStats sitemap is not valid XML") from None
+        urls = [match.group() for match in _SITEMAP_URL.finditer(text)]
+    else:
+        urls = [node.text.strip() for node in root.iter() if node.tag.rsplit("}", 1)[-1] == "loc" and node.text]
     found: dict[str, League] = {}
-    for node in root.iter():
-        if node.tag.rsplit("}", 1)[-1] != "loc" or not node.text:
-            continue
-        path = _canonical_path(urlparse(node.text.strip()).path).removesuffix("/matchlist")
+    for url in urls:
+        path = _canonical_path(urlparse(url).path).removesuffix("/matchlist")
         league = league_from_path(path)
         if league and league.source == "soccerstats":
             found.setdefault(league.key, league)
@@ -402,7 +576,7 @@ def _scores(row: Tag) -> tuple[tuple[int, int] | None, tuple[int, int] | None]:
 
 
 def parse_matchlist(content: bytes, league: League, reference: date) -> list[Fixture]:
-    soup = BeautifulSoup(content, "lxml")
+    soup = _page_soup(content, league.url)
     season = _season(soup, reference)
     found: dict[str, Fixture] = {}
     for anchor in soup.find_all("a", href=True):
