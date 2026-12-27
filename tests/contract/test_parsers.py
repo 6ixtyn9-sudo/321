@@ -1,51 +1,26 @@
-from datetime import datetime, timezone
-import os
+import json
+from datetime import UTC, date, datetime
+from pathlib import Path
 
-from src.soccer_factory.sources.soccerstats.parser import SoccerStatsParser
+import pytest
 
-def load_fixture(name: str) -> bytes:
-    path = os.path.join("tests", "fixtures", name)
-    with open(path, "rb") as f:
-        return f.read()
+from soccer_factory.automation.source import SAST, Client, SourceError, espn_url, parse_espn
 
-def test_soccerstats_matches_prematch():
-    parser = SoccerStatsParser()
-    content = load_fixture("soccerstats_matches_prematch.html")
-    dt = datetime(2026, 7, 21, 10, 0, tzinfo=timezone.utc)
-    matches = parser.parse_matches(content, dt)
-    
-    assert len(matches) == 5
-    m1 = matches[0]
-    assert m1.home_team == "Manchester United"
-    assert m1.away_team == "Arsenal"
-    assert m1.status == "pre-match"
-    assert m1.scheduled_kickoff == datetime(2026, 7, 21, 15, 0, tzinfo=timezone.utc)
-    assert m1.source_urls["soccerstats"] == "pmatch.asp?league=england&matchid=123"
+FIXTURES = Path("tests/fixtures/automation")
 
-def test_soccerstats_matches_live():
-    parser = SoccerStatsParser()
-    content = load_fixture("soccerstats_matches_live.html")
-    dt = datetime(2026, 7, 21, 10, 0, tzinfo=timezone.utc)
-    matches = parser.parse_matches(content, dt)
-    assert len(matches) == 1
-    assert matches[0].status == "live"
 
-def test_soccerstats_matches_postponed():
-    parser = SoccerStatsParser()
-    content = load_fixture("soccerstats_matches_postponed.html")
-    dt = datetime(2026, 7, 21, 10, 0, tzinfo=timezone.utc)
-    matches = parser.parse_matches(content, dt)
-    assert len(matches) == 1
-    assert matches[0].status == "postponed"
-    
-def test_soccerstats_pmatch_complete():
-    parser = SoccerStatsParser()
-    content = load_fixture("soccerstats_pmatch_complete.html")
-    dt = datetime(2026, 7, 21, 10, 0, tzinfo=timezone.utc)
-    features = parser.parse_features(content, "match123", dt)
-    assert len(features) == 1
-    f = features[0]
-    assert f.home_goals_scored_avg == 1.9
-    assert f.home_goals_conceded_avg == 0.9
-    assert f.btts_rate_home == 0.5
-    assert f.over_25_rate_away == 0.5
+def test_espn_scoreboard_contract():
+    day = date(2026, 12, 27)
+    payload = json.loads((FIXTURES / "scoreboard-20261227.json").read_text())
+    final = parse_espn(payload, day, espn_url(day))[0]
+    assert (final.home, final.away, final.score, final.status) == ("Alpha", "Beta", (2, 0), "finished")
+    assert final.event_id == "9001" and final.league_id == "999"
+    assert final.kickoff == datetime(2026, 12, 27, 15, tzinfo=UTC)
+    assert final.kickoff.astimezone(SAST).hour == 17
+
+
+def test_espn_scoreboard_rejects_invalid_payload_and_non_espn_transport():
+    with pytest.raises(SourceError, match="invalid payload"):
+        parse_espn({"events": None}, date(2026, 12, 27), espn_url(date(2026, 12, 27)))
+    with pytest.raises(SourceError, match="only ESPN"):
+        Client().get("https://example.test/fixture")

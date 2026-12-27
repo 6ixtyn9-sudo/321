@@ -1,88 +1,28 @@
-import pytest
-import os
 import json
-import shutil
 
-from src.soccer_factory.cli import main
+import pytest
 
-def test_end_to_end_fixture_mode(monkeypatch, tmp_path):
-    # Setup args
-    test_args = ["cli", "run-daily", "--date", "2026-07-21", "--mode", "fixture"]
-    monkeypatch.setattr("sys.argv", test_args)
+from soccer_factory.automation.model import MODEL_VERSION
+from soccer_factory.cli import main
 
-    # Clean dirs
-    for d in ["data/raw", "data/interim", "data/processed", "data/reports"]:
-        if os.path.exists(d):
-            shutil.rmtree(d)
 
+def test_end_to_end_fixture_mode(tmp_path, monkeypatch):
+    output = tmp_path / "reports"
+    state = tmp_path / "ledger.json"
+    args = ["cli", "automation", "--action", "auto", "--date", "2026-12-27", "--as-of", "2026-12-26T10:00:00Z", "--mode", "fixture", "--fixture-dir", "tests/fixtures/automation", "--state", str(state), "--output", str(output), "--sports", "soccer", "--workers", "1"]
+    monkeypatch.setattr("sys.argv", args)
     main()
+    assert state.exists() and (output / "latest.json").exists()
+    assert (output / "PICKS_2026-12-27.txt").exists()
+    assert len(json.loads(state.read_text())["fixtures"]) == 2
+    report = json.loads((output / "latest.json").read_text())
+    assert report["discovery"]["source"] == "espn"
+    assert all(row["model_version"] == MODEL_VERSION for row in report["predictions"])
 
-    # Assertions
-    assert os.path.exists("data/raw/manifest.json")
-    with open("data/raw/manifest.json") as f:
-        raw_manifest = json.load(f)
-        assert raw_manifest["mode"] == "fixture"
-
-    assert os.path.exists("data/interim/matches.json")
-    assert os.path.exists("data/interim/features.json")
-
-    assert os.path.exists("data/processed/joined.json")
-    with open("data/processed/joined.json") as f:
-        joined = json.load(f)
-        assert len(joined) > 0
-        
-    with open("data/processed/manifest.json") as f:
-        proc_manifest = json.load(f)
-        assert proc_manifest["joined"] > 0
-        assert proc_manifest["joined"] == len(joined)
-        assert "features_created" in proc_manifest
-        assert "features_rejected" in proc_manifest
-
-    assert os.path.exists("data/processed/predictions.json")
-    with open("data/processed/predictions.json") as f:
-        preds = json.load(f)
-        # Official predictions come in fours (one per canonical market per
-        # feature-backed match); the exact count depends on fixture data.
-        assert len(preds) % 4 == 0
-        assert all(p["probability"] >= 0.0 and p["probability"] <= 1.0 for p in preds)
-        markets = set(p["market"] for p in preds)
-        assert markets <= {"1x2", "double_chance", "over25", "btts"}
-
-    assert os.path.exists("data/processed/no_predictions.json")
-    with open("data/processed/no_predictions.json") as f:
-        no_preds = json.load(f)
-        # Each unmatched / no-feature match receives 4 canonical market no-predictions.
-        # Exact count depends on fixture data; verify structure instead of hardcoding.
-        assert len(no_preds) > 0
-        assert len(no_preds) % 4 == 0, "no-predictions must be a multiple of 4 (one per market)"
-        assert all(p["status"] == "no_prediction" for p in no_preds)
-        assert all(p["market"] in {"1x2", "double_chance", "over25", "btts"} for p in no_preds)
-
-    assert os.path.exists("data/reports/report_2026-07-21.json")
-    with open("data/reports/report_2026-07-21.json") as f:
-        report_data = json.load(f)
-        assert len(report_data["predictions"]) == len(preds)
-        assert len(report_data["no_predictions"]) > 0
-        total_pairs = report_data["summary"]["total_match_market_pairs"]
-        # total = predictions + no_predictions, all multiples of 4
-        assert total_pairs == len(report_data["predictions"]) + len(report_data["no_predictions"])
-        assert total_pairs % 4 == 0
 
 def test_live_mode_refusal(monkeypatch, capsys):
-    test_args = ["cli", "collect", "--date", "2026-07-21", "--mode", "live"]
-    monkeypatch.setattr("sys.argv", test_args)
-
-    with pytest.raises(SystemExit) as e:
+    monkeypatch.setattr("sys.argv", ["cli", "automation", "--mode", "live"])
+    with pytest.raises(SystemExit) as error:
         main()
-    
-    assert e.value.code == 1
-    captured = capsys.readouterr()
-    assert "--confirm-live flag" in captured.err
-
-def test_health_check(monkeypatch, capsys):
-    test_args = ["cli", "health-check"]
-    monkeypatch.setattr("sys.argv", test_args)
-
-    main()
-    captured = capsys.readouterr()
-    assert "parser status: OK" in captured.out
+    assert error.value.code == 1
+    assert "--confirm-live flag" in capsys.readouterr().err
