@@ -111,7 +111,7 @@ jobs:
             args+=(--confirm-live)
             if [ -n "$AS_OF" ] && [ "$ACTION" = benchmark ]; then args+=(--as-of "$AS_OF"); fi
           else
-            args+=(--state "$RUNNER_TEMP/soccer-fixture-ledger.json" --fixture-dir tests/fixtures/automation)
+            args+=(--state "$RUNNER_TEMP/soccer-fixture-ledger.json" --output "$RUNNER_TEMP/soccer-fixture-reports" --fixture-dir tests/fixtures/automation)
             if [ -z "$DATE" ]; then args+=(--date 2026-12-27); fi
             if [ -n "$AS_OF" ]; then args+=(--as-of "$AS_OF"); else args+=(--as-of 2026-12-26T10:00:00Z); fi
           fi
@@ -119,18 +119,33 @@ jobs:
 
       - name: Publish job summary
         if: always()
+        env:
+          MODE: ${{ inputs.mode || 'live' }}
         shell: bash
         run: |
-          if [ -f data/automation/reports/latest.md ]; then
-            cat data/automation/reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+          reports=data/automation/reports
+          if [ "$MODE" = fixture ]; then reports="$RUNNER_TEMP/soccer-fixture-reports"; fi
+          if [ -f "$reports/latest.md" ]; then
+            cat "$reports/latest.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload reports and source snapshots
-        if: always()
+        if: ${{ always() && (inputs.mode || 'live') == 'live' }}
         uses: actions/upload-artifact@v4
         with:
           name: soccer-${{ github.run_id }}-${{ github.run_attempt }}
-          path: data/automation/reports/**
+          path: |
+            data/PICKS.txt
+            data/automation/reports/**
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload fixture reports
+        if: ${{ always() && inputs.mode == 'fixture' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: soccer-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/soccer-fixture-reports/**
           if-no-files-found: warn
           retention-days: 30
 
@@ -141,7 +156,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for file in data/automation/ledger.json data/automation/metrics.json data/automation/reports/latest.json data/automation/reports/latest.md; do
+          for file in data/PICKS.txt data/automation/ledger.json data/automation/metrics.json data/automation/reports/latest.json data/automation/reports/latest.txt data/automation/reports/latest.md data/automation/reports/auto_tickets_performance.txt; do
             if [ -f "$file" ]; then git add -- "$file"; fi
           done
           if git diff --cached --quiet; then exit 0; fi
