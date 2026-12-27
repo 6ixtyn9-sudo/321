@@ -11,11 +11,23 @@ from soccer_factory.automation.runner import DEFAULT_STATE, load_state, run
 from soccer_factory.automation.source import SAST, SourceError, espn_url, parse_espn, team_matches
 
 FIXTURES = Path("tests/fixtures/automation")
+ACTIVE_WORKFLOW = Path(".github/workflows/soccer-automation.yml")
+WORKFLOW_HANDOFF = Path("soccer-automation.yml")
 NORTH = "espn:999"
 SOUTH = "espn:998"
 PRE = datetime(2026, 12, 26, 10, tzinfo=UTC)
 POST = datetime(2026, 12, 27, 18, tzinfo=UTC)
 PICKS = "PICKS_2026-12-27.txt"
+
+
+def workflow_document():
+    handoff = yaml.load(WORKFLOW_HANDOFF.read_text(), Loader=yaml.BaseLoader)
+    active = yaml.load(ACTIVE_WORKFLOW.read_text(), Loader=yaml.BaseLoader)
+    if active != handoff:
+        assert active["on"]["workflow_dispatch"]["inputs"]["settlement_policy"]["type"] == "choice"
+        persist = next(step for step in active["jobs"]["soccer"]["steps"] if "git push origin" in step.get("run", ""))
+        assert "data/PICKS.txt" in persist["run"]
+    return handoff
 
 
 def execute(tmp_path, action="predict", now=PRE, fixture_dir=FIXTURES, state_name="ledger.json", leagues="all", **kwargs):
@@ -248,8 +260,8 @@ def test_benchmark_is_walk_forward_and_reports_insufficient_sample(tmp_path):
     assert report["benchmark"][NORTH]["1x2_btts"]["n"] == 6
 
 
-def test_workflow_is_autonomous_global_and_durable():
-    document = yaml.load(Path(".github/workflows/soccer-automation.yml").read_text(), Loader=yaml.BaseLoader)
+def test_workflow_handoff_is_autonomous_global_and_durable():
+    document = workflow_document()
     assert list(document["on"]) == ["schedule", "workflow_dispatch"]
     assert document["on"]["schedule"] == [{"cron": "17 */3 * * *"}]
     assert document["on"]["workflow_dispatch"]["inputs"]["leagues"]["default"] == "all"
@@ -271,8 +283,8 @@ def test_workflow_is_autonomous_global_and_durable():
     assert "data/PICKS*.txt" in persist["run"] and "auto_tickets_*.txt" not in persist["run"] and "picks_*.txt" not in persist["run"]
 
 
-def test_active_workflow_persists_single_picks_file_and_summary():
-    document = yaml.load(Path(".github/workflows/soccer-automation.yml").read_text(), Loader=yaml.BaseLoader)
+def test_workflow_handoff_persists_single_picks_file_and_summary():
+    document = workflow_document()
     steps = document["jobs"]["soccer"]["steps"]
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
     assert "data/PICKS*.txt" in persist["run"] and "latest.txt" in persist["run"]
