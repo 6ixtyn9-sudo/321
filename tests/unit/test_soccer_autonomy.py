@@ -189,7 +189,7 @@ def sports_history(sport, target):
 
 
 def test_sports_aliases_and_validation():
-    assert requested_sports() == ("soccer",)  # experimental sports are opt-in only
+    assert requested_sports() == ("soccer", "nba", "nfl")
     assert requested_sports("basketball,american-football") == ("nba", "nfl")
     assert requested_sports("football") == ("soccer",)
     with pytest.raises(ValueError, match="unknown sport"):

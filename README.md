@@ -1,6 +1,6 @@
 # 321 Sports Analytics
 
-ESPN-only sports analytics. Soccer uses the dynamic form model; NBA and NFL retain their separate experimental ESPN winner models but are parked behind an explicit opt-in (see below) and are not scanned by default. Open `data/PICKS_YYYY-MM-DD.txt` directly from the data root: there is one file per South Africa Standard Time (SAST) kickoff date, and each file contains only that date. Diagnostic reports are separate and do not repeat picks.
+ESPN-only sports analytics. Soccer uses the dynamic form model; NBA and NFL retain their separate experimental ESPN winner models. All three sports are scanned by default; see below for how to narrow a run. Open `data/PICKS_YYYY-MM-DD.txt` directly from the data root: there is one file per South Africa Standard Time (SAST) kickoff date, and each file contains only that date. Diagnostic reports are separate and do not repeat picks.
 
 > This is not a betting system. No bookmaker odds, staking, ROI or guaranteed outcomes are used. A prediction can be unavailable or held; no sport is claimed optimal.
 
@@ -26,7 +26,7 @@ python -m soccer_factory.cli automation --action auto --mode live --confirm-live
 
 ## Automation
 
-- New picks default to soccer only. `--sports all` (or `--sports nba,nfl`) explicitly opts in to the experimental NBA/NFL winner models; `--sports soccer`, `--sports basketball,american-football` etc. narrow the run. Picks frozen earlier under an NBA/NFL opt-in still settle on later runs even when the run itself is soccer-only. `--leagues` accepts comma-separated country, competition or path filters; `--leagues nba` or `--leagues nfl` also works.
+- Runs scan all sports by default. `--sports soccer`, `--sports nba,nfl`, `--sports basketball,american-football` etc. narrow the run. Picks frozen on an earlier run still settle on later runs even when the run itself is narrowed to other sports. `--leagues` accepts comma-separated country, competition or path filters; `--leagues nba` or `--leagues nfl` also works.
 - `auto` predicts and settles; `predict` only freezes; `settle` only grades current frozen records; `benchmark` evaluates walk-forward without writing the canonical ledger or picks. The horizon is 1–14 SAST dates. Missing finals remain pending, ambiguity is held and explicit cancellation/abandonment is void.
 - Each ESPN fixture is frozen once, never retroactively. New distinct fixtures can be added until 60 minutes before kickoff by default; `--freeze-before-minutes` accepts 0–1440 minutes (for example, `1440` closes picks one day before kickoff). Existing frozen decisions stay visible and never rotate, including after the cutoff. If the soccer model changes, old soccer decisions and their calibration feedback are not republished. NBA/NFL models are independent and are not reset by soccer model changes.
 - The durable ledger is `data/automation/ledger.json`. It stores fixture identity, kickoff, model version, selection, raw and adjusted probabilities, baseline, edge, form, selection evidence, issue timestamp and freeze deadline for new decisions. Human-readable picks are separate files named `data/PICKS_YYYY-MM-DD.txt` by SAST kickoff date; scans preserve files for other dates with current ledger decisions. `latest.txt`, `latest.md` and `auto_tickets_performance.txt` are diagnostics, not duplicate picks; there is no generated `latest.json` copy of the ledger/report. Only the compact calibration state needed to restore reliability curves is stored in the ledger — diagnostic pairwise tables are not persisted, which keeps the append-only ledger from bloating beyond the frozen decisions themselves.
@@ -40,11 +40,11 @@ Live accuracy is measured only on settled frozen picks (hit rate and frozen-pick
 
 ### NBA and NFL
 
-NBA/NFL use a separate 120-day weighted Elo winner model, including overtime. NBA requires five prior games per team and NFL three; both require 30 league results. NBA ties are not treated as finals; NFL ties are possible and a home/away selection does not win on a tie. These models remain experimental and unvalidated on live outcomes, so scheduled/default runs do not scan them: pass `--sports all` or `--sports nba`/`--sports nfl` explicitly to opt in. The soccer top-band shrink (`soccer-dynamic-v2`) does not change the NBA/NFL models.
+NBA/NFL use a separate 120-day weighted Elo winner model, including overtime. NBA requires five prior games per team and NFL three; both require 30 league results. NBA ties are not treated as finals; NFL ties are possible and a home/away selection does not win on a tie. These models remain experimental and unvalidated on live outcomes, so treat their picks accordingly; pass `--sports soccer` to exclude them from a run. The soccer top-band shrink (`soccer-dynamic-v2`) does not change the NBA/NFL models.
 
 ## GitHub Actions
 
-[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) runs every three hours at `17 */3 * * *` UTC (approximately 02:17, 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 and 23:17 SAST; GitHub may delay scheduled jobs). Scheduled and manual runs default to `auto`, live, soccer only, all discovered soccer leagues and three SAST dates starting today; pass the `sports` input (`all`, `nba`, `nfl`) to opt in to the experimental models. The workflow runs the ESPN tests and persists one picks file per kickoff date plus the ledger, metrics and diagnostic reports.
+[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) runs every three hours at `17 */3 * * *` UTC (approximately 02:17, 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 and 23:17 SAST; GitHub may delay scheduled jobs). Scheduled and manual runs default to `auto`, live, all sports, all discovered leagues and three SAST dates starting today; pass the `sports` input (`soccer`, `nba`, `nfl`) to narrow a run. The workflow runs the ESPN tests and persists one picks file per kickoff date plus the ledger, metrics and diagnostic reports.
 
 ## Tests
 
