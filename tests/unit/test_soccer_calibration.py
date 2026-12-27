@@ -21,7 +21,7 @@ from soccer_factory.automation.calibration import (
 from soccer_factory.automation.source import SAST, Fixture
 
 FIXTURES = Path("tests/fixtures/automation")
-NORTH = "northland/first-division/northland"
+NORTH = "espn:999"
 PRE = datetime(2026, 12, 26, 10, tzinfo=UTC)
 
 
@@ -53,7 +53,7 @@ def ledger_record(index, probability=0.8, result="loss", *, fixture_id=None, hom
     kickoff = kickoff or datetime.combine(date(2026, 12, 1) + timedelta(days=index), time(15), UTC)
     settled = kickoff + timedelta(hours=3) if result in {"win", "loss"} else None
     return {
-        "league": NORTH, "league_name": "Northland - First Division", "league_path": f"/en-gb/leagues/{NORTH}",
+        "league": NORTH, "league_name": "Northland First Division", "league_path": "espn/999", "model_version": model.MODEL_VERSION,
         "fixture_id": fixture_id or f"old-{index}", "home": home or f"Past Home {index}", "away": away or f"Past Away {index}",
         "kickoff_utc": kickoff.isoformat(), "original_kickoff_utc": kickoff.isoformat(), "kickoff_sast": kickoff.astimezone(SAST).strftime("%Y-%m-%d %H:%M SAST"),
         "issued_at": (kickoff - timedelta(days=1)).isoformat(), "market": market, "selection": selection,
@@ -161,11 +161,11 @@ def test_frozen_feedback_uses_raw_probability_and_only_known_settled_results():
     assert all(row.source == "frozen" for row in observations)
 
 
-def test_cross_source_history_and_frozen_selection_are_counted_once():
+def test_espn_history_and_frozen_selection_are_counted_once():
     kickoff = datetime(2026, 12, 1, 15, tzinfo=UTC)
     history = observation(1, 0.65, True, key="espn:999:1", home="Alpha FC", away="Beta", kickoff=kickoff)
     other = observation(2, 0.35, False, selection="2", key="espn:999:1", home="Alpha FC", away="Beta", kickoff=kickoff)
-    frozen = observation(3, 0.6, True, source="frozen", key="legacy:old", home="Alpha", away="Beta", kickoff=kickoff + timedelta(minutes=5))
+    frozen = observation(3, 0.6, True, source="frozen", key="espn:999:old", home="Alpha", away="Beta", kickoff=kickoff + timedelta(minutes=5))
     merged = merge_observations([history, other], [frozen])
     assert len(merged) == 2
     assert next(row for row in merged if row.selection == "1") == frozen
@@ -174,10 +174,10 @@ def test_cross_source_history_and_frozen_selection_are_counted_once():
 
 def test_conflicting_duplicate_outcomes_are_excluded_and_earliest_frozen_receipt_wins():
     kickoff = datetime(2026, 12, 1, 15, tzinfo=UTC)
-    earlier = observation(1, 0.6, True, source="frozen", key="legacy:1", home="Alpha", away="Beta", kickoff=kickoff, issued_at=kickoff - timedelta(hours=2))
-    later = observation(2, 0.7, True, source="frozen", key="espn:1:1", home="Alpha FC", away="Beta", kickoff=kickoff, issued_at=kickoff - timedelta(hours=1))
+    earlier = observation(1, 0.6, True, source="frozen", key="espn:999:1", home="Alpha", away="Beta", kickoff=kickoff, issued_at=kickoff - timedelta(hours=2))
+    later = observation(2, 0.7, True, source="frozen", key="espn:999:1", home="Alpha FC", away="Beta", kickoff=kickoff, issued_at=kickoff - timedelta(hours=1))
     assert merge_observations([later, earlier]) == [earlier]
-    conflicting = observation(3, 0.6, False, source="walk_forward", key="espn:1:1", home="Alpha", away="Beta", kickoff=kickoff)
+    conflicting = observation(3, 0.6, False, source="walk_forward", key="espn:999:1", home="Alpha", away="Beta", kickoff=kickoff)
     assert merge_observations([earlier, conflicting]) == []
 
 
@@ -251,7 +251,7 @@ def test_metrics_do_not_treat_missing_adjusted_raw_audit_as_raw():
     assert runner._metrics({"fixtures": {"fixture": row}})["overall"]["raw_model_brier"] == pytest.approx(0.16)
 
 
-def test_legacy_settlement_without_timestamp_requires_a_safe_time_gap():
+def test_settlement_without_timestamp_requires_a_safe_time_gap():
     now = datetime(2026, 12, 26, 0, 5, tzinfo=UTC)
     recent = ledger_record(0, result="win", kickoff=datetime(2026, 12, 25, 21, 30, tzinfo=UTC))
     older = ledger_record(1, result="win", kickoff=datetime(2026, 12, 25, 15, tzinfo=UTC))
@@ -351,8 +351,8 @@ def test_sports_winner_feedback_can_reverse_a_raw_favorite(sport):
     assert sum(calibration.transform(sport, value.probabilities)["winner"].values()) == pytest.approx(1)
 
 
-def test_runner_uses_durable_frozen_feedback_without_rewriting_old_receipts(tmp_path):
-    records = [ledger_record(index) for index in range(20)]
+def test_runner_uses_durable_frozen_feedback_without_rewriting_receipts(tmp_path):
+    records = [ledger_record(index, probability=0.9) for index in range(20)]
     state = {"schema_version": 1, "fixtures": {f"{row['league']}:{row['fixture_id']}": row for row in records}}
     (tmp_path / "ledger.json").write_text(json.dumps(state))
     original = copy.deepcopy(state["fixtures"])
@@ -367,15 +367,15 @@ def test_runner_uses_durable_frozen_feedback_without_rewriting_old_receipts(tmp_
     assert "soccer:1x2: active" in (tmp_path / "reports" / "latest.txt").read_text()
     persisted = runner.load_state(tmp_path / "ledger.json")
     assert all(persisted["fixtures"][key] == row for key, row in original.items())
-    card = (tmp_path / "reports" / "PICKS.txt").read_bytes()
+    card = (tmp_path / "reports" / "PICKS_2026-12-27.txt").read_bytes()
     second, ok = execute(tmp_path, now=PRE + timedelta(hours=1))
     assert ok and all(row.get("already_frozen") for row in second["predictions"])
-    assert (tmp_path / "reports" / "PICKS.txt").read_bytes() == card
+    assert (tmp_path / "reports" / "PICKS_2026-12-27.txt").read_bytes() == card
 
 
 @pytest.mark.parametrize(("offset", "restored"), [(-1, True), (1, False)])
 def test_runner_restores_only_prior_calibration_known_at_the_run_time(tmp_path, monkeypatch, offset, restored):
-    prior = Calibration.fit(samples(0.8, 2), sports=("soccer",)).summary(PRE + timedelta(hours=offset))
+    prior = Calibration.fit(samples(0.9, 2), sports=("soccer",)).summary(PRE + timedelta(hours=offset))
     (tmp_path / "ledger.json").write_text(json.dumps({"schema_version": 1, "fixtures": {}, "calibration": prior}))
     monkeypatch.setattr(runner, "calibration_observations", lambda *args, **kwargs: [])
     report, ok = execute(tmp_path)
@@ -392,7 +392,7 @@ def test_auto_settles_before_learning_for_new_picks(tmp_path, monkeypatch):
     state = {"schema_version": 1, "fixtures": {f"{row['league']}:{row['fixture_id']}": row for row in records}}
     (tmp_path / "ledger.json").write_text(json.dumps(state))
     monkeypatch.setattr(runner, "calibration_observations", lambda *args, **kwargs: [])
-    now = datetime(2026, 12, 27, 16, tzinfo=UTC)
+    now = datetime(2026, 12, 27, 17, tzinfo=UTC)
     report, ok = execute(tmp_path, action="auto", now=now)
     assert ok
     assert report["calibration"]["scopes"]["soccer:1x2"]["fixtures"] == 20
@@ -609,9 +609,8 @@ def test_soccer_pooled_fallback_reports_its_contributing_markets():
     assert calibration.curve("soccer", "all").summary()["market_counts"] == {"1x2": 20, "double_chance": 20}
 
 
-def test_legacy_summary_restores_direct_bins_and_rebuilds_full_band_diagnostics():
+def test_summary_restores_direct_bins_and_rebuilds_full_band_diagnostics():
     summary = Calibration.fit(samples(0.2, 18) + samples(0.3, 2, start=100), sports=("soccer",)).summary(PRE)
-    summary["version"] = "reliability-v1.0"
     for scope in summary["scopes"].values():
         scope.pop("market_counts", None)
         scope.pop("band_comparisons", None)

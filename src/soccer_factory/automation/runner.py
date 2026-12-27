@@ -8,13 +8,15 @@ import os
 import re
 import tempfile
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from . import sports_model
+from .calibration import VERSION as CALIBRATION_VERSION
 from .calibration import (
     Calibration,
+    compatible_version,
     frozen_observations,
     frozen_raw_probability,
     merge_observations,
@@ -25,15 +27,14 @@ from .model import (
     MODEL_VERSION,
     benchmark,
     calibration_observations,
+    combo_forecasts,
     forecast,
     outcome,
     pick,
 )
 from .source import (
     DEFAULT_LEAGUES,
-    DIRECTORY_URL,
     ESPN_API_ROOT,
-    JINA_MARKER,
     SAST,
     Client,
     Final,
@@ -44,9 +45,7 @@ from .source import (
     espn_url,
     filter_leagues,
     league_from_path,
-    parse_directory,
     parse_espn,
-    parse_matchlist,
     team_matches,
 )
 from .sports import SPORTS, league_sport, requested_sports, sport_label
@@ -54,8 +53,9 @@ from .sports import SPORTS, league_sport, requested_sports, sport_label
 STATE_VERSION = 1
 DEFAULT_STATE = Path("data/automation/ledger.json")
 DEFAULT_OUTPUT = Path("data/automation/reports")
-DEFAULT_PICKS = Path("data/PICKS.txt")
-STALE_TICKET_WARNING = "Published frozen picks exist but the local ledger has no decisions; preserved data/PICKS.txt and did not write empty ledger/metrics. Verify the checkout before treating metrics as current."
+DEFAULT_PICKS_DIR = Path("data")
+PICKS_PATTERN = "PICKS_????-??-??.txt"
+PICKS_RESET_NOTE = "Only decisions from the current ESPN model are published; an empty ledger is not backfilled from old files."
 
 
 def utc_text(value: datetime) -> str:
@@ -82,6 +82,12 @@ def atomic_json(path: Path, data: object) -> None:
         raise
 
 
+def _prior_dynamic_soccer_label(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    return value.startswith("soccer-dynamic-") or bool(re.fullmatch(r"soccer-dc-[A-Za-z]\d+\.[1-9]\d*", value))
+
+
 def load_state(path: Path) -> dict:
     if not path.exists():
         return {"schema_version": STATE_VERSION, "fixtures": {}}
@@ -91,73 +97,118 @@ def load_state(path: Path) -> dict:
     if "ticket_days" in data and (not isinstance(data["ticket_days"], dict) or any(not isinstance(value, dict) for value in data["ticket_days"].values())):
         raise ValueError(f"invalid auto-ticket scan evidence: {path}")
     required = {"league", "fixture_id", "home", "away", "kickoff_utc", "market", "selection", "probability", "baseline", "result"}
-    for key, record in data["fixtures"].items():
+    for key, record in list(data["fixtures"].items()):
         if not isinstance(record, dict) or not required.issubset(record) or key != f"{record['league']}:{record['fixture_id']}":
             raise ValueError(f"invalid prediction ledger record: {key}")
+        sport = record.get("sport") or league_sport(record["league"])
+        if not record["league"].startswith("espn:"):
+            del data["fixtures"][key]
+            continue
+        if sport == "soccer" and record.get("model_version") != MODEL_VERSION:
+            if not (_prior_dynamic_soccer_label(record.get("model_version")) and isinstance(record.get("form"), dict) and isinstance(record.get("selection_evidence"), dict)):
+                del data["fixtures"][key]
+                continue
+            record["model_version"] = MODEL_VERSION
+        if sport in SPORTS and str(record.get("model_version", "")).startswith("espn-winner-"):
+            record["model_version"] = sports_model.MODEL_VERSION
+        calibration = record.get("calibration")
+        if isinstance(calibration, dict) and compatible_version(calibration.get("version")):
+            calibration["version"] = CALIBRATION_VERSION
+    if isinstance(data.get("calibration"), dict):
+        summary = data["calibration"]
+        if compatible_version(summary.get("version")):
+            summary["version"] = CALIBRATION_VERSION
+        scopes = summary.get("scopes", {})
+        scopes = scopes if isinstance(scopes, dict) else {}
+        dynamic = any(key.startswith(("soccer:1x2_over25", "soccer:1x2_btts")) for key in scopes if isinstance(key, str))
+        if not any(isinstance(key, str) and key.startswith("soccer:") for key in scopes):
+            summary.pop("soccer_model_version", None)
+        elif summary.get("soccer_model_version") != MODEL_VERSION:
+            if dynamic:
+                summary["soccer_model_version"] = MODEL_VERSION
+            else:
+                summary["scopes"] = {key: value for key, value in scopes.items() if not key.startswith("soccer:")}
+                summary.pop("soccer_model_version", None)
+        if summary.get("soccer_model_version") != MODEL_VERSION and isinstance(summary.get("restored_scopes"), list):
+            summary["restored_scopes"] = [key for key in summary["restored_scopes"] if not key.startswith("soccer:")]
+    if isinstance(data.get("ticket_days"), dict):
+        tickets = {}
+        for key, value in data["ticket_days"].items():
+            if not value.get("sports") or "soccer" not in value["sports"] or value.get("soccer_model_version") == MODEL_VERSION:
+                tickets[key] = value
+            elif _prior_dynamic_soccer_label(value.get("soccer_model_version")):
+                value["soccer_model_version"] = MODEL_VERSION
+                tickets[key] = value
+        data["ticket_days"] = tickets
     return data
 
 
-def _snapshot(url: str, path: Path | None, mode: str, client: Client | None, as_of: datetime) -> Snapshot:
-    if mode == "live":
-        return (client or Client()).get(url)
-    if path is None or not path.exists():
-        raise SourceError(f"missing fixture snapshot: {path}")
-    content = path.read_bytes()
-    transport = "jina_markdown" if JINA_MARKER.encode() in content else "direct"
-    return Snapshot(url, as_of, content, hashlib.sha256(content).hexdigest(), transport)
+class FixtureClient:
+    """Serve offline ESPN-shaped events through the same discovery and history path."""
 
+    def __init__(self, directory: Path, now: datetime):
+        path = directory / "events.json"
+        self.events = []
+        self.finals = {}
+        self.now = now
+        self.error = None
+        if not path.exists():
+            self.error = f"missing ESPN fixture snapshot: {path}"
+            return
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            self.error = f"invalid ESPN fixture snapshot: {path}: {exc}"
+            return
+        if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+            self.error = f"ESPN fixture snapshot has no events array: {path}"
+            return
+        self.events = data["events"]
+        self.finals = {str(event.get("id")): event for event in data.get("finals", []) if isinstance(event, dict)}
 
-def _raw_extension(snapshot: Snapshot, default: str) -> str:
-    return "md" if snapshot.transport == "jina_markdown" else default
-
-
-def _directory(mode: str, fixture_dir: Path | None, client: Client | None, as_of: datetime) -> tuple[Snapshot, list[League]]:
-    path = fixture_dir / "directory.html" if fixture_dir else None
-    snapshot = _snapshot(DIRECTORY_URL, path, mode, client, as_of)
-    return snapshot, parse_directory(snapshot.content)
-
-
-def _fixture_snapshot(league: League, mode: str, fixture_dir: Path | None, client: Client | None, as_of: datetime) -> Snapshot:
-    path = fixture_dir / "history.html" if fixture_dir else None
-    return _snapshot(league.url, path, mode, client, as_of)
+    def get(self, url: str) -> Snapshot:
+        if self.error:
+            raise SourceError(self.error)
+        if urlparse(url).hostname not in {"site.api.espn.com", "site.web.api.espn.com"}:
+            raise SourceError("only ESPN scoreboard endpoints are supported")
+        value = parse_qs(urlparse(url).query).get("dates", [""])[0]
+        sport = "nba" if "/basketball/nba/" in url else "nfl" if "/football/nfl/" in url else "soccer"
+        events = []
+        for event in self.events:
+            if not isinstance(event, dict) or event.get("sport", "soccer") != sport:
+                continue
+            raw = event.get("date") or (event.get("competitions") or [{}])[0].get("date")
+            try:
+                kickoff = datetime.fromisoformat(raw)
+            except (TypeError, ValueError):
+                continue
+            day = kickoff.astimezone(SAST).date()
+            if len(value) == 8 and day.strftime("%Y%m%d") != value or len(value) == 6 and day.strftime("%Y%m") != value:
+                continue
+            final = self.finals.get(str(event.get("id")))
+            if final and self.now >= kickoff + timedelta(hours=2):
+                event = final
+            events.append(event)
+        content = json.dumps({"events": events}, separators=(",", ":")).encode()
+        return Snapshot(url, self.now, content, hashlib.sha256(content).hexdigest())
 
 
 def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None, as_of: datetime, sport: str = "soccer") -> list[Final]:
     url = espn_url(day, sport)
-    filename = f"scoreboard-{day:%Y%m%d}.json" if sport == "soccer" else f"scoreboard-{sport}-{day:%Y%m%d}.json"
-    path = fixture_dir / filename if fixture_dir else None
-    if mode == "fixture" and (path is None or not path.exists()):
-        return []
-    snapshot = _snapshot(url, path, mode, client, as_of)
+    if client is None:
+        client = FixtureClient(fixture_dir, as_of) if mode == "fixture" and fixture_dir else Client()
+    snapshot = client.get(url)
     try:
         payload = json.loads(snapshot.content)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise SourceError(f"ESPN {sport} scoreboard {day}: invalid JSON") from exc
-    return parse_espn(payload, day, url, sport)
-
-
-def _fetch_leagues(leagues: list[League], mode: str, fixture_dir: Path | None, client: Client | None, as_of: datetime, workers: int) -> dict[str, tuple[Snapshot | None, list[Fixture], str | None]]:
-    def fetch(league: League) -> tuple[str, Snapshot | None, list[Fixture], str | None]:
-        try:
-            snapshot = _fixture_snapshot(league, mode, fixture_dir, client, as_of)
-            return league.key, snapshot, parse_matchlist(snapshot.content, league, as_of.astimezone(SAST).date()), None
-        except (SourceError, ValueError) as exc:
-            return league.key, None, [], str(exc)
-    if mode == "fixture" or workers == 1:
-        return {key: (snapshot, rows, error) for key, snapshot, rows, error in map(fetch, leagues)}
-    results = {}
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(fetch, league) for league in leagues]
-        for future in as_completed(futures):
-            key, snapshot, rows, error = future.result()
-            results[key] = (snapshot, rows, error)
-    return results
+    return parse_espn(payload, day, snapshot.url, sport)
 
 
 def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
-    return {
+    record = {
         "league": fixture.league,
         "league_name": league.name,
         "league_path": league.path,
@@ -195,6 +246,12 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         "settled_at": None,
         "settlement_source": None,
     }
+    if getattr(value, "form", None) is not None:
+        record["form"] = value.form
+        record["base_probabilities"] = value.base_probabilities
+    if getattr(selection, "selection_evidence", None) is not None:
+        record["selection_evidence"] = selection.selection_evidence
+    return record
 
 
 def _same_fixture(record: dict, fixture: Fixture) -> bool:
@@ -209,8 +266,8 @@ def _same_final(record: dict, final: Final) -> bool:
     return team_matches(record["home"], final.home, final.home_aliases) and team_matches(record["away"], final.away, final.away_aliases)
 
 
-def _cross_source_identity(record: dict, league: str, home: str, away: str, kickoff: datetime | None) -> bool:
-    if str(record.get("league", "")).startswith("espn:") == league.startswith("espn:"):
+def _same_event_identity(record: dict, league: str, home: str, away: str, kickoff: datetime | None) -> bool:
+    if not str(record.get("league", "")).startswith("espn:") or not league.startswith("espn:") or record.get("league") != league:
         return False
     if league_sport(record.get("league", "")) != league_sport(league):
         return False
@@ -223,8 +280,8 @@ def _cross_source_identity(record: dict, league: str, home: str, away: str, kick
         return False
 
 
-def _cross_source_match(record: dict, fixture: Fixture) -> bool:
-    return _cross_source_identity(record, fixture.league, fixture.home, fixture.away, fixture.kickoff)
+def _same_event_match(record: dict, fixture: Fixture) -> bool:
+    return _same_event_identity(record, fixture.league, fixture.home, fixture.away, fixture.kickoff)
 
 
 def _schedule_update(record: dict, fixture: Fixture, now: datetime) -> None:
@@ -301,6 +358,12 @@ def _pick_label(row: dict) -> str:
         return "Over 2.5 goals (3 or more)" if selection == "Over 2.5" else "Under 2.5 goals (0–2)"
     if market == "btts":
         return "Both teams to score: yes" if selection == "Yes" else "Both teams to score: no"
+    if market in {"1x2_over25", "1x2_btts"}:
+        from .model import combo_parts
+        result, leg = combo_parts(market, selection)
+        result_label = {"1": f"{row['home']} to win", "X": "Draw", "2": f"{row['away']} to win"}[result]
+        leg_label = ("Over 2.5 goals" if leg == "Over 2.5" else "Under 2.5 goals") if market == "1x2_over25" else ("BTTS Yes" if leg == "Yes" else "BTTS No")
+        return f"{result_label} + {leg_label}"
     return f"{market}: {selection}"
 
 
@@ -344,8 +407,8 @@ def _ticket_day(row: dict) -> date:
 
 def _ticket_unique(rows: list[dict]) -> list[dict]:
     unique = []
-    for row in sorted(rows, key=lambda item: (str(item.get("league", "")).startswith("espn:"), item.get("issued_at") or "", item.get("league", ""), item.get("fixture_id", ""))):
-        if any(existing["league"] == row["league"] and existing["fixture_id"] == row["fixture_id"] or _cross_source_identity(existing, row["league"], row["home"], row["away"], datetime.fromisoformat(row["kickoff_utc"])) for existing in unique):
+    for row in sorted(rows, key=lambda item: (item.get("issued_at") or "", item.get("league", ""), item.get("fixture_id", ""))):
+        if any(existing["league"] == row["league"] and existing["fixture_id"] == row["fixture_id"] or _same_event_identity(existing, row["league"], row["home"], row["away"], datetime.fromisoformat(row["kickoff_utc"])) for existing in unique):
             continue
         unique.append(row)
     return unique
@@ -503,7 +566,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
                 latest = _ticket_stamp(stamps[-1]) or stamps[-1]
                 lines.append(f"Latest selection frozen at: {latest}")
         else:
-            lines.append("Decision frozen at: unavailable in the legacy ledger; no timestamp was inferred.")
+            lines.append("Decision frozen at: unavailable; no timestamp was inferred.")
     elif empty:
         lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
@@ -549,7 +612,7 @@ def _plain_latest(report: dict) -> str:
     if report.get("picks_file"):
         lines.append(f"Single human-readable picks file: {report['picks_file']}")
     else:
-        lines.append("Single human-readable picks file: data/PICKS.txt")
+        lines.append("Single human-readable picks file: data/PICKS_YYYY-MM-DD.txt")
     for ticket in report.get("tickets", []):
         lines.append(f"{ticket['date']} | {ticket['status']} | {ticket['picks']} frozen pick(s)")
     if not report.get("tickets") and report.get("action") == "benchmark":
@@ -562,7 +625,7 @@ def _plain_latest(report: dict) -> str:
         lines.append("NBA/NFL: experimental; probability feedback active, not independently validated on live outcomes." if active else "NBA/NFL: experimental; not calibrated or validated on live outcomes.")
     lines.extend(["", "PROBABILITY CALIBRATION", *(_calibration_lines(report) or ["No reliability observations are available."]), "", "PREDICTIONS"])
     if report.get("predictions"):
-        lines.append(f"{len(_ticket_unique(report['predictions']))} frozen pick(s) in this window; selections are listed once in {report.get('picks_file') or 'data/PICKS.txt'}.")
+        lines.append(f"{len(_ticket_unique(report['predictions']))} frozen pick(s) in this window; selections are listed once in {report.get('picks_file') or 'data/PICKS_YYYY-MM-DD.txt'}.")
     else:
         lines.append("UNAVAILABLE — source coverage failed; no-pick not established." if report.get("errors") else "Benchmark mode does not issue picks." if report.get("action") == "benchmark" else "No qualifying pre-match picks were issued in this window.")
     lines.extend(["", "SETTLEMENT"])
@@ -622,12 +685,34 @@ def _write_ticket(path: Path, text: str) -> None:
         path.write_text(text, encoding="utf-8")
 
 
-def _picks_path(output: Path) -> Path:
+def _picks_directory(output: Path) -> Path:
     if output.resolve() == DEFAULT_OUTPUT.resolve():
-        return DEFAULT_PICKS
+        return DEFAULT_PICKS_DIR
     if output.name == "reports" and output.parent.name == "automation":
-        return output.parent.parent / "PICKS.txt"
-    return output / "PICKS.txt"
+        return output.parent.parent
+    return output
+
+
+def _picks_name(day: date) -> str:
+    return f"PICKS_{day.isoformat()}.txt"
+
+
+def _picks_path(output: Path, day: date) -> Path:
+    return _picks_directory(output) / _picks_name(day)
+
+
+def _picks_files(directory: Path) -> list[Path]:
+    dated = []
+    for path in directory.glob(PICKS_PATTERN):
+        try:
+            dated.append((date.fromisoformat(path.stem.removeprefix("PICKS_")), path))
+        except ValueError:
+            continue
+    paths = [path for _, path in sorted(dated, reverse=True)]
+    undated = directory / "PICKS.txt"
+    if undated.exists():
+        paths.append(undated)
+    return paths
 
 
 def _picks_label(path: Path) -> str:
@@ -637,96 +722,52 @@ def _picks_label(path: Path) -> str:
         return path.name
 
 
-def _saved_picks(path: Path) -> tuple[dict[date, str], str | None]:
-    if not path.exists():
-        return {}, None
-    text = path.read_text(encoding="utf-8")
-    provenance = next((line.removeprefix("Preserved snapshot: ").strip() for line in text.splitlines() if line.startswith("Preserved snapshot: ")), None)
-    matches = list(re.finditer(r"(?m)^=== (\d{4}-\d{2}-\d{2}) ===\n", text))
-    sections = {}
-    for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        section = text[match.start():end].strip()
-        if index + 1 == len(matches):
-            section = section.split("\nDecision evidence:", 1)[0].rstrip()
-        try:
-            sections[date.fromisoformat(match.group(1))] = section
-        except ValueError:
-            continue
-    return sections, provenance
-
-
-def _section_count(section: str) -> int:
-    match = re.search(r"(?m)^Frozen picks: (\d+)", section)
-    return int(match.group(1)) if match else 0
-
-
-def _picks_document(sections: list[str], provenance: str | None = None, total: int | None = None) -> str:
-    lines = ["321 SPORTS PICKS", "================", "Single file: all frozen picks, grouped by SAST kickoff date."]
-    if provenance:
-        lines.append(f"Preserved snapshot: {provenance}")
-    if total is not None:
-        lines.append(f"Frozen picks in ledger: {total}")
+def _picks_document(sections: list[str], total: int, file_date: date) -> str:
+    lines = ["321 SPORTS PICKS", "================", "Single file: current ESPN picks, grouped by SAST kickoff date.", f"File date: {file_date.isoformat()} (SAST scan date)", f"Frozen picks in ledger: {total}"]
+    if not total:
+        lines.append(PICKS_RESET_NOTE)
     lines.extend(["", *[text for section in sections for text in (section.rstrip(), "")]])
-    lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added before kickoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+    lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added before kickoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
 def _dated_picks(output: Path, state: dict, target: date, days: int, report: dict) -> list[dict]:
     output.mkdir(parents=True, exist_ok=True)
-    path = _picks_path(output)
-    saved, saved_provenance = _saved_picks(path)
-    provenance = report.get("provenance") or saved_provenance
+    path = _picks_path(output, target)
+    existing_paths = _picks_files(_picks_directory(output))
     window = {target + timedelta(days=offset) for offset in range(days)}
     grouped = defaultdict(list)
     for row in state["fixtures"].values():
         grouped[_ticket_day(row)].append(row)
     settled_dates = {_ticket_day(row) for row in report.get("settlements", [])}
-    dates = window | set(grouped) | set(saved) | settled_dates
+    dates = window | set(grouped) | settled_dates
     for value in state.get("ticket_days", {}):
         try:
             dates.add(date.fromisoformat(value))
         except ValueError:
             continue
-    tickets = []
-    sections = []
-    preserved = False
+    tickets, sections = [], []
     for day in sorted(dates):
         rows = _ticket_unique(grouped.get(day, []))
-        existing = saved.get(day, "")
-        if not rows and "\nStatus: FROZEN PICKS" in existing:
-            preserved = True
-            sections.append(existing)
-            if day in window or day in settled_dates:
-                tickets.append({"date": day.isoformat(), "file": _picks_label(path), "status": "frozen_preserved", "picks": _section_count(existing)})
-            continue
         current = report if day in window else {"action": "settle", "sports": list(_ticket_sports(rows)), "league_filter": "all"}
         empty = state.get("ticket_days", {}).get(day.isoformat())
         if not rows and day in window and not _ticket_coverage(report) and report["action"] in {"auto", "predict"} and day >= datetime.fromisoformat(report["as_of"]).astimezone(SAST).date() and empty is None:
             empty = {"status": "no_picks", "scanned_at": report["as_of"], "sports": report.get("sports", ["soccer"]), "league_filter": report.get("league_filter", "all"), "reasons": _ticket_reasons(report, day)}
+            if "soccer" in empty["sports"]:
+                empty["soccer_model_version"] = MODEL_VERSION
             state.setdefault("ticket_days", {})[day.isoformat()] = empty
-        if not rows and not empty and not _ticket_coverage(current) and current.get("action") == "settle" and day not in window:
-            if existing:
-                sections.append(existing)
-            continue
-        if not rows and existing and "\nStatus: NO PICKS" in existing and _ticket_coverage(current) and not empty:
-            sections.append(existing)
-            status = "no_picks_preserved"
-        else:
-            sections.append(_auto_ticket(rows, day, current, empty, footer=False).rstrip())
-            status = "frozen" if rows else "no_picks_preserved" if empty and _ticket_coverage(current) else "no_picks" if empty else "unavailable" if _ticket_coverage(current) else "not_scanned" if current.get("action") == "settle" or day < datetime.fromisoformat(report["as_of"]).astimezone(SAST).date() else "no_picks"
+        sections.append(_auto_ticket(rows, day, current, empty, footer=False).rstrip())
+        status = "frozen" if rows else "no_picks_preserved" if empty and _ticket_coverage(current) else "no_picks" if empty else "unavailable" if _ticket_coverage(current) else "not_scanned" if current.get("action") == "settle" or day < datetime.fromisoformat(report["as_of"]).astimezone(SAST).date() else "no_picks"
         if day in window or day in settled_dates:
             tickets.append({"date": day.isoformat(), "file": _picks_label(path), "status": status, **_ticket_counts(rows)})
-    if not (preserved and not state["fixtures"]):
-        _write_ticket(path, _picks_document(sections, provenance, len(_ticket_unique(list(state["fixtures"].values())))))
-    if path.exists() and (state["fixtures"] or "\nStatus: FROZEN PICKS" in path.read_text(encoding="utf-8")):
-        for pattern in ("auto_tickets_????-??-??.txt", "picks_????-??-??.txt"):
-            for legacy in output.glob(pattern):
-                legacy.unlink()
-    if not preserved or state["fixtures"]:
-        _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
-    if preserved and not state["fixtures"] and STALE_TICKET_WARNING not in report["warnings"]:
-        report["warnings"].append(STALE_TICKET_WARNING)
+    _write_ticket(path, _picks_document(sections, len(_ticket_unique(list(state["fixtures"].values()))), target))
+    for previous in existing_paths:
+        if previous != path and previous.exists():
+            previous.unlink()
+    for pattern in ("auto_tickets_????-??-??.txt", "picks_????-??-??.txt"):
+        for duplicate in output.glob(pattern):
+            duplicate.unlink()
+    _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
     return tickets
 
 
@@ -742,7 +783,7 @@ def _markdown(report: dict) -> str:
         lines.extend([f"Model status: {'; '.join(status)}.", ""])
     if report.get("sports"):
         lines.extend([f"Sports: {', '.join(sport_label(sport) for sport in report['sports'])}.", ""])
-    lines.extend(["## Picks", "", f"Single human-readable picks file: `{report.get('picks_file') or 'data/PICKS.txt'}`.", ""])
+    lines.extend(["## Picks", "", f"Single human-readable picks file: `{report.get('picks_file') or 'data/PICKS_YYYY-MM-DD.txt'}`.", ""])
     if report["predictions"]:
         lines.extend([f"**{len(_ticket_unique(report['predictions']))} frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in the picks file.", ""])
     else:
@@ -758,16 +799,11 @@ def _markdown(report: dict) -> str:
     lines += ["", "## Coverage / no prediction", ""]
     discovery = report.get("discovery", {})
     if discovery:
-        source = {"soccerstats": "SoccerStats", "soccerstats_sitemap": "SoccerStats (sitemap)", "espn": "ESPN (primary)", "soccerstats+espn": "SoccerStats/ESPN"}.get(discovery.get("source"), "ESPN")
-        transport = "; transport Jina Markdown" if discovery.get("directory_transport") == "jina_markdown" else ""
-        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** {source} leagues; selected **{discovery.get('selected_leagues', 0)}**; sports `{', '.join(report.get('sports', ['soccer']))}`; filter `{report.get('league_filter', 'all')}`{transport}.")
+        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** ESPN leagues; selected **{discovery.get('selected_leagues', 0)}**; sports `{', '.join(report.get('sports', ['soccer']))}`; filter `{report.get('league_filter', 'all')}`.")
     if report["coverage"]:
         for row in report["coverage"]:
             if row.get("status") == "ok":
-                transport = "; Jina Markdown" if row.get("transport") == "jina_markdown" else ""
-                lines.append(f"- **{row.get('league_name', row['league'])}**: {row['fixtures']} fixtures parsed; {row['finished']} finished; {row['scheduled']} scheduled; snapshot `{row['sha256'][:12]}`{transport}")
-            elif row.get("status") == "legacy_espn_settlement":
-                lines.append(f"- **{row.get('league_name', row['league'])}**: legacy frozen picks are settled through ESPN only; SoccerStats is not contacted.")
+                lines.append(f"- **{row.get('league_name', row['league'])}**: {row['fixtures']} fixtures parsed; {row['finished']} finished; {row['scheduled']} scheduled; snapshot `{row['sha256'][:12]}`")
             else:
                 lines.append(f"- **{row.get('league_name', row['league'])}**: unavailable ({row.get('error', 'unknown')})")
     if report["no_predictions"]:
@@ -805,11 +841,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         raise ValueError("days must be between 1 and 14")
     if not 1 <= workers <= 12 or max_leagues < 0:
         raise ValueError("workers must be 1–12 and max-leagues must be zero or positive")
-    if settlement_policy not in {"crosscheck", "soccerstats"}:
-        raise ValueError("settlement policy must be crosscheck or soccerstats")
-    legacy_policy = mode == "live" and settlement_policy == "soccerstats"
-    if legacy_policy:
-        settlement_policy = "crosscheck"
+    if settlement_policy != "crosscheck":
+        raise ValueError("settlement policy must be crosscheck (ESPN)")
     requested = sports
     sports = requested_sports(sports)
     if mode == "fixture":
@@ -826,19 +859,17 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         raise ValueError("live predictions and settlement refuse a backdated or future --as-of")
     if mode == "fixture" and action != "benchmark" and state_path.resolve() == DEFAULT_STATE.resolve():
         raise ValueError("fixture mode refuses to write the canonical ledger; use --state in a temporary directory")
-    if mode == "fixture" and action != "benchmark" and _picks_path(output).resolve() == DEFAULT_PICKS.resolve():
+    if mode == "fixture" and action != "benchmark" and _picks_directory(output).resolve() == DEFAULT_PICKS_DIR.resolve():
         raise ValueError("fixture mode refuses to write canonical picks; use --output in a temporary directory")
     if mode == "fixture" and fixture_dir is None:
         raise ValueError("fixture mode requires --fixture-dir")
-    client = client or (Client() if mode == "live" else None)
+    client = client or (Client() if mode == "live" else FixtureClient(fixture_dir, now))
     state = load_state(state_path) if action != "benchmark" else {"schema_version": STATE_VERSION, "fixtures": {}}
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"} and league_sport(row["league"]) in sports}
-    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output)) if action != "benchmark" else None}
-    if legacy_policy:
-        report["warnings"].append("Legacy SoccerStats settlement policy requested; live automation is ESPN-only, so crosscheck is used without contacting SoccerStats.")
+    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None}
     directory_snapshot = None
     directory = []
-    directory_source = "espn" if mode == "live" else "soccerstats"
+    directory_source = "espn"
     espn_data: EspnData | None = None
     espn_daily = []
 
@@ -857,18 +888,10 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         report["warnings"].extend(espn_data.warnings)
         return True
 
-    if mode == "live":
-        if isinstance(leagues, list) and any(league.source == "soccerstats" for league in leagues):
-            raise ValueError("live automation is ESPN-only; pass ESPN leagues or 'all'")
-        if (action != "settle" or pending) and use_espn():
-            directory = leagues if isinstance(leagues, list) else espn_data.directory
-    elif isinstance(leagues, list):
-        directory = leagues
-    else:
-        try:
-            directory_snapshot, directory = _directory(mode, fixture_dir, client, now)
-        except SourceError as exc:
-            report["warnings"].append(str(exc))
+    if isinstance(leagues, list) and any(league.source != "espn" for league in leagues):
+        raise ValueError("automation is ESPN-only; pass ESPN leagues or 'all'")
+    if (action != "settle" or pending) and use_espn():
+        directory = leagues if isinstance(leagues, list) else espn_data.directory
     if isinstance(leagues, str):
         selected = filter_leagues(directory, leagues)
     else:
@@ -880,8 +903,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         for row in state["fixtures"].values():
             if row["league"] not in pending or any(league.key == row["league"] for league in selected):
                 continue
-            default_path = f"espn/{row['league'].split(':', 1)[1]}" if row["league"].startswith("espn:") else f"/en-gb/leagues/{row['league']}"
-            stored = league_from_path(row.get("league_path") or default_path, row.get("league_name", ""))
+            default_path = f"espn/{row['league'].split(':', 1)[1]}" if row["league"].startswith("espn:") else ""
+            stored = league_from_path(row.get("league_path") or default_path, row.get("league_name", "")) if default_path else None
             if stored and league_sport(stored.key) in sports and (not isinstance(leagues, str) or leagues.strip().lower() in {"", "all"} or filter_leagues([stored], leagues)):
                 selected.append(stored)
     if max_leagues and action != "settle":
@@ -894,13 +917,11 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         if isinstance(leagues, str) and leagues.strip().lower() not in {"", "all"} and directory:
             report["errors"].append(f"league filter matched no {directory_source} leagues: {leagues}")
         elif not directory and action != "settle" and espn_data is None:
-            report["errors"].append("ESPN league discovery unavailable; no leagues could be discovered" if mode == "live" else "SoccerStats league directory unavailable; no leagues could be discovered")
+            report["errors"].append("ESPN league discovery unavailable; no leagues could be discovered")
     if not directory and action in {"auto", "predict", "benchmark"} and espn_data is None and not report["errors"]:
-        report["errors"].append("ESPN league discovery unavailable; prediction coverage is incomplete" if mode == "live" else "SoccerStats league directory unavailable; prediction coverage is incomplete")
+            report["errors"].append("ESPN league discovery unavailable; prediction coverage is incomplete")
     if not directory and espn_data is not None and action in {"auto", "predict", "benchmark"} and not any("no competitions" in warning for warning in report["warnings"]):
         report["warnings"].append("ESPN scoreboards returned no competitions in the requested window")
-    soccer_leagues = [league for league in selected if league.source == "soccerstats" and mode == "fixture"]
-    fetched = _fetch_leagues(soccer_leagues, mode, fixture_dir, client, now, workers)
     if espn_data is not None and action != "settle":
         history_leagues = selected
         if action in {"auto", "predict"}:
@@ -917,15 +938,14 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         add_history(espn_data, espn_daily, client, selected, now, workers, include_sports_history=False)
         report["warnings"].extend(warning for warning in espn_data.warnings if warning not in report["warnings"])
         raw_paths(output, espn_data)
-    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else ESPN_API_ROOT if mode == "live" else DIRECTORY_URL, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_transport": directory_snapshot.transport if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
+    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else ESPN_API_ROOT, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_transport": directory_snapshot.transport if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
     if espn_data is not None:
         report["discovery"]["provider"] = "espn"
         report["discovery"]["fallback_active"] = False
         report["discovery"]["history_available"] = espn_data.history_available
         report["discovery"]["sports"] = espn_data.sport_coverage
     if directory_snapshot:
-        extension = _raw_extension(directory_snapshot, "json" if directory_source == "espn" else "html")
-        raw = output / "raw" / f"directory.{extension}"
+        raw = output / "raw" / "directory.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(directory_snapshot.content)
     fixtures_by_league = {}
@@ -942,27 +962,16 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 snapshot = directory_snapshot
             if snapshot is None:
                 continue
-        elif mode == "live":
-            report["coverage"].append({"league": league.key, "league_name": league.name, "source": "espn", "status": "legacy_espn_settlement", "fixtures": 0, "finished": 0, "scheduled": 0})
-            continue
         else:
-            snapshot, fixtures, error = fetched[league.key]
-            if error:
-                report["warnings"].append(f"{league.name}: {error}")
-                report["coverage"].append({"league": league.key, "league_name": league.name, "status": "unavailable", "error": error})
-                continue
-            assert snapshot is not None
+            continue
         fixtures_by_league[league.key] = fixtures
         snapshots[league.key] = snapshot
-        extension = _raw_extension(snapshot, "json" if league.source == "espn" else "html")
-        raw = output / "raw" / f"{hashlib.sha256(league.key.encode()).hexdigest()[:16]}.{extension}"
+        raw = output / "raw" / f"{hashlib.sha256(league.key.encode()).hexdigest()[:16]}.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(snapshot.content)
         report["coverage"].append({"league": league.key, "league_name": league.name, "source": league.source, "status": "ok", "fixtures": len(fixtures), "finished": sum(row.status == "finished" for row in fixtures), "scheduled": sum(row.status == "scheduled" for row in fixtures), "url": snapshot.url, "sha256": snapshot.sha256, "transport": snapshot.transport, "fetched_at": utc_text(snapshot.fetched_at)})
-    if selected and not fixtures_by_league and (action != "settle" or settlement_policy == "soccerstats") and not (mode == "live" and action == "settle"):
-        report["errors"].append("No selected ESPN league data could be fetched or parsed" if mode == "live" else "No selected league matchlists could be fetched or parsed")
-    elif selected and len(fixtures_by_league) < (len(selected) + 1) // 2 and espn_data is None and mode == "fixture":
-        report["errors"].append(f"Only {len(fixtures_by_league)} of {len(selected)} selected SoccerStats league matchlists were available")
+    if selected and not fixtures_by_league and action != "settle":
+        report["errors"].append("No selected ESPN league data could be fetched or parsed")
     def predict() -> None:
         for league in selected:
             fixtures = fixtures_by_league.get(league.key, [])
@@ -982,7 +991,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     if existing.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now:
                         report["predictions"].append({**existing, "already_frozen": True})
                     continue
-                equivalent = next((row for row in state["fixtures"].values() if _cross_source_match(row, fixture)), None)
+                equivalent = next((row for row in state["fixtures"].values() if _same_event_match(row, fixture)), None)
                 if equivalent:
                     if equivalent.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now and not any(row.get("fixture_id") == equivalent.get("fixture_id") and row.get("league") == equivalent.get("league") for row in report["predictions"]):
                         report["predictions"].append({**equivalent, "already_frozen": True})
@@ -1004,7 +1013,10 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     continue
                 selection = sports_model.pick(value, sport=sport) if sport in SPORTS else pick(value)
                 if not selection:
-                    report["no_predictions"].append(_no_prediction(league, fixture, "no market clears its probability and 5-point baseline-edge gates"))
+                    row = _no_prediction(league, fixture, "no market clears its probability, baseline-edge and evidence gates")
+                    if sport == "soccer":
+                        row["combo_forecasts"] = combo_forecasts(value)
+                    report["no_predictions"].append(row)
                     continue
                 record = _record(fixture, league, selection, value, snapshot, now)
                 state["fixtures"][fixture.key] = record
@@ -1042,59 +1054,49 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             if not fixture and kickoff > now:
                 continue
             if not fixture and any(row.key == key for row in fixtures_by_league.get(record["league"], [])):
-                _hold(record, "SoccerStats fixture identity conflicts with frozen decision")
+                _hold(record, "ESPN fixture identity conflicts with frozen decision")
                 report["errors"].append(f"{record.get('league_name', record['league'])}: fixture ID {record['fixture_id']} conflicts with the frozen fixture")
                 report["settlements"].append(record)
                 continue
             if fixture:
                 _schedule_update(record, fixture, now)
                 kickoff = datetime.fromisoformat(record["kickoff_utc"])
-                if fixture.status == "postponed" and (settlement_policy == "crosscheck" or not fixture.league.startswith("espn:")):
-                    _postponed(record, "ESPN" if fixture.league.startswith("espn:") else "SoccerStats")
+                if fixture.status == "postponed":
+                    _postponed(record, "ESPN")
                     report["settlements"].append(record)
                     continue
-                if fixture.status in {"cancelled", "abandoned"} and (settlement_policy == "crosscheck" or not fixture.league.startswith("espn:")):
-                    _void(record, fixture.status, "espn" if fixture.league.startswith("espn:") else "soccerstats", now)
+                if fixture.status in {"cancelled", "abandoned"}:
+                    _void(record, fixture.status, "espn", now)
                     report["settlements"].append(record)
                     continue
                 if kickoff > now:
                     continue
-            if settlement_policy == "crosscheck":
-                day = kickoff.astimezone(SAST).date()
-                finals = [row for row in global_finals(day, league_sport(record["league"])) if _same_final(record, row)]
-                if len(finals) > 1:
-                    _hold(record, "ESPN returned duplicate matching fixtures")
-                elif finals:
-                    final = finals[0]
-                    if final.status == "finished" and final.score is not None:
-                        if fixture and fixture.status == "finished" and fixture.score is not None and fixture.score != final.score and not fixture.league.startswith("espn:"):
-                            _hold(record, f"SoccerStats {fixture.score} disagrees with ESPN {final.score}")
-                        else:
-                            crosschecked = fixture and not fixture.league.startswith("espn:") and fixture.score == final.score
-                            _grade(record, final.score, "espn_crosschecked" if crosschecked else "espn", now)
-                            record["settlement_url"] = final.source_url
-                            if final.event_id:
-                                record["espn_event_id"] = final.event_id
-                            if final.league_id:
-                                record["espn_league_id"] = SPORTS[final.league_id].league_id if final.league_id in SPORTS else final.league_id
-                    elif final.status == "void":
-                        _void(record, final.detail or "ESPN explicitly reports void", "espn", now)
-                    elif final.status == "postponed":
-                        _postponed(record, "ESPN")
-                    elif final.status == "unknown":
-                        _hold(record, "ESPN reports a non-regulation or ambiguous status")
-                    else:
-                        record["hold_reason"] = "ESPN has no full-time result yet"
-                elif fixture and fixture.status == "finished" and fixture.score is not None:
-                    _grade(record, fixture.score, "espn" if fixture.league.startswith("espn:") else "soccerstats", now)
-                    record["settlement_url"] = fixture.source_url
+            day = kickoff.astimezone(SAST).date()
+            finals = [row for row in global_finals(day, league_sport(record["league"])) if _same_final(record, row)]
+            if len(finals) > 1:
+                _hold(record, "ESPN returned duplicate matching fixtures")
+            elif finals:
+                final = finals[0]
+                if final.status == "finished" and final.score is not None:
+                    _grade(record, final.score, "espn", now)
+                    record["settlement_url"] = final.source_url
+                    if final.event_id:
+                        record["espn_event_id"] = final.event_id
+                    if final.league_id:
+                        record["espn_league_id"] = SPORTS[final.league_id].league_id if final.league_id in SPORTS else final.league_id
+                elif final.status == "void":
+                    _void(record, final.detail or "ESPN explicitly reports void", "espn", now)
+                elif final.status == "postponed":
+                    _postponed(record, "ESPN")
+                elif final.status == "unknown":
+                    _hold(record, "ESPN reports a non-regulation or ambiguous status")
                 else:
-                    record["hold_reason"] = "ESPN final not found; not graded"
-            elif fixture and fixture.status == "finished" and fixture.score is not None and not fixture.league.startswith("espn:"):
-                _grade(record, fixture.score, "soccerstats", now)
+                    record["hold_reason"] = "ESPN has no full-time result yet"
+            elif fixture and fixture.status == "finished" and fixture.score is not None:
+                _grade(record, fixture.score, "espn", now)
                 record["settlement_url"] = fixture.source_url
-            else:
-                record["hold_reason"] = "SoccerStats has no full-time result yet"
+            elif not any(key[0] == league_sport(record["league"]) and day - timedelta(days=1) <= key[1] <= day + timedelta(days=1) for key in espn_errors):
+                record["hold_reason"] = "ESPN final not found; not graded"
             report["settlements"].append(record)
         for error in espn_errors.values():
             if error not in report["warnings"]:
@@ -1143,9 +1145,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     if action != "benchmark":
         state["calibration"] = report["calibration"]
         report["tickets"] = _dated_picks(output, state, target, days, report)
-        if state["fixtures"] or STALE_TICKET_WARNING not in report["warnings"]:
-            atomic_json(state_path, state)
-            atomic_json(state_path.parent / "metrics.json", report["metrics"])
+        atomic_json(state_path, state)
+        atomic_json(state_path.parent / "metrics.json", report["metrics"])
     output.mkdir(parents=True, exist_ok=True)
     atomic_json(output / "latest.json", report)
     atomic_json(output / "benchmark.json", report["benchmark"])

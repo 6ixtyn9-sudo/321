@@ -26,6 +26,9 @@ htmlcov/
 # Automation keeps raw source snapshots as run artifacts, not Git state.
 data/automation/reports/raw/
 
+# Generated Python package metadata is local-only.
+*.egg-info/
+
 # Ignore heavy data (warehouse parquet/duckdb, logs)
 localdata/warehouse/
 *.parquet

@@ -1,5 +1,7 @@
-import pytest
 from datetime import datetime
+
+import pytest
+
 
 @pytest.fixture
 def dummy_html_content():

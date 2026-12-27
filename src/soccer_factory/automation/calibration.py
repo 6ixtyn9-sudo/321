@@ -12,8 +12,16 @@ from datetime import UTC, date, datetime, time, timedelta
 from .source import SAST, Fixture, normalise_team, team_matches
 from .sports import league_sport
 
-VERSION = "reliability-v1.2"
-COMPATIBLE_VERSIONS = {"reliability-v1.0", "reliability-v1.1", VERSION}
+VERSION = "reliability-full-band"
+
+
+def compatible_version(value: object) -> bool:
+    if value == VERSION:
+        return True
+    if not isinstance(value, str) or not value.startswith("reliability-"):
+        return False
+    suffix = value.removeprefix("reliability-")
+    return len(suffix) > 1 and suffix[0].isalpha() and suffix[1:].replace(".", "", 1).isdigit()
 MIN_FIXTURES = 20
 MIN_BIN = 10
 PRIOR_STRENGTH = 10.0
@@ -21,14 +29,17 @@ UNKNOWN_SETTLEMENT_GRACE = timedelta(hours=6)
 BAND_WIDTH = 10
 BIN_COUNT = 100 // BAND_WIDTH + 1
 BOUNDARY_FADE_POWER = 4
+COMBO_MARKETS = ("1x2_over25", "1x2_btts")
+COMBO_SELECTIONS = {"1x2_over25": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Over 2.5", "Under 2.5")), "1x2_btts": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Yes", "No"))}
 MARKETS = {
-    "soccer": ("1x2", "double_chance", "over25", "btts"),
+    "soccer": ("1x2", "double_chance", "over25", "btts", *COMBO_MARKETS),
     "nba": ("winner",),
     "nfl": ("winner",),
 }
 SELECTIONS = {
     "1x2": {"1", "X", "2"}, "double_chance": {"1X", "X2", "12"},
     "over25": {"Over 2.5", "Under 2.5"}, "btts": {"Yes", "No"},
+    **{market: set(selections) for market, selections in COMBO_SELECTIONS.items()},
     "winner": {"home", "away", "draw"},
 }
 
@@ -150,7 +161,10 @@ def _same_event(left: Observation, right: Observation) -> bool:
     if left.fixture_key and right.fixture_key:
         if left.fixture_key == right.fixture_key:
             return True
-        if left.fixture_key.startswith("espn:") == right.fixture_key.startswith("espn:"):
+        if left.fixture_key.startswith("espn:") and right.fixture_key.startswith("espn:"):
+            if left.fixture_key.rsplit(":", 1)[0] != right.fixture_key.rsplit(":", 1)[0]:
+                return False
+        elif not left.fixture_key.startswith("espn:") and not right.fixture_key.startswith("espn:"):
             return False
     if not _named_event(left) or not _named_event(right) or not _team_identity(left.home, right.home) or not _team_identity(left.away, right.away):
         return False
@@ -192,7 +206,7 @@ def merge_observations(*groups: Iterable[Observation]) -> list[Observation]:
 
 
 def frozen_raw_probability(row: dict) -> float | None:
-    """Prefer unrounded raw audit; only legacy uncalibrated probabilities are raw."""
+    """Prefer unrounded raw audit; an uncalibrated frozen probability is raw."""
     market, selection = row.get("market"), row.get("selection")
     if not isinstance(market, str) or not isinstance(selection, str):
         return None
@@ -412,7 +426,7 @@ class Curve:
                 if comparison["calibrated_rank_inversion"]:
                     calibrated_inversions.append(comparison)
         comparison = adjacent[5]
-        legacy = {
+        fifty_sixty = {
             "50": comparison["lower"], "60": comparison["higher"],
             "direction": "insufficient_sample" if comparison["direction"] == "insufficient_sample" else "50_wins_less" if comparison["direction"] == "lower_wins_less" else "50_wins_more" if comparison["direction"] == "lower_wins_more" else "equal",
             "observed_difference_pp": comparison["observed_difference_pp"],
@@ -434,7 +448,7 @@ class Curve:
             "supported_bands": sum(item["evidence"] == "direct" for item in bins),
             "direct_bands": sum(item["evidence"] == "direct" for item in bins),
             "observed_bands": sum(item["n"] > 0 for item in bins),
-            "ranked_bands": len(observed_ranks), "50_vs_60": legacy,
+            "ranked_bands": len(observed_ranks), "50_vs_60": fifty_sixty,
         }
 
 
@@ -476,7 +490,7 @@ class Calibration:
             eligible.append(item)
         for item in merge_observations(eligible):
             grouped[(item.sport, item.market)].append(item)
-            if item.sport == "soccer" and item.market in MARKETS["soccer"]:
+            if item.sport == "soccer" and item.market in MARKETS["soccer"] and item.market not in COMBO_MARKETS:
                 grouped[(item.sport, "all")].append(item)
         curves = {}
         for sport in sports:
@@ -495,8 +509,8 @@ class Calibration:
                 for item in items:
                     if item.fixture_key and item.fixture_key in seen_keys:
                         continue
-                    source = "espn" if item.fixture_key.startswith("espn:") else "legacy" if item.fixture_key else "unknown"
-                    candidates = by_day[item.day]["unknown"] + (by_day[item.day]["legacy"] if source == "espn" else by_day[item.day]["espn"] if source == "legacy" else by_day[item.day]["espn"] + by_day[item.day]["legacy"])
+                    source = "espn" if item.fixture_key.startswith("espn:") else "other" if item.fixture_key else "unknown"
+                    candidates = by_day[item.day]["unknown"] + by_day[item.day]["other"] + by_day[item.day]["espn"]
                     if any(_same_event(item, previous) for previous in candidates):
                         if item.fixture_key:
                             seen_keys.add(item.fixture_key)
@@ -510,7 +524,7 @@ class Calibration:
 
     @classmethod
     def from_summary(cls, summary: dict) -> Calibration:
-        if not isinstance(summary, dict) or summary.get("version") not in COMPATIBLE_VERSIONS or not isinstance(summary.get("scopes"), dict):
+        if not isinstance(summary, dict) or not compatible_version(summary.get("version")) or not isinstance(summary.get("scopes"), dict):
             return cls({})
         curves = {}
         for scope, data in summary["scopes"].items():
@@ -519,6 +533,11 @@ class Calibration:
             sport, market = scope.split(":", 1)
             if sport not in MARKETS or market not in MARKETS[sport] and not (sport == "soccer" and market == "all"):
                 continue
+            if sport == "soccer":
+                from .model import MODEL_VERSION
+                dynamic = any(key.startswith(("soccer:1x2_over25", "soccer:1x2_btts")) for key in summary["scopes"] if isinstance(key, str))
+                if summary.get("soccer_model_version") != MODEL_VERSION and not dynamic:
+                    continue
             bins = data.get("bins")
             if not isinstance(bins, list) or len(bins) != BIN_COUNT:
                 continue
@@ -566,7 +585,7 @@ class Calibration:
         curve = self.curve(sport, market)
         if curve and curve.active:
             return curve
-        pooled = self.curve(sport, "all") if sport == "soccer" else None
+        pooled = self.curve(sport, "all") if sport == "soccer" and market not in COMBO_MARKETS else None
         return pooled if pooled and pooled.active else curve
 
     def probability(self, sport: str, market: str, probability: float) -> float:
@@ -670,6 +689,18 @@ class Calibration:
         for market in ("over25", "btts") if sport == "soccer" else ():
             if market in probabilities:
                 result[market] = self._binary(sport, market, probabilities[market])
+        if sport == "soccer":
+            from .model import joint_distribution
+            for market, binary_market in (("1x2_over25", "over25"), ("1x2_btts", "btts")):
+                if market not in probabilities:
+                    continue
+                values = probabilities[market]
+                curve = self.curve(sport, market)
+                if curve and curve.active and set(values) == set(COMBO_SELECTIONS[market]):
+                    values = self._distribution(curve, values)
+                if "1x2" in result and binary_market in result and set(values) == set(COMBO_SELECTIONS[market]):
+                    values = joint_distribution(market, values, result["1x2"], result[binary_market])
+                result[market] = values
         if sport in {"nba", "nfl"} and "winner" in probabilities:
             values = probabilities["winner"]
             if len(values) == 2:
@@ -687,6 +718,8 @@ class Calibration:
         linked = []
         if sport == "soccer" and market in {"1x2", "double_chance"}:
             linked = [key for key in ("1x2", "double_chance") if key != market and self.curve(sport, key) and self.curve(sport, key).active]
+        elif sport == "soccer" and market in COMBO_MARKETS:
+            linked = [key for key in ("1x2", "over25" if market == "1x2_over25" else "btts") if self.curve(sport, key) and self.curve(sport, key).active]
         index = probability_bin(raw)
         _, effective_support, evidence = effective._estimate(index) if effective else (raw, 0.0, "raw")
         direct_target = effective.value(raw) if effective else raw
@@ -712,6 +745,7 @@ class Calibration:
     def summary(self, as_of: datetime | None = None) -> dict:
         if as_of is not None and as_of.tzinfo is None:
             raise ValueError("calibration as-of must include a timezone")
+        from .model import MODEL_VERSION
         scopes = {}
         for (sport, market), curve in self.curves.items():
             data = curve.summary()
@@ -719,6 +753,7 @@ class Calibration:
             scopes[f"{sport}:{market}"] = data
         return {
             "version": VERSION, "method": "full-band 0–100% reliability with 10-point anchors; unsupported bands retain raw, adjacent supported anchors interpolate, and raw forecasts are never trained on their own outcomes",
+            **({"soccer_model_version": MODEL_VERSION} if any(sport == "soccer" for sport, _ in self.curves) else {}),
             "band_width": BAND_WIDTH, "bin_count": BIN_COUNT, "probability_range": [0.0, 1.0], "boundary_fade_power": BOUNDARY_FADE_POWER,
             "minimum_fixtures": MIN_FIXTURES, "minimum_bin_observations": MIN_BIN, "prior_strength": PRIOR_STRENGTH,
             "unknown_settlement_grace_hours": int(UNKNOWN_SETTLEMENT_GRACE.total_seconds() // 3600),
