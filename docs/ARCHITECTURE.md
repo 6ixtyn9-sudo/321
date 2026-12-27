@@ -12,7 +12,9 @@ collect → validate → build-features → predict → freeze → grade → rep
               soccerstats (index + preview)
 ```
 
-All stages operate in **`--mode fixture`** (default, zero network requests) or **`--mode live`** (requires `--confirm-live`).
+All legacy stages operate in **`--mode fixture`** (default, zero network requests) or **`--mode live`** (requires `--confirm-live`). The separate `automation` command is ESPN-only: global soccer plus NBA and NFL, with sport-specific winner models for NBA/NFL and a durable shared ledger. It does not call the SoccerStats/Jina legacy collection pipeline.
+
+The automation's existing `data/automation/ledger.json` is also the auto-ticket decision evidence. `auto_tickets_YYYY-MM-DD.txt` is a dated SAST plain-text view of those immutable fixture decisions; settlement refreshes grades without rotating selections. `latest.txt` is the rolling plain report, and `auto_tickets_performance.txt` is derived from the existing metrics. Successful empty scans are recorded under optional `ticket_days` ledger metadata; a failed scan is explicitly unavailable, never a no-pick decision. The legacy `picks_YYYY-MM-DD.txt` and `latest.md` views remain available for compatibility. The complete proposed Git publication configuration is in `docs/soccer-automation-full.yml`; the active workflow is unchanged.
 
 ### 1. Collect (`soccer_factory.cli collect`)
 

@@ -10,6 +10,7 @@ from datetime import date
 from .source import Fixture, normalise_team
 
 MODEL_VERSION = "soccer-dc-v1.0"
+MODEL_STATUS = "not_proven_optimal"
 HALF_LIFE_DAYS = 120.0
 PRIOR_GAMES = 4.0
 MIN_LEAGUE = 30

@@ -1,0 +1,32 @@
+321 AUTO TICKETS — 2026-12-28
+=============================
+Kickoff date: Monday 28 December 2026 (SAST, UTC+02:00)
+Scope: Soccer | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 11 | pending 11 | held 0 | won 0 | lost 0 | void 0
+Decision frozen at: 2026-12-27 08:19 SAST
+Evidence: Verified GitHub main run 52067923896 (commit 72b8c80); snapshot, not a fresh live run.
+
+FROZEN PICKS
+
+SOCCER
+-
+Soccer model: not proven optimal.
+08:00 SAST | A-League Women | Western Sydney  vs Canberra United  | Canberra United  or draw | Model 76.0% | Baseline 65.2% | Edge +10.8 pp | PENDING | ID espn:18992:401913213
+17:00 SAST | National League | AFC Fylde vs Gateshead | AFC Fylde to win | Model 67.0% | Baseline 46.2% | Edge +20.8 pp | PENDING | ID espn:3917:401889124
+17:00 SAST | National League | AFC Hornchurch vs Boreham Wood | Boreham Wood or draw | Model 82.0% | Baseline 53.8% | Edge +28.2 pp | PENDING | ID espn:3917:401889410
+17:00 SAST | National League | Carlisle United vs Hartlepool United | Carlisle United or draw | Model 74.2% | Baseline 65.5% | Edge +8.7 pp | PENDING | ID espn:3917:401889121
+17:00 SAST | National League | FC Halifax Town vs Scunthorpe United | FC Halifax Town to win | Model 80.7% | Baseline 46.2% | Edge +34.5 pp | PENDING | ID espn:3917:401889120
+17:00 SAST | National League | Sutton United vs Southend United | Southend United or draw | Model 79.4% | Baseline 53.8% | Edge +25.6 pp | PENDING | ID espn:3917:401889118
+17:00 SAST | National League | Woking vs Yeovil Town | Over 2.5 goals (3 or more) | Model 80.0% | Baseline 65.3% | Edge +14.7 pp | PENDING | ID espn:3917:401889115
+17:00 SAST | National League | Worthing vs Aldershot Town | Worthing or draw | Model 76.7% | Baseline 65.5% | Edge +11.2 pp | PENDING | ID espn:3917:401889114
+20:00 SAST | Liga Portugal | Maritimo vs Braga | Braga to win | Model 58.9% | Baseline 37.5% | Edge +21.4 pp | PENDING | ID espn:715:401885354
+20:45 SAST | Liga Portugal | Gil Vicente vs Arouca | Under 2.5 goals (0–2) | Model 76.3% | Baseline 44.4% | Edge +31.9 pp | PENDING | ID espn:715:401885355
+22:45 SAST | Liga Portugal | FC Porto vs C.D. Nacional | FC Porto to win | Model 77.3% | Baseline 38.6% | Edge +38.8 pp | PENDING | ID espn:715:401885352
+
+Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
+Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.
+Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added before kickoff; existing decisions never change.
+Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
+Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.
+No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.

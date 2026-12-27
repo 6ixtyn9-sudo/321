@@ -1,0 +1,55 @@
+"""Supported ESPN sports and their stable automation identities."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Sport:
+    key: str
+    label: str
+    path: str
+    espn_id: str
+    league_id: str
+    min_team_games: int
+    home_advantage: float
+
+
+SPORTS = {
+    "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0),
+    "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0),
+}
+SPORT_LABELS = {"soccer": "Soccer", "nba": "Basketball · NBA", "nfl": "American football · NFL"}
+SPORT_ALIASES = {
+    "soccer": "soccer", "football": "soccer", "basketball": "nba", "nba": "nba",
+    "american-football": "nfl", "american football": "nfl", "nfl": "nfl",
+}
+SUPPORTED_SPORTS = ("soccer", "nba", "nfl")
+
+
+def requested_sports(value: str | list[str] | tuple[str, ...] = "all") -> tuple[str, ...]:
+    if isinstance(value, str):
+        tokens = [item.strip().lower() for item in value.split(",") if item.strip()]
+    else:
+        tokens = [str(item).strip().lower() for item in value if str(item).strip()]
+    if not tokens or tokens == ["all"]:
+        return SUPPORTED_SPORTS
+    if "all" in tokens:
+        raise ValueError("sports filter 'all' cannot be combined with other sports")
+    unknown = [token for token in tokens if token not in SPORT_ALIASES]
+    if unknown:
+        raise ValueError(f"unknown sport(s): {', '.join(unknown)}; choose soccer, nba or nfl")
+    selected = {SPORT_ALIASES[token] for token in tokens}
+    return tuple(sport for sport in SUPPORTED_SPORTS if sport in selected)
+
+
+def league_sport(key: str) -> str:
+    for sport in SPORTS:
+        if key in {sport, f"espn:{sport}"}:
+            return sport
+    return "soccer"
+
+
+def sport_label(sport: str) -> str:
+    return SPORT_LABELS.get(sport, sport)

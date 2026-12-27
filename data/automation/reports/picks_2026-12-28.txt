@@ -1,0 +1,22 @@
+321 SPORTS PICKS
+Kickoff date: Monday 28 December 2026 (SAST)
+Generated: 2026-12-27 08:19 SAST
+
+FROZEN PICKS
+
+SOCCER
+-
+08:00 SAST | A-League Women | Western Sydney  vs Canberra United  | Canberra United  or draw | Model 76.0% | Baseline 65.2% | Edge +10.8 pp | pending
+17:00 SAST | National League | AFC Fylde vs Gateshead | AFC Fylde to win | Model 67.0% | Baseline 46.2% | Edge +20.8 pp | pending
+17:00 SAST | National League | AFC Hornchurch vs Boreham Wood | Boreham Wood or draw | Model 82.0% | Baseline 53.8% | Edge +28.2 pp | pending
+17:00 SAST | National League | Carlisle United vs Hartlepool United | Carlisle United or draw | Model 74.2% | Baseline 65.5% | Edge +8.7 pp | pending
+17:00 SAST | National League | FC Halifax Town vs Scunthorpe United | FC Halifax Town to win | Model 80.7% | Baseline 46.2% | Edge +34.5 pp | pending
+17:00 SAST | National League | Sutton United vs Southend United | Southend United or draw | Model 79.4% | Baseline 53.8% | Edge +25.6 pp | pending
+17:00 SAST | National League | Woking vs Yeovil Town | Over 2.5 goals (3 or more) | Model 80.0% | Baseline 65.3% | Edge +14.7 pp | pending
+17:00 SAST | National League | Worthing vs Aldershot Town | Worthing or draw | Model 76.7% | Baseline 65.5% | Edge +11.2 pp | pending
+20:00 SAST | Liga Portugal | Maritimo vs Braga | Braga to win | Model 58.9% | Baseline 37.5% | Edge +21.4 pp | pending
+20:45 SAST | Liga Portugal | Gil Vicente vs Arouca | Under 2.5 goals (0–2) | Model 76.3% | Baseline 44.4% | Edge +31.9 pp | pending
+22:45 SAST | Liga Portugal | FC Porto vs C.D. Nacional | FC Porto to win | Model 77.3% | Baseline 38.6% | Edge +38.8 pp | pending
+
+Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
+No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.
