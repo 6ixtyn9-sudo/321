@@ -1,6 +1,8 @@
 name: Soccer predictions and settlement
 
 on:
+  schedule:
+    - cron: '17 */3 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -36,7 +38,7 @@ on:
           - '13'
           - '14'
       leagues:
-        description: all scans every discovered SoccerStats league; optional comma-separated country, league or path filters
+        description: all scans every discovered league; optional comma-separated country, league or path filters
         type: string
         default: all
       mode:
@@ -68,7 +70,7 @@ concurrency:
 jobs:
   soccer:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4
@@ -86,19 +88,19 @@ jobs:
         run: python -m pip install -e '.[dev]'
 
       - name: Test global automation and parser contracts
-        run: python -m pytest -q tests/unit/test_soccer_automation.py tests/contract
+        run: python -m pytest -q tests/unit/test_soccer_automation.py tests/unit/test_soccer_autonomy.py tests/contract
 
       - name: Run soccer automation
         id: run
         continue-on-error: true
         env:
-          ACTION: ${{ inputs.action }}
-          DATE: ${{ inputs.date }}
-          DAYS: ${{ inputs.days }}
-          LEAGUES: ${{ inputs.leagues }}
-          MODE: ${{ inputs.mode }}
-          POLICY: ${{ inputs.settlement_policy }}
-          AS_OF: ${{ inputs.as_of }}
+          ACTION: ${{ inputs.action || 'auto' }}
+          DATE: ${{ inputs.date || '' }}
+          DAYS: ${{ inputs.days || '3' }}
+          LEAGUES: ${{ inputs.leagues || 'all' }}
+          MODE: ${{ inputs.mode || 'live' }}
+          POLICY: ${{ inputs.settlement_policy || 'crosscheck' }}
+          AS_OF: ${{ inputs.as_of || '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -133,7 +135,7 @@ jobs:
           retention-days: 30
 
       - name: Persist frozen predictions and settlement
-        if: ${{ always() && inputs.mode == 'live' && inputs.action != 'benchmark' && steps.run.outcome != 'skipped' }}
+        if: ${{ always() && (inputs.mode || 'live') == 'live' && (inputs.action || 'auto') != 'benchmark' && steps.run.outcome != 'skipped' }}
         shell: bash
         run: |
           set -euo pipefail
