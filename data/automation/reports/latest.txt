@@ -3,11 +3,15 @@
 Run: 2026-12-27 18:19 SAST | auto | live | horizon 3 day(s)
 Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
 
-PICKS FILE
-Single human-readable picks file: data/PICKS_2026-12-27.txt
-2026-12-27 | frozen | 3 frozen pick(s)
-2026-12-28 | frozen | 17 frozen pick(s)
-2026-12-29 | frozen | 30 frozen pick(s)
+PICKS FILES
+One human-readable file per SAST kickoff date.
+New picks freeze at least 60 minutes before kickoff; existing decisions never rotate.
+data/PICKS_2026-12-27.txt
+data/PICKS_2026-12-28.txt
+data/PICKS_2026-12-29.txt
+2026-12-27 | frozen | 3 frozen pick(s) | data/PICKS_2026-12-27.txt
+2026-12-28 | frozen | 17 frozen pick(s) | data/PICKS_2026-12-28.txt
+2026-12-29 | frozen | 30 frozen pick(s) | data/PICKS_2026-12-29.txt
 
 MODEL STATUS
 Soccer: not proven optimal.
@@ -103,7 +107,7 @@ nfl:winner: active | 181 fixtures, 543 selection-outcome observations | frozen 0
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-50 frozen pick(s) in this window; selections are listed once in data/PICKS_2026-12-27.txt.
+50 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 No frozen picks were due for settlement.

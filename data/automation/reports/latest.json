@@ -22457,6 +22457,7 @@
     "workers": 6
   },
   "errors": [],
+  "freeze_before_minutes": 60,
   "league_filter": "all",
   "metrics": {
     "by_league": {
@@ -24019,6 +24020,11 @@
     }
   ],
   "picks_file": "data/PICKS_2026-12-27.txt",
+  "picks_files": [
+    "data/PICKS_2026-12-27.txt",
+    "data/PICKS_2026-12-28.txt",
+    "data/PICKS_2026-12-29.txt"
+  ],
   "predictions": [
     {
       "away": "Canberra United ",
@@ -44783,7 +44789,7 @@
     },
     {
       "date": "2026-12-28",
-      "file": "data/PICKS_2026-12-27.txt",
+      "file": "data/PICKS_2026-12-28.txt",
       "held": 0,
       "lost": 0,
       "pending": 17,
@@ -44794,7 +44800,7 @@
     },
     {
       "date": "2026-12-29",
-      "file": "data/PICKS_2026-12-27.txt",
+      "file": "data/PICKS_2026-12-29.txt",
       "held": 0,
       "lost": 0,
       "pending": 30,
