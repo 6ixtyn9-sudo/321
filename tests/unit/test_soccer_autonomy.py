@@ -8,13 +8,15 @@ import pytest
 import requests
 from bs4 import BeautifulSoup
 
-from soccer_factory.automation import espn
-from soccer_factory.automation.runner import _cross_source_match, load_state, run
+from soccer_factory.automation import espn, sports_model
+from soccer_factory.automation.runner import _cross_source_match, _ticket_unique, load_state, run
 from soccer_factory.automation.source import (
     BASE,
     DIRECTORY_URL,
+    ESPN_API_ROOT,
     ESPN_BASE,
     ESPN_WEB_BASE,
+    ESPN_WEB_ROOT,
     JINA_BASE,
     JINA_HEADERS,
     JINA_MARKER,
@@ -28,29 +30,35 @@ from soccer_factory.automation.source import (
     Snapshot,
     SourceError,
     parse_directory,
+    parse_espn,
     parse_matchlist,
     parse_sitemap,
     unwrap_reader,
 )
+from soccer_factory.automation.sports import requested_sports
 
 
 class FakeClient:
-    def __init__(self, events, now):
+    def __init__(self, events, now, sport_events=None):
         self.events = events
+        self.sport_events = sport_events or {}
         self.now = now
         self.calls = []
 
     def get(self, url):
         self.calls.append(url)
-        if urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com"}:
-            raise SourceError(f"{url}: HTTP 403")
+        if urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com", "r.jina.ai"}:
+            raise AssertionError(f"live automation contacted a blocked legacy provider: {url}")
+        path = urlparse(url).path
+        sport = next((key for key in ("nba", "nfl") if f"/{key}/" in path), "soccer")
+        source = self.events if sport == "soccer" else self.sport_events.get(sport, [])
         value = parse_qs(urlparse(url).query).get("dates", [""])[0]
         if len(value) == 8:
             day = datetime.strptime(value, "%Y%m%d").date()
-            events = [event for event in self.events if datetime.fromisoformat(event["date"]).astimezone(SAST).date() == day]
+            events = [event for event in source if datetime.fromisoformat(event["date"]).astimezone(SAST).date() == day]
         elif len(value) == 6:
             month = datetime.strptime(value, "%Y%m").date()
-            events = [event for event in self.events if datetime.fromisoformat(event["date"]).astimezone(SAST).date().strftime("%Y%m") == month.strftime("%Y%m")]
+            events = [event for event in source if datetime.fromisoformat(event["date"]).astimezone(SAST).date().strftime("%Y%m") == month.strftime("%Y%m")]
         else:
             events = []
         content = json.dumps({"leagues": [{"calendar": []}], "events": events}).encode()
@@ -157,17 +165,17 @@ def test_client_uses_browser_headers_for_soccerstats_and_alternate_espn_host(mon
     assert calls[2][1]["Referer"] == f"{BASE}/en-gb/"
 
 
-def test_live_403_falls_back_to_global_espn_and_freezes_once(tmp_path):
+def test_live_uses_espn_without_soccerstats_or_jina_and_freezes_once(tmp_path):
     now = datetime.now(UTC)
     target = now.astimezone(SAST).date() + timedelta(days=1)
     client = FakeClient(generic_events(target), now)
-    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1}
+    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1, "sports": "soccer"}
     report, ok = run(**args)
     assert ok, report["errors"]
     assert report["discovery"]["source"] == "espn"
     assert report["discovery"]["directory_leagues"] == 1
-    assert any("HTTP 403" in warning for warning in report["warnings"])
-    assert any(url == SITEMAP_URL for url in client.calls)
+    assert not any("403" in warning for warning in report["warnings"])
+    assert not any(urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com", "r.jina.ai"} for url in client.calls)
     assert len(report["predictions"]) == 2
     assert all(row["league"] == "espn:999" for row in report["predictions"])
     assert all(row["history"]["league"] == 42 for row in report["predictions"])
@@ -180,10 +188,12 @@ def test_live_403_falls_back_to_global_espn_and_freezes_once(tmp_path):
 
 def test_cross_source_fixture_is_not_frozen_twice():
     kickoff = datetime(2026, 12, 27, 15, tzinfo=UTC)
-    record = {"league": "northland/first-division/northland", "home": "Alpha FC", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
+    record = {"league": "northland/first-division/northland", "fixture_id": "legacy-1", "home": "Alpha FC", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
     fixture = Fixture("espn:999", "9001", "Alpha", "Beta", kickoff.date(), kickoff, "scheduled")
     assert _cross_source_match(record, fixture)
     assert not _cross_source_match(record, Fixture("espn:999", "9001", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(hours=1), "scheduled"))
+    duplicate = {"league": "espn:999", "fixture_id": "9001", "home": "Alpha", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
+    assert _ticket_unique([duplicate, record]) == [record]
 
 
 def test_espn_monthly_cap_splits_into_daily_history(monkeypatch):
@@ -306,26 +316,17 @@ def test_jina_stops_after_two_failed_matchlists_but_direct_still_runs(monkeypatc
     assert calls == [targets[0], JINA_BASE + targets[0], targets[1], JINA_BASE + targets[1], targets[2]]
 
 
-def test_live_jina_success_records_transport_and_raw_envelope(tmp_path, monkeypatch):
-    client = Client(sleep=lambda _: None)
-    calls = []
-
-    def get(url, **kwargs):
-        calls.append(url)
-        if url.startswith(JINA_BASE):
-            target = url.removeprefix(JINA_BASE)
-            body = DIRECTORY_MARKDOWN if target == DIRECTORY_URL else matchlist_markdown()
-            return response(200, reader(target, body))
-        return response(403)
-
-    monkeypatch.setattr(client.session, "get", get)
-    report, ok = run(action="benchmark", target=date(2026, 12, 27), days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=datetime(2026, 12, 26, 10, tzinfo=UTC), client=client, workers=1)
+def test_fixture_jina_success_records_transport_and_raw_envelope(tmp_path):
+    fixture_dir = tmp_path / "reader-fixtures"
+    fixture_dir.mkdir()
+    (fixture_dir / "directory.html").write_bytes(reader(DIRECTORY_URL, DIRECTORY_MARKDOWN))
+    (fixture_dir / "history.html").write_bytes(reader(NORTH.url, matchlist_markdown()))
+    report, ok = run(action="benchmark", target=date(2026, 12, 27), days=1, leagues="northland", mode="fixture", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", fixture_dir=fixture_dir, now=datetime(2026, 12, 26, 10, tzinfo=UTC), workers=1, sports="soccer")
     assert ok, report["errors"]
     assert report["discovery"]["directory_transport"] == "jina_markdown"
     assert report["discovery"]["source"] == "soccerstats"
     assert report["benchmark"][NORTH.key]["1x2"]["n"] == 6
     assert all(row["transport"] == "jina_markdown" for row in report["coverage"])
-    assert not any(url.startswith(ESPN_BASE) for url in calls)
     raw = tmp_path / "reports" / "raw" / "directory.md"
     assert raw.read_bytes() == reader(DIRECTORY_URL, DIRECTORY_MARKDOWN)
     assert hashlib.sha256(raw.read_bytes()).hexdigest() == report["discovery"]["directory_sha256"]
@@ -334,7 +335,7 @@ def test_live_jina_success_records_transport_and_raw_envelope(tmp_path, monkeypa
     assert "Jina Markdown" in (tmp_path / "reports" / "latest.md").read_text()
 
 
-def test_live_jina_failure_keeps_global_espn_fallback(tmp_path, monkeypatch):
+def test_live_never_probes_jina_or_soccerstats_even_when_they_would_403(tmp_path, monkeypatch):
     now = datetime.now(UTC)
     target = now.astimezone(SAST).date() + timedelta(days=1)
     fake = FakeClient(generic_events(target), now)
@@ -350,10 +351,142 @@ def test_live_jina_failure_keeps_global_espn_fallback(tmp_path, monkeypatch):
         return response(200, fake.get(url).content)
 
     monkeypatch.setattr(client.session, "get", get)
-    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now, client=client, workers=1)
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now, client=client, workers=1, sports="soccer")
     assert ok, report["errors"]
     assert report["discovery"]["source"] == "espn"
-    assert any("Jina Markdown" in warning and "HTTP 403" in warning for warning in report["warnings"])
+    assert not any("403" in warning for warning in report["warnings"])
     assert len(report["predictions"]) == 2
     assert all(row["league"] == "espn:999" for row in report["predictions"])
-    assert JINA_BASE + DIRECTORY_URL in calls and JINA_BASE + SITEMAP_URL in calls
+    assert not any(url.startswith(JINA_BASE) or urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com"} for url in calls)
+
+
+def sport_event(sport, event_id, day, home, away, score=None, *, season_type=2, neutral=False):
+    kickoff = datetime.combine(day, time(15), UTC)
+    config = {"nba": ("40", "46"), "nfl": ("20", "28")}[sport]
+    return {
+        "id": str(event_id), "uid": f"s:{config[0]}~l:{config[1]}~e:{event_id}", "date": kickoff.isoformat().replace("+00:00", "Z"),
+        "season": {"type": season_type, "slug": "regular-season" if season_type == 2 else "preseason"},
+        "competitions": [{"uid": f"s:{config[0]}~l:{config[1]}~e:{event_id}~c:{event_id}", "date": kickoff.isoformat().replace("+00:00", "Z"), "neutralSite": neutral,
+            "status": {"type": {"name": "STATUS_FINAL" if score is not None else "STATUS_SCHEDULED", "state": "post" if score is not None else "pre", "completed": score is not None, "description": "Final/OT" if score is not None else "Scheduled"}},
+            "competitors": [
+                {"homeAway": "away", "team": {"displayName": away}, "score": {"value": float(score[1]), "displayValue": str(score[1])} if score is not None else "0"},
+                {"homeAway": "home", "team": {"displayName": home}, "score": {"value": float(score[0]), "displayValue": str(score[0])} if score is not None else "0"},
+            ]}],
+    }
+
+
+def sports_history(sport, target):
+    events = []
+    for index in range(2, 42):
+        day = target - timedelta(days=index)
+        home, away = ("Strong", "Weak") if index % 2 else ("Weak", "Strong")
+        score = (118, 91) if sport == "nba" else (30, 10)
+        if home == "Weak":
+            score = (91, 118) if sport == "nba" else (10, 30)
+        events.append(sport_event(sport, f"{sport}-{index}", day, home, away, score))
+    events.append(sport_event(sport, f"{sport}-future", target, "Strong", "Weak"))
+    return events
+
+
+def test_sports_aliases_and_validation():
+    assert requested_sports() == ("soccer", "nba", "nfl")
+    assert requested_sports("basketball,american-football") == ("nba", "nfl")
+    assert requested_sports("football") == ("soccer",)
+    with pytest.raises(ValueError, match="unknown sport"):
+        requested_sports("rugby")
+
+
+def test_nba_nfl_parser_handles_points_overtime_ties_and_preseason():
+    day = date(2026, 12, 27)
+    nba = sport_event("nba", "nba-final", day, "Houston Rockets", "Oklahoma City Thunder", (118, 104))
+    assert parse_espn({"events": [nba]}, day, "https://example.test", "nba")[0].score == (118, 104)
+    assert parse_espn({"events": [nba]}, day, "https://example.test", "nba")[0].league_id == "nba"
+    nba_tie = sport_event("nba", "nba-tie", day, "Houston Rockets", "Oklahoma City Thunder", (104, 104))
+    assert parse_espn({"events": [nba_tie]}, day, "https://example.test", "nba")[0].status == "unknown"
+    nfl = sport_event("nfl", "nfl-tie", day, "Atlanta Falcons", "Tampa Bay Buccaneers", (20, 20), neutral=True)
+    final = parse_espn({"events": [nfl]}, day, "https://example.test", "nfl")[0]
+    assert (final.status, final.score, final.neutral_site) == ("finished", (20, 20), True)
+    preseason = sport_event("nfl", "nfl-preseason", day, "Atlanta Falcons", "Tampa Bay Buccaneers", (20, 10), season_type=1)
+    assert not parse_espn({"events": [preseason]}, day, "https://example.test", "nfl")
+
+
+@pytest.mark.parametrize("sport", ["nba", "nfl"])
+def test_sports_model_is_point_in_time_and_benchmarks_winners(sport):
+    target = date(2026, 12, 27)
+    history = []
+    for event in sports_history(sport, target):
+        final = parse_espn({"events": [event]}, target, "https://example.test", sport)[0]
+        if final.status == "finished":
+            history.append(espn._fixture(final))
+    fixture = Fixture(f"espn:{sport}", f"{sport}-future", "Strong", "Weak", target, datetime.combine(target, time(15), UTC), "scheduled")
+    value = sports_model.forecast(fixture, history, as_of_day=target - timedelta(days=1))
+    assert value is not None and value.league_games == 40
+    assert abs(sum(value.probabilities["winner"].values()) - 1) < 1e-9
+    assert sports_model.pick(value).selection == "home"
+    assert sports_model.winner_outcome("home", (110, 90))
+    assert not sports_model.winner_outcome("away", (110, 90))
+    assert sports_model.benchmark(history, as_of_day=target)["winner"]["n"] > 0
+
+
+def test_live_defaults_to_all_sports_and_writes_human_readable_picks(tmp_path):
+    now = datetime.now(UTC)
+    target = now.astimezone(SAST).date() + timedelta(days=1)
+    client = FakeClient(generic_events(target), now, {sport: sports_history(sport, target) for sport in ("nba", "nfl")})
+    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 2}
+    report, ok = run(**args)
+    assert ok, report["errors"]
+    assert report["sports"] == ["soccer", "nba", "nfl"]
+    assert report["model_status"] == {"soccer": "not_proven_optimal", "nba": "experimental_unvalidated", "nfl": "experimental_unvalidated"}
+    assert report["discovery"]["directory_leagues"] == 3
+    assert {row["sport"] for row in report["predictions"]} == {"soccer", "nba", "nfl"}
+    assert len(report["predictions"]) == 4
+    assert all(row["model_version"] == sports_model.MODEL_VERSION for row in report["predictions"] if row["sport"] != "soccer")
+    assert not any("403" in warning for warning in report["warnings"])
+    assert not any(urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com", "r.jina.ai"} for url in client.calls)
+    markdown = (tmp_path / "reports" / "latest.md").read_text()
+    assert "Basketball · NBA" in markdown and "American football · NFL" in markdown
+    assert "experimental" in markdown and "not calibrated or validated" in markdown
+    assert "Match winner: Strong" in markdown and "Edge" in markdown
+    plain = (tmp_path / "reports" / f"picks_{target}.txt").read_text()
+    assert "321 SPORTS PICKS" in plain and "Model" in plain and "pp" in plain and "EXPERIMENTAL" in plain
+    ticket = (tmp_path / "reports" / f"auto_tickets_{target}.txt").read_text()
+    assert "321 AUTO TICKETS" in ticket and "BASKETBALL · NBA" in ticket and "AMERICAN FOOTBALL · NFL" in ticket
+    assert "Match winner: Strong" in ticket and "No bookmaker odds, staking or ROI" in ticket
+    assert f"auto_tickets_{target}.txt" in (tmp_path / "reports" / "latest.txt").read_text()
+    second, ok = run(**args)
+    assert ok and len(second["predictions"]) == 4
+    assert all(row.get("already_frozen") for row in second["predictions"])
+    assert len(load_state(tmp_path / "ledger.json")["fixtures"]) == 4
+
+
+def test_live_legacy_settlement_policy_never_contacts_soccerstats(tmp_path):
+    now = datetime.now(UTC)
+    target = now.astimezone(SAST).date() + timedelta(days=1)
+    client = FakeClient(generic_events(target), now)
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now, client=client, workers=1, sports="soccer", settlement_policy="soccerstats")
+    assert ok and report["settlement_policy"] == "crosscheck"
+    assert any("ESPN-only" in warning for warning in report["warnings"])
+    assert not any(urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com", "r.jina.ai"} for url in client.calls)
+
+
+def test_espn_evidence_excludes_bookmaker_odds():
+    event = sport_event("nba", "nba-odds", date(2026, 12, 27), "Strong", "Weak")
+    event["competitions"][0]["odds"] = [{"provider": {"name": "Example"}, "details": "-110"}]
+    event["provider"] = {"name": "Example"}
+    cleaned = espn._clean_event(event)
+    assert "provider" not in cleaned and "odds" not in cleaned["competitions"][0]
+    assert cleaned["competitions"][0]["competitors"][0]["team"]["displayName"] == "Weak"
+
+
+def test_espn_alternate_host_also_handles_nba_403(monkeypatch):
+    calls = []
+    client = Client(sleep=lambda _: None)
+
+    def get(url, **kwargs):
+        calls.append(url)
+        return response(403) if url.startswith(ESPN_API_ROOT) else response(200, b'{"events":[]}')
+
+    monkeypatch.setattr(client.session, "get", get)
+    snapshot = client.get(f"{ESPN_API_ROOT}/basketball/nba/scoreboard?dates=20261227")
+    assert snapshot.url.startswith(ESPN_WEB_ROOT + "/basketball/nba")
+    assert len(calls) == 2

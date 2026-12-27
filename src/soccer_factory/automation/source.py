@@ -17,10 +17,14 @@ from urllib.parse import unquote, urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup, Tag
 
+from .sports import SPORTS
+
 SAST = timezone(timedelta(hours=2), "SAST")
 BASE = "https://www.soccerstats.com"
-ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
-ESPN_WEB_BASE = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
+ESPN_API_ROOT = "https://site.api.espn.com/apis/site/v2/sports"
+ESPN_WEB_ROOT = "https://site.web.api.espn.com/apis/site/v2/sports"
+ESPN_BASE = f"{ESPN_API_ROOT}/soccer"
+ESPN_WEB_BASE = f"{ESPN_WEB_ROOT}/soccer"
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 JINA_BASE = "https://r.jina.ai/"
 JINA_MARKER = "Markdown Content:\n"
@@ -37,7 +41,8 @@ class League:
     @property
     def url(self) -> str:
         if self.source == "espn":
-            return f"{ESPN_BASE}/all/scoreboard"
+            sport = SPORTS.get(self.key.removeprefix("espn:"))
+            return f"{ESPN_API_ROOT}/{sport.path}/scoreboard" if sport else f"{ESPN_BASE}/all/scoreboard"
         return f"{BASE}{self.path}/matchlist"
 
 
@@ -59,6 +64,7 @@ class Fixture:
     half_time: tuple[int, int] | None = None
     source_url: str = ""
     kickoff_confidence: str = "unknown"
+    neutral_site: bool = False
 
     @property
     def key(self) -> str:
@@ -89,6 +95,7 @@ class Final:
     kickoff: datetime | None = None
     home_aliases: tuple[str, ...] = ()
     away_aliases: tuple[str, ...] = ()
+    neutral_site: bool = False
 
 
 class SourceError(RuntimeError):
@@ -224,8 +231,8 @@ class Client:
                     return self._jina(url)
                 except JinaError as jina_exc:
                     raise SourceError(f"SoccerStats direct: {exc}; {jina_exc}") from jina_exc
-            if url.startswith(ESPN_BASE + "/") and "HTTP 403" in str(exc):
-                alternate = ESPN_WEB_BASE + url[len(ESPN_BASE):]
+            if url.startswith(ESPN_API_ROOT + "/") and "HTTP 403" in str(exc):
+                alternate = ESPN_WEB_ROOT + url[len(ESPN_API_ROOT):]
                 try:
                     return self._get(alternate)
                 except SourceError as alternate_exc:
@@ -347,6 +354,9 @@ def _canonical_path(path: str) -> str:
 
 def league_from_path(path: str, name: str = "") -> League | None:
     path = _canonical_path(path)
+    for sport in SPORTS.values():
+        if path in {f"espn/{sport.key}", f"/espn/{sport.key}", f"espn/{sport.path}", f"/espn/{sport.path}"}:
+            return League(f"espn:{sport.key}", name or sport.label, f"espn/{sport.path}", "espn")
     if re.fullmatch(r"/?espn/\d+", path):
         league_id = path.rsplit("/", 1)[-1]
         return League(f"espn:{league_id}", name or f"ESPN league {league_id}", f"espn/{league_id}", "espn")
@@ -646,8 +656,13 @@ def parse_matchlist(content: bytes, league: League, reference: date) -> list[Fix
     return sorted(found.values(), key=lambda fixture: (fixture.day, fixture.kickoff or datetime.max.replace(tzinfo=UTC), fixture.fixture_id))
 
 
-def espn_url(day: date) -> str:
-    return f"{ESPN_BASE}/all/scoreboard?dates={day:%Y%m%d}&limit=1000"
+def espn_url(day: date, sport: str = "soccer") -> str:
+    if sport == "soccer":
+        return f"{ESPN_BASE}/all/scoreboard?dates={day:%Y%m%d}&limit=1000"
+    config = SPORTS.get(sport)
+    if config is None:
+        raise ValueError(f"unsupported ESPN sport: {sport}")
+    return f"{ESPN_API_ROOT}/{config.path}/scoreboard?dates={day:%Y%m%d}&limit=1000"
 
 
 def team_matches(left: str, right: str, aliases: tuple[str, ...] = ()) -> bool:
@@ -665,20 +680,24 @@ def team_matches(left: str, right: str, aliases: tuple[str, ...] = ()) -> bool:
     return False
 
 
-def _score_value(value: object) -> int | None:
+def _score_value(value: object, sport: str = "soccer") -> int | None:
     if isinstance(value, dict):
         value = value.get("value", value.get("displayValue"))
     if value is None or isinstance(value, bool):
         return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
     text = str(value).strip()
-    if not re.fullmatch(r"\d{1,2}", text):
+    if not re.fullmatch(r"\d{1,2}" if sport == "soccer" else r"\d{1,3}", text):
         return None
     return int(text)
 
 
-def parse_espn(payload: dict, day: date, source_url: str) -> list[Final]:
+def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer") -> list[Final]:
+    if sport != "soccer" and sport not in SPORTS:
+        raise ValueError(f"unsupported ESPN sport: {sport}")
     if not isinstance(payload, dict) or not isinstance(payload.get("events"), list):
-        raise SourceError("ESPN global scoreboard: invalid payload")
+        raise SourceError(f"ESPN {sport} scoreboard: invalid payload")
     finals = []
     for event in payload["events"]:
         if not isinstance(event, dict):
@@ -687,6 +706,18 @@ def parse_espn(payload: dict, day: date, source_url: str) -> list[Final]:
         if not competitions or not isinstance(competitions[0], dict):
             continue
         competition = competitions[0]
+        if sport != "soccer":
+            season = event.get("season") or {}
+            if isinstance(season, dict):
+                season_type = season.get("type")
+                if isinstance(season_type, dict):
+                    season_type = season_type.get("type", season_type.get("id"))
+                if season_type is not None and str(season_type).lower() not in {"2", "3", "regular", "regular-season", "postseason", "post-season", "playoffs"}:
+                    continue
+            uid = str(competition.get("uid") or event.get("uid") or "")
+            sport_marker = re.search(r"(?:^|~)s:(\d+)", uid)
+            if sport_marker and sport_marker.group(1) != SPORTS[sport].espn_id:
+                continue
         status = competition.get("status") or event.get("status") or {}
         if not isinstance(status, dict):
             continue
@@ -718,8 +749,8 @@ def parse_espn(payload: dict, day: date, source_url: str) -> list[Final]:
         event_league = event.get("league") if isinstance(event.get("league"), dict) else {}
         competition_league = competition.get("league") if isinstance(competition.get("league"), dict) else {}
         league_info = event_league or competition_league
-        league_id = league_id_match.group(1) if league_id_match else str(league_info.get("id") or "")
-        league_name = str(league_info.get("name") or league_info.get("displayName") or competition.get("altGameNote") or "")
+        league_id = sport if sport != "soccer" else league_id_match.group(1) if league_id_match else str(league_info.get("id") or "")
+        league_name = SPORTS[sport].label if sport != "soccer" else str(league_info.get("name") or league_info.get("displayName") or competition.get("altGameNote") or "")
         if not league_name:
             season = event.get("season") or {}
             league_name = str(season.get("slug") or "") if isinstance(season, dict) else ""
@@ -733,26 +764,29 @@ def parse_espn(payload: dict, day: date, source_url: str) -> list[Final]:
             except ValueError:
                 pass
         event_id = str(event.get("id") or "")
-        def final(status: str, score: tuple[int, int] | None = None, *, home_name: str = home_name, away_name: str = away_name, kickoff: datetime | None = kickoff, day: date = day, source_url: str = source_url, event_id: str = event_id, detail: str = detail, league_id: str = league_id, league_name: str = league_name, home_aliases: tuple[str, ...] = home_aliases, away_aliases: tuple[str, ...] = away_aliases) -> Final:
-            return Final(home_name, away_name, kickoff.astimezone(SAST).date() if kickoff else day, status, score, source_url, event_id, detail, league_id, league_name, kickoff, home_aliases, away_aliases)
+        def final(status: str, score: tuple[int, int] | None = None, *, home_name: str = home_name, away_name: str = away_name, kickoff: datetime | None = kickoff, day: date = day, source_url: str = source_url, event_id: str = event_id, detail: str = detail, league_id: str = league_id, league_name: str = league_name, home_aliases: tuple[str, ...] = home_aliases, away_aliases: tuple[str, ...] = away_aliases, neutral_site: bool = competition.get("neutralSite") is True) -> Final:
+            return Final(home_name, away_name, kickoff.astimezone(SAST).date() if kickoff else day, status, score, source_url, event_id, detail, league_id, league_name, kickoff, home_aliases, away_aliases, neutral_site)
         if "postpon" in name or "postpon" in detail.lower():
             finals.append(final("postponed"))
             continue
         if any(token in name or token in detail.lower() for token in ("cancel", "abandon", "forfeit")):
             finals.append(final("void"))
             continue
-        if _NON_REG.search(name + " " + detail.replace("_", " ")):
+        if sport == "soccer" and _NON_REG.search(name + " " + detail.replace("_", " ")):
             explicit = competition.get("regulationScore") or competition.get("regulation_score")
             if not isinstance(explicit, dict):
                 finals.append(final("unknown"))
                 continue
-            home_score = _score_value(explicit.get("home"))
-            away_score = _score_value(explicit.get("away"))
+            home_score = _score_value(explicit.get("home"), sport)
+            away_score = _score_value(explicit.get("away"), sport)
         else:
-            home_score = _score_value(home.get("score"))
-            away_score = _score_value(away.get("score"))
+            home_score = _score_value(home.get("score"), sport)
+            away_score = _score_value(away.get("score"), sport)
         explicit_final = kind.get("completed") is True or "final" in name or "full time" in name or "full time" in detail.lower()
         if state == "post" and explicit_final and kind.get("completed") is not False and home_score is not None and away_score is not None:
+            if sport == "nba" and home_score == away_score:
+                finals.append(final("unknown"))
+                continue
             finals.append(final("finished", (home_score, away_score)))
         elif state == "in":
             finals.append(final("live"))

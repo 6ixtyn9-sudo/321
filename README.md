@@ -1,6 +1,6 @@
-# 321 Soccer Analytics Platform
+# 321 Sports Analytics Platform
 
-A robust, production-oriented, red-team-engineered soccer statistics platform focusing exclusively on analytical modeling. Collects public HTML data from SoccerStats with a global ESPN fallback, normalizes entities, builds features, and generates predictions using transparent baseline models.
+A robust, production-oriented analytics platform focusing exclusively on analytical modeling. The autonomous workflow uses ESPN for global soccer, NBA basketball and NFL American football; the separate legacy SoccerStats collection pipeline remains available. **[Open the plain-text picks index](PICKS.txt)** for dated auto tickets, SAST kickoffs and the latest report.
 
 > **⚠️ NON-GOALS**: This is NOT a betting system.
 > - No odds are collected or calculated.
@@ -39,20 +39,27 @@ python -m soccer_factory.cli freeze --date 2026-07-23
 
 ### Autonomous GitHub Actions automation (global)
 
-[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) runs automatically on the default branch every three hours at `17 */3 * * *` UTC (approximately 02:17, 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 and 23:17 SAST; GitHub may delay scheduled jobs). The schedule and optional manual dispatch both default to `auto`, `live`, `all` discovered leagues and three SAST dates starting today. The workflow and CLI support any window from 1 to 14 days; no user action is required for scheduled runs.
+[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) runs automatically on the default branch every three hours at `17 */3 * * *` UTC (approximately 02:17, 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 and 23:17 SAST; GitHub may delay scheduled jobs). The schedule and optional manual dispatch both default to `auto`, `live`, all supported sports (soccer, NBA and NFL), `all` discovered leagues and three SAST dates starting today. The workflow and CLI support any window from 1 to 14 days; no user action is required for scheduled runs.
 
-- Discovers leagues from SoccerStats' global league directory; there is no hard-coded league list or per-league implementation. Matchlists are fetched concurrently for all matching leagues (six workers by default). Optional filters are generic country/league/path substrings, for example `england` or `scotland/premiership`.
-- If direct SoccerStats access is denied or challenged, the workflow tries public Jina Reader in its default Markdown mode (no key or HTML override), then SoccerStats' public sitemap. Jina's URL provenance is checked and challenge/empty responses are rejected; failed matchlist probes are bounded so a blocked relay cannot stall global discovery. If SoccerStats still cannot supply coverage, ESPN dynamically discovers active competitions and loads up to 120 days of global history; its alternate public host is also tried on HTTP 403. ESPN fallback is labeled in the report; it is not a bookmaker or odds source, and coverage is limited to what ESPN publishes.
-- Predictions are frozen once per source fixture ID and never reissued retroactively; matching fixtures across SoccerStats and ESPN are not frozen twice. The durable ledger is `data/automation/ledger.json`; live runs commit it and metrics back to the selected branch. Reports and source snapshots are uploaded as a 30-day workflow artifact; latest JSON/Markdown is also committed for live prediction/settlement runs.
-- `auto` predicts and settles; `predict` only freezes; `settle` only grades existing frozen records; `benchmark` runs walk-forward diagnostics without writing the canonical ledger. Missing finals stay pending, source disagreement is held, and explicit cancellation/abandonment is void. Regulation is 90 minutes plus stoppage; extra time/penalties are not silently treated as regulation.
-- Fixture mode is an offline synthetic smoke test and cannot write the canonical ledger. It uses a single generic directory/history fixture, not league-specific files. Manual dispatch remains available for overrides and troubleshooting, not for normal operation.
+- Live automation uses ESPN as its only provider: global soccer competitions are discovered dynamically; NBA basketball and NFL American football use their league scoreboards. It does not contact SoccerStats or Jina, so their known HTTP 403s are not generated. ESPN's alternate public host is tried if its primary host returns 403; if both fail, the actual provider error is still reported rather than hidden.
+- `--sports all` (the default) enables soccer, NBA and NFL; use `--sports soccer`, `--sports nba,nfl` or `--sports basketball,american-football` to narrow the run. Soccer league filters remain generic country/league/path substrings, for example `england` or `scotland/premiership`; `--leagues nba` or `--leagues nfl` also works.
+- Soccer retains its 1X2, double chance, over/under 2.5 and both-teams-to-score markets. NBA/NFL use a separate 120-day weighted Elo winner model (including overtime); NBA requires five prior games per team, NFL three, and both require 30 league results. NBA ties are not treated as finals; NFL ties are a possible outcome and a home/away selection does not win on a tie. The NBA/NFL model is explicitly experimental and unvalidated on live outcomes; no sport is claimed optimal. No odds, staking or ROI are used.
+- Predictions are frozen once per source fixture ID and never reissued retroactively; matching fixtures across legacy SoccerStats and ESPN are not frozen twice. The durable ledger, `data/automation/ledger.json`, is the existing decision receipt: it stores the fixture identity, selection, model/baseline/edge and issue timestamp. The primary human output is `data/automation/reports/auto_tickets_YYYY-MM-DD.txt`; `latest.txt` is the rolling plain-text report and `auto_tickets_performance.txt` is the plain performance view. Dated cards are re-rendered from the ledger to refresh grades without rotating published decisions; empty or failed scans cannot cancel them. The older `picks_YYYY-MM-DD.txt` and `latest.md` remain compatibility views. [The full proposed workflow YAML](docs/soccer-automation-full.yml) stages the plain-text outputs and adds a manual sports selector; the active workflow is unchanged for the repository owner to apply.
+- `auto` predicts and settles; `predict` only freezes; `settle` only grades existing frozen records; `benchmark` runs walk-forward diagnostics without writing the canonical ledger or auto tickets. Missing finals stay pending, source disagreement is held, and explicit cancellation/abandonment is void. Soccer regulation is 90 minutes plus stoppage; extra time/penalties are not silently treated as regulation. A successful empty scan records `NO PICKS` in the existing ledger; provider failure is explicitly `UNAVAILABLE`, not a no-pick decision. Picks freeze individually on their first qualifying pre-match scan, so future dates can accumulate distinct fixtures without changing earlier selections; 321 does not impose a betting-system cutoff.
+- Fixture mode is an offline synthetic smoke test and cannot write the canonical ledger. It uses a single generic soccer directory/history fixture, not league-specific files. Manual dispatch remains available for overrides and troubleshooting, not for normal operation.
 
 ```bash
 # Offline demonstration; writes only to /tmp
 python -m soccer_factory.cli automation --action auto --mode fixture --date 2026-12-27 --as-of 2026-12-26T10:00:00Z --state /tmp/soccer-ledger.json --output /tmp/soccer-reports
 
-# Live (explicit confirmation); all discovered leagues, today + 2 SAST dates
+# Live (explicit confirmation); soccer, NBA and NFL, today + 2 SAST dates
 python -m soccer_factory.cli automation --action auto --mode live --confirm-live
+
+# Live NBA and NFL only
+python -m soccer_factory.cli automation --action auto --mode live --confirm-live --sports nba,nfl
+
+# Live walk-forward benchmark; does not write the canonical ledger
+python -m soccer_factory.cli automation --action benchmark --mode live --confirm-live --sports nba,nfl --output /tmp/321-sports-benchmark
 ```
 
 The model reports Brier scores against a smoothed league baseline and marks fewer than 30 comparable observations as `insufficient_sample`. It does not claim to outperform Edge Factory, Bullion or Ma Golide without comparable frozen predictions and outcomes.
@@ -77,7 +84,7 @@ The model reports Brier scores against a smoothed league baseline and marks fewe
 | `discover` | Bounded page-family discovery on a source |
 | `catalog` | Print catalog summary for a source |
 | `run-daily` | Full pipeline: collect → validate → build-features → predict → freeze → grade → report |
-| `automation` | Global SoccerStats/ESPN discovery, automatic prediction/settlement, durable ledger and walk-forward benchmark |
+| `automation` | ESPN-only global soccer, NBA and NFL discovery, prediction/settlement, durable ledger and walk-forward benchmark |
 
 ### Common Flags
 
@@ -152,7 +159,7 @@ Data directories:
 
 ## Known Limitations
 
-- The legacy `collect`/`run-daily` pipeline still has its original fixture and date-window limitations; the new `automation` command discovers leagues globally from SoccerStats.
+- The legacy `collect`/`run-daily` pipeline still has its original SoccerStats fixture and date-window limitations; it is not used by the ESPN-only `automation` command.
 - Playwright fallback is disabled by default.
-- Prediction accuracy is not established against external reference projects without comparable frozen data; the automation benchmark reports its own internal baseline and sample size.
-- Public SoccerStats availability and HTML layout can change; Jina Reader Markdown, the sitemap and global ESPN fallback are attempted automatically. The report records the transport and raw Jina Markdown (including its provenance header) when it succeeds. Individual fetch failures are warnings; if neither provider can supply usable coverage, the run reports an error and the next scheduled run retries.
+- Prediction accuracy is not established against external reference projects without comparable frozen data; the automation benchmark reports its own internal baseline and sample size. NBA/NFL winner models are new and should be evaluated before relying on them.
+- ESPN coverage is limited to what it publishes. The alternate ESPN host is tried on HTTP 403; if ESPN itself remains unavailable, the report records the actual failure and the next scheduled run retries. No provider can guarantee that every future HTTP response will succeed.

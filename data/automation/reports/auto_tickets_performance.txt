@@ -1,0 +1,7 @@
+321 AUTO TICKETS PERFORMANCE
+============================
+Frozen picks: 60 | won 0 | lost 0 | pending/held 60 | void 0
+Hit rate: not measured | model Brier: not measured | baseline Brier: not measured
+Verdict: insufficient_sample. Fewer than 30 comparable observations is insufficient sample.
+
+No bookmaker odds, staking or ROI. This is an analytical record, not a betting or profit claim.

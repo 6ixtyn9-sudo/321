@@ -1,4 +1,4 @@
-"""Dynamic global ESPN fallback when SoccerStats is unavailable."""
+"""ESPN-only discovery and history for soccer, NBA and NFL automation."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .source import (
+    ESPN_API_ROOT,
     ESPN_BASE,
     SAST,
     Client,
@@ -22,6 +23,7 @@ from .source import (
     espn_url,
     parse_espn,
 )
+from .sports import SPORTS, league_sport
 
 HISTORY_DAYS = 120
 ESPN_LIMIT = 1000
@@ -35,6 +37,9 @@ class EspnData:
     raw: dict[str, Snapshot] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
     history_available: bool = True
+    sport_daily: dict[str, list[tuple[Snapshot, list[Final]]]] = field(default_factory=dict)
+    sport_coverage: dict[str, bool] = field(default_factory=dict)
+    sport_history: dict[str, bool] = field(default_factory=dict)
 
 
 def _parallel(items, fetch, workers: int):
@@ -64,6 +69,9 @@ def _snapshot(url: str, data: dict, now: datetime) -> Snapshot:
 
 
 def _league(final: Final) -> League:
+    sport = SPORTS.get(final.league_id)
+    if sport:
+        return League(f"espn:{sport.key}", sport.label, f"espn/{sport.path}", "espn")
     name = final.league_name.strip() or f"ESPN league {final.league_id}"
     name = name.split(",", 1)[0].strip() or name
     return League(f"espn:{final.league_id}", name, f"espn/{final.league_id}", "espn")
@@ -74,10 +82,12 @@ def _fixture(final: Final) -> Fixture:
     if status == "void":
         detail = final.detail.lower()
         status = "abandoned" if "abandon" in detail else "cancelled"
+    sport = SPORTS.get(final.league_id)
+    source_url = f"https://www.espn.com/{sport.key}/game/_/gameId/{final.event_id}" if sport else f"https://www.espn.com/soccer/match/_/gameId/{final.event_id}"
     return Fixture(
         f"espn:{final.league_id}", final.event_id, final.home, final.away, final.day,
-        final.kickoff, status, final.score, source_url=f"https://www.espn.com/soccer/match/_/gameId/{final.event_id}",
-        kickoff_confidence="explicit_utc" if final.kickoff else "unknown",
+        final.kickoff, status, final.score, source_url=source_url,
+        kickoff_confidence="explicit_utc" if final.kickoff else "unknown", neutral_site=final.neutral_site,
     )
 
 
@@ -111,7 +121,7 @@ def _evidence(snapshots: list[tuple[Snapshot, list[Final]]], league_ids: set[str
         for league_id, event_ids in ids.items():
             for event_id in event_ids:
                 if event_id in by_id:
-                    events[league_id][event_id] = by_id[event_id]
+                    events[league_id][event_id] = _clean_event(by_id[event_id])
             sources[league_id][snapshot.url] = snapshot.sha256
     return {league_id: _snapshot(f"{ESPN_BASE}/all/scoreboard#league={league_id}", {"league_id": league_id, "sources": sources[league_id], "events": list(events[league_id].values())}, snapshots[0][0].fetched_at) for league_id in sources}
 
@@ -121,8 +131,7 @@ def _read(client: Client, url: str) -> tuple[Snapshot, dict]:
     return snapshot, _payload(snapshot)
 
 
-def discover(client: Client, target: date, days: int, now: datetime, workers: int) -> tuple[EspnData, list[tuple[Snapshot, list[Final]]]]:
-    data = EspnData()
+def _discover_soccer(data: EspnData, client: Client, target: date, days: int, now: datetime, workers: int) -> list[tuple[Snapshot, list[Final]]]:
     dates = [target - timedelta(days=1) + timedelta(days=offset) for offset in range(days + 2)]
 
     def fetch(day: date):
@@ -156,12 +165,100 @@ def discover(client: Client, target: date, days: int, now: datetime, workers: in
             if current is None or (current.name.startswith("ESPN league ") and not league.name.startswith("ESPN league ")):
                 leagues[league.key] = league
             _merge(rows[league.key], [_fixture(final)])
-    data.directory = list(leagues.values())
-    data.rows = {key: list(value.values()) for key, value in rows.items()}
+    data.directory.extend(leagues.values())
+    data.rows.update({key: list(value.values()) for key, value in rows.items()})
     data.raw["espn-discovery.json"] = _snapshot(f"{ESPN_BASE}/all/scoreboard", {"dates": [day.isoformat() for day, snapshot, _, error in fetched if snapshot], "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
-    for league_id, evidence in _evidence(successful, {league.path.rsplit("/", 1)[-1] for league in data.directory}).items():
+    for league_id, evidence in _evidence(successful, {league.path.rsplit("/", 1)[-1] for league in leagues.values()}).items():
         data.snapshots[f"espn:{league_id}"] = evidence
-    return data, successful
+    return successful
+
+
+def _clean_event(value):
+    if isinstance(value, dict):
+        return {key: _clean_event(item) for key, item in value.items() if key.lower() not in {"odds", "provider", "bookmakers", "betting"}}
+    if isinstance(value, list):
+        return [_clean_event(item) for item in value]
+    return value
+
+
+def _sport_evidence(data: EspnData, sport: str, snapshots: list[tuple[Snapshot, list[Final]]], now: datetime) -> None:
+    config = SPORTS[sport]
+    events = {}
+    sources = {}
+    for snapshot, finals in snapshots:
+        sources[snapshot.url] = snapshot.sha256
+        payload = _payload(snapshot)
+        valid = {final.event_id for final in finals if _valid(final)}
+        for event in payload["events"]:
+            if isinstance(event, dict) and str(event.get("id") or "") in valid:
+                events[str(event["id"])] = _clean_event(event)
+    snapshot = _snapshot(f"{ESPN_API_ROOT}/{config.path}/scoreboard#league={sport}", {"sport": sport, "sources": sources, "events": list(events.values())}, now)
+    data.snapshots[f"espn:{sport}"] = snapshot
+    data.raw[f"espn-{sport}.json"] = snapshot
+
+
+def _discover_sport(data: EspnData, sport: str, client: Client, target: date, days: int, now: datetime, workers: int) -> None:
+    config = SPORTS[sport]
+    dates = [target - timedelta(days=1) + timedelta(days=offset) for offset in range(days + 2)]
+
+    def fetch(day: date):
+        try:
+            snapshot, payload = _read(client, espn_url(day, sport))
+            return day, snapshot, parse_espn(payload, day, snapshot.url, sport), None
+        except SourceError as exc:
+            return day, None, [], str(exc)
+
+    fetched = _parallel(dates, fetch, workers)
+    successful = []
+    rows = {}
+    for day, snapshot, finals, error in fetched:
+        if error:
+            data.warnings.append(f"{config.label}: {error}")
+            continue
+        successful.append((snapshot, finals))
+        if len(_payload(snapshot)["events"]) >= ESPN_LIMIT:
+            data.warnings.append(f"{config.label}: scoreboard reached {ESPN_LIMIT} events on {day}; coverage may be truncated")
+        _merge(rows, [_fixture(final) for final in finals if _valid(final) and target <= final.day < target + timedelta(days=days)])
+    data.sport_coverage[sport] = bool(successful)
+    data.sport_daily[sport] = successful
+    if not successful:
+        return
+    if len(successful) < len(dates):
+        data.warnings.append(f"{config.label}: {len(successful)}/{len(dates)} date scoreboards available")
+    data.directory.append(League(f"espn:{sport}", config.label, f"espn/{config.path}", "espn"))
+    data.rows[f"espn:{sport}"] = list(rows.values())
+    _sport_evidence(data, sport, successful, now)
+
+
+def discover(client: Client, target: date, days: int, now: datetime, workers: int, sports: tuple[str, ...] = ("soccer",)) -> tuple[EspnData, list[tuple[Snapshot, list[Final]]]]:
+    data = EspnData()
+    daily = []
+    if "soccer" in sports:
+        try:
+            daily = _discover_soccer(data, client, target, days, now, workers)
+            data.sport_coverage["soccer"] = True
+            if not data.directory:
+                data.warnings.append("ESPN global soccer scoreboards returned no competitions in the requested window")
+        except SourceError as exc:
+            data.warnings.append(str(exc))
+            data.sport_coverage["soccer"] = False
+    for sport in sports:
+        if sport in SPORTS:
+            _discover_sport(data, sport, client, target, days, now, workers)
+    if not any(data.sport_coverage.values()):
+        raise SourceError("; ".join(data.warnings) or "ESPN discovery unavailable for requested sports")
+    if len(sports) > 1:
+        sources = {}
+        for snapshot, _ in daily:
+            sources[snapshot.url] = snapshot.sha256
+        for snapshots in data.sport_daily.values():
+            for snapshot, _ in snapshots:
+                sources[snapshot.url] = snapshot.sha256
+        data.raw["espn-discovery.json"] = _snapshot(ESPN_API_ROOT, {"sports": list(sports), "available": data.sport_coverage, "sources": sources}, now)
+    elif "soccer" not in sports:
+        sources = {snapshot.url: snapshot.sha256 for snapshots in data.sport_daily.values() for snapshot, _ in snapshots}
+        data.raw["espn-discovery.json"] = _snapshot(ESPN_API_ROOT, {"sports": list(sports), "available": data.sport_coverage, "sources": sources}, now)
+    return data, daily
 
 
 def _months(first: date, last: date) -> list[date]:
@@ -173,10 +270,14 @@ def _months(first: date, last: date) -> list[date]:
     return result
 
 
-def add_history(data: EspnData, daily: list[tuple[Snapshot, list[Final]]], client: Client, leagues: list[League], now: datetime, workers: int) -> None:
+def add_history(data: EspnData, daily: list[tuple[Snapshot, list[Final]]], client: Client, leagues: list[League], now: datetime, workers: int, *, include_sports_history: bool = True) -> None:
     if not leagues:
         return
-    selected = {league.path.rsplit("/", 1)[-1] for league in leagues if league.source == "espn"}
+    if include_sports_history:
+        for sport in SPORTS:
+            if any(league.key == f"espn:{sport}" for league in leagues):
+                _add_sport_history(data, sport, client, now, workers)
+    selected = {league.path.rsplit("/", 1)[-1] for league in leagues if league.source == "espn" and league_sport(league.key) == "soccer"}
     if not selected:
         return
     today = now.astimezone(SAST).date()
@@ -245,6 +346,71 @@ def add_history(data: EspnData, daily: list[tuple[Snapshot, list[Final]]], clien
         data.snapshots[f"espn:{league_id}"] = evidence
         data.raw[f"espn-{league_id}.json"] = evidence
     data.raw["espn-history.json"] = _snapshot(f"{ESPN_BASE}/all/scoreboard#history", {"first": first.isoformat(), "last": today.isoformat(), "months": [month.isoformat() for month in months], "split_months": [month.isoformat() for month in sorted(split)], "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
+
+
+def _calendar_dates(data: EspnData, sport: str, first: date, today: date) -> set[date]:
+    if sport != "nba":
+        return set()
+    dates = set()
+    for snapshot, _ in data.sport_daily.get(sport, []):
+        for league in _payload(snapshot).get("leagues", []):
+            if not isinstance(league, dict) or league.get("calendarIsWhitelist") is not True:
+                continue
+            for value in league.get("calendar", []):
+                if not isinstance(value, str):
+                    continue
+                try:
+                    day = date.fromisoformat(value[:10])
+                except ValueError:
+                    continue
+                if first <= day <= today:
+                    dates.add(day)
+    return dates
+
+
+def _add_sport_history(data: EspnData, sport: str, client: Client, now: datetime, workers: int) -> None:
+    if sport in data.sport_history:
+        return
+    config = SPORTS[sport]
+    today = now.astimezone(SAST).date()
+    first = today - timedelta(days=HISTORY_DAYS)
+    known = {snapshot.url.replace("site.web.api.espn.com", "site.api.espn.com") for snapshot, _ in data.sport_daily.get(sport, [])}
+    calendar = _calendar_dates(data, sport, first, today)
+    calendar_start = min(calendar) if calendar else None
+    dates = [first - timedelta(days=1) + timedelta(days=offset) for offset in range(HISTORY_DAYS + 2) if (not calendar or first - timedelta(days=1) + timedelta(days=offset) < calendar_start or first - timedelta(days=1) + timedelta(days=offset) in calendar) and espn_url(first - timedelta(days=1) + timedelta(days=offset), sport) not in known]
+
+    def fetch(day: date):
+        try:
+            snapshot, payload = _read(client, espn_url(day, sport))
+            return day, snapshot, parse_espn(payload, day, snapshot.url, sport), None
+        except SourceError as exc:
+            return day, None, [], str(exc)
+
+    successful = list(data.sport_daily.get(sport, []))
+    failures = []
+    requested_success = 0
+    for day, snapshot, finals, error in _parallel(dates, fetch, workers):
+        if error:
+            failures.append((day, error))
+            continue
+        requested_success += 1
+        successful.append((snapshot, finals))
+        if len(_payload(snapshot)["events"]) >= ESPN_LIMIT:
+            data.warnings.append(f"{config.label}: scoreboard reached {ESPN_LIMIT} events on {day}; history may be incomplete")
+    data.sport_history[sport] = requested_success > 0 or (not dates and bool(successful))
+    if failures:
+        unique = list(dict.fromkeys(error for _, error in failures))
+        if len(failures) == len(dates) and not requested_success:
+            data.warnings.append(f"{config.label}: historical scoreboards unavailable ({len(failures)} dates); {unique[0]}")
+        else:
+            data.warnings.append(f"{config.label}: {len(failures)} historical date(s) unavailable; {unique[0]}")
+    rows = {}
+    _merge(rows, data.rows.get(f"espn:{sport}", []))
+    for _, finals in successful:
+        _merge(rows, [_fixture(final) for final in finals if _valid(final) and first <= final.day <= today and final.status == "finished"])
+    data.rows[f"espn:{sport}"] = sorted(rows.values(), key=lambda row: (row.day, row.kickoff or datetime.max.replace(tzinfo=SAST), row.fixture_id))
+    _sport_evidence(data, sport, successful, now)
+    data.raw[f"espn-{sport}-history.json"] = _snapshot(f"{ESPN_API_ROOT}/{config.path}/scoreboard#history", {"first": first.isoformat(), "last": today.isoformat(), "requested_dates": len(dates), "available": len(successful), "failed": len(failures), "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
 
 
 def raw_paths(output: Path, data: EspnData) -> None:

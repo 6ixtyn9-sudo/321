@@ -35,8 +35,8 @@ def history(league):
     return parse_matchlist((FIXTURES / "history.html").read_bytes(), league, date(2026, 12, 26))
 
 
-def execute(tmp_path, action="predict", now=PRE, fixture_dir=FIXTURES, state_name="ledger.json", **kwargs):
-    return run(action=action, target=date(2026, 12, 27), days=1, leagues="all", mode="fixture", state_path=tmp_path / state_name, output=tmp_path / "reports", fixture_dir=fixture_dir, now=now, **kwargs)
+def execute(tmp_path, action="predict", now=PRE, fixture_dir=FIXTURES, state_name="ledger.json", leagues="all", **kwargs):
+    return run(action=action, target=date(2026, 12, 27), days=1, leagues=leagues, mode="fixture", state_path=tmp_path / state_name, output=tmp_path / "reports", fixture_dir=fixture_dir, now=now, **kwargs)
 
 
 def test_directory_discovers_hundreds_without_a_league_registry():
@@ -158,6 +158,91 @@ def test_global_settlement_is_idempotent_and_leaves_missing_results_pending(tmp_
     assert load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["settled_at"] == first_settled
 
 
+def test_auto_tickets_use_existing_ledger_and_refresh_settlement(tmp_path):
+    first, ok = execute(tmp_path)
+    assert ok and first["tickets"][0]["file"] == "auto_tickets_2026-12-27.txt"
+    path = tmp_path / "reports" / "auto_tickets_2026-12-27.txt"
+    initial = path.read_text()
+    assert "Decision frozen at: 2026-12-26 12:00 SAST" in initial
+    assert "ID northland/first-division/northland:2001" in initial
+    assert "No bookmaker odds, staking or ROI" in initial
+    assert "321 SPORTS PICKS AND SETTLEMENT" in (tmp_path / "reports" / "latest.txt").read_text()
+    execute(tmp_path, now=datetime(2026, 12, 26, 11, tzinfo=UTC))
+    assert path.read_text() == initial
+    frozen = load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"]
+    execute(tmp_path, action="settle", now=POST)
+    settled = path.read_text()
+    assert "WON | score 2–0 | espn" in settled and "PENDING" in settled
+    assert "Decision frozen at: 2026-12-26 12:00 SAST" in settled
+    assert load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"] == frozen
+    execute(tmp_path, action="settle", now=datetime(2026, 12, 27, 19, tzinfo=UTC))
+    assert path.read_text() == settled
+    assert "won 1" in (tmp_path / "reports" / "auto_tickets_performance.txt").read_text()
+
+
+def test_no_pick_ticket_records_empty_scan_without_replacing_it_on_failure(tmp_path, monkeypatch):
+    report, ok = execute(tmp_path, leagues="southland")
+    assert ok and not report["predictions"]
+    path = tmp_path / "reports" / "auto_tickets_2026-12-27.txt"
+    assert "Status: NO PICKS" in path.read_text()
+    state = load_state(tmp_path / "ledger.json")
+    assert state["ticket_days"]["2026-12-27"]["status"] == "no_picks"
+    first = state["ticket_days"]["2026-12-27"]["scanned_at"]
+    execute(tmp_path, leagues="southland", now=datetime(2026, 12, 26, 11, tzinfo=UTC))
+    assert load_state(tmp_path / "ledger.json")["ticket_days"]["2026-12-27"]["scanned_at"] == first
+    assert "Status: NO PICKS" in path.read_text()
+    prior_card = path.read_bytes()
+
+    from soccer_factory.automation import runner
+    from soccer_factory.automation.source import SourceError
+
+    def unavailable(*args, **kwargs):
+        raise SourceError("ESPN unavailable for test")
+
+    monkeypatch.setattr(runner, "discover", unavailable)
+    failed, ok = run(action="auto", target=date(2026, 12, 27), days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=datetime.now(UTC), sports="soccer", workers=1)
+    assert not ok and failed["errors"]
+    assert path.read_bytes() == prior_card
+    assert "UNAVAILABLE" in (tmp_path / "reports" / "latest.txt").read_text()
+    assert load_state(tmp_path / "ledger.json")["ticket_days"]["2026-12-27"]["scanned_at"] == first
+
+
+def test_benchmark_does_not_write_auto_tickets(tmp_path):
+    report, ok = execute(tmp_path, action="benchmark")
+    assert ok and report["tickets"] == []
+    assert not (tmp_path / "reports" / "auto_tickets_2026-12-27.txt").exists()
+    assert not (tmp_path / "ledger.json").exists()
+    assert "Benchmark mode does not issue picks" in (tmp_path / "reports" / "latest.txt").read_text()
+
+
+def test_empty_stale_checkout_does_not_erase_published_frozen_ticket(tmp_path):
+    execute(tmp_path)
+    path = tmp_path / "reports" / "auto_tickets_2026-12-27.txt"
+    original = path.read_bytes()
+    (tmp_path / "ledger.json").unlink()
+    report, ok = execute(tmp_path, leagues="southland")
+    assert ok and report["tickets"][0]["status"] == "frozen_preserved"
+    assert path.read_bytes() == original
+    assert not (tmp_path / "ledger.json").exists()
+
+
+def test_failed_scan_does_not_rewrite_frozen_ticket(tmp_path, monkeypatch):
+    execute(tmp_path)
+    path = tmp_path / "reports" / "auto_tickets_2026-12-27.txt"
+    original = path.read_bytes()
+    from soccer_factory.automation import runner
+    from soccer_factory.automation.source import SourceError
+
+    def unavailable(*args, **kwargs):
+        raise SourceError("ESPN unavailable for test")
+
+    monkeypatch.setattr(runner, "discover", unavailable)
+    report, ok = run(action="auto", target=date(2026, 12, 27), days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=datetime.now(UTC), sports="soccer", workers=1)
+    assert not ok and report["errors"]
+    assert path.read_bytes() == original
+    assert "UNAVAILABLE" in (tmp_path / "reports" / "latest.txt").read_text()
+
+
 def test_settle_recovers_pending_leagues_from_stored_paths_when_directory_is_missing(tmp_path):
     execute(tmp_path)
     fixture_dir = tmp_path / "fixture-copy"
@@ -229,3 +314,12 @@ def test_workflow_is_autonomous_global_and_durable():
     assert any(step.get("uses") == "actions/upload-artifact@v4" for step in steps)
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
     assert "inputs.mode || 'live'" in persist["if"] and "inputs.action || 'auto'" in persist["if"]
+
+
+def test_proposed_workflow_persists_plain_auto_tickets():
+    document = yaml.load(Path("docs/soccer-automation-full.yml").read_text(), Loader=yaml.BaseLoader)
+    steps = document["jobs"]["soccer"]["steps"]
+    persist = next(step for step in steps if "git push origin" in step.get("run", ""))
+    assert "auto_tickets_*.txt" in persist["run"] and "latest.txt" in persist["run"]
+    summary = next(step for step in steps if step.get("name") == "Publish plain-text job summary")
+    assert "latest.txt" in summary["run"]
