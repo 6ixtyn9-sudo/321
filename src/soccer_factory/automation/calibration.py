@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from .source import SAST, Fixture, team_matches
+from .source import SAST, Fixture, normalise_team, team_matches
 from .sports import league_sport
 
-VERSION = "reliability-v1.1"
-COMPATIBLE_VERSIONS = {"reliability-v1.0", VERSION}
+VERSION = "reliability-v1.2"
+COMPATIBLE_VERSIONS = {"reliability-v1.0", "reliability-v1.1", VERSION}
 MIN_FIXTURES = 20
 MIN_BIN = 10
 PRIOR_STRENGTH = 10.0
+UNKNOWN_SETTLEMENT_GRACE = timedelta(hours=6)
 BAND_WIDTH = 10
 BIN_COUNT = 100 // BAND_WIDTH + 1
 BOUNDARY_FADE_POWER = 4
@@ -45,6 +47,7 @@ class Observation:
     kickoff: datetime | None = None
     source: str = "walk_forward"
     settled_at: datetime | None = None
+    issued_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -74,6 +77,7 @@ class Bin:
             "label": self.label, "n": self.n, "wins": self.wins,
             "win_rate": round(self.rate, 6) if self.rate is not None else None,
             "mean_probability": round(mean, 6) if mean is not None else None,
+            "probability_sum": round(self.probability_sum, 12),
             "calibrated": round(self.adjusted, 6) if self.adjusted is not None else None,
             "observed_error_pp": round((self.rate - mean) * 100, 6) if mean is not None else None,
             "adjustment_pp": round((self.adjusted - self.label / 100) * 100, 6) if self.adjusted is not None else None,
@@ -83,8 +87,13 @@ class Bin:
 def probability_bin(probability: float) -> int:
     if not _valid_probability(probability):
         raise ValueError("calibration probability must be between 0 and 1")
-    # Half-up boundaries belong to the higher band; the endpoints stay 0/100.
-    return min(BIN_COUNT - 1, max(0, math.floor(probability * 100 / BAND_WIDTH + 0.5 + 1e-10)))
+    # Compare against explicit boundaries: multiplying a value immediately below
+    # 0.05 (for example) can round back to 0.5 and incorrectly move it up a band.
+    for index in range(BIN_COUNT - 1):
+        boundary = (index * BAND_WIDTH + BAND_WIDTH / 2) / 100
+        if probability < boundary:
+            return index
+    return BIN_COUNT - 1
 
 
 def band_range(index: int) -> tuple[float, float]:
@@ -92,7 +101,21 @@ def band_range(index: int) -> tuple[float, float]:
 
 
 def _valid_probability(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and 0 <= value <= 1
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1 and math.isfinite(value)
+
+
+def _timestamp(value: object) -> datetime | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        return datetime.fromisoformat(value)
+    raise TypeError("timestamp must be an ISO string or datetime")
+
+
+def _valid_selection(sport: str, market: str, selection: str) -> bool:
+    return isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ()) and selection in SELECTIONS.get(market, set()) and not (sport == "nba" and market == "winner" and selection == "draw")
 
 
 def _ranks(values: dict[int, float]) -> dict[int, int]:
@@ -109,16 +132,27 @@ def _ranks(values: dict[int, float]) -> dict[int, int]:
     return result
 
 
+def _named_event(item: Observation) -> bool:
+    return isinstance(item.home, str) and isinstance(item.away, str) and bool(normalise_team(item.home) and normalise_team(item.away))
+
+
+def _team_identity(left: str, right: str) -> bool:
+    left_numbers = set(re.findall(r"\d+", normalise_team(left)))
+    right_numbers = set(re.findall(r"\d+", normalise_team(right)))
+    if left_numbers and right_numbers and left_numbers != right_numbers:
+        return False
+    return team_matches(left, right)
+
+
 def _same_event(left: Observation, right: Observation) -> bool:
     if left.sport != right.sport or left.day != right.day:
         return False
-    if left.fixture_key == right.fixture_key:
-        return True
-    left_espn = left.fixture_key.startswith("espn:")
-    right_espn = right.fixture_key.startswith("espn:")
-    if left.fixture_key and right.fixture_key and left_espn == right_espn:
-        return False
-    if not team_matches(left.home, right.home) or not team_matches(left.away, right.away):
+    if left.fixture_key and right.fixture_key:
+        if left.fixture_key == right.fixture_key:
+            return True
+        if left.fixture_key.startswith("espn:") == right.fixture_key.startswith("espn:"):
+            return False
+    if not _named_event(left) or not _named_event(right) or not _team_identity(left.home, right.home) or not _team_identity(left.away, right.away):
         return False
     if left.kickoff and right.kickoff and left.kickoff.tzinfo and right.kickoff.tzinfo:
         return abs((left.kickoff - right.kickoff).total_seconds()) <= 15 * 60
@@ -129,9 +163,10 @@ def merge_observations(*groups: Iterable[Observation]) -> list[Observation]:
     """Prefer frozen selected probabilities; count an event/market/selection once."""
     result = []
     by_key = defaultdict(list)
+    conflicts = set()
     for group in groups:
         for observation in group:
-            if not _valid_probability(observation.probability):
+            if not _valid_probability(observation.probability) or not (observation.fixture_key or _named_event(observation)):
                 continue
             candidates = by_key[(observation.sport, observation.day, observation.market, observation.selection)]
             match = next((index for index in candidates if _same_event(result[index], observation)), None)
@@ -139,46 +174,106 @@ def merge_observations(*groups: Iterable[Observation]) -> list[Observation]:
                 index = len(result)
                 result.append(observation)
                 candidates.append(index)
-            elif observation.source == "frozen" and result[match].source != "frozen":
+                continue
+            current = result[match]
+            if observation.actual != current.actual:
+                conflicts.add(match)
+                continue
+            if match in conflicts:
+                continue
+            if observation.source == "frozen" and current.source != "frozen":
                 result[match] = observation
-    return result
+            elif observation.source == current.source == "frozen":
+                new_time = observation.issued_at if observation.issued_at and observation.issued_at.tzinfo is not None else None
+                current_time = current.issued_at if current.issued_at and current.issued_at.tzinfo is not None else None
+                if new_time and (not current_time or new_time < current_time):
+                    result[match] = observation
+    return [observation for index, observation in enumerate(result) if index not in conflicts]
+
+
+def frozen_raw_probability(row: dict) -> float | None:
+    """Prefer unrounded raw audit; only legacy uncalibrated probabilities are raw."""
+    market, selection = row.get("market"), row.get("selection")
+    if not isinstance(market, str) or not isinstance(selection, str):
+        return None
+    raw = row.get("raw_probabilities")
+    if isinstance(raw, dict) and isinstance(raw.get(market), dict):
+        probability = raw[market].get(selection)
+        if _valid_probability(probability):
+            return float(probability)
+    audit = row.get("calibration") if isinstance(row.get("calibration"), dict) else {}
+    for probability in (audit.get("raw_probability"), row.get("raw_probability")):
+        if _valid_probability(probability):
+            return float(probability)
+    probability = row.get("probability")
+    if not audit.get("applied") and _valid_probability(probability):
+        return float(probability)
+    return None
+
+
+def _score_matches(row: dict, sport: str, market: str, selection: str) -> bool:
+    score = row.get("score")
+    if score is None:
+        return True
+    if not isinstance(score, (list, tuple)) or len(score) != 2 or not all(isinstance(value, int) and not isinstance(value, bool) and value >= 0 for value in score):
+        return False
+    if sport == "soccer":
+        from .model import outcome
+        actual = outcome(market, selection, tuple(score))
+    else:
+        from .sports_model import winner_outcome
+        actual = winner_outcome(selection, tuple(score))
+    return actual == (row.get("result") == "win")
 
 
 def frozen_observations(records: Iterable[dict], as_of: datetime | None = None) -> list[Observation]:
     """Use only graded, previously frozen raw selections; never rewrite a receipt."""
+    if as_of is not None and as_of.tzinfo is None:
+        raise ValueError("calibration as-of must include a timezone")
     observations = []
     for row in records:
-        if row.get("result") not in {"win", "loss"}:
+        if not isinstance(row, dict) or row.get("result") not in ("win", "loss"):
             continue
-        sport = row.get("sport") or league_sport(row.get("league", ""))
-        market = row.get("market")
-        if market not in MARKETS.get(sport, ()) or row.get("selection") not in SELECTIONS.get(market, set()):
+        league = row.get("league")
+        if league is not None and not isinstance(league, str):
             continue
-        probability = row.get("raw_probability") if row.get("raw_probability") is not None else row.get("probability")
-        if not _valid_probability(probability):
+        sport = row.get("sport") or league_sport(league or "")
+        market, selection = row.get("market"), row.get("selection")
+        if not _valid_selection(sport, market, selection) or not _score_matches(row, sport, market, selection):
+            continue
+        probability = frozen_raw_probability(row)
+        if probability is None:
             continue
         try:
-            kickoff = datetime.fromisoformat(row["kickoff_utc"])
-            if kickoff.tzinfo is None:
+            kickoff = _timestamp(row["kickoff_utc"])
+            if kickoff is None or kickoff.tzinfo is None:
                 continue
-            settled_at = datetime.fromisoformat(row["settled_at"]) if row.get("settled_at") else None
+            settled_at = _timestamp(row.get("settled_at"))
+            issued_at = _timestamp(row.get("issued_at"))
+            if issued_at is not None and (issued_at.tzinfo is None or issued_at.astimezone(UTC) >= kickoff.astimezone(UTC)):
+                continue
             if settled_at is not None and (settled_at.tzinfo is None or settled_at.astimezone(UTC) < kickoff.astimezone(UTC)):
                 continue
         except (KeyError, TypeError, ValueError):
             continue
         if as_of is not None:
             as_of = as_of.astimezone(UTC)
+            if issued_at is not None and issued_at.astimezone(UTC) > as_of:
+                continue
             if settled_at is not None and settled_at.astimezone(UTC) > as_of:
                 continue
-            if settled_at is None and kickoff.astimezone(SAST).date() >= as_of.astimezone(SAST).date():
+            if settled_at is None and (kickoff.astimezone(SAST).date() >= as_of.astimezone(SAST).date() or kickoff.astimezone(UTC) > as_of - UNKNOWN_SETTLEMENT_GRACE):
                 continue
             if kickoff.astimezone(UTC) > as_of:
                 continue
-        observations.append(Observation(
-            sport, market, row["selection"], float(probability), row["result"] == "win",
-            f"{row.get('league', '')}:{row.get('fixture_id', '')}", kickoff.astimezone(SAST).date(),
-            row.get("home", ""), row.get("away", ""), kickoff, "frozen", settled_at,
-        ))
+        fixture_id = row.get("fixture_id")
+        key = f"{league}:{fixture_id}" if league and fixture_id is not None and str(fixture_id) else ""
+        observation = Observation(
+            sport, market, selection, probability, row["result"] == "win", key, kickoff.astimezone(SAST).date(),
+            row.get("home", ""), row.get("away", ""), kickoff, "frozen", settled_at, issued_at,
+        )
+        if key or _named_event(observation):
+            observations.append(observation)
     return observations
 
 
@@ -204,7 +299,7 @@ def historical_observations(
             if market not in MARKETS.get(sport, ()):
                 continue
             for selection, probability in selections.items():
-                if not _valid_probability(probability):
+                if not _valid_selection(sport, market, selection) or not _valid_probability(probability):
                     continue
                 result.append(Observation(sport, market, selection, float(probability), bool(outcome_fn(market, selection, fixture.score)), fixture.key, fixture.day, fixture.home, fixture.away, fixture.kickoff))
     return result
@@ -350,25 +445,36 @@ class Calibration:
 
     @classmethod
     def fit(cls, observations: Iterable[Observation], *, sports: Iterable[str] = MARKETS, before_day: date | None = None, as_of: datetime | None = None) -> Calibration:
+        if as_of is not None and as_of.tzinfo is None:
+            raise ValueError("calibration as-of must include a timezone")
         if isinstance(sports, str):
             sports = (sports,)
         grouped = defaultdict(list)
+        eligible = []
         for item in observations:
-            if not _valid_probability(item.probability):
+            if not _valid_probability(item.probability) or not _valid_selection(item.sport, item.market, item.selection):
                 continue
             if before_day is not None and item.day >= before_day:
                 continue
+            if item.kickoff is not None and item.kickoff.tzinfo is None:
+                continue
+            if item.source == "frozen" and (item.settled_at is not None and (item.settled_at.tzinfo is None or item.kickoff and item.settled_at.astimezone(UTC) < item.kickoff.astimezone(UTC)) or item.issued_at is not None and (item.issued_at.tzinfo is None or item.kickoff and item.issued_at.astimezone(UTC) >= item.kickoff.astimezone(UTC))):
+                continue
             if as_of is not None:
                 current = as_of.astimezone(UTC)
+                if item.kickoff and item.kickoff.tzinfo is not None and item.kickoff.astimezone(UTC) > current:
+                    continue
                 if item.source == "frozen":
+                    if item.issued_at is not None and item.issued_at.astimezone(UTC) > current:
+                        continue
                     if item.settled_at is not None and (item.settled_at.tzinfo is None or item.settled_at.astimezone(UTC) > current or item.kickoff and item.kickoff.tzinfo is not None and item.settled_at.astimezone(UTC) < item.kickoff.astimezone(UTC)):
                         continue
-                    if item.settled_at is None and item.day >= current.astimezone(SAST).date():
+                    if item.settled_at is None and (item.day >= current.astimezone(SAST).date() or item.kickoff and item.kickoff.tzinfo is not None and item.kickoff.astimezone(UTC) > current - UNKNOWN_SETTLEMENT_GRACE):
                         continue
-                    if item.kickoff and item.kickoff.tzinfo is not None and item.kickoff.astimezone(UTC) > current:
-                        continue
-                elif datetime.combine(item.day + timedelta(days=1), time.min, SAST).astimezone(UTC) > current:
+                elif datetime.combine(item.day + timedelta(days=1), time.min, SAST).astimezone(UTC) > current or item.kickoff and item.kickoff.tzinfo is not None and item.kickoff.astimezone(UTC) > current - UNKNOWN_SETTLEMENT_GRACE:
                     continue
+            eligible.append(item)
+        for item in merge_observations(eligible):
             grouped[(item.sport, item.market)].append(item)
             if item.sport == "soccer" and item.market in MARKETS["soccer"]:
                 grouped[(item.sport, "all")].append(item)
@@ -424,11 +530,15 @@ class Calibration:
                 if not isinstance(n, int) or isinstance(n, bool) or not isinstance(wins, int) or isinstance(wins, bool) or not 0 <= wins <= n:
                     break
                 mean = item.get("mean_probability")
-                parsed.append(Bin(index * BAND_WIDTH, n, wins, mean * n if _valid_probability(mean) else index * BAND_WIDTH / 100 * n))
+                probability_sum = item.get("probability_sum")
+                if not isinstance(probability_sum, (int, float)) or isinstance(probability_sum, bool) or not math.isfinite(probability_sum) or not 0 <= probability_sum <= n + 1e-9:
+                    probability_sum = mean * n if _valid_probability(mean) else index * BAND_WIDTH / 100 * n
+                parsed.append(Bin(index * BAND_WIDTH, n, wins, probability_sum))
             if len(parsed) != BIN_COUNT:
                 continue
             fixtures = data.get("fixtures")
-            if not isinstance(fixtures, int) or isinstance(fixtures, bool) or fixtures < 0:
+            total = sum(item.n for item in parsed)
+            if not isinstance(fixtures, int) or isinstance(fixtures, bool) or fixtures < 0 or fixtures > total or total and not fixtures:
                 continue
             sources = data.get("sources")
             market_counts = data.get("market_counts")
@@ -467,7 +577,7 @@ class Calibration:
 
     @staticmethod
     def _normalise(values: dict[str, float]) -> dict[str, float]:
-        total = sum(values.values())
+        total = math.fsum(values.values())
         if not total or not all(math.isfinite(value) for value in values.values()):
             return values
         return {key: value / total for key, value in values.items()}
@@ -476,10 +586,10 @@ class Calibration:
         supported = {key: curve.support(value) for key, value in values.items() if curve.support(value)}
         if not supported:
             return values
-        anchor = max(supported, key=lambda key: (supported[key], curve.value(values[key]), values[key]))
+        anchor = min(supported, key=lambda key: (-supported[key], -curve.value(values[key]), -values[key], key))
         target = curve.value(values[anchor])
         others = {key: curve.value(value) if supported.get(key) else value for key, value in values.items() if key != anchor}
-        total = sum(others.values())
+        total = math.fsum(others.values())
         if not total:
             return {key: target if key == anchor else (1 - target) / len(others) for key in values} if others else {anchor: target}
         return {key: target if key == anchor else others[key] * (1 - target) / total for key in values}
@@ -488,11 +598,11 @@ class Calibration:
         supported = {key: curve.support(value) for key, value in doubles.items() if curve.support(value)}
         if not supported:
             return singles
-        anchor = max(supported, key=lambda key: (supported[key], curve.value(doubles[key]), doubles[key]))
+        anchor = min(supported, key=lambda key: (-supported[key], -curve.value(doubles[key]), -doubles[key], key))
         target = curve.value(doubles[anchor])
         excluded = next(key for key, selection in opposite.items() if selection == anchor)
         others = {key: value for key, value in singles.items() if key != excluded}
-        total = sum(others.values())
+        total = math.fsum(others.values())
         if not total:
             return {key: 1 - target if key == excluded else target / len(others) for key in singles}
         return {key: 1 - target if key == excluded else value * target / total for key, value in singles.items()}
@@ -501,17 +611,19 @@ class Calibration:
         curve = self.effective_curve(sport, market)
         if not curve or len(values) != 2:
             return values
-        ordered = sorted(values, key=lambda key: (-values[key], -curve.support(values[key])))
+        ordered = sorted(values, key=lambda key: (-values[key], -curve.support(values[key]), key))
         supported = {key: curve.support(values[key]) for key in ordered if curve.support(values[key])}
         if not supported:
             return values
-        anchor = max(ordered, key=lambda item: supported.get(item, 0.0))
+        anchor = min(ordered, key=lambda item: (-supported.get(item, 0.0), -values[item], item))
         # Each supported outcome provides evidence for its complement as well.
         targets = [(curve.value(values[key]) if key == anchor else 1 - curve.value(values[key]), support) for key, support in supported.items()]
-        probability = sum(target * support for target, support in targets) / sum(supported.values())
+        probability = math.fsum(target * support for target, support in targets) / math.fsum(supported.values())
         return {item: probability if item == anchor else 1 - probability for item in values}
 
     def transform(self, sport: str, probabilities: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
+        if any(not _valid_probability(value) for values in probabilities.values() for value in values.values()):
+            raise ValueError("calibration probabilities must be between 0 and 1")
         result = {market: dict(values) for market, values in probabilities.items()}
         if sport == "soccer" and "1x2" in probabilities and "double_chance" in probabilities and set(probabilities["1x2"]) == {"1", "X", "2"} and set(probabilities["double_chance"]) == {"1X", "X2", "12"}:
             singles = probabilities["1x2"]
@@ -581,7 +693,7 @@ class Calibration:
         direct_applied = abs(direct_target - raw) > 1e-12
         linked_applied = abs(final - direct_target) > 1e-12
         applied = abs(final - raw) > 1e-12
-        adjustment_source = "direct_and_linked" if direct_applied and linked_applied else "linked" if linked_applied else "direct" if direct_applied else "unchanged"
+        adjustment_source = "unchanged" if not applied else "direct_and_linked" if direct_applied and linked_applied else "linked" if linked_applied else "direct" if direct_applied else "unchanged"
         observed_ranks, calibrated_ranks = effective.ranks() if effective else ({}, {})
         return {
             "version": VERSION, "scope": f"{sport}:{market}", "status": "active" if effective and effective.active else "insufficient_sample",
@@ -591,12 +703,15 @@ class Calibration:
             "evidence": evidence if effective and effective.active else "insufficient_sample",
             "observed_rank": observed_ranks.get(index), "calibrated_rank": calibrated_ranks.get(index),
             "raw_probability": raw, "calibrated_probability": final, "adjustment_pp": round((final - raw) * 100, 6),
+            "direct_calibrated_probability": direct_target, "linked_adjustment_pp": round((final - direct_target) * 100, 6),
             "applied": applied, "adjustment_source": adjustment_source, "linked_scopes": linked,
             "fallback_scope": f"{sport}:all" if effective and effective.market == "all" else None,
             "restored": bool(effective and (sport, effective.market) in self.restored),
         }
 
     def summary(self, as_of: datetime | None = None) -> dict:
+        if as_of is not None and as_of.tzinfo is None:
+            raise ValueError("calibration as-of must include a timezone")
         scopes = {}
         for (sport, market), curve in self.curves.items():
             data = curve.summary()
@@ -606,6 +721,7 @@ class Calibration:
             "version": VERSION, "method": "full-band 0–100% reliability with 10-point anchors; unsupported bands retain raw, adjacent supported anchors interpolate, and raw forecasts are never trained on their own outcomes",
             "band_width": BAND_WIDTH, "bin_count": BIN_COUNT, "probability_range": [0.0, 1.0], "boundary_fade_power": BOUNDARY_FADE_POWER,
             "minimum_fixtures": MIN_FIXTURES, "minimum_bin_observations": MIN_BIN, "prior_strength": PRIOR_STRENGTH,
+            "unknown_settlement_grace_hours": int(UNKNOWN_SETTLEMENT_GRACE.total_seconds() // 3600),
             "as_of": as_of.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z") if as_of else None,
             "restored_scopes": [f"{sport}:{market}" for sport, market in sorted(self.restored)], "scopes": scopes,
         }

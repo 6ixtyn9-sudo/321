@@ -6,11 +6,11 @@ import math
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime, time
 
 from .calibration import Calibration, Observation, historical_observations
 from .model import Forecast, Pick, prior_results
-from .source import Fixture, normalise_team
+from .source import SAST, Fixture, normalise_team
 from .sports import SPORTS, league_sport
 
 MODEL_VERSION = "espn-winner-v1.0"
@@ -167,7 +167,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
             continue
         key = (sport, fixture.day)
         if key not in cache:
-            cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day)
+            cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day, as_of=datetime.combine(fixture.day, time.min, SAST))
         calibrated = calibrated_forecast(value, sport, cache[key])
         totals["model"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in calibrated.probabilities["winner"].items())
         totals["raw"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.probabilities["winner"].items())
