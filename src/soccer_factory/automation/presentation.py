@@ -121,7 +121,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
     if not rows:
         lines.append({"unavailable": "UNAVAILABLE — source coverage failed; no-pick not established.", "not_scanned": "NO FROZEN PICKS — no prediction scan was run for this date."}.get(status, "No qualifying picks for this date."))
     for sport, picks in _ticket_sports(rows).items():
-        lines.extend([sport_label(sport).upper(), "-"])
+        lines.extend([sport_label(sport).upper(), "─" * len(sport_label(sport))])
         if sport in SPORTS:
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         lines.extend(_ticket_table(picks))
@@ -245,7 +245,8 @@ def _ticket_table(picks: list[dict]) -> list[str]:
     def render(values: list[str]) -> str:
         return " | ".join(value.ljust(width) for value, width in zip(values, widths))
 
-    lines = [render(list(_TICKET_COLUMNS)), render(["-" * width for width in widths])]
+    separator = "─┼─".join("─" * width for width in widths)
+    lines = [render(list(_TICKET_COLUMNS)), separator]
     for core, extras in rows:
         line = render(core)
         if extras:
@@ -369,7 +370,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
     lines.extend(["", "FROZEN PICKS" if rows else "NO PICK DETAILS", ""])
     if rows:
         for sport, picks in _ticket_sports(rows).items():
-            lines.extend([sport_label(sport).upper(), "-"])
+            lines.extend([sport_label(sport).upper(), "─" * len(sport_label(sport))])
             if sport in SPORTS:
                 lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
             else:
