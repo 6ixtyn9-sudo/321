@@ -92,14 +92,14 @@
       "won": 0
     },
     "espn:3931": {
-      "baseline_brier": null,
-      "calibrated_model_brier": null,
-      "hit_rate": null,
+      "baseline_brier": 0.47573,
+      "calibrated_model_brier": 0.57998,
+      "hit_rate": 0.0,
       "issued": 6,
-      "lost": 0,
-      "model_brier": null,
-      "pending": 6,
-      "raw_model_brier": null,
+      "lost": 1,
+      "model_brier": 0.57998,
+      "pending": 5,
+      "raw_model_brier": 0.57998,
       "verdict": "insufficient_sample",
       "void": 0,
       "won": 0
@@ -131,17 +131,17 @@
       "won": 0
     },
     "espn:735": {
-      "baseline_brier": null,
-      "calibrated_model_brier": null,
-      "hit_rate": null,
+      "baseline_brier": 0.3394,
+      "calibrated_model_brier": 0.07315,
+      "hit_rate": 1.0,
       "issued": 1,
       "lost": 0,
-      "model_brier": null,
-      "pending": 1,
-      "raw_model_brier": null,
+      "model_brier": 0.07315,
+      "pending": 0,
+      "raw_model_brier": 0.07315,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 0
+      "won": 1
     },
     "espn:nba": {
       "baseline_brier": null,
@@ -172,17 +172,17 @@
   },
   "by_market": {
     "1x2": {
-      "baseline_brier": null,
-      "calibrated_model_brier": null,
-      "hit_rate": null,
+      "baseline_brier": 0.3394,
+      "calibrated_model_brier": 0.07315,
+      "hit_rate": 1.0,
       "issued": 22,
       "lost": 0,
-      "model_brier": null,
-      "pending": 22,
-      "raw_model_brier": null,
+      "model_brier": 0.07315,
+      "pending": 21,
+      "raw_model_brier": 0.07315,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 0
+      "won": 1
     },
     "btts": {
       "baseline_brier": null,
@@ -198,14 +198,14 @@
       "won": 0
     },
     "double_chance": {
-      "baseline_brier": 0.37834,
-      "calibrated_model_brier": 0.51843,
+      "baseline_brier": 0.42704,
+      "calibrated_model_brier": 0.54921,
       "hit_rate": 0.0,
       "issued": 22,
-      "lost": 1,
-      "model_brier": 0.51843,
-      "pending": 21,
-      "raw_model_brier": 0.51843,
+      "lost": 2,
+      "model_brier": 0.54921,
+      "pending": 20,
+      "raw_model_brier": 0.54921,
       "verdict": "insufficient_sample",
       "void": 0,
       "won": 0
@@ -265,30 +265,30 @@
       "won": 0
     },
     "soccer": {
-      "baseline_brier": 0.37834,
-      "calibrated_model_brier": 0.51843,
-      "hit_rate": 0.0,
+      "baseline_brier": 0.39783,
+      "calibrated_model_brier": 0.39052,
+      "hit_rate": 0.3333,
       "issued": 61,
-      "lost": 1,
-      "model_brier": 0.51843,
-      "pending": 60,
-      "raw_model_brier": 0.51843,
+      "lost": 2,
+      "model_brier": 0.39052,
+      "pending": 58,
+      "raw_model_brier": 0.39052,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 0
+      "won": 1
     }
   },
   "overall": {
-    "baseline_brier": 0.37834,
-    "calibrated_model_brier": 0.51843,
-    "hit_rate": 0.0,
+    "baseline_brier": 0.39783,
+    "calibrated_model_brier": 0.39052,
+    "hit_rate": 0.3333,
     "issued": 74,
-    "lost": 1,
-    "model_brier": 0.51843,
-    "pending": 73,
-    "raw_model_brier": 0.51843,
+    "lost": 2,
+    "model_brier": 0.39052,
+    "pending": 71,
+    "raw_model_brier": 0.39052,
     "verdict": "insufficient_sample",
     "void": 0,
-    "won": 0
+    "won": 1
   }
 }
