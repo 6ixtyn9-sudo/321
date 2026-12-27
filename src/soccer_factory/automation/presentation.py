@@ -178,7 +178,7 @@ def _combo_note(rows: list[dict]) -> str | None:
     qualifying = sum(bool(item.get("qualifies")) for item in forecasts) if forecasts else len(candidates)
     if qualifying:
         return f"{prefix} {qualifying} qualifying combo candidate(s) were evaluated; the higher-ranked frozen selection is shown (one market per fixture)."
-    return f"{prefix} None met the gates for these soccer fixtures (45% probability and 8 pp edge, with component support)."
+    return f"{prefix} None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support)."
 
 
 def _ticket_stamp(value: str | None) -> str | None:

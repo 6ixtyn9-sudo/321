@@ -81,7 +81,7 @@ def test_combo_aliases_are_canonicalized():
 def test_picks_explain_when_no_combo_qualified():
     row = {"league": "espn:999", "sport": "soccer", "market": "1x2", "selection": "1", "selection_evidence": {"combo_forecasts": [{"qualifies": False}, {"qualifies": False}]}}
     note = runner._combo_note([row])
-    assert "None met the gates" in note and "45% probability and 8 pp edge" in note
+    assert "None met the gates" in note and "calibration-adaptive probability gates" in note and "8 pp edge" in note
     assert "Frozen combo picks: 1" in runner._combo_note([{**row, "market": "1x2_btts", "selection": "1 & Yes"}])
     qualifying = {**row, "selection_evidence": {"combo_forecasts": [{"qualifies": True}]}}
     assert "higher-ranked frozen selection is shown (one market per fixture)" in runner._combo_note([qualifying])
@@ -126,6 +126,75 @@ def test_combo_selection_respects_both_legs_and_edge():
     assert model.pick(value).market != "1x2_over25"
     value = forecast_value("1x2_btts", 0.25)
     assert model.pick(value).market != "1x2_btts"
+
+
+def _synthetic_calibration(market, selection, probability, wins, count=30):
+    observations = [
+        Observation("soccer", market, selection, probability, index < wins, f"adaptive:{market}:{index}", date(2026, 12, 1), f"Home {index}", f"Away {index}")
+        for index in range(count)
+    ]
+    return Calibration.fit(observations, sports=("soccer",))
+
+
+def _goals_forecast(calibration, over_probability=0.58, over_baseline=0.50):
+    probabilities = {
+        "1x2": {"1": 0.40, "X": 0.30, "2": 0.30},
+        "double_chance": {"1X": 0.70, "X2": 0.60, "12": 0.70},
+        "over25": {"Over 2.5": over_probability, "Under 2.5": 1 - over_probability},
+        "btts": {"Yes": 0.50, "No": 0.50},
+    }
+    baseline = {
+        "1x2": {"1": 0.40, "X": 0.30, "2": 0.30},
+        "double_chance": {"1X": 0.70, "X2": 0.60, "12": 0.70},
+        "over25": {"Over 2.5": over_baseline, "Under 2.5": 1 - over_baseline},
+        "btts": {"Yes": 0.50, "No": 0.50},
+    }
+    return model.Forecast(probabilities, baseline, 1.5, 1.0, 0, 50, 5, 5, 10, 10, probabilities, calibration)
+
+
+def test_goals_gate_auto_relaxes_when_calibration_compresses_the_band():
+    # Raw 62% Over selections historically landed near 55%: the nominal
+    # gate mapped through the curve relaxes to ~55.3% instead of staying
+    # unreachable at 62% in calibrated space.
+    calibration = _synthetic_calibration("over25", "Over 2.5", 0.62, wins=16)
+    assert calibration.curve("soccer", "over25").active
+    assert model._adaptive_threshold("over25", 0.62, calibration) == pytest.approx(0.5526, abs=1e-3)
+    # Without calibration the same 58% calibrated selection cannot clear
+    # the nominal 62% gate, so no pick is made.
+    assert model.pick(_goals_forecast(None)) is None
+    choice = model.pick(_goals_forecast(calibration))
+    assert (choice.market, choice.selection) == ("over25", "Over 2.5")
+    assert choice.selection_evidence["ranked_markets"][0]["threshold"] == pytest.approx(0.5526, abs=1e-3)
+    assert any("Calibration-adaptive probability gate" in reason for reason in choice.reasons)
+    # The calibrated baseline-edge gate is unchanged: a 58% selection
+    # against a 55% league baseline has no edge and still cannot qualify.
+    assert model.pick(_goals_forecast(calibration, over_baseline=0.55)) is None
+
+
+def test_goals_gate_stays_nominal_without_supported_calibration_evidence():
+    sparse = _synthetic_calibration("over25", "Over 2.5", 0.62, wins=3, count=5)
+    assert not sparse.curve("soccer", "over25").active
+    assert model._adaptive_threshold("over25", 0.62, sparse) == 0.62
+    assert model._adaptive_threshold("over25", 0.62, None) == 0.62
+    # Non-goals markets are never adaptive.
+    active = _synthetic_calibration("over25", "Over 2.5", 0.62, wins=16)
+    assert model._adaptive_threshold("1x2", 0.55, active) == 0.55
+    assert model._adaptive_threshold("double_chance", 0.72, active) == 0.72
+    assert model.pick(_goals_forecast(sparse)) is None
+
+
+def test_combo_leg_gate_auto_relaxes_with_calibration_evidence():
+    value = forecast_value("1x2_over25", 0.60)
+    value.probabilities["over25"] = {"Over 2.5": 0.57, "Under 2.5": 0.43}
+    # A 57% calibrated goals leg does not meet the nominal 60% leg gate.
+    assert model.pick(value).market != "1x2_over25"
+    # When calibration evidence compresses the raw 60% band to ~50%, the
+    # leg gate auto-relaxes (to the 52% floor) and the combo can qualify.
+    calibration = _synthetic_calibration("over25", "Over 2.5", 0.60, wins=14)
+    assert model._adaptive_threshold("over25", model.COMBO_LEG_MIN, calibration) == pytest.approx(0.52)
+    calibrated = replace(value, raw_probabilities=value.probabilities, calibration=calibration)
+    choice = model.pick(calibrated)
+    assert (choice.market, choice.selection) == ("1x2_over25", "1 & Over 2.5")
 
 
 def test_form_is_dynamic_and_neutral_sites_do_not_count_as_venue():

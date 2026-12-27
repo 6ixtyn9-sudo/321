@@ -40,6 +40,22 @@ RESULTS = ("1", "X", "2")
 THRESHOLDS = {"1x2": 0.55, "double_chance": 0.72, "over25": 0.62, "btts": 0.62, **{market: 0.45 for market in COMBO_MARKETS}}
 MIN_EDGE = 0.05
 COMBO_MIN_EDGE = 0.08
+COMBO_LEG_MIN = 0.60
+# Nominal probability gates for the goals markets are expressed in
+# raw-model space. Calibration compresses overconfident bands toward their
+# observed rates (a raw 70% Over/Under band historically lands near 57%),
+# so applying the nominal 62% gate directly to calibrated probabilities
+# makes Over/Under and BTTS almost unreachable, while double chance —
+# whose calibrated values remain high because they sum two calibrated
+# singles — crowds them out of the one-pick ranking regardless of edge.
+# For these markets the nominal gate is mapped through the market's own
+# calibration curve instead: it auto-relaxes exactly when supported
+# calibration evidence compresses that band, and returns to nominal when
+# the band is unsupported (raw). It never exceeds nominal, never falls
+# below the floor, and the calibrated baseline-edge gates (5 pp singles,
+# 8 pp combos) still apply unchanged.
+ADAPTIVE_THRESHOLD_MARKETS = ("over25", "btts", *COMBO_MARKETS)
+ADAPTIVE_THRESHOLD_FLOORS = {"over25": 0.52, "btts": 0.52, **{market: 0.40 for market in COMBO_MARKETS}}
 
 
 @dataclass(frozen=True)
@@ -75,6 +91,20 @@ class Pick:
 
 def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+def _adaptive_threshold(market: str, nominal: float, calibration: Calibration | None) -> float:
+    """Map a nominal probability gate through supported calibration evidence.
+
+    Returns the nominal gate unchanged when no calibration is available or
+    the market is not adaptive. Otherwise the gate relaxes to the
+    calibrated value of the nominal raw probability, clamped to
+    ``[floor, nominal]`` so supported evidence can only relax it so far.
+    """
+    if calibration is None or market not in ADAPTIVE_THRESHOLD_MARKETS:
+        return nominal
+    mapped = calibration.probability("soccer", market, nominal)
+    return max(ADAPTIVE_THRESHOLD_FLOORS[market], min(nominal, mapped))
 
 
 def _weight(day: date, reference: date, half_life: float = HALF_LIFE_DAYS) -> float:
@@ -532,7 +562,8 @@ def _selection_bonus(value: Forecast, market: str, selection: str) -> tuple[floa
     if market in COMBO_MARKETS:
         result, leg = combo_parts(market, selection)
         binary_market = "over25" if market == "1x2_over25" else "btts"
-        if (draw < 0.25 if result == "X" else singles.get(result, 0.0) < 0.50) or probabilities.get(binary_market, {}).get(leg, 0.0) < 0.60:
+        leg_gate = _adaptive_threshold(binary_market, COMBO_LEG_MIN, value.calibration)
+        if (draw < 0.25 if result == "X" else singles.get(result, 0.0) < 0.50) or probabilities.get(binary_market, {}).get(leg, 0.0) < leg_gate:
             return None
         bonus, rule = 0.08, "joint score model; both legs supported"
     elif market == "double_chance" and selection in {"1X", "X2"} and singles:
@@ -583,9 +614,10 @@ def combo_forecasts(value: Forecast) -> list[dict]:
             bonus = _selection_bonus(value, market, selection)
             form = value.form if value.form and value.form.get("blend_weight") else None
             form_edge = form["probabilities"][market][selection] - baseline if form and market in form["probabilities"] else 0.0
-            qualifies = probability >= THRESHOLDS[market] and edge >= COMBO_MIN_EDGE and bonus is not None and form_edge >= -0.12
+            threshold = _adaptive_threshold(market, THRESHOLDS[market], value.calibration)
+            qualifies = probability >= threshold and edge >= COMBO_MIN_EDGE and bonus is not None and form_edge >= -0.12
             score = edge + 0.5 * _clamp(form_edge, -0.20, 0.20) + (bonus[0] if bonus else 0.0)
-            options.append({"market": market, "selection": selection, "probability": probability, "baseline": baseline, "edge": edge, "form_edge": form_edge, "rank_score": score, "qualifies": qualifies, "rule": bonus[1] if bonus else "component markets do not both support this combo"})
+            options.append({"market": market, "selection": selection, "probability": probability, "baseline": baseline, "edge": edge, "form_edge": form_edge, "rank_score": score, "qualifies": qualifies, "threshold": threshold, "nominal_threshold": THRESHOLDS[market], "rule": bonus[1] if bonus else "component markets do not both support this combo"})
         if options:
             result.append(max(options, key=lambda item: (item["qualifies"], item["rank_score"], item["probability"])))
     return result
@@ -607,7 +639,8 @@ def pick(forecast_value: Forecast | None, calibration: Calibration | None = None
             if baseline is None:
                 continue
             edge = probability - baseline
-            if probability < THRESHOLDS[market] or edge < (COMBO_MIN_EDGE if market in COMBO_MARKETS else MIN_EDGE):
+            threshold = _adaptive_threshold(market, THRESHOLDS[market], calibration)
+            if probability < threshold or edge < (COMBO_MIN_EDGE if market in COMBO_MARKETS else MIN_EDGE):
                 continue
             bonus = _selection_bonus(forecast_value, market, selection)
             if bonus is None:
@@ -617,11 +650,11 @@ def pick(forecast_value: Forecast | None, calibration: Calibration | None = None
             if market in COMBO_MARKETS and form_edge < -0.12:
                 continue
             score = edge + 0.5 * _clamp(form_edge, -0.20, 0.20) + bonus[0]
-            candidates.append((score, edge, probability, -MARKETS.index(market), market, selection, baseline, form_edge, bonus))
+            candidates.append((score, edge, probability, -MARKETS.index(market), market, selection, baseline, form_edge, bonus, threshold))
     if not candidates:
         return None
     candidates.sort(key=lambda item: item[:4], reverse=True)
-    score, edge, probability, _, market, selection, baseline, form_edge, bonus = candidates[0]
+    score, edge, probability, _, market, selection, baseline, form_edge, bonus, threshold = candidates[0]
     raw_probability = raw[market][selection]
     info = calibration.selection_info("soccer", market, raw_probability, probability) if calibration else None
     adjusted = bool(info and info["applied"])
@@ -639,12 +672,14 @@ def pick(forecast_value: Forecast | None, calibration: Calibration | None = None
     reasons.append(f"Model {probability:.1%} versus {baseline:.1%} prior league baseline; edge {edge:.1%} ({'calibrated from historical outcomes; not proven optimal' if adjusted else 'not calibrated'})")
     if adjusted:
         reasons.append(f"Raw model {raw_probability:.1%}; reliability adjustment {info['adjustment_pp']:+.1f} pp")
+    if threshold < THRESHOLDS[market]:
+        reasons.append(f"Calibration-adaptive probability gate: effective {threshold:.1%} versus nominal {THRESHOLDS[market]:.1%} for {market}; the calibrated baseline-edge gate is unchanged.")
     combos = []
     for combo_market in COMBO_MARKETS:
         choice = next((item for item in candidates if item[4] == combo_market), None)
         if choice:
             combos.append({"market": combo_market, "selection": choice[5], "probability": choice[2], "baseline": choice[6], "edge": choice[1]})
-    evidence = {"mode": "recent_venue" if form and form.get("blend_weight") else "seasonal", "rule": bonus[1], "form_edge": form_edge, "market_bonus": bonus[0], "rank_score": score, "combo_candidates": combos, "combo_forecasts": combo_forecasts(forecast_value), "ranked_markets": [{"market": item[4], "selection": item[5], "probability": item[2], "baseline": item[6], "edge": item[1], "form_edge": item[7], "rank_score": item[0]} for item in candidates[:6]]}
+    evidence = {"mode": "recent_venue" if form and form.get("blend_weight") else "seasonal", "rule": bonus[1], "form_edge": form_edge, "market_bonus": bonus[0], "rank_score": score, "combo_candidates": combos, "combo_forecasts": combo_forecasts(forecast_value), "ranked_markets": [{"market": item[4], "selection": item[5], "probability": item[2], "baseline": item[6], "edge": item[1], "form_edge": item[7], "rank_score": item[0], "threshold": item[9]} for item in candidates[:6]]}
     return Pick(market, selection, probability, baseline, edge, reasons, raw_probability, info, evidence)
 
 
