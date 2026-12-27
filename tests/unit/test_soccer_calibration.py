@@ -23,6 +23,7 @@ from soccer_factory.automation.source import SAST, Fixture
 FIXTURES = Path("tests/fixtures/automation")
 NORTH = "espn:999"
 PRE = datetime(2026, 12, 26, 10, tzinfo=UTC)
+RUN_NOW = datetime(2026, 12, 27, 6, tzinfo=UTC)
 
 
 def observation(index, probability, actual, *, sport="soccer", market="1x2", selection="1", day=date(2026, 12, 1), source="walk_forward", key=None, home=None, away=None, kickoff=None, settled_at=None, issued_at=None):
@@ -63,7 +64,7 @@ def ledger_record(index, probability=0.8, result="loss", *, fixture_id=None, hom
     }
 
 
-def execute(tmp_path, action="predict", now=PRE, **kwargs):
+def execute(tmp_path, action="predict", now=RUN_NOW, **kwargs):
     return runner.run(action=action, target=date(2026, 12, 27), days=1, leagues="northland", mode="fixture", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", fixture_dir=FIXTURES, now=now, workers=1, sports="soccer", **kwargs)
 
 
@@ -368,14 +369,14 @@ def test_runner_uses_durable_frozen_feedback_without_rewriting_receipts(tmp_path
     persisted = runner.load_state(tmp_path / "ledger.json")
     assert all(persisted["fixtures"][key] == row for key, row in original.items())
     card = (tmp_path / "reports" / "PICKS_2026-12-27.txt").read_bytes()
-    second, ok = execute(tmp_path, now=PRE + timedelta(hours=1))
+    second, ok = execute(tmp_path, now=RUN_NOW + timedelta(hours=1))
     assert ok and all(row.get("already_frozen") for row in second["predictions"])
     assert (tmp_path / "reports" / "PICKS_2026-12-27.txt").read_bytes() == card
 
 
 @pytest.mark.parametrize(("offset", "restored"), [(-1, True), (1, False)])
 def test_runner_restores_only_prior_calibration_known_at_the_run_time(tmp_path, monkeypatch, offset, restored):
-    prior = Calibration.fit(samples(0.7, 2), sports=("soccer",)).summary(PRE + timedelta(hours=offset))
+    prior = Calibration.fit(samples(0.7, 2), sports=("soccer",)).summary(RUN_NOW + timedelta(hours=offset))
     (tmp_path / "ledger.json").write_text(json.dumps({"schema_version": 1, "fixtures": {}, "calibration": prior}))
     monkeypatch.setattr(runner, "calibration_observations", lambda *args, **kwargs: [])
     report, ok = execute(tmp_path)

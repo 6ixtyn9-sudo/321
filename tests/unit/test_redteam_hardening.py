@@ -38,9 +38,10 @@ from soccer_factory.automation.source import (
 
 FIXTURES = Path("tests/fixtures/automation")
 PRE = datetime(2026, 12, 26, 10, tzinfo=UTC)
+RUN_NOW = datetime(2026, 12, 27, 6, tzinfo=UTC)
 
 
-def execute(tmp_path, action="predict", now=PRE, **kwargs):
+def execute(tmp_path, action="predict", now=RUN_NOW, **kwargs):
     return run(
         action=action,
         target=date(2026, 12, 27),

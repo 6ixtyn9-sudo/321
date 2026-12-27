@@ -5,7 +5,13 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from .automation.runner import DEFAULT_FREEZE_BEFORE_MINUTES, DEFAULT_OUTPUT, DEFAULT_STATE, run
+from .automation.runner import (
+    DEFAULT_FREEZE_BEFORE_MINUTES,
+    DEFAULT_FREEZE_OPENS_BEFORE_HOURS,
+    DEFAULT_OUTPUT,
+    DEFAULT_STATE,
+    run,
+)
 from .automation.source import SAST
 
 
@@ -18,6 +24,7 @@ def parse_args() -> argparse.Namespace:
     automation.add_argument("--as-of", help="Timezone-aware ISO timestamp (fixture/benchmark only for live mode)")
     automation.add_argument("--days", type=int, default=3, help="Prediction horizon (1–14 SAST dates)")
     automation.add_argument("--freeze-before-minutes", type=int, default=DEFAULT_FREEZE_BEFORE_MINUTES, help="Close new picks this many minutes before kickoff (0–1440; default: 60)")
+    automation.add_argument("--freeze-opens-before-hours", type=int, default=DEFAULT_FREEZE_OPENS_BEFORE_HOURS, help="Open new picks this many hours before kickoff (1–72; default: 12)")
     automation.add_argument("--sports", default="all", help="all (default), soccer, nba, nfl, or comma-separated sports; NBA/NFL are experimental")
     automation.add_argument("--leagues", default="all", help="All discovered leagues or comma-separated filters")
     automation.add_argument("--workers", type=int, default=6, help="Concurrent ESPN requests (1–12)")
@@ -51,7 +58,7 @@ def do_automation(args: argparse.Namespace) -> None:
         if now.tzinfo is None:
             raise ValueError("--as-of must include a timezone (for example 2026-12-26T10:00:00Z)")
         target = date.fromisoformat(args.date) if args.date else now.astimezone(SAST).date()
-        _, ok = run(action=args.action, target=target, days=args.days, leagues=args.leagues, mode=args.mode, state_path=args.state, output=args.output, fixture_dir=args.fixture_dir, settlement_policy=args.settlement_policy, now=now, workers=args.workers, max_leagues=args.max_leagues, sports=args.sports, freeze_before_minutes=args.freeze_before_minutes)
+        _, ok = run(action=args.action, target=target, days=args.days, leagues=args.leagues, mode=args.mode, state_path=args.state, output=args.output, fixture_dir=args.fixture_dir, settlement_policy=args.settlement_policy, now=now, workers=args.workers, max_leagues=args.max_leagues, sports=args.sports, freeze_before_minutes=args.freeze_before_minutes, freeze_opens_before_hours=args.freeze_opens_before_hours)
     except ValueError as exc:
         raise SystemExit(f"Error: {exc}") from None
     print((args.output / "latest.txt").read_text(encoding="utf-8"))

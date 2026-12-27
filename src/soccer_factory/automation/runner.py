@@ -38,9 +38,11 @@ from .model import (
 )
 from .presentation import (
     DEFAULT_FREEZE_BEFORE_MINUTES,
+    DEFAULT_FREEZE_OPENS_BEFORE_HOURS,
     _auto_ticket,
     _calibration_lines,
     _combo_note,
+    _freeze_opens_window,
     _freeze_window,
     _markdown,
     _plain_latest,
@@ -76,6 +78,7 @@ from .sports import SPORTS, league_sport, requested_sports
 # callers/tests that import them from the runner package namespace.
 __all__ = [
     "DEFAULT_FREEZE_BEFORE_MINUTES",
+    "DEFAULT_FREEZE_OPENS_BEFORE_HOURS",
     "DEFAULT_OUTPUT",
     "DEFAULT_STATE",
     "_calibration_lines",
@@ -475,11 +478,11 @@ def _picks_label(path: Path) -> str:
         return path.name
 
 
-def _picks_document(section: str, day: date, count: int, ledger_total: int, freeze_before_minutes: int) -> str:
-    lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
+def _picks_document(section: str, day: date, count: int, ledger_total: int, freeze_before_minutes: int, freeze_opens_before_hours: int = DEFAULT_FREEZE_OPENS_BEFORE_HOURS) -> str:
+    lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks open {_freeze_opens_window(freeze_opens_before_hours)} before kickoff and close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
     if not ledger_total:
         lines.append(PICKS_RESET_NOTE)
-    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added before the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -501,6 +504,7 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
     wanted = set()
     ledger_total = len(_ticket_unique(list(state["fixtures"].values())))
     freeze_before_minutes = report.get("freeze_before_minutes", DEFAULT_FREEZE_BEFORE_MINUTES)
+    freeze_opens_before_hours = report.get("freeze_opens_before_hours", DEFAULT_FREEZE_OPENS_BEFORE_HOURS)
     for day in sorted(dates):
         path = _picks_path(output, day)
         wanted.add(path)
@@ -514,7 +518,7 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
             state.setdefault("ticket_days", {})[day.isoformat()] = empty
         section = _auto_ticket(rows, day, current, empty, footer=False)
         status = "frozen" if rows else "no_picks_preserved" if empty and _ticket_coverage(current) else "no_picks" if empty else "unavailable" if _ticket_coverage(current) else "not_scanned" if current.get("action") == "settle" or day < datetime.fromisoformat(report["as_of"]).astimezone(SAST).date() else "no_picks"
-        _write_ticket(path, _picks_document(section, day, len(rows), ledger_total, freeze_before_minutes))
+        _write_ticket(path, _picks_document(section, day, len(rows), ledger_total, freeze_before_minutes, freeze_opens_before_hours))
         if day in window or day in settled_dates:
             tickets.append({"date": day.isoformat(), "file": _picks_label(path), "status": status, **_ticket_counts(rows)})
     for previous in existing_paths:
@@ -530,7 +534,7 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
 
 
 
-def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> tuple[dict, bool]:
+def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, freeze_opens_before_hours: int = DEFAULT_FREEZE_OPENS_BEFORE_HOURS) -> tuple[dict, bool]:
     if action not in {"auto", "predict", "settle", "benchmark"}:
         raise ValueError("action must be auto, predict, settle or benchmark")
     if mode not in {"live", "fixture"}:
@@ -541,6 +545,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         raise ValueError("workers must be 1–12 and max-leagues must be zero or positive")
     if isinstance(freeze_before_minutes, bool) or not isinstance(freeze_before_minutes, int) or not 0 <= freeze_before_minutes <= 1440:
         raise ValueError("freeze-before-minutes must be an integer between 0 and 1440")
+    if isinstance(freeze_opens_before_hours, bool) or not isinstance(freeze_opens_before_hours, int) or not 1 <= freeze_opens_before_hours <= 72 or freeze_opens_before_hours * 60 < freeze_before_minutes:
+        raise ValueError("freeze-opens-before-hours must be an integer between 1 and 72 and no later than the freeze cutoff")
     if settlement_policy != "crosscheck":
         raise ValueError("settlement policy must be crosscheck (ESPN)")
     requested = sports
@@ -572,7 +578,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"}}
     settlement_sports = tuple(sport for sport in ("soccer", "nba", "nfl") if sport in sports or any(league_sport(key) == sport for key in pending))
     coverage_sports = settlement_sports if action in {"auto", "settle"} else sports
-    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
+    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "freeze_opens_before_hours": freeze_opens_before_hours, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
     directory_snapshot = None
     directory = []
     directory_source = "espn"
@@ -717,6 +723,12 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 if now > deadline:
                     row = _no_prediction(league, fixture, f"freeze cutoff passed ({_freeze_window(freeze_before_minutes)} before kickoff); no new pick")
                     row.update({"freeze_before_minutes": freeze_before_minutes, "freeze_deadline_utc": utc_text(deadline), "freeze_deadline_sast": local_text(deadline)})
+                    report["no_predictions"].append(row)
+                    continue
+                opens_at = fixture.kickoff - timedelta(hours=freeze_opens_before_hours)
+                if now < opens_at:
+                    row = _no_prediction(league, fixture, f"freeze opens {_freeze_opens_window(freeze_opens_before_hours)} before kickoff ({local_text(opens_at)}); not frozen yet")
+                    row.update({"freeze_opens_before_hours": freeze_opens_before_hours, "freeze_opens_utc": utc_text(opens_at), "freeze_opens_sast": local_text(opens_at)})
                     report["no_predictions"].append(row)
                     continue
                 sport = league_sport(league.key)

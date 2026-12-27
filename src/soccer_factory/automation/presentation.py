@@ -16,10 +16,12 @@ from .sports import SPORTS, league_sport, sport_label
 
 __all__ = [
     "DEFAULT_FREEZE_BEFORE_MINUTES",
+    "DEFAULT_FREEZE_OPENS_BEFORE_HOURS",
     "_auto_ticket",
     "_calibration_lines",
     "_combo_note",
     "_edge",
+    "_freeze_opens_window",
     "_freeze_window",
     "_group_picks",
     "_markdown",
@@ -37,11 +39,13 @@ __all__ = [
     "_ticket_scope",
     "_ticket_sports",
     "_ticket_stamp",
+    "_ticket_table",
     "_ticket_unique",
     "local_text",
 ]
 
 DEFAULT_FREEZE_BEFORE_MINUTES = 60
+DEFAULT_FREEZE_OPENS_BEFORE_HOURS = 12
 
 
 def local_text(value: datetime) -> str:
@@ -50,6 +54,10 @@ def local_text(value: datetime) -> str:
 
 def _freeze_window(minutes: int) -> str:
     return f"{minutes} minute{'s' if minutes != 1 else ''}"
+
+
+def _freeze_opens_window(hours: int) -> str:
+    return f"{hours} hour{'s' if hours != 1 else ''}"
 
 
 def _same_event_identity(record: dict, league: str, home: str, away: str, kickoff: datetime | None) -> bool:
@@ -116,10 +124,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
         lines.extend([sport_label(sport).upper(), "-"])
         if sport in SPORTS:
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
-        for row in picks:
-            kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
-            edge = _edge(row) * 100
-            lines.append(f"{kickoff} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {edge:+.1f} pp | {row.get('result', 'pending')}")
+        lines.extend(_ticket_table(picks))
         lines.append("")
     lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
@@ -190,26 +195,63 @@ def _ticket_stamp(value: str | None) -> str | None:
         return None
 
 
-def _ticket_line(row: dict) -> str:
+_STATUS_TEXT = {"win": "🟢 WON", "loss": "🔴 LOST", "hold": "🟡 HELD", "void": "⚫ VOID", "pending": "⚪ PENDING"}
+
+
+def _status_text(row: dict) -> str:
+    return _STATUS_TEXT.get(row.get("result", "pending"), str(row.get("result", "pending")).upper())
+
+
+def _clean(value: object) -> str:
+    return str(value).replace("|", "/")
+
+
+def _ticket_fields(row: dict) -> tuple[list[str], list[str]]:
     kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST)
     original = row.get("original_kickoff_utc")
     moved = bool(original and original != row["kickoff_utc"])
     time = kickoff.strftime("%H:%M") + (f" ({kickoff:%Y-%m-%d})" if moved else "")
-    status = {"win": "WON", "loss": "LOST", "hold": "HELD", "void": "VOID", "pending": "PENDING"}.get(row.get("result", "pending"), str(row.get("result", "pending")).upper())
-    line = f"{time} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {_edge(row) * 100:+.1f} pp | {status}"
+    core = [f"{time} SAST", str(row.get("league_name", row["league"])), f"{row['home']} vs {row['away']}", _pick_label(row), f"Model {row['probability']:.1%}", f"Baseline {row['baseline']:.1%}", f"Edge {_edge(row) * 100:+.1f} pp", _status_text(row)]
+    extras = []
     if row.get("score") is not None:
-        line += f" | score {'–'.join(map(str, row['score']))}"
+        extras.append(f"score {'–'.join(map(str, row['score']))}")
     if row.get("settlement_source"):
-        line += f" | {row['settlement_source']}"
+        extras.append(str(row["settlement_source"]))
     if row.get("hold_reason"):
-        line += f" | {row['hold_reason']}"
+        extras.append(str(row["hold_reason"]))
     if moved:
-        line += f" | rescheduled from {_ticket_stamp(original)}"
-    line += f" | ID {row['league']}:{row['fixture_id']}"
+        extras.append(f"rescheduled from {_ticket_stamp(original)}")
+    extras.append(f"ID {row['league']}:{row['fixture_id']}")
     calibration = row.get("calibration") or {}
     if calibration.get("applied") and row.get("raw_probability") is not None:
-        line += f" | raw {row['raw_probability']:.1%}; calibration {calibration.get('adjustment_pp', 0):+.1f} pp"
-    return line
+        extras.append(f"raw {row['raw_probability']:.1%}; calibration {calibration.get('adjustment_pp', 0):+.1f} pp")
+    return core, extras
+
+
+def _ticket_line(row: dict) -> str:
+    core, extras = _ticket_fields(row)
+    return " | ".join([*core, *extras])
+
+
+_TICKET_COLUMNS = ("Kickoff (SAST)", "League", "Match", "Selection", "Model", "Baseline", "Edge", "Status")
+
+
+def _ticket_table(picks: list[dict]) -> list[str]:
+    rows = [_ticket_fields(row) for row in picks]
+    widths = [len(column) for column in _TICKET_COLUMNS]
+    for core, _extras in rows:
+        widths = [max(width, len(value)) for width, value in zip(widths, core)]
+
+    def render(values: list[str]) -> str:
+        return " | ".join(value.ljust(width) for value, width in zip(values, widths))
+
+    lines = [render(list(_TICKET_COLUMNS)), render(["-" * width for width in widths])]
+    for core, extras in rows:
+        line = render(core)
+        if extras:
+            line += " | " + " | ".join(extras)
+        lines.append(line)
+    return lines
 
 
 def _calibration_lines(report: dict) -> list[str]:
@@ -335,7 +377,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
                 note = _combo_note(picks)
                 if note:
                     lines.append(note)
-            lines.extend(_ticket_line(row) for row in picks)
+            lines.extend(_ticket_table(picks))
             lines.append("")
     else:
         reasons = (empty or {}).get("reasons") or _ticket_reasons(report, day)
@@ -346,7 +388,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added before the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -362,7 +404,7 @@ def _plain_latest(report: dict) -> str:
     if report.get("provenance"):
         lines.append(f"Evidence: {report['provenance']}")
     lines.append({"ok": "Source: ESPN available.", "degraded": "Source: ESPN degraded - partial failures are listed under WARNINGS/ERRORS; published frozen picks are preserved.", "unavailable": "Source: ESPN unavailable - see ERRORS; published frozen picks are preserved and this is not a no-pick result."}.get(report.get("source_status", "ok"), "Source: ESPN status unknown."))
-    lines.extend(["", "PICKS FILES", "One human-readable file per SAST kickoff date.", f"New picks freeze at least {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate."])
+    lines.extend(["", "PICKS FILES", "One human-readable file per SAST kickoff date.", f"New picks freeze between {_freeze_opens_window(report.get('freeze_opens_before_hours', DEFAULT_FREEZE_OPENS_BEFORE_HOURS))} and {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate."])
     lines.extend(_report_picks_files(report))
     for ticket in report.get("tickets", []):
         lines.append(f"{ticket['date']} | {ticket['status']} | {ticket['picks']} frozen pick(s) | {ticket['file']}")
@@ -446,9 +488,17 @@ def _markdown(report: dict) -> str:
         lines.extend([f"Model status: {'; '.join(status)}.", ""])
     if report.get("sports"):
         lines.extend([f"Sports: {', '.join(sport_label(sport) for sport in report['sports'])}.", ""])
-    lines.extend(["## Picks", "", "One human-readable file per SAST kickoff date:", *[f"- `{path}`" for path in _report_picks_files(report)], "", f"New picks freeze at least {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate.", ""])
+    lines.extend(["## Picks", "", "One human-readable file per SAST kickoff date:", *[f"- `{path}`" for path in _report_picks_files(report)], "", f"New picks freeze between {_freeze_opens_window(report.get('freeze_opens_before_hours', DEFAULT_FREEZE_OPENS_BEFORE_HOURS))} and {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate.", ""])
     if report["predictions"]:
-        lines.extend([f"**{len(_ticket_unique(report['predictions']))} frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are listed once in their kickoff-date file.", ""])
+        picks = sorted(_ticket_unique(report["predictions"]), key=lambda row: (row["kickoff_utc"], row.get("league_name", row["league"]), row["home"], row["away"]))
+        lines.extend([f"**{len(picks)} frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.", "", "| Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |", "|---|---|---|---|---|---|---|---|"])
+        for row in picks:
+            kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%Y-%m-%d %H:%M")
+            status = f"**{_status_text(row)}**"
+            if row.get("score") is not None:
+                status += f" ({'–'.join(map(str, row['score']))})"
+            lines.append(f"| {kickoff} | {_clean(row.get('league_name', row['league']))} | {_clean(row['home'])} – {_clean(row['away'])} | {_clean(_pick_label(row))} | {row['probability']:.1%} | {row['baseline']:.1%} | {_edge(row) * 100:+.1f} pp | {status} |")
+        lines.append("")
     else:
         lines.append("No pre-match picks were issued because source coverage failed." if report["errors"] else "No qualifying pre-match picks were issued in this window.")
     lines += ["", "## Settlement", ""]
@@ -456,7 +506,7 @@ def _markdown(report: dict) -> str:
         lines += ["| Fixture | Result | Score | Source |", "|---|---|---|---|"]
         for row in report["settlements"]:
             score = "–".join(map(str, row["score"])) if row.get("score") else "—"
-            lines.append(f"| {row['home']} – {row['away']} | {row['result']} | {score} | {row.get('settlement_source') or row.get('hold_reason') or 'pending'} |")
+            lines.append(f"| {row['home']} – {row['away']} | **{_status_text(row)}** | {score} | {row.get('settlement_source') or row.get('hold_reason') or 'pending'} |")
     else:
         lines.append("No frozen picks were due for settlement.")
     lines += ["", "## Coverage / no prediction", ""]
