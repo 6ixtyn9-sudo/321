@@ -1,0 +1,18 @@
+{
+  "leagues": [{"calendar": []}],
+  "events": [{
+    "id": "9001",
+    "uid": "s:600~l:999~e:9001",
+    "date": "2026-12-27T15:00Z",
+    "competitions": [{
+      "uid": "s:600~l:999~e:9001~c:9001",
+      "date": "2026-12-27T15:00Z",
+      "altGameNote": "Northland First Division",
+      "status": {"type": {"name": "STATUS_FULL_TIME", "state": "post", "completed": true, "description": "Full Time", "detail": "FT"}},
+      "competitors": [
+        {"homeAway": "away", "team": {"displayName": "Beta", "shortDisplayName": "Beta"}, "score": "0"},
+        {"homeAway": "home", "team": {"displayName": "Alpha", "shortDisplayName": "Alpha"}, "score": "2"}
+      ]
+    }]
+  }]
+}

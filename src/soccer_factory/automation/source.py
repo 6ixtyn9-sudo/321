@@ -1,0 +1,540 @@
+"""Modern SoccerStats match lists and keyless ESPN final-score cross-checks."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import time
+import unicodedata
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta, timezone
+from urllib.parse import unquote, urljoin, urlparse
+
+import requests
+from bs4 import BeautifulSoup, Tag
+
+SAST = timezone(timedelta(hours=2), "SAST")
+BASE = "https://www.soccerstats.com"
+ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+USER_AGENT = "SoccerFactory/1.0 (+https://github.com/6ixtyn9-sudo/321)"
+
+
+@dataclass(frozen=True)
+class League:
+    key: str
+    name: str
+    path: str
+
+    @property
+    def url(self) -> str:
+        return f"{BASE}{self.path}/matchlist"
+
+
+DIRECTORY_URL = f"{BASE}/en-gb/leagues"
+DEFAULT_LEAGUES = "all"
+
+
+@dataclass(frozen=True)
+class Fixture:
+    league: str
+    fixture_id: str
+    home: str
+    away: str
+    day: date
+    kickoff: datetime | None
+    status: str
+    score: tuple[int, int] | None = None
+    half_time: tuple[int, int] | None = None
+    source_url: str = ""
+    kickoff_confidence: str = "unknown"
+
+    @property
+    def key(self) -> str:
+        return f"{self.league}:{self.fixture_id}"
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    url: str
+    fetched_at: datetime
+    content: bytes
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Final:
+    home: str
+    away: str
+    day: date
+    status: str
+    score: tuple[int, int] | None
+    source_url: str
+    event_id: str = ""
+    detail: str = ""
+    league_id: str = ""
+    league_name: str = ""
+    kickoff: datetime | None = None
+    home_aliases: tuple[str, ...] = ()
+    away_aliases: tuple[str, ...] = ()
+
+
+class SourceError(RuntimeError):
+    pass
+
+
+class Client:
+    def __init__(self, timeout: int = 18, sleep: Callable[[float], None] = time.sleep):
+        self.timeout = timeout
+        self.sleep = sleep
+        self.session = requests.Session()
+        self.session.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,application/json;q=0.9,*/*;q=0.8"})
+
+    def get(self, url: str) -> Snapshot:
+        for attempt in range(3):
+            try:
+                response = self.session.get(url, timeout=self.timeout)
+                if response.status_code in (401, 403, 404):
+                    raise SourceError(f"{url}: HTTP {response.status_code}")
+                if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                    retry_after = response.headers.get("Retry-After", "")
+                    delay = float(retry_after) if retry_after.isdigit() else 2 ** (attempt + 1)
+                    self.sleep(min(delay, 10))
+                    continue
+                response.raise_for_status()
+                if not response.content:
+                    raise SourceError(f"empty response: {url}")
+                return Snapshot(url, datetime.now(UTC), response.content, hashlib.sha256(response.content).hexdigest())
+            except SourceError as exc:
+                if "HTTP 401" in str(exc) or "HTTP 403" in str(exc) or "HTTP 404" in str(exc):
+                    raise
+                if attempt == 2:
+                    raise SourceError(f"{url}: {exc}") from exc
+                self.sleep(2 ** (attempt + 1))
+            except requests.RequestException as exc:
+                if attempt == 2:
+                    raise SourceError(f"{url}: {exc}") from exc
+                self.sleep(2 ** (attempt + 1))
+        raise AssertionError("unreachable")
+
+
+_MONTHS = {name.lower(): index for index, name in enumerate(
+    ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1
+)}
+_MONTHS.update({name.lower(): index for index, name in enumerate(
+    ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"), 1
+)})
+_MATCH_PATH = re.compile(r"/matches/([^/]+)/([0-9]+)(?:/|$)")
+_LEAGUE_PATH = re.compile(r"^/en-gb/leagues/([^/]+)/([^/]+)/([^/]+)/?$")
+_DATE = re.compile(r"\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+)?(\d{1,2})\s+([A-Za-z]{3,9})\b(?:\s*,?\s*(20\d{2}))?", re.IGNORECASE)
+_ISO_DATE = re.compile(r"\b(20\d{2})-(\d{2})-(\d{2})\b")
+_TIME = re.compile(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?!\d)")
+_SCORE = re.compile(r"(?<!\d)(\d{1,2})\s*[:–-]\s*(\d{1,2})(?!\d)")
+_NON_REG = re.compile(r"\b(?:AET|ET|PEN|PENS|PENALTIES|SHOOT[ -]?OUT|EXTRA[ -]?TIME|AFTER[ -]?PENALTIES)\b", re.IGNORECASE)
+_SEASON = re.compile(r"\b(20\d{2})\s*[/–-]\s*(20\d{2})\b")
+
+
+def normalise_team(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode().lower()
+    value = re.sub(r"[^a-z0-9]+", " ", value).strip()
+    value = re.sub(r"\b(?:afc|fc|football club|club)\b", " ", value)
+    value = re.sub(r"\butd\b", "united", value)
+    value = re.sub(r"\b(?:nottm|notts)\b", "nottingham", value)
+    value = re.sub(r"\bst\b", "saint", value)
+    value = re.sub(r"\bman(?= (?:city|united)\b)", "manchester", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def _text(node: Tag | None) -> str:
+    return " ".join(node.stripped_strings) if node else ""
+
+
+def _clean_name(value: str) -> str:
+    return re.sub(r"\s+", " ", value.replace("\u00a0", " ").replace("-", " - ")).strip(" -")
+
+
+def _canonical_path(path: str) -> str:
+    return unquote(path).replace(" ", "-").rstrip("/")
+
+
+def league_from_path(path: str, name: str = "") -> League | None:
+    path = _canonical_path(path)
+    match = _LEAGUE_PATH.match(path)
+    if not match or any(segment in {".", ".."} for segment in match.groups()):
+        return None
+    country, competition, _identifier = match.groups()
+    key = "/".join(match.groups())
+    return League(key, _clean_name(name) or f"{country.replace('-', ' ').title()} - {competition.replace('-', ' ').title()}", path)
+
+
+def parse_directory(content: bytes) -> list[League]:
+    soup = BeautifulSoup(content, "lxml")
+    found: dict[str, League] = {}
+    for anchor in soup.find_all("a", href=True):
+        path = _canonical_path(urlparse(urljoin(BASE, str(anchor["href"]))).path)
+        league = league_from_path(path, _text(anchor))
+        if not league:
+            continue
+        current = found.get(league.key)
+        if current is None or len(league.name) > len(current.name):
+            found[league.key] = league
+    if not found:
+        raise SourceError("SoccerStats league directory returned no league links; layout changed or access blocked")
+    return list(found.values())
+
+
+def filter_leagues(leagues: list[League], value: str = "all") -> list[League]:
+    tokens = [token.strip().lower() for token in value.split(",") if token.strip()]
+    if not tokens or tokens == ["all"]:
+        return leagues
+    if "all" in tokens:
+        raise ValueError("league filter 'all' cannot be combined with other filters")
+    selected = []
+    for league in leagues:
+        haystack = f"{league.key} {league.name}".lower()
+        if any(token in haystack for token in tokens):
+            selected.append(league)
+    return selected
+
+
+def _date(value: str, season: tuple[int, int] | None, reference: date) -> date | None:
+    iso = _ISO_DATE.search(value)
+    if iso:
+        try:
+            return date(*map(int, iso.groups()))
+        except ValueError:
+            return None
+    match = _DATE.search(value)
+    if not match:
+        return None
+    day, month, year = match.groups()
+    month_number = _MONTHS.get(month.lower())
+    if not month_number:
+        return None
+    if year:
+        years = [int(year)]
+    elif season and season[0] == season[1]:
+        years = [season[0]]
+    elif season:
+        years = [season[0] if month_number >= 7 else season[1]]
+    else:
+        years = [reference.year - 1, reference.year, reference.year + 1]
+    candidates = []
+    for chosen_year in years:
+        try:
+            candidates.append(date(chosen_year, month_number, int(day)))
+        except ValueError:
+            continue
+    return min(candidates, key=lambda item: abs((item - reference).days)) if candidates else None
+
+
+def _season(soup: BeautifulSoup, reference: date) -> tuple[int, int] | None:
+    for node in [*soup.select("option[selected]"), *soup.find_all(["h1", "h2", "title", "option", "a"])]:
+        text = _text(node)
+        match = _SEASON.search(text)
+        if match and int(match.group(2)) == int(match.group(1)) + 1:
+            return int(match.group(1)), int(match.group(2))
+        single = re.fullmatch(r"\s*(20\d{2})\s*[★▼]?\s*", text)
+        if single:
+            return int(single.group(1)), int(single.group(1))
+    for node in soup.find_all(["button", "span", "div"]):
+        text = _text(node)
+        match = re.fullmatch(r"\s*(20\d{2})\s*[/–-]\s*(20\d{2})\s*[★▼]?\s*", text)
+        if match and int(match.group(2)) == int(match.group(1)) + 1:
+            return int(match.group(1)), int(match.group(2))
+        single = re.fullmatch(r"\s*(20\d{2})\s*[★▼]?\s*", text)
+        if single:
+            return int(single.group(1)), int(single.group(1))
+    return None
+
+
+def _teams(anchor: Tag, slug: str) -> tuple[str, str] | None:
+    for value in (str(anchor.get("title") or ""), _text(anchor), str(anchor.get("aria-label") or "")):
+        if " vs " in value.lower():
+            parts = re.split(r"\s+vs\.?\s+", value, maxsplit=1, flags=re.IGNORECASE)
+            if len(parts) == 2 and all(parts):
+                return parts[0].strip(), parts[1].strip()
+    parts = unquote(slug).split("-vs-", 1)
+    if len(parts) == 2 and all(parts):
+        return tuple(part.replace("-", " ").title() for part in parts)  # type: ignore[return-value]
+    return None
+
+
+def _zone(text: str) -> timezone | None:
+    if re.search(r"\b(?:UTC|GMT|Z)\b", text, re.IGNORECASE):
+        return UTC
+    if re.search(r"\b(?:SAST|UTC\s*\+\s*0?2(?::00)?)\b", text, re.IGNORECASE):
+        return SAST
+    if re.search(r"\b(?:EST|UTC\s*-\s*0?5(?::00)?)\b", text, re.IGNORECASE):
+        return timezone(timedelta(hours=-5), "EST")
+    if re.search(r"\b(?:EDT|UTC\s*-\s*0?4(?::00)?)\b", text, re.IGNORECASE):
+        return timezone(timedelta(hours=-4), "EDT")
+    return None
+
+
+def _kickoff(row: Tag, day: date) -> tuple[datetime | None, str]:
+    for node in [row, *row.find_all(["time", "span", "a", "td"])]:
+        for attr in ("datetime", "data-kickoff", "data-start", "data-date", "data-datetime", "data-timestamp", "data-time"):
+            raw = str(node.get(attr) or "")
+            if not raw:
+                continue
+            if re.fullmatch(r"\d{10}|\d{13}", raw):
+                try:
+                    return datetime.fromtimestamp(int(raw) / (1000 if len(raw) == 13 else 1), UTC), "explicit_utc"
+                except (ValueError, OverflowError):
+                    continue
+            if re.match(r"20\d{2}-\d{2}-\d{2}[T ]", raw):
+                try:
+                    parsed = datetime.fromisoformat(raw)
+                    if parsed.tzinfo:
+                        return parsed.astimezone(UTC), "explicit_utc"
+                except ValueError:
+                    continue
+    if _scores(row)[0] is not None and _scores(row)[1] is not None:
+        return None, "unknown"
+    for cell in row.find_all(["td", "th"], recursive=False):
+        value = _text(cell)
+        if not re.fullmatch(r"\d{1,2}:\d{2}(?:\s*(?:UTC|GMT|SAST|EST|EDT))?", value, re.IGNORECASE):
+            continue
+        if _SCORE.fullmatch(value) and len(value.split(":")[1]) == 1:
+            continue
+        match = _TIME.search(value)
+        if not match:
+            continue
+        zone = _zone(value) or _zone(str(cell.get("title") or "")) or _zone(str(cell.get("data-timezone") or ""))
+        explicit = bool(zone)
+        # Modern /matchlist displays UTC (confirmed against UK fixtures); /dailymatches is a different view.
+        zone = zone or UTC
+        return datetime.combine(day, datetime.min.time()).replace(hour=int(match.group(1)), minute=int(match.group(2)), tzinfo=zone).astimezone(UTC), "explicit_utc" if explicit else "matchlist_utc"
+    return None, "unknown"
+
+
+def _status(text: str) -> str | None:
+    lowered = text.lower()
+    if re.search(r"\b(?:postponed|postp|pp)\b|\bp\s*[-–]\s*p\b", lowered):
+        return "postponed"
+    if re.search(r"\b(?:cancelled|canceled|canc)\b", lowered):
+        return "cancelled"
+    if re.search(r"\b(?:abandoned|abnd|abd)\b", lowered):
+        return "abandoned"
+    if re.search(r"\b(?:ft|full[ -]?time|finished)\b", lowered):
+        return "finished"
+    if re.search(r"\b(?:ht|half[ -]?time|live|in progress)\b|\b\d{1,3}\s*['’]", lowered):
+        return "live"
+    return None
+
+
+def _scores(row: Tag) -> tuple[tuple[int, int] | None, tuple[int, int] | None]:
+    score = half = None
+    cells = row.find_all(["td", "th"], recursive=False)
+    for index, cell in enumerate(cells):
+        value = _text(cell)
+        if not value:
+            continue
+        # The modern matchlist puts kickoff at column 2 and the fixture names
+        # in column 3. Scores are in column 3 and use unpadded goals (e.g. 2:0).
+        if index == 1 and len(cells) > 2 and re.fullmatch(r"\d{1,2}:\d{2}", value):
+            later_fixture = any(" vs " in _text(later).lower() or any(_MATCH_PATH.search(urlparse(str(anchor.get("href") or "")).path) for anchor in later.find_all("a", href=True)) for later in cells[index + 1:])
+            if later_fixture:
+                continue
+        if _NON_REG.search(value):
+            continue
+        if re.fullmatch(r"\(?\s*\d{1,2}\s*[:–-]\s*\d{1,2}\s*\)?", value):
+            pair = _SCORE.search(value)
+            if not pair:
+                continue
+            numbers = int(pair.group(1)), int(pair.group(2))
+            if value.startswith("(") or "ht" in str(cell.get("class") or "").lower() or "half" in str(cell.get("class") or "").lower():
+                half = numbers
+            elif score is None:
+                score = numbers
+            elif half is None:
+                half = numbers
+        elif re.fullmatch(r"(?:FT|full[ -]?time)\s*[: ]*\s*\d{1,2}\s*[:–-]\s*\d{1,2}", value, re.IGNORECASE):
+            pair = _SCORE.search(value)
+            if pair:
+                score = int(pair.group(1)), int(pair.group(2))
+    return score, half
+
+
+def parse_matchlist(content: bytes, league: League, reference: date) -> list[Fixture]:
+    soup = BeautifulSoup(content, "lxml")
+    season = _season(soup, reference)
+    found: dict[str, Fixture] = {}
+    for anchor in soup.find_all("a", href=True):
+        href = urljoin(BASE, str(anchor["href"]))
+        match = _MATCH_PATH.search(urlparse(href).path)
+        path = _canonical_path(urlparse(href).path)
+        if not match or not path.startswith(league.path + "/"):
+            continue
+        slug, source_id = match.groups()
+        row = anchor.find_parent("tr")
+        if row is None:
+            continue
+        if source_id in found:
+            continue
+        names = None
+        for candidate in row.find_all("a", href=True):
+            candidate_path = _MATCH_PATH.search(urlparse(str(candidate["href"])).path)
+            if candidate_path and candidate_path.group(2) == source_id and "vs" in (str(candidate.get("title") or "") + " " + _text(candidate)).lower():
+                names = _teams(candidate, slug)
+                if names:
+                    break
+        names = names or _teams(anchor, slug)
+        if not names:
+            continue
+        day = None
+        for node in [row, *row.find_all(["td", "th", "time", "a", "span"])]:
+            for attr in ("datetime", "data-date", "data-start", "data-kickoff", "title"):
+                day = _date(str(node.get(attr) or ""), season, reference)
+                if day:
+                    break
+            if day:
+                break
+            day = _date(_text(node), season, reference)
+            if day:
+                break
+        if not day:
+            continue
+        kickoff, confidence = _kickoff(row, day)
+        score, half = _scores(row)
+        text = " ".join([_text(row), *(str(n.get("title") or "") for n in row.find_all(["td", "a", "span"]))])
+        status = _status(text)
+        if _NON_REG.search(text):
+            status = "unknown"
+            score = None
+        elif status is None and score is not None:
+            if day < reference and half is not None:
+                status = "finished"  # historical Res. + HT is positive regulation evidence
+            elif day < reference:
+                status = "unknown"  # score without HT is not positive regulation evidence
+            elif day == reference:
+                status = "unknown"  # a visible score alone can be in progress; ESPN verifies today
+            else:
+                status = "unknown"
+                score = None
+        elif status is None:
+            status = "scheduled" if day >= reference else "unknown"
+        if status in {"postponed", "cancelled", "abandoned"}:
+            score = half = None
+        found[source_id] = Fixture(league.key, source_id, *names, day, kickoff, status, score, half, href, confidence)
+    if not found:
+        has_match_list = soup.find(string=re.compile(r"\bMatch List\b", re.IGNORECASE))
+        has_league_links = any(_MATCH_PATH.search(urlparse(str(anchor.get("href") or "")).path) and _canonical_path(urlparse(str(anchor.get("href") or "")).path).startswith(league.path + "/") for anchor in soup.find_all("a", href=True))
+        if has_match_list and not has_league_links:
+            return []
+        raise SourceError(f"SoccerStats returned no parseable {league.name} match-list rows; layout/league mismatch")
+    return sorted(found.values(), key=lambda fixture: (fixture.day, fixture.kickoff or datetime.max.replace(tzinfo=UTC), fixture.fixture_id))
+
+
+def espn_url(day: date) -> str:
+    return f"{ESPN_BASE}/all/scoreboard?dates={day:%Y%m%d}&limit=1000"
+
+
+def team_matches(left: str, right: str, aliases: tuple[str, ...] = ()) -> bool:
+    from difflib import SequenceMatcher
+
+    target = normalise_team(left)
+    options = {normalise_team(value) for value in (right, *aliases) if value}
+    if target in options:
+        return True
+    for option in options:
+        if not target or not option:
+            continue
+        if min(len(target), len(option)) >= 6 and SequenceMatcher(None, target, option).ratio() >= 0.88:
+            return True
+    return False
+
+
+def _score_value(value: object) -> int | None:
+    if isinstance(value, dict):
+        value = value.get("value", value.get("displayValue"))
+    if value is None or isinstance(value, bool):
+        return None
+    text = str(value).strip()
+    if not re.fullmatch(r"\d{1,2}", text):
+        return None
+    return int(text)
+
+
+def parse_espn(payload: dict, day: date, source_url: str) -> list[Final]:
+    if not isinstance(payload, dict) or not isinstance(payload.get("events"), list):
+        raise SourceError("ESPN global scoreboard: invalid payload")
+    finals = []
+    for event in payload["events"]:
+        if not isinstance(event, dict):
+            continue
+        competitions = event.get("competitions") or []
+        if not competitions or not isinstance(competitions[0], dict):
+            continue
+        competition = competitions[0]
+        status = competition.get("status") or event.get("status") or {}
+        if not isinstance(status, dict):
+            continue
+        kind = status.get("type") or {}
+        if not isinstance(kind, dict):
+            continue
+        name = str(kind.get("name") or "").lower().replace("_", " ")
+        detail = " ".join(str(kind.get(key) or "") for key in ("description", "shortDetail", "detail"))
+        state = str(kind.get("state") or "").lower()
+        competitors = competition.get("competitors") or []
+        if not isinstance(competitors, list) or len(competitors) != 2:
+            continue
+        home = next((row for row in competitors if isinstance(row, dict) and row.get("homeAway") == "home"), None)
+        away = next((row for row in competitors if isinstance(row, dict) and row.get("homeAway") == "away"), None)
+        if not home or not away:
+            continue
+        def team(row: dict) -> tuple[str, tuple[str, ...]]:
+            info = row.get("team") or {}
+            if not isinstance(info, dict):
+                return "", ()
+            aliases = tuple(dict.fromkeys(str(info.get(key) or "") for key in ("displayName", "shortDisplayName", "name", "abbreviation") if info.get(key)))
+            return (aliases[0] if aliases else "", aliases)
+        home_name, home_aliases = team(home)
+        away_name, away_aliases = team(away)
+        if not home_name or not away_name:
+            continue
+        uid = str(competition.get("uid") or event.get("uid") or "")
+        league_id_match = re.search(r"~l:(\d+)", uid)
+        league_id = league_id_match.group(1) if league_id_match else ""
+        event_league = event.get("league") if isinstance(event.get("league"), dict) else {}
+        league_name = str(competition.get("altGameNote") or event_league.get("name") or "")
+        if not league_name:
+            season = event.get("season") or {}
+            league_name = str(season.get("slug") or "") if isinstance(season, dict) else ""
+        kickoff = None
+        raw_date = competition.get("date") or event.get("date")
+        if isinstance(raw_date, str):
+            try:
+                kickoff = datetime.fromisoformat(raw_date)
+                if kickoff.tzinfo is None:
+                    kickoff = None
+            except ValueError:
+                pass
+        event_id = str(event.get("id") or "")
+        def final(status: str, score: tuple[int, int] | None = None, *, home_name: str = home_name, away_name: str = away_name, kickoff: datetime | None = kickoff, day: date = day, source_url: str = source_url, event_id: str = event_id, detail: str = detail, league_id: str = league_id, league_name: str = league_name, home_aliases: tuple[str, ...] = home_aliases, away_aliases: tuple[str, ...] = away_aliases) -> Final:
+            return Final(home_name, away_name, kickoff.astimezone(SAST).date() if kickoff else day, status, score, source_url, event_id, detail, league_id, league_name, kickoff, home_aliases, away_aliases)
+        if "postpon" in name or "postpon" in detail.lower():
+            finals.append(final("postponed"))
+            continue
+        if any(token in name or token in detail.lower() for token in ("cancel", "abandon", "forfeit")):
+            finals.append(final("void"))
+            continue
+        if _NON_REG.search(name + " " + detail.replace("_", " ")):
+            explicit = competition.get("regulationScore") or competition.get("regulation_score")
+            if not isinstance(explicit, dict):
+                finals.append(final("unknown"))
+                continue
+            home_score = _score_value(explicit.get("home"))
+            away_score = _score_value(explicit.get("away"))
+        else:
+            home_score = _score_value(home.get("score"))
+            away_score = _score_value(away.get("score"))
+        explicit_final = kind.get("completed") is True or "final" in name or "full time" in name or "full time" in detail.lower()
+        if state == "post" and explicit_final and kind.get("completed") is not False and home_score is not None and away_score is not None:
+            finals.append(final("finished", (home_score, away_score)))
+        elif state == "in":
+            finals.append(final("live"))
+        elif state == "pre":
+            finals.append(final("scheduled"))
+    return finals

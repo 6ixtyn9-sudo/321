@@ -1,0 +1,156 @@
+name: Soccer predictions and settlement
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Auto predicts and settles; benchmark evaluates history without issuing picks
+        type: choice
+        default: auto
+        options:
+          - auto
+          - predict
+          - settle
+          - benchmark
+      date:
+        description: First SAST date (YYYY-MM-DD); blank means today in South Africa
+        type: string
+        default: ''
+      days:
+        description: Number of SAST dates to scan from the selected date
+        type: choice
+        default: '3'
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+          - '6'
+          - '7'
+          - '8'
+          - '9'
+          - '10'
+          - '11'
+          - '12'
+          - '13'
+          - '14'
+      leagues:
+        description: all scans every discovered SoccerStats league; optional comma-separated country, league or path filters
+        type: string
+        default: all
+      mode:
+        description: Live uses public sources; fixture is an offline smoke test and never writes canonical state
+        type: choice
+        default: live
+        options:
+          - live
+          - fixture
+      settlement_policy:
+        description: Cross-check SoccerStats with global ESPN; soccerstats accepts positive SoccerStats regulation results only
+        type: choice
+        default: crosscheck
+        options:
+          - crosscheck
+          - soccerstats
+      as_of:
+        description: Optional ISO timestamp for fixture/benchmark only; live prediction and settlement use the current time
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soccer-automation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  soccer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -e '.[dev]'
+
+      - name: Test global automation and parser contracts
+        run: python -m pytest -q tests/unit/test_soccer_automation.py tests/contract
+
+      - name: Run soccer automation
+        id: run
+        continue-on-error: true
+        env:
+          ACTION: ${{ inputs.action }}
+          DATE: ${{ inputs.date }}
+          DAYS: ${{ inputs.days }}
+          LEAGUES: ${{ inputs.leagues }}
+          MODE: ${{ inputs.mode }}
+          POLICY: ${{ inputs.settlement_policy }}
+          AS_OF: ${{ inputs.as_of }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data/automation/reports
+          args=(automation --action "$ACTION" --days "$DAYS" --leagues "$LEAGUES" --mode "$MODE" --settlement-policy "$POLICY" --workers 6)
+          if [ -n "$DATE" ]; then args+=(--date "$DATE"); fi
+          if [ "$MODE" = live ]; then
+            args+=(--confirm-live)
+            if [ -n "$AS_OF" ] && [ "$ACTION" = benchmark ]; then args+=(--as-of "$AS_OF"); fi
+          else
+            args+=(--state "$RUNNER_TEMP/soccer-fixture-ledger.json" --fixture-dir tests/fixtures/automation)
+            if [ -z "$DATE" ]; then args+=(--date 2026-12-27); fi
+            if [ -n "$AS_OF" ]; then args+=(--as-of "$AS_OF"); else args+=(--as-of 2026-12-26T10:00:00Z); fi
+          fi
+          python -m soccer_factory.cli "${args[@]}"
+
+      - name: Publish job summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f data/automation/reports/latest.md ]; then
+            cat data/automation/reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload reports and source snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soccer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/automation/reports/**
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist frozen predictions and settlement
+        if: ${{ always() && inputs.mode == 'live' && inputs.action != 'benchmark' && steps.run.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for file in data/automation/ledger.json data/automation/metrics.json data/automation/reports/latest.json data/automation/reports/latest.md; do
+            if [ -f "$file" ]; then git add -- "$file"; fi
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update soccer predictions and settlement [skip ci]'
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF}"; then exit 0; fi
+            git fetch origin "$GITHUB_REF"
+            git rebase "origin/${GITHUB_REF_NAME}"
+          done
+          exit 1
+
+      - name: Fail if automation reported errors
+        if: ${{ steps.run.outcome == 'failure' }}
+        run: exit 1
