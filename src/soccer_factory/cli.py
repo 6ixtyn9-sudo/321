@@ -56,6 +56,17 @@ def parse_args() -> argparse.Namespace:
 
     catalog_parser = subparsers.add_parser("catalog", parents=[parent_parser])
 
+    automation_parser = subparsers.add_parser("automation", parents=[parent_parser], help="Automatic soccer predictions, settlement and walk-forward diagnostics")
+    automation_parser.add_argument("--action", choices=["auto", "predict", "settle", "benchmark"], default="auto")
+    automation_parser.add_argument("--days", type=int, default=3, help="Prediction horizon (1–14 days; SAST dates)")
+    automation_parser.add_argument("--leagues", default="all", help="All discovered SoccerStats leagues, or comma-separated country/league/path filters")
+    automation_parser.add_argument("--workers", type=int, default=6, help="Concurrent SoccerStats league requests (1–12)")
+    automation_parser.add_argument("--max-leagues", type=int, default=0, help="Optional discovery limit; zero scans all matching leagues")
+    automation_parser.add_argument("--state", type=Path, default=Path("data/automation/ledger.json"), help="Durable prediction ledger")
+    automation_parser.add_argument("--output", type=Path, default=Path("data/automation/reports"), help="Report and raw snapshot directory")
+    automation_parser.add_argument("--fixture-dir", type=Path, default=Path("tests/fixtures/automation"), help="Offline SoccerStats/ESPN snapshots")
+    automation_parser.add_argument("--settlement-policy", choices=["crosscheck", "soccerstats"], default="crosscheck", help="Cross-check with ESPN or accept SoccerStats only")
+
     return parser.parse_args()
 
 def check_mode(args: argparse.Namespace) -> None:
@@ -684,6 +695,26 @@ def do_catalog(args: argparse.Namespace) -> None:
     summary = store.export_markdown_summary(args.source)
     print(summary)
 
+def do_automation(args: argparse.Namespace) -> None:
+    from datetime import date
+    from .automation.runner import DEFAULT_STATE, run
+    from .automation.source import SAST
+
+    if args.mode == "fixture" and args.action != "benchmark" and args.state.resolve() == DEFAULT_STATE.resolve():
+        raise SystemExit("Error: fixture mode cannot write the canonical ledger; pass --state outside data/automation/ledger.json.")
+    try:
+        now = get_as_of(args) if args.as_of else datetime.now(timezone.utc)
+        if now.tzinfo is None:
+            raise ValueError("--as-of must include a timezone (for example 2026-12-26T10:00:00Z)")
+        target = date.fromisoformat(args.date) if args.date else now.astimezone(SAST).date()
+        report, ok = run(action=args.action, target=target, days=args.days, leagues=args.leagues, mode=args.mode, state_path=args.state, output=args.output, fixture_dir=args.fixture_dir, settlement_policy=args.settlement_policy, now=now, workers=args.workers, max_leagues=args.max_leagues)
+    except ValueError as exc:
+        raise SystemExit(f"Error: {exc}") from None
+    print((args.output / "latest.md").read_text(encoding="utf-8"))
+    if not ok:
+        raise SystemExit(1)
+
+
 def main() -> None:
     args = parse_args()
     check_mode(args)
@@ -718,6 +749,8 @@ def main() -> None:
         do_lifecycle_audit(args)
     elif args.command == "catalog":
         do_catalog(args)
+    elif args.command == "automation":
+        do_automation(args)
     elif args.command == "run-daily":
         do_collect(args)
         do_validate(args)

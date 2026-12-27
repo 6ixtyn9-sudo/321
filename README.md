@@ -37,6 +37,26 @@ python -m soccer_factory.cli predict --date 2026-07-23
 python -m soccer_factory.cli freeze --date 2026-07-23
 ```
 
+### Manual GitHub Actions automation (global)
+
+[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) is manually triggered (`workflow_dispatch` only; no schedule). After the workflow is on the repository's default branch, open **Actions → Soccer predictions and settlement → Run workflow**. The default is `auto`, `live`, `all` discovered SoccerStats leagues and three SAST dates starting today; the workflow and CLI support any window from 1 to 14 days.
+
+- Discovers leagues from SoccerStats' global league directory; there is no hard-coded league list or per-league implementation. Matchlists are fetched concurrently for all matching leagues (six workers by default). Optional filters are generic country/league/path substrings, for example `england` or `scotland/premiership`.
+- SoccerStats is the primary fixture/history source. The global ESPN scoreboard is an optional cross-check for settlement; it is not used as a bookmaker or odds source.
+- Predictions are frozen once per SoccerStats fixture ID and never reissued retroactively. The durable ledger is `data/automation/ledger.json`; live runs commit it and metrics back to the selected branch. Reports and raw snapshots are uploaded as a 30-day workflow artifact; latest JSON/Markdown is also committed for live prediction/settlement runs.
+- `auto` predicts and settles; `predict` only freezes; `settle` only grades existing frozen records; `benchmark` runs walk-forward diagnostics without writing the canonical ledger. Missing finals stay pending, source disagreement is held, and explicit cancellation/abandonment is void. Regulation is 90 minutes plus stoppage; extra time/penalties are not silently treated as regulation.
+- Fixture mode is an offline synthetic smoke test and cannot write the canonical ledger. It uses a single generic directory/history fixture, not league-specific files.
+
+```bash
+# Offline demonstration; writes only to /tmp
+python -m soccer_factory.cli automation --action auto --mode fixture --date 2026-12-27 --as-of 2026-12-26T10:00:00Z --state /tmp/soccer-ledger.json --output /tmp/soccer-reports
+
+# Live (explicit confirmation); all discovered leagues, today + 2 SAST dates
+python -m soccer_factory.cli automation --action auto --mode live --confirm-live
+```
+
+The model reports Brier scores against a smoothed league baseline and marks fewer than 30 comparable observations as `insufficient_sample`. It does not claim to outperform Edge Factory, Bullion or Ma Golide without comparable frozen predictions and outcomes.
+
 ---
 
 ## CLI Commands
@@ -57,6 +77,7 @@ python -m soccer_factory.cli freeze --date 2026-07-23
 | `discover` | Bounded page-family discovery on a source |
 | `catalog` | Print catalog summary for a source |
 | `run-daily` | Full pipeline: collect → validate → build-features → predict → freeze → grade → report |
+| `automation` | Global SoccerStats discovery, automatic prediction/settlement, durable ledger and walk-forward benchmark |
 
 ### Common Flags
 
@@ -131,7 +152,7 @@ Data directories:
 
 ## Known Limitations
 
-- Initial version requires manual addition of fixtures.
+- The legacy `collect`/`run-daily` pipeline still has its original fixture and date-window limitations; the new `automation` command discovers leagues globally from SoccerStats.
 - Playwright fallback is disabled by default.
-- Prediction accuracy is not yet established (no historical walk-forward completed).
-- Only yesterday, today, and tomorrow supported for live collection.
+- Prediction accuracy is not established against external reference projects without comparable frozen data; the automation benchmark reports its own internal baseline and sample size.
+- Public SoccerStats availability and HTML layout can change; individual fetch failures are reported as warnings, while an unavailable directory or fewer than half of the selected matchlists being available is an error.
