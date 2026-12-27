@@ -1,0 +1,144 @@
+321 SPORTS PICKS
+================
+Single file: all frozen picks, grouped by SAST kickoff date.
+Preserved snapshot: Verified GitHub main run 52067923896 (commit 72b8c80); snapshot of 60 original picks, not a fresh live run.
+Frozen picks in ledger: 74
+
+=== 2026-12-27 ===
+Kickoff date: Sunday 27 December 2026 (SAST, UTC+02:00)
+Scope: Basketball · NBA, Soccer | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 18 | pending 16 | held 1 | won 0 | lost 1 | void 0
+Decision frozen at: 2026-12-27 08:19 SAST
+Latest selection frozen at: 2026-12-27 13:31 SAST
+
+FROZEN PICKS
+
+BASKETBALL · NBA
+-
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+22:30 SAST | NBA | Houston Rockets vs Oklahoma City Thunder | Match winner: Houston Rockets | Model 61.7% | Baseline 49.8% | Edge +12.0 pp | PENDING | ID espn:nba:401910195 | raw 67.8%; calibration -6.1 pp
+
+SOCCER
+-
+Soccer model: not proven optimal.
+09:00 SAST | A-League Men | Melbourne City FC vs Auckland FC | Auckland FC or draw | Model 72.0% | Baseline 61.5% | Edge +10.5 pp | LOST | score 3–0 | espn | ID espn:3906:401892115
+11:00 SAST | A-League Men | Adelaide United FC vs Central Coast Mariners FC | Central Coast Mariners FC or draw | Model 75.1% | Baseline 61.5% | Edge +13.6 pp | HELD | ESPN returned duplicate matching fixtures | ID espn:3906:401892114
+13:30 SAST | Italian Serie B | Modena vs Palermo | Modena or Palermo (no draw) | Model 76.2% | Baseline 69.0% | Edge +7.2 pp | PENDING | ESPN has no full-time result yet | ID espn:3931:401899473
+14:00 SAST | SPFL Premiership | Heart of Midlothian vs Hibernian | Heart of Midlothian to win | Model 73.0% | Baseline 41.7% | Edge +31.2 pp | PENDING | ID espn:735:401878299
+14:30 SAST | Belgian Pro League | Anderlecht vs Sint-Truidense | Anderlecht to win | Model 61.2% | Baseline 42.8% | Edge +18.4 pp | PENDING | ID espn:3901:401878901
+16:00 SAST | English Premier League | Coventry City vs Chelsea | Over 2.5 goals (3 or more) | Model 74.9% | Baseline 50.3% | Edge +24.6 pp | PENDING | ID espn:700:401878736
+16:00 SAST | Italian Serie B | Catanzaro vs Empoli | Over 2.5 goals (3 or more) | Model 68.9% | Baseline 48.5% | Edge +20.3 pp | PENDING | ID espn:3931:401899477
+16:00 SAST | Italian Serie B | Mantova vs Padova | Mantova to win | Model 57.5% | Baseline 42.9% | Edge +14.6 pp | PENDING | ID espn:3931:401899474
+16:00 SAST | Italian Serie B | Sudtirol vs Carrarese | Both teams to score: no | Model 65.4% | Baseline 42.6% | Edge +22.8 pp | PENDING | ID espn:3931:401899471
+16:00 SAST | Italian Serie B | Virtus Entella vs Benevento | Benevento or draw | Model 75.3% | Baseline 57.1% | Edge +18.2 pp | PENDING | ID espn:3931:401899470
+17:00 SAST | Belgian Pro League | Racing Genk vs Lommel SK | Racing Genk or draw | Model 74.4% | Baseline 67.6% | Edge +6.8 pp | PENDING | ID espn:3901:401878905
+17:30 SAST | Liga Portugal | Santa Clara vs Estrela | Santa Clara or draw | Model 73.6% | Baseline 62.5% | Edge +11.1 pp | PENDING | ID espn:715:401885351
+18:15 SAST | Italian Serie B | Cesena vs Pisa | Cesena or Pisa (no draw) | Model 74.2% | Baseline 69.0% | Edge +5.2 pp | PENDING | ID espn:3931:401899476
+18:30 SAST | English Premier League | Manchester United vs Nottingham Forest | Both teams to score: yes | Model 63.1% | Baseline 52.1% | Edge +11.1 pp | PENDING | ID espn:700:401879195
+19:30 SAST | Belgian Pro League | KAA Gent vs Antwerp | KAA Gent to win | Model 64.2% | Baseline 42.8% | Edge +21.4 pp | PENDING | ID espn:3901:401878904
+20:15 SAST | Belgian Pro League | KV Mechelen vs Zulte-Waregem | Both teams to score: yes | Model 65.7% | Baseline 51.8% | Edge +13.9 pp | PENDING | ID espn:3901:401878900
+21:00 SAST | English Premier League | Crystal Palace vs Arsenal | Arsenal to win | Model 58.5% | Baseline 27.7% | Edge +30.8 pp | PENDING | ID espn:700:401878735
+
+=== 2026-12-28 ===
+Kickoff date: Monday 28 December 2026 (SAST, UTC+02:00)
+Scope: Basketball · NBA, Soccer | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 19 | pending 19 | held 0 | won 0 | lost 0 | void 0
+Decision frozen at: 2026-12-27 08:19 SAST
+Latest selection frozen at: 2026-12-27 13:31 SAST
+
+FROZEN PICKS
+
+BASKETBALL · NBA
+-
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+01:00 SAST | NBA | Cleveland Cavaliers vs Washington Wizards | Match winner: Cleveland Cavaliers | Model 61.3% | Baseline 49.8% | Edge +11.5 pp | PENDING | ID espn:nba:401910196 | raw 62.7%; calibration -1.4 pp
+01:00 SAST | NBA | Miami Heat vs Charlotte Hornets | Match winner: Miami Heat | Model 61.7% | Baseline 49.8% | Edge +11.9 pp | PENDING | ID espn:nba:401910197 | raw 67.7%; calibration -6.0 pp
+01:00 SAST | NBA | Orlando Magic vs Milwaukee Bucks | Match winner: Orlando Magic | Model 82.6% | Baseline 49.8% | Edge +32.9 pp | PENDING | ID espn:nba:401910199 | raw 77.5%; calibration +5.1 pp
+02:00 SAST | NBA | Detroit Pistons vs Portland Trail Blazers | Match winner: Detroit Pistons | Model 60.5% | Baseline 49.8% | Edge +10.8 pp | PENDING | ID espn:nba:401910201 | raw 59.6%; calibration +1.0 pp
+02:00 SAST | NBA | San Antonio Spurs vs Atlanta Hawks | Match winner: San Antonio Spurs | Model 61.9% | Baseline 49.8% | Edge +12.1 pp | PENDING | ID espn:nba:401910202 | raw 69.8%; calibration -7.9 pp
+03:00 SAST | NBA | Denver Nuggets vs Indiana Pacers | Match winner: Denver Nuggets | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | PENDING | ID espn:nba:401910203 | raw 63.5%; calibration -2.2 pp
+04:00 SAST | NBA | LA Clippers vs Philadelphia 76ers | Match winner: Philadelphia 76ers | Model 61.3% | Baseline 50.2% | Edge +11.1 pp | PENDING | ID espn:nba:401910205 | raw 63.3%; calibration -2.0 pp
+04:00 SAST | NBA | Los Angeles Lakers vs Memphis Grizzlies | Match winner: Los Angeles Lakers | Model 61.2% | Baseline 49.8% | Edge +11.4 pp | PENDING | ID espn:nba:401910206 | raw 61.7%; calibration -0.6 pp
+
+SOCCER
+-
+Soccer model: not proven optimal.
+08:00 SAST | A-League Women | Western Sydney  vs Canberra United  | Canberra United  or draw | Model 76.0% | Baseline 65.2% | Edge +10.8 pp | PENDING | ID espn:18992:401913213
+17:00 SAST | National League | AFC Fylde vs Gateshead | AFC Fylde to win | Model 67.0% | Baseline 46.2% | Edge +20.8 pp | PENDING | ID espn:3917:401889124
+17:00 SAST | National League | AFC Hornchurch vs Boreham Wood | Boreham Wood or draw | Model 82.0% | Baseline 53.8% | Edge +28.2 pp | PENDING | ID espn:3917:401889410
+17:00 SAST | National League | Carlisle United vs Hartlepool United | Carlisle United or draw | Model 74.2% | Baseline 65.5% | Edge +8.7 pp | PENDING | ID espn:3917:401889121
+17:00 SAST | National League | FC Halifax Town vs Scunthorpe United | FC Halifax Town to win | Model 80.7% | Baseline 46.2% | Edge +34.5 pp | PENDING | ID espn:3917:401889120
+17:00 SAST | National League | Sutton United vs Southend United | Southend United or draw | Model 79.4% | Baseline 53.8% | Edge +25.6 pp | PENDING | ID espn:3917:401889118
+17:00 SAST | National League | Woking vs Yeovil Town | Over 2.5 goals (3 or more) | Model 80.0% | Baseline 65.3% | Edge +14.7 pp | PENDING | ID espn:3917:401889115
+17:00 SAST | National League | Worthing vs Aldershot Town | Worthing or draw | Model 76.7% | Baseline 65.5% | Edge +11.2 pp | PENDING | ID espn:3917:401889114
+20:00 SAST | Liga Portugal | Maritimo vs Braga | Braga to win | Model 58.9% | Baseline 37.5% | Edge +21.4 pp | PENDING | ID espn:715:401885354
+20:45 SAST | Liga Portugal | Gil Vicente vs Arouca | Under 2.5 goals (0–2) | Model 76.3% | Baseline 44.4% | Edge +31.9 pp | PENDING | ID espn:715:401885355
+22:45 SAST | Liga Portugal | FC Porto vs C.D. Nacional | FC Porto to win | Model 77.3% | Baseline 38.6% | Edge +38.8 pp | PENDING | ID espn:715:401885352
+
+=== 2026-12-29 ===
+Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
+Scope: Basketball · NBA, American football · NFL, Soccer | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 37 | pending 37 | held 0 | won 0 | lost 0 | void 0
+Decision frozen at: 2026-12-27 08:19 SAST
+Latest selection frozen at: 2026-12-27 13:31 SAST
+
+FROZEN PICKS
+
+BASKETBALL · NBA
+-
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+02:30 SAST | NBA | Toronto Raptors vs New Orleans Pelicans | Match winner: Toronto Raptors | Model 61.8% | Baseline 49.8% | Edge +12.1 pp | PENDING | ID espn:nba:401910207 | raw 68.9%; calibration -7.1 pp
+03:00 SAST | NBA | Boston Celtics vs Cleveland Cavaliers | Match winner: Boston Celtics | Model 79.7% | Baseline 49.8% | Edge +29.9 pp | PENDING | ID espn:nba:401910208 | raw 76.5%; calibration +3.2 pp
+04:00 SAST | NBA | Phoenix Suns vs Golden State Warriors | Match winner: Phoenix Suns | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | PENDING | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
+
+AMERICAN FOOTBALL · NFL
+-
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+03:15 SAST | NFL | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | PENDING | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
+
+SOCCER
+-
+Soccer model: not proven optimal.
+10:45 SAST | A-League Men | Melbourne Victory vs Wellington Phoenix | Wellington Phoenix to win | Model 59.4% | Baseline 30.7% | Edge +28.7 pp | PENDING | ID espn:3906:401892112
+20:00 SAST | EFL Championship | Wrexham vs Blackburn Rovers | Wrexham to win | Model 62.8% | Baseline 43.4% | Edge +19.4 pp | PENDING | ID espn:3914:401879666
+20:45 SAST | Liga Portugal | Casa Pia vs FC Famalicao | FC Famalicao or draw | Model 77.3% | Baseline 61.4% | Edge +15.9 pp | PENDING | ID espn:715:401885357
+21:00 SAST | National League | Forest Green Rovers vs Solihull Moors | Forest Green Rovers or draw | Model 73.1% | Baseline 65.5% | Edge +7.6 pp | PENDING | ID espn:3917:401889119 | raw 71.8%; calibration +1.3 pp
+21:30 SAST | English Premier League | Hull City vs Leeds United | Under 2.5 goals (0–2) | Model 70.2% | Baseline 49.7% | Edge +20.5 pp | PENDING | ID espn:700:401879190
+21:30 SAST | English Premier League | Tottenham Hotspur vs Brighton & Hove Albion | Under 2.5 goals (0–2) | Model 70.5% | Baseline 49.7% | Edge +20.7 pp | PENDING | ID espn:700:401879186
+21:45 SAST | EFL Championship | Bristol City vs Stoke City | Stoke City to win | Model 56.4% | Baseline 27.9% | Edge +28.5 pp | PENDING | ID espn:3914:401879676
+21:45 SAST | EFL Championship | Derby County vs Sheffield United | Sheffield United or draw | Model 76.2% | Baseline 56.6% | Edge +19.6 pp | PENDING | ID espn:3914:401879674
+21:45 SAST | EFL Championship | Middlesbrough vs Bolton Wanderers | Over 2.5 goals (3 or more) | Model 71.3% | Baseline 51.6% | Edge +19.8 pp | PENDING | ID espn:3914:401879673
+21:45 SAST | EFL Championship | Millwall vs Portsmouth | Under 2.5 goals (0–2) | Model 66.3% | Baseline 48.4% | Edge +17.9 pp | PENDING | ID espn:3914:401879672
+21:45 SAST | EFL Championship | Norwich City vs Charlton Athletic | Norwich City to win | Model 64.9% | Baseline 43.4% | Edge +21.5 pp | PENDING | ID espn:3914:401879671
+21:45 SAST | EFL Championship | Watford vs Wolverhampton Wanderers | Wolverhampton Wanderers or draw | Model 77.1% | Baseline 56.6% | Edge +20.4 pp | PENDING | ID espn:3914:401879668
+21:45 SAST | EFL Championship | West Bromwich Albion vs Preston North End | West Bromwich Albion to win | Model 58.1% | Baseline 43.4% | Edge +14.7 pp | PENDING | ID espn:3914:401879667
+21:45 SAST | EFL League One | AFC Wimbledon vs Luton Town | Luton Town to win | Model 63.8% | Baseline 30.5% | Edge +33.2 pp | PENDING | ID espn:3915:401880037
+21:45 SAST | EFL League One | Barnsley vs Burton Albion | Over 2.5 goals (3 or more) | Model 65.6% | Baseline 49.1% | Edge +16.5 pp | PENDING | ID espn:3915:401880036
+21:45 SAST | EFL League One | Blackpool vs Bradford City | Under 2.5 goals (0–2) | Model 72.3% | Baseline 50.9% | Edge +21.4 pp | PENDING | ID espn:3915:401880035
+21:45 SAST | EFL League One | Bromley vs Oxford United | Oxford United to win | Model 69.1% | Baseline 30.5% | Edge +38.6 pp | PENDING | ID espn:3915:401880034
+21:45 SAST | EFL League One | Sheffield Wednesday vs Mansfield Town | Sheffield Wednesday or draw | Model 76.4% | Baseline 69.5% | Edge +6.9 pp | PENDING | ID espn:3915:401880030
+21:45 SAST | EFL League One | Wigan Athletic vs Notts County | Under 2.5 goals (0–2) | Model 71.2% | Baseline 50.9% | Edge +20.3 pp | PENDING | ID espn:3915:401880028
+21:45 SAST | EFL League Two | Accrington Stanley vs Rotherham United | Accrington Stanley to win | Model 66.9% | Baseline 46.4% | Edge +20.5 pp | PENDING | ID espn:3916:401880688
+21:45 SAST | EFL League Two | Grimsby Town vs Oldham Athletic | Grimsby Town to win | Model 60.1% | Baseline 46.4% | Edge +13.7 pp | PENDING | ID espn:3916:401880684
+21:45 SAST | EFL League Two | Newport County vs Shrewsbury Town | Newport County to win | Model 61.4% | Baseline 46.4% | Edge +15.0 pp | PENDING | ID espn:3916:401880683
+21:45 SAST | EFL League Two | Port Vale vs Bristol Rovers | Port Vale to win | Model 69.4% | Baseline 46.4% | Edge +23.0 pp | PENDING | ID espn:3916:401880681
+21:45 SAST | EFL League Two | Rochdale vs Salford City | Salford City or draw | Model 76.9% | Baseline 53.6% | Edge +23.3 pp | PENDING | ID espn:3916:401880680
+21:45 SAST | EFL League Two | Swindon Town vs Exeter City | Under 2.5 goals (0–2) | Model 77.4% | Baseline 50.2% | Edge +27.2 pp | PENDING | ID espn:3916:401880679
+21:45 SAST | EFL League Two | York City vs Fleetwood Town | York City or Fleetwood Town (no draw) | Model 75.9% | Baseline 69.6% | Edge +6.3 pp | PENDING | ID espn:3916:401880677
+21:45 SAST | National League | Boston United vs Harrogate Town | Harrogate Town or draw | Model 78.3% | Baseline 53.8% | Edge +24.5 pp | PENDING | ID espn:3917:401889122
+21:45 SAST | National League | Wealdstone vs Eastleigh | Wealdstone or draw | Model 74.0% | Baseline 65.5% | Edge +8.4 pp | PENDING | ID espn:3917:401889116
+22:00 SAST | EFL Championship | Birmingham City vs Cardiff City | Birmingham City to win | Model 67.6% | Baseline 43.4% | Edge +24.2 pp | PENDING | ID espn:3914:401879677
+22:00 SAST | EFL League One | Reading vs Peterborough United | Reading to win | Model 62.1% | Baseline 40.5% | Edge +21.5 pp | PENDING | ID espn:3915:401880026
+22:15 SAST | EFL Championship | Southampton vs West Ham United | Over 2.5 goals (3 or more) | Model 66.3% | Baseline 51.6% | Edge +14.7 pp | PENDING | ID espn:3914:401879670
+22:15 SAST | English Premier League | Everton vs Manchester City | Manchester City or draw | Model 78.6% | Baseline 58.2% | Edge +20.4 pp | PENDING | ID espn:700:401879192
+22:45 SAST | Liga Portugal | Benfica vs Sporting CP | Over 2.5 goals (3 or more) | Model 71.8% | Baseline 55.6% | Edge +16.1 pp | PENDING | ID espn:715:401885350
+
+Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
+Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.
+Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added before kickoff; existing decisions never change.
+Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
+Status legend: pending = no final; held = source disagreement or ambiguity; void = explicit cancellation/abandonment; won/lost = graded.
+No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.

@@ -1,102 +1,104 @@
-321 SPORTS PICKS AND SETTLEMENT
-================================
-Run: 2026-12-27 08:19 SAST | auto | live | horizon 3 day(s)
-Scope: Soccer | leagues: all
-Evidence: Verified GitHub main run 52067923896 (commit 72b8c80); snapshot, not a fresh live run.
+321 SPORTS AUTOMATION REPORT
+============================
+Run: 2026-12-27 13:31 SAST | auto | live | horizon 3 day(s)
+Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
 
-DATED AUTO TICKETS
-2026-12-27 | auto_tickets_2026-12-27.txt | frozen | 17 frozen pick(s)
-2026-12-28 | auto_tickets_2026-12-28.txt | frozen | 11 frozen pick(s)
-2026-12-29 | auto_tickets_2026-12-29.txt | frozen | 32 frozen pick(s)
+PICKS FILE
+Single human-readable picks file: data/PICKS.txt
+2026-12-27 | frozen | 18 frozen pick(s)
+2026-12-28 | frozen | 19 frozen pick(s)
+2026-12-29 | frozen | 37 frozen pick(s)
 
 MODEL STATUS
 Soccer: not proven optimal.
+NBA/NFL: experimental; probability feedback active, not independently validated on live outcomes.
+
+PROBABILITY CALIBRATION
+Full-band reliability: 0–100% in 10-point anchors; 20 distinct fixtures and 10 observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank.
+nba:winner: active | 382 fixtures, 764 selection-outcome observations | frozen 0, walk-forward 764
+  Bands: 0% n=0; raw; 10% n=0; raw; 20% 2/28 (7.1% observed), mean raw 21.5%, gap -14.3 pp → 10.5% (-9.5 pp; obs rank 7, adj rank 7); 30% 37/95 (38.9% observed), mean raw 30.8%, gap +8.2 pp → 38.1% (+8.1 pp; obs rank 5, adj rank 6)
+  Bands: 40% 65/167 (38.9% observed), mean raw 40.7%, gap -1.8 pp → 39.0% (-1.0 pp; obs rank 6, adj rank 5); 50% 92/184 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 102/167 (61.1% observed), mean raw 59.3%, gap +1.8 pp → 61.0% (+1.0 pp; obs rank 2, adj rank 3); 70% 58/95 (61.1% observed), mean raw 69.2%, gap -8.2 pp → 61.9% (-8.1 pp; obs rank 3, adj rank 2)
+  Bands: 80% 26/28 (92.9% observed), mean raw 78.5%, gap +14.3 pp → 89.5% (+9.5 pp; obs rank 1, adj rank 1); 90% n=0; raw; 100% n=0; raw
+  Full-band ECE (descriptive): 3.9 pp | max direct-band gap: 14.3 pp | supported bands: 7/11.
+  Adjacent ranks: 20% < 30% observed (-31.8 pp); < adjusted (-27.6 pp); 30% > 40% observed (+0.0 pp); < adjusted (-0.9 pp); 40% < 50% observed (-11.1 pp); < adjusted (-11.0 pp)
+  Adjacent ranks: 50% < 60% observed (-11.1 pp); < adjusted (-11.0 pp); 60% > 70% observed (+0.0 pp); < adjusted (-0.9 pp); 70% < 80% observed (-31.8 pp); < adjusted (-27.6 pp)
+  Pairwise comparisons: 21/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): 30% 38.9% > 40% 38.9% (+0.0 pp; adjusted 38.1% vs 39.0%); 60% 61.1% > 70% 61.1% (+0.0 pp; adjusted 61.0% vs 61.9%)
+nfl:winner: active | 181 fixtures, 543 selection-outcome observations | frozen 0, walk-forward 543
+  Bands: 0% 2/181 (1.1% observed), mean raw 1.7%, gap -0.6 pp → 1.0% (+1.0 pp; obs rank 6, adj rank 6); 10% n=0; raw; 20% 0/1 (0.0% observed), mean raw 24.5%, gap -24.5 pp; raw (insufficient band evidence); 30% 6/32 (18.8% observed), mean raw 32.1%, gap -13.3 pp → 21.4% (-8.6 pp; obs rank 5, adj rank 5)
+  Bands: 40% 38/91 (41.8% observed), mean raw 40.8%, gap +1.0 pp → 41.6% (+1.6 pp; obs rank 4, adj rank 4); 50% 63/132 (47.7% observed), mean raw 49.9%, gap -2.1 pp → 47.9% (-2.1 pp; obs rank 3, adj rank 3); 60% 51/82 (62.2% observed), mean raw 59.0%, gap +3.2 pp → 62.0% (+2.0 pp; obs rank 2, adj rank 2); 70% 21/24 (87.5% observed), mean raw 67.7%, gap +19.8 pp → 82.4% (+12.4 pp; obs rank 1, adj rank 1)
+  Bands: 80% n=0; raw; 90% n=0; raw; 100% n=0; raw
+  Full-band ECE (descriptive): 3.1 pp | max direct-band gap: 19.8 pp | supported bands: 6/11.
+  Adjacent ranks: 30% < 40% observed (-23.0 pp); < adjusted (-20.2 pp); 40% < 50% observed (-6.0 pp); < adjusted (-6.3 pp); 50% < 60% observed (-14.5 pp); < adjusted (-14.1 pp)
+  Adjacent ranks: 60% < 70% observed (-25.3 pp); < adjusted (-20.4 pp)
+  Pairwise comparisons: 15/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): none among eligible bands.
+soccer:1x2: active | 1037 fixtures, 3111 selection-outcome observations | frozen 0, walk-forward 3111
+  Bands: 0% 0/4 (0.0% observed), mean raw 3.9%, gap -3.9 pp; raw (insufficient band evidence); 10% 36/203 (17.7% observed), mean raw 11.7%, gap +6.0 pp → 17.4% (+7.4 pp; obs rank 8, adj rank 8); 20% 223/922 (24.2% observed), mean raw 21.0%, gap +3.2 pp → 24.1% (+4.1 pp; obs rank 7, adj rank 7); 30% 241/846 (28.5% observed), mean raw 29.1%, gap -0.6 pp → 28.5% (-1.5 pp; obs rank 6, adj rank 6)
+  Bands: 40% 187/467 (40.0% observed), mean raw 39.7%, gap +0.4 pp → 40.0% (+0.0 pp; obs rank 5, adj rank 5); 50% 152/304 (50.0% observed), mean raw 49.8%, gap +0.2 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 106/205 (51.7% observed), mean raw 59.3%, gap -7.6 pp → 52.1% (-7.9 pp; obs rank 3, adj rank 3); 70% 62/114 (54.4% observed), mean raw 69.1%, gap -14.7 pp → 55.6% (-14.4 pp; obs rank 2, adj rank 2)
+  Bands: 80% 26/41 (63.4% observed), mean raw 78.8%, gap -15.4 pp → 66.7% (-13.3 pp; obs rank 1, adj rank 1); 90% 4/5 (80.0% observed), mean raw 87.7%, gap -7.7 pp; raw (insufficient band evidence); 100% n=0; raw
+  Full-band ECE (descriptive): 2.8 pp | max direct-band gap: 15.4 pp | supported bands: 8/11.
+  Adjacent ranks: 10% < 20% observed (-6.5 pp); < adjusted (-6.8 pp); 20% < 30% observed (-4.3 pp); < adjusted (-4.4 pp); 30% < 40% observed (-11.6 pp); < adjusted (-11.5 pp)
+  Adjacent ranks: 40% < 50% observed (-10.0 pp); < adjusted (-10.0 pp); 50% < 60% observed (-1.7 pp); < adjusted (-2.1 pp); 60% < 70% observed (-2.7 pp); < adjusted (-3.6 pp)
+  Adjacent ranks: 70% < 80% observed (-9.0 pp); < adjusted (-11.0 pp)
+  Pairwise comparisons: 28/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): none among eligible bands.
+soccer:all: active | 1038 fixtures, 10371 selection-outcome observations | frozen 1, walk-forward 10370 | markets: 1x2 3111, btts 2074, double_chance 3112, over25 2074
+  Bands: 0% 0/4 (0.0% observed), mean raw 3.9%, gap -3.9 pp; raw (insufficient band evidence); 10% 39/218 (17.9% observed), mean raw 11.8%, gap +6.1 pp → 17.5% (+7.5 pp; obs rank 9, adj rank 9); 20% 277/1060 (26.1% observed), mean raw 21.1%, gap +5.1 pp → 26.1% (+6.1 pp; obs rank 8, adj rank 8); 30% 470/1353 (34.7% observed), mean raw 29.8%, gap +5.0 pp → 34.7% (+4.7 pp; obs rank 7, adj rank 7)
+  Bands: 40% 687/1588 (43.3% observed), mean raw 40.3%, gap +3.0 pp → 43.2% (+3.2 pp; obs rank 6, adj rank 6); 50% 962/1924 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 901/1588 (56.7% observed), mean raw 59.7%, gap -3.0 pp → 56.8% (-3.2 pp; obs rank 4, adj rank 4); 70% 883/1354 (65.2% observed), mean raw 70.2%, gap -5.0 pp → 65.2% (-4.8 pp; obs rank 3, adj rank 3)
+  Bands: 80% 783/1060 (73.9% observed), mean raw 78.9%, gap -5.1 pp → 73.9% (-6.1 pp; obs rank 2, adj rank 2); 90% 179/218 (82.1% observed), mean raw 88.2%, gap -6.1 pp → 82.5% (-7.5 pp; obs rank 1, adj rank 1); 100% 4/4 (100.0% observed), mean raw 96.1%, gap +3.9 pp; raw (insufficient band evidence)
+  Full-band ECE (descriptive): 3.5 pp | max direct-band gap: 6.1 pp | supported bands: 9/11.
+  Adjacent ranks: 10% < 20% observed (-8.2 pp); < adjusted (-8.5 pp); 20% < 30% observed (-8.6 pp); < adjusted (-8.6 pp); 30% < 40% observed (-8.5 pp); < adjusted (-8.5 pp)
+  Adjacent ranks: 40% < 50% observed (-6.7 pp); < adjusted (-6.8 pp); 50% < 60% observed (-6.7 pp); < adjusted (-6.8 pp); 60% < 70% observed (-8.5 pp); < adjusted (-8.5 pp)
+  Adjacent ranks: 70% < 80% observed (-8.7 pp); < adjusted (-8.7 pp); 80% < 90% observed (-8.2 pp); < adjusted (-8.5 pp)
+  Pairwise comparisons: 36/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): none among eligible bands.
+soccer:btts: active | 1037 fixtures, 2074 selection-outcome observations | frozen 0, walk-forward 2074
+  Bands: 0% n=0; raw; 10% n=0; raw; 20% 7/23 (30.4% observed), mean raw 22.6%, gap +7.8 pp → 27.3% (+7.3 pp; obs rank 7, adj rank 7); 30% 79/168 (47.0% observed), mean raw 31.4%, gap +15.6 pp → 46.1% (+16.1 pp; obs rank 5, adj rank 5)
+  Bands: 40% 202/471 (42.9% observed), mean raw 40.9%, gap +2.0 pp → 42.8% (+2.8 pp; obs rank 6, adj rank 6); 50% 375/750 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 269/471 (57.1% observed), mean raw 59.1%, gap -2.0 pp → 57.2% (-2.8 pp; obs rank 2, adj rank 2); 70% 89/168 (53.0% observed), mean raw 68.6%, gap -15.6 pp → 53.9% (-16.1 pp; obs rank 3, adj rank 3)
+  Bands: 80% 16/23 (69.6% observed), mean raw 77.4%, gap -7.8 pp → 72.7% (-7.3 pp; obs rank 1, adj rank 1); 90% n=0; raw; 100% n=0; raw
+  Full-band ECE (descriptive): 3.6 pp | max direct-band gap: 15.6 pp | supported bands: 7/11.
+  Adjacent ranks: 20% < 30% observed (-16.6 pp); < adjusted (-18.8 pp); 30% > 40% observed (+4.1 pp); > adjusted (+3.2 pp); 40% < 50% observed (-7.1 pp); < adjusted (-7.2 pp)
+  Adjacent ranks: 50% < 60% observed (-7.1 pp); < adjusted (-7.2 pp); 60% > 70% observed (+4.1 pp); > adjusted (+3.2 pp); 70% < 80% observed (-16.6 pp); < adjusted (-18.8 pp)
+  Pairwise comparisons: 21/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): 30% 47.0% > 40% 42.9% (+4.1 pp; adjusted 46.1% vs 42.8%); 60% 57.1% > 70% 53.0% (+4.1 pp; adjusted 57.2% vs 53.9%)
+soccer:double_chance: active | 1038 fixtures, 3112 selection-outcome observations | frozen 1, walk-forward 3111
+  Bands: 0% n=0; raw; 10% 1/5 (20.0% observed), mean raw 12.3%, gap +7.7 pp; raw (insufficient band evidence); 20% 15/41 (36.6% observed), mean raw 21.2%, gap +15.4 pp → 33.3% (+13.3 pp; obs rank 8, adj rank 8); 30% 52/114 (45.6% observed), mean raw 30.9%, gap +14.7 pp → 44.4% (+14.4 pp; obs rank 7, adj rank 7)
+  Bands: 40% 99/205 (48.3% observed), mean raw 40.7%, gap +7.6 pp → 47.9% (+7.9 pp; obs rank 6, adj rank 6); 50% 152/304 (50.0% observed), mean raw 50.2%, gap -0.2 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 280/467 (60.0% observed), mean raw 60.3%, gap -0.4 pp → 60.0% (-0.0 pp; obs rank 4, adj rank 4); 70% 605/847 (71.4% observed), mean raw 70.9%, gap +0.5 pp → 71.4% (+1.4 pp; obs rank 3, adj rank 3)
+  Bands: 80% 699/922 (75.8% observed), mean raw 79.0%, gap -3.2 pp → 75.9% (-4.1 pp; obs rank 2, adj rank 2); 90% 167/203 (82.3% observed), mean raw 88.3%, gap -6.0 pp → 82.6% (-7.4 pp; obs rank 1, adj rank 1); 100% 4/4 (100.0% observed), mean raw 96.1%, gap +3.9 pp; raw (insufficient band evidence)
+  Full-band ECE (descriptive): 2.8 pp | max direct-band gap: 15.4 pp | supported bands: 8/11.
+  Adjacent ranks: 20% < 30% observed (-9.0 pp); < adjusted (-11.0 pp); 30% < 40% observed (-2.7 pp); < adjusted (-3.6 pp); 40% < 50% observed (-1.7 pp); < adjusted (-2.1 pp)
+  Adjacent ranks: 50% < 60% observed (-10.0 pp); < adjusted (-10.0 pp); 60% < 70% observed (-11.5 pp); < adjusted (-11.5 pp); 70% < 80% observed (-4.4 pp); < adjusted (-4.4 pp)
+  Adjacent ranks: 80% < 90% observed (-6.5 pp); < adjusted (-6.8 pp)
+  Pairwise comparisons: 28/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): none among eligible bands.
+soccer:over25: active | 1037 fixtures, 2074 selection-outcome observations | frozen 0, walk-forward 2074
+  Bands: 0% n=0; raw; 10% 2/10 (20.0% observed), mean raw 13.6%, gap +6.4 pp → 15.0% (+5.0 pp; obs rank 9, adj rank 9); 20% 32/74 (43.2% observed), mean raw 21.5%, gap +21.7 pp → 40.5% (+20.5 pp; obs rank 8, adj rank 8); 30% 98/225 (43.6% observed), mean raw 30.5%, gap +13.0 pp → 43.0% (+13.0 pp; obs rank 7, adj rank 7)
+  Bands: 40% 199/445 (44.7% observed), mean raw 40.1%, gap +4.6 pp → 44.6% (+4.6 pp; obs rank 6, adj rank 6); 50% 283/566 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 246/445 (55.3% observed), mean raw 59.9%, gap -4.6 pp → 55.4% (-4.6 pp; obs rank 4, adj rank 4); 70% 127/225 (56.4% observed), mean raw 69.5%, gap -13.0 pp → 57.0% (-13.0 pp; obs rank 3, adj rank 3)
+  Bands: 80% 42/74 (56.8% observed), mean raw 78.5%, gap -21.7 pp → 59.5% (-20.5 pp; obs rank 2, adj rank 2); 90% 8/10 (80.0% observed), mean raw 86.4%, gap -6.4 pp → 85.0% (-5.0 pp; obs rank 1, adj rank 1); 100% n=0; raw
+  Full-band ECE (descriptive): 6.4 pp | max direct-band gap: 21.7 pp | supported bands: 9/11.
+  Adjacent ranks: 10% < 20% observed (-23.2 pp); < adjusted (-25.5 pp); 20% < 30% observed (-0.3 pp); < adjusted (-2.5 pp); 30% < 40% observed (-1.2 pp); < adjusted (-1.6 pp)
+  Adjacent ranks: 40% < 50% observed (-5.3 pp); < adjusted (-5.4 pp); 50% < 60% observed (-5.3 pp); < adjusted (-5.4 pp); 60% < 70% observed (-1.2 pp); < adjusted (-1.6 pp)
+  Adjacent ranks: 70% < 80% observed (-0.3 pp); < adjusted (-2.5 pp); 80% < 90% observed (-23.2 pp); < adjusted (-25.5 pp)
+  Pairwise comparisons: 36/55 eligible; full list in latest.json.
+  Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-Sunday 27 December 2026
--
-SOCCER
-09:00 SAST | A-League Men | Melbourne City FC vs Auckland FC | Auckland FC or draw | Model 72.0% | Baseline 61.5% | Edge +10.5 pp | PENDING | ID espn:3906:401892115
-11:00 SAST | A-League Men | Adelaide United FC vs Central Coast Mariners FC | Central Coast Mariners FC or draw | Model 75.1% | Baseline 61.5% | Edge +13.6 pp | PENDING | ID espn:3906:401892114
-13:30 SAST | Italian Serie B | Modena vs Palermo | Modena or Palermo (no draw) | Model 76.2% | Baseline 69.0% | Edge +7.2 pp | PENDING | ID espn:3931:401899473
-14:00 SAST | SPFL Premiership | Heart of Midlothian vs Hibernian | Heart of Midlothian to win | Model 73.0% | Baseline 41.7% | Edge +31.2 pp | PENDING | ID espn:735:401878299
-14:30 SAST | Belgian Pro League | Anderlecht vs Sint-Truidense | Anderlecht to win | Model 61.2% | Baseline 42.8% | Edge +18.4 pp | PENDING | ID espn:3901:401878901
-16:00 SAST | English Premier League | Coventry City vs Chelsea | Over 2.5 goals (3 or more) | Model 74.9% | Baseline 50.3% | Edge +24.6 pp | PENDING | ID espn:700:401878736
-16:00 SAST | Italian Serie B | Catanzaro vs Empoli | Over 2.5 goals (3 or more) | Model 68.9% | Baseline 48.5% | Edge +20.3 pp | PENDING | ID espn:3931:401899477
-16:00 SAST | Italian Serie B | Mantova vs Padova | Mantova to win | Model 57.5% | Baseline 42.9% | Edge +14.6 pp | PENDING | ID espn:3931:401899474
-16:00 SAST | Italian Serie B | Sudtirol vs Carrarese | Both teams to score: no | Model 65.4% | Baseline 42.6% | Edge +22.8 pp | PENDING | ID espn:3931:401899471
-16:00 SAST | Italian Serie B | Virtus Entella vs Benevento | Benevento or draw | Model 75.3% | Baseline 57.1% | Edge +18.2 pp | PENDING | ID espn:3931:401899470
-17:00 SAST | Belgian Pro League | Racing Genk vs Lommel SK | Racing Genk or draw | Model 74.4% | Baseline 67.6% | Edge +6.8 pp | PENDING | ID espn:3901:401878905
-17:30 SAST | Liga Portugal | Santa Clara vs Estrela | Santa Clara or draw | Model 73.6% | Baseline 62.5% | Edge +11.1 pp | PENDING | ID espn:715:401885351
-18:15 SAST | Italian Serie B | Cesena vs Pisa | Cesena or Pisa (no draw) | Model 74.2% | Baseline 69.0% | Edge +5.2 pp | PENDING | ID espn:3931:401899476
-18:30 SAST | English Premier League | Manchester United vs Nottingham Forest | Both teams to score: yes | Model 63.1% | Baseline 52.1% | Edge +11.1 pp | PENDING | ID espn:700:401879195
-19:30 SAST | Belgian Pro League | KAA Gent vs Antwerp | KAA Gent to win | Model 64.2% | Baseline 42.8% | Edge +21.4 pp | PENDING | ID espn:3901:401878904
-20:15 SAST | Belgian Pro League | KV Mechelen vs Zulte-Waregem | Both teams to score: yes | Model 65.7% | Baseline 51.8% | Edge +13.9 pp | PENDING | ID espn:3901:401878900
-21:00 SAST | English Premier League | Crystal Palace vs Arsenal | Arsenal to win | Model 58.5% | Baseline 27.7% | Edge +30.8 pp | PENDING | ID espn:700:401878735
-
-Monday 28 December 2026
--
-SOCCER
-08:00 SAST | A-League Women | Western Sydney  vs Canberra United  | Canberra United  or draw | Model 76.0% | Baseline 65.2% | Edge +10.8 pp | PENDING | ID espn:18992:401913213
-17:00 SAST | National League | AFC Fylde vs Gateshead | AFC Fylde to win | Model 67.0% | Baseline 46.2% | Edge +20.8 pp | PENDING | ID espn:3917:401889124
-17:00 SAST | National League | AFC Hornchurch vs Boreham Wood | Boreham Wood or draw | Model 82.0% | Baseline 53.8% | Edge +28.2 pp | PENDING | ID espn:3917:401889410
-17:00 SAST | National League | Carlisle United vs Hartlepool United | Carlisle United or draw | Model 74.2% | Baseline 65.5% | Edge +8.7 pp | PENDING | ID espn:3917:401889121
-17:00 SAST | National League | FC Halifax Town vs Scunthorpe United | FC Halifax Town to win | Model 80.7% | Baseline 46.2% | Edge +34.5 pp | PENDING | ID espn:3917:401889120
-17:00 SAST | National League | Sutton United vs Southend United | Southend United or draw | Model 79.4% | Baseline 53.8% | Edge +25.6 pp | PENDING | ID espn:3917:401889118
-17:00 SAST | National League | Woking vs Yeovil Town | Over 2.5 goals (3 or more) | Model 80.0% | Baseline 65.3% | Edge +14.7 pp | PENDING | ID espn:3917:401889115
-17:00 SAST | National League | Worthing vs Aldershot Town | Worthing or draw | Model 76.7% | Baseline 65.5% | Edge +11.2 pp | PENDING | ID espn:3917:401889114
-20:00 SAST | Liga Portugal | Maritimo vs Braga | Braga to win | Model 58.9% | Baseline 37.5% | Edge +21.4 pp | PENDING | ID espn:715:401885354
-20:45 SAST | Liga Portugal | Gil Vicente vs Arouca | Under 2.5 goals (0–2) | Model 76.3% | Baseline 44.4% | Edge +31.9 pp | PENDING | ID espn:715:401885355
-22:45 SAST | Liga Portugal | FC Porto vs C.D. Nacional | FC Porto to win | Model 77.3% | Baseline 38.6% | Edge +38.8 pp | PENDING | ID espn:715:401885352
-
-Tuesday 29 December 2026
--
-SOCCER
-10:45 SAST | A-League Men | Melbourne Victory vs Wellington Phoenix | Wellington Phoenix to win | Model 59.4% | Baseline 30.7% | Edge +28.7 pp | PENDING | ID espn:3906:401892112
-20:00 SAST | EFL Championship | Wrexham vs Blackburn Rovers | Wrexham to win | Model 62.8% | Baseline 43.4% | Edge +19.4 pp | PENDING | ID espn:3914:401879666
-20:45 SAST | Liga Portugal | Casa Pia vs FC Famalicao | FC Famalicao or draw | Model 77.3% | Baseline 61.4% | Edge +15.9 pp | PENDING | ID espn:715:401885357
-21:30 SAST | English Premier League | Hull City vs Leeds United | Under 2.5 goals (0–2) | Model 70.2% | Baseline 49.7% | Edge +20.5 pp | PENDING | ID espn:700:401879190
-21:30 SAST | English Premier League | Tottenham Hotspur vs Brighton & Hove Albion | Under 2.5 goals (0–2) | Model 70.5% | Baseline 49.7% | Edge +20.7 pp | PENDING | ID espn:700:401879186
-21:45 SAST | EFL Championship | Bristol City vs Stoke City | Stoke City to win | Model 56.4% | Baseline 27.9% | Edge +28.5 pp | PENDING | ID espn:3914:401879676
-21:45 SAST | EFL Championship | Derby County vs Sheffield United | Sheffield United or draw | Model 76.2% | Baseline 56.6% | Edge +19.6 pp | PENDING | ID espn:3914:401879674
-21:45 SAST | EFL Championship | Middlesbrough vs Bolton Wanderers | Over 2.5 goals (3 or more) | Model 71.3% | Baseline 51.6% | Edge +19.8 pp | PENDING | ID espn:3914:401879673
-21:45 SAST | EFL Championship | Millwall vs Portsmouth | Under 2.5 goals (0–2) | Model 66.3% | Baseline 48.4% | Edge +17.9 pp | PENDING | ID espn:3914:401879672
-21:45 SAST | EFL Championship | Norwich City vs Charlton Athletic | Norwich City to win | Model 64.9% | Baseline 43.4% | Edge +21.5 pp | PENDING | ID espn:3914:401879671
-21:45 SAST | EFL Championship | Watford vs Wolverhampton Wanderers | Wolverhampton Wanderers or draw | Model 77.1% | Baseline 56.6% | Edge +20.4 pp | PENDING | ID espn:3914:401879668
-21:45 SAST | EFL Championship | West Bromwich Albion vs Preston North End | West Bromwich Albion to win | Model 58.1% | Baseline 43.4% | Edge +14.7 pp | PENDING | ID espn:3914:401879667
-21:45 SAST | EFL League One | AFC Wimbledon vs Luton Town | Luton Town to win | Model 63.8% | Baseline 30.5% | Edge +33.2 pp | PENDING | ID espn:3915:401880037
-21:45 SAST | EFL League One | Barnsley vs Burton Albion | Over 2.5 goals (3 or more) | Model 65.6% | Baseline 49.1% | Edge +16.5 pp | PENDING | ID espn:3915:401880036
-21:45 SAST | EFL League One | Blackpool vs Bradford City | Under 2.5 goals (0–2) | Model 72.3% | Baseline 50.9% | Edge +21.4 pp | PENDING | ID espn:3915:401880035
-21:45 SAST | EFL League One | Bromley vs Oxford United | Oxford United to win | Model 69.1% | Baseline 30.5% | Edge +38.6 pp | PENDING | ID espn:3915:401880034
-21:45 SAST | EFL League One | Sheffield Wednesday vs Mansfield Town | Sheffield Wednesday or draw | Model 76.4% | Baseline 69.5% | Edge +6.9 pp | PENDING | ID espn:3915:401880030
-21:45 SAST | EFL League One | Wigan Athletic vs Notts County | Under 2.5 goals (0–2) | Model 71.2% | Baseline 50.9% | Edge +20.3 pp | PENDING | ID espn:3915:401880028
-21:45 SAST | EFL League Two | Accrington Stanley vs Rotherham United | Accrington Stanley to win | Model 66.9% | Baseline 46.4% | Edge +20.5 pp | PENDING | ID espn:3916:401880688
-21:45 SAST | EFL League Two | Grimsby Town vs Oldham Athletic | Grimsby Town to win | Model 60.1% | Baseline 46.4% | Edge +13.7 pp | PENDING | ID espn:3916:401880684
-21:45 SAST | EFL League Two | Newport County vs Shrewsbury Town | Newport County to win | Model 61.4% | Baseline 46.4% | Edge +15.0 pp | PENDING | ID espn:3916:401880683
-21:45 SAST | EFL League Two | Port Vale vs Bristol Rovers | Port Vale to win | Model 69.4% | Baseline 46.4% | Edge +23.0 pp | PENDING | ID espn:3916:401880681
-21:45 SAST | EFL League Two | Rochdale vs Salford City | Salford City or draw | Model 76.9% | Baseline 53.6% | Edge +23.3 pp | PENDING | ID espn:3916:401880680
-21:45 SAST | EFL League Two | Swindon Town vs Exeter City | Under 2.5 goals (0–2) | Model 77.4% | Baseline 50.2% | Edge +27.2 pp | PENDING | ID espn:3916:401880679
-21:45 SAST | EFL League Two | York City vs Fleetwood Town | York City or Fleetwood Town (no draw) | Model 75.9% | Baseline 69.6% | Edge +6.3 pp | PENDING | ID espn:3916:401880677
-21:45 SAST | National League | Boston United vs Harrogate Town | Harrogate Town or draw | Model 78.3% | Baseline 53.8% | Edge +24.5 pp | PENDING | ID espn:3917:401889122
-21:45 SAST | National League | Wealdstone vs Eastleigh | Wealdstone or draw | Model 74.0% | Baseline 65.5% | Edge +8.4 pp | PENDING | ID espn:3917:401889116
-22:00 SAST | EFL Championship | Birmingham City vs Cardiff City | Birmingham City to win | Model 67.6% | Baseline 43.4% | Edge +24.2 pp | PENDING | ID espn:3914:401879677
-22:00 SAST | EFL League One | Reading vs Peterborough United | Reading to win | Model 62.1% | Baseline 40.5% | Edge +21.5 pp | PENDING | ID espn:3915:401880026
-22:15 SAST | EFL Championship | Southampton vs West Ham United | Over 2.5 goals (3 or more) | Model 66.3% | Baseline 51.6% | Edge +14.7 pp | PENDING | ID espn:3914:401879670
-22:15 SAST | English Premier League | Everton vs Manchester City | Manchester City or draw | Model 78.6% | Baseline 58.2% | Edge +20.4 pp | PENDING | ID espn:700:401879192
-22:45 SAST | Liga Portugal | Benfica vs Sporting CP | Over 2.5 goals (3 or more) | Model 71.8% | Baseline 55.6% | Edge +16.1 pp | PENDING | ID espn:715:401885350
-
+71 frozen pick(s) in this window; selections are listed once in data/PICKS.txt.
 
 SETTLEMENT
-No frozen picks were due for settlement.
+Adelaide United FC vs Central Coast Mariners FC | hold | score — | ESPN returned duplicate matching fixtures
+Melbourne City FC vs Auckland FC | loss | score 3–0 | espn
+Modena vs Palermo | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
-Discovered 15 leagues; selected 15; source espn.
-A-League Women: 42 fixtures; 39 finished; 1 scheduled.
+Discovered 17 leagues; selected 17; source espn.
+A-League Women: 42 fixtures; 40 finished; 1 scheduled.
 Liga FPD: 69 fixtures; 69 finished; 0 scheduled.
 English Premier League: 162 fixtures; 156 finished; 6 scheduled.
 Men's International Friendly: 119 fixtures; 118 finished; 0 scheduled.
 SPFL Premiership: 104 fixtures; 103 finished; 1 scheduled.
-A-League Men: 51 fixtures; 47 finished; 4 scheduled.
+A-League Men: 51 fixtures; 49 finished; 2 scheduled.
 Liga Portugal: 115 fixtures; 109 finished; 6 scheduled.
 AFC Champions League Elite: 96 fixtures; 95 finished; 1 scheduled.
 Belgian Pro League: 119 fixtures; 115 finished; 4 scheduled.
@@ -106,8 +108,10 @@ National League: 242 fixtures; 230 finished; 12 scheduled.
 EFL Championship: 263 fixtures; 251 finished; 12 scheduled.
 EFL League One: 232 fixtures; 220 finished; 12 scheduled.
 EFL League Two: 238 fixtures; 226 finished; 12 scheduled.
+NBA: 482 fixtures; 466 finished; 16 scheduled.
+NFL: 240 fixtures; 230 finished; 10 scheduled.
 Melbourne City vs Sydney FC  (A-League Women): not scheduled: finished
-Adelaide United  vs Central Coast Mariners (A-League Women): not scheduled: live
+Adelaide United  vs Central Coast Mariners (A-League Women): not scheduled: finished
 Melbourne Victory  vs Wellington Phoenix (A-League Women): not scheduled: postponed
 Cartaginés vs Alajuelense (Liga FPD): not scheduled: finished
 Saudi Arabia vs Qatar (Men's International Friendly): not scheduled: cancelled
@@ -123,7 +127,6 @@ Tropezón vs Rayo Cantabria (Club Friendly): insufficient prior league or venue 
 Tigres UANL vs Club Jaiba Brava (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
 Tamworth vs Kidderminster Harriers (National League): no market clears its probability and 5-point baseline-edge gates
 Altrincham vs Barrow (National League): no market clears its probability and 5-point baseline-edge gates
-Forest Green Rovers vs Solihull Moors (National League): no market clears its probability and 5-point baseline-edge gates
 Swansea City vs Queens Park Rangers (EFL Championship): no market clears its probability and 5-point baseline-edge gates
 Burnley vs Lincoln City (EFL Championship): no market clears its probability and 5-point baseline-edge gates
 Wycombe Wanderers vs Stevenage (EFL League One): no market clears its probability and 5-point baseline-edge gates
@@ -136,13 +139,29 @@ Northampton Town vs Cheltenham Town (EFL League Two): no market clears its proba
 Gillingham vs Barnet (EFL League Two): no market clears its probability and 5-point baseline-edge gates
 Crewe Alexandra vs Tranmere Rovers (EFL League Two): no market clears its probability and 5-point baseline-edge gates
 Colchester United vs Crawley Town (EFL League Two): no market clears its probability and 5-point baseline-edge gates
-
-WARNINGS
-- SoccerStats direct: https://www.soccerstats.com/en-gb/leagues: HTTP 403; Jina Markdown: upstream error (HTTP 403) reported in reader warning
-- SoccerStats direct: https://www.soccerstats.com/spsitemapssl.xml: HTTP 403; Jina Markdown: upstream error (HTTP 403) reported in reader warning
+Utah Jazz vs Indiana Pacers (NBA): not scheduled: finished
+Brooklyn Nets vs New Orleans Pelicans (NBA): not scheduled: finished
+Orlando Magic vs Toronto Raptors (NBA): not scheduled: finished
+Chicago Bulls vs Detroit Pistons (NBA): not scheduled: finished
+Dallas Mavericks vs Phoenix Suns (NBA): not scheduled: finished
+LA Clippers vs Memphis Grizzlies (NBA): not scheduled: finished
+New York Knicks vs Brooklyn Nets (NBA): no market clears its probability and 5-point baseline-edge gates
+Sacramento Kings vs Utah Jazz (NBA): no market clears its probability and 5-point baseline-edge gates
+Golden State Warriors vs Minnesota Timberwolves (NBA): no market clears its probability and 5-point baseline-edge gates
+Denver Nuggets vs Minnesota Timberwolves (NBA): no market clears its probability and 5-point baseline-edge gates
+Minnesota Vikings vs Washington Commanders (NFL): not scheduled: finished
+Pittsburgh Steelers vs Carolina Panthers (NFL): no market clears its probability and 5-point baseline-edge gates
+Atlanta Falcons vs Tampa Bay Buccaneers (NFL): no market clears its probability and 5-point baseline-edge gates
+New Orleans Saints vs Arizona Cardinals (NFL): no market clears its probability and 5-point baseline-edge gates
+Baltimore Ravens vs Cleveland Browns (NFL): no market clears its probability and 5-point baseline-edge gates
+Miami Dolphins vs Los Angeles Chargers (NFL): no market clears its probability and 5-point baseline-edge gates
+New York Jets vs New England Patriots (NFL): no market clears its probability and 5-point baseline-edge gates
+Las Vegas Raiders vs Tennessee Titans (NFL): no market clears its probability and 5-point baseline-edge gates
+Kansas City Chiefs vs San Francisco 49ers (NFL): no market clears its probability and 5-point baseline-edge gates
+Dallas Cowboys vs Jacksonville Jaguars (NFL): no market clears its probability and 5-point baseline-edge gates
 
 ACCURACY
-Frozen picks: 60 | won 0 | lost 0 | pending/held 60 | void 0.
-Hit rate: not measured | model Brier: not measured | baseline Brier: not measured | insufficient_sample.
+Frozen picks: 74 | won 0 | lost 1 | pending/held 73 | void 0.
+Hit rate: 0.0 | model Brier: 0.51843 | raw model Brier: 0.51843 | baseline Brier: 0.37834 | insufficient_sample.
 
 No bookmaker odds, staking or ROI. Model probabilities are not guarantees; no sport is claimed optimal.

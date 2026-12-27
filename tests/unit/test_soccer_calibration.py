@@ -1,5 +1,6 @@
 import copy
 import json
+import math
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from soccer_factory.automation.calibration import (
     Calibration,
     Observation,
     frozen_observations,
+    frozen_raw_probability,
     historical_observations,
     merge_observations,
     probability_bin,
@@ -23,8 +25,8 @@ NORTH = "northland/first-division/northland"
 PRE = datetime(2026, 12, 26, 10, tzinfo=UTC)
 
 
-def observation(index, probability, actual, *, sport="soccer", market="1x2", selection="1", day=date(2026, 12, 1), source="walk_forward", key=None, home=None, away=None, kickoff=None):
-    return Observation(sport, market, selection, probability, actual, key or f"test:{index}", day, home or f"Home {index}", away or f"Away {index}", kickoff, source)
+def observation(index, probability, actual, *, sport="soccer", market="1x2", selection="1", day=date(2026, 12, 1), source="walk_forward", key=None, home=None, away=None, kickoff=None, settled_at=None, issued_at=None):
+    return Observation(sport, market, selection, probability, actual, key if key is not None else f"test:{index}", day, home or f"Home {index}", away or f"Away {index}", kickoff, source, settled_at, issued_at)
 
 
 def samples(probability, wins, count=20, *, start=0, sport="soccer", market="1x2", selection="1"):
@@ -114,8 +116,30 @@ def test_calibration_summary_can_restore_active_feedback_when_history_is_unavail
     assert "soccer:1x2" in restored.summary(PRE)["restored_scopes"]
 
 
+def test_restored_summary_rejects_impossible_fixture_counts_and_preserves_probability_sums():
+    summary = Calibration.fit(samples(0.8, 2), sports=("soccer",)).summary(PRE)
+    direct = summary["scopes"]["soccer:1x2"]
+    direct["bins"][8]["probability_sum"] = 15.123456789123
+    restored = Calibration.from_summary(summary)
+    assert restored.curve("soccer", "1x2").bins[8].probability_sum == pytest.approx(15.123456789123)
+    direct["fixtures"] = direct["observations"] + 1
+    assert Calibration.from_summary(summary).curve("soccer", "1x2") is None
+
+
+def test_selection_audit_marks_cancelled_adjustments_as_unchanged():
+    calibration = Calibration.fit(samples(0.8, 0), sports=("soccer",))
+    info = calibration.selection_info("soccer", "1x2", 0.8, 0.8)
+    assert not info["applied"] and info["adjustment_source"] == "unchanged"
+    assert info["direct_calibrated_probability"] == pytest.approx(8 / 30)
+    assert info["linked_adjustment_pp"] == pytest.approx((0.8 - 8 / 30) * 100)
+
+
 def test_probability_bins_are_half_up_and_endpoints_are_included():
     assert [probability_bin(value) for value in (0, 0.44, 0.45, 0.5, 0.55, 0.6, 0.95, 1)] == [0, 4, 5, 5, 6, 6, 10, 10]
+    for index in range(10):
+        boundary = (index * 10 + 5) / 100
+        assert probability_bin(math.nextafter(boundary, 0)) == index
+        assert probability_bin(boundary) == index + 1
     with pytest.raises(ValueError):
         probability_bin(float("nan"))
 
@@ -146,6 +170,104 @@ def test_cross_source_history_and_frozen_selection_are_counted_once():
     assert len(merged) == 2
     assert next(row for row in merged if row.selection == "1") == frozen
     assert Calibration.fit(merged, sports=("soccer",)).curve("soccer", "1x2").fixtures == 1
+
+
+def test_conflicting_duplicate_outcomes_are_excluded_and_earliest_frozen_receipt_wins():
+    kickoff = datetime(2026, 12, 1, 15, tzinfo=UTC)
+    earlier = observation(1, 0.6, True, source="frozen", key="legacy:1", home="Alpha", away="Beta", kickoff=kickoff, issued_at=kickoff - timedelta(hours=2))
+    later = observation(2, 0.7, True, source="frozen", key="espn:1:1", home="Alpha FC", away="Beta", kickoff=kickoff, issued_at=kickoff - timedelta(hours=1))
+    assert merge_observations([later, earlier]) == [earlier]
+    conflicting = observation(3, 0.6, False, source="walk_forward", key="espn:1:1", home="Alpha", away="Beta", kickoff=kickoff)
+    assert merge_observations([earlier, conflicting]) == []
+
+
+def test_fit_deduplicates_repeated_event_selection_without_collapsing_empty_keys():
+    distinct = [observation(1, 0.6, True, key="", home="Alpha", away="Beta"), observation(2, 0.6, False, key="", home="Gamma", away="Delta")]
+    assert len(merge_observations(distinct)) == 2
+    observations = samples(0.6, 20)
+    curve = Calibration.fit(observations + [observations[0]] * 10, sports=("soccer",)).curve("soccer", "1x2")
+    assert curve.fixtures == curve.n == 20
+    assert curve.bins[6].wins == 20
+    assert Calibration.fit([observation(1, 0.6, True, selection="invalid")], sports=("soccer",)).curve("soccer", "1x2").n == 0
+    assert Calibration.fit([observation(1, 0.6, True, sport="nba", market="winner", selection="draw")], sports=("nba",)).curve("nba", "winner").n == 0
+
+
+def test_frozen_feedback_rejects_future_or_retroactive_issue_timestamps():
+    valid = ledger_record(0, probability=0.8, result="win")
+    future = copy.deepcopy(valid)
+    future["issued_at"] = (PRE + timedelta(days=1)).isoformat()
+    retroactive = copy.deepcopy(valid)
+    retroactive["issued_at"] = (datetime.fromisoformat(valid["kickoff_utc"]) + timedelta(minutes=1)).isoformat()
+    assert len(frozen_observations([valid, future, retroactive], as_of=PRE)) == 1
+    direct = observation(1, 0.8, True, source="frozen", kickoff=datetime(2026, 12, 1, 15, tzinfo=UTC), settled_at=datetime(2026, 12, 1, 18, tzinfo=UTC), issued_at=PRE + timedelta(days=1))
+    assert Calibration.fit([direct], sports=("soccer",), as_of=PRE).curve("soccer", "1x2").n == 0
+    invalid_settlement = observation(2, 0.8, True, source="frozen", kickoff=datetime(2026, 12, 1, 15, tzinfo=UTC), settled_at=datetime(2026, 12, 1, 14, tzinfo=UTC))
+    assert Calibration.fit([invalid_settlement], sports=("soccer",)).curve("soccer", "1x2").n == 0
+
+
+def test_frozen_feedback_never_trains_on_an_adjusted_probability_as_raw():
+    row = ledger_record(0, probability=0.8, result="win")
+    row.pop("raw_probability")
+    row["calibration"] = {"applied": True, "raw_probability": 0.6}
+    assert frozen_observations([row], as_of=PRE)[0].probability == 0.6
+    row["calibration"] = {"applied": True}
+    assert frozen_observations([row], as_of=PRE) == []
+    row["calibration"] = {"applied": False}
+    assert frozen_observations([row], as_of=PRE)[0].probability == 0.8
+
+
+def test_frozen_feedback_prefers_full_precision_raw_audit_and_checks_scores():
+    row = ledger_record(0, probability=0.8, result="win", raw_probability=0.55)
+    raw = math.nextafter(0.55, 0)
+    row["raw_probabilities"] = {"1x2": {"1": raw}}
+    assert frozen_raw_probability(row) == raw
+    assert probability_bin(frozen_observations([row], as_of=PRE)[0].probability) == 5
+    row.pop("raw_probabilities")
+    row["calibration"] = {"applied": True, "raw_probability": raw}
+    assert frozen_raw_probability(row) == raw
+    row["score"] = [0, 2]
+    assert frozen_observations([row], as_of=PRE) == []
+    row["score"] = [True, 0]
+    assert frozen_observations([row], as_of=PRE) == []
+
+
+def test_unidentified_frozen_rows_do_not_collapse_or_inflate_fixture_counts():
+    first = ledger_record(0, result="win")
+    second = ledger_record(1, result="win", kickoff=datetime(2026, 12, 1, 15, tzinfo=UTC))
+    for row in (first, second):
+        row.pop("fixture_id")
+    assert len(frozen_observations([first, second], as_of=PRE)) == 2
+    assert Calibration.fit(frozen_observations([first, second], as_of=PRE), sports=("soccer",)).curve("soccer", "1x2").fixtures == 2
+    first["home"] = first["away"] = ""
+    assert frozen_observations([first], as_of=PRE) == []
+
+
+def test_metrics_do_not_treat_missing_adjusted_raw_audit_as_raw():
+    row = ledger_record(0, probability=0.8, result="win")
+    row.pop("raw_probability")
+    row["calibration"] = {"applied": True}
+    assert runner._metrics({"fixtures": {"fixture": row}})["overall"]["raw_model_brier"] is None
+    row["raw_probabilities"] = {"1x2": {"1": 0.6}}
+    assert runner._metrics({"fixtures": {"fixture": row}})["overall"]["raw_model_brier"] == pytest.approx(0.16)
+
+
+def test_legacy_settlement_without_timestamp_requires_a_safe_time_gap():
+    now = datetime(2026, 12, 26, 0, 5, tzinfo=UTC)
+    recent = ledger_record(0, result="win", kickoff=datetime(2026, 12, 25, 21, 30, tzinfo=UTC))
+    older = ledger_record(1, result="win", kickoff=datetime(2026, 12, 25, 15, tzinfo=UTC))
+    recent["settled_at"] = older["settled_at"] = None
+    assert [item.fixture_key for item in frozen_observations([recent, older], as_of=now)] == [f"{NORTH}:old-1"]
+
+
+def test_historical_feedback_waits_for_late_prior_day_games_and_rejects_naive_as_of():
+    kickoff = datetime(2026, 12, 25, 23, 30, tzinfo=SAST)
+    late = observation(1, 0.6, True, day=kickoff.date(), kickoff=kickoff)
+    assert Calibration.fit([late], sports=("soccer",), as_of=datetime(2026, 12, 26, 0, tzinfo=SAST)).curve("soccer", "1x2").n == 0
+    assert Calibration.fit([late], sports=("soccer",), as_of=kickoff + timedelta(hours=6)).curve("soccer", "1x2").n == 1
+    with pytest.raises(ValueError, match="timezone"):
+        Calibration.fit([], sports=("soccer",), as_of=datetime(2026, 12, 26))
+    with pytest.raises(ValueError, match="timezone"):
+        frozen_observations([], as_of=datetime(2026, 12, 26))
 
 
 def test_replay_excludes_same_day_and_future_results_and_fit_is_point_in_time():
@@ -182,6 +304,20 @@ def test_soccer_pick_uses_calibrated_gates_and_keeps_raw_audit():
     assert choice.raw_probability == 0.54 and choice.probability > 0.55
     assert choice.calibration["applied"] and choice.edge == pytest.approx(choice.probability - choice.baseline)
     assert "Raw model 54.0%" in choice.reasons[-1]
+
+
+def test_tied_distribution_anchor_is_deterministic_and_invalid_values_are_rejected():
+    calibration = Calibration.fit(samples(1 / 3, 0), sports=("soccer",))
+    probabilities = {"1": 1 / 3, "X": 1 / 3, "2": 1 / 3}
+    forward = calibration.transform("soccer", {"1x2": probabilities})["1x2"]
+    reverse = calibration.transform("soccer", {"1x2": dict(reversed(list(probabilities.items())))})["1x2"]
+    assert forward == reverse
+    assert forward["1"] < forward["X"] == forward["2"]
+    asymmetric = {"1": 0.1, "X": 0.2, "2": 0.7}
+    assert Calibration._normalise(asymmetric) == Calibration._normalise(dict(reversed(list(asymmetric.items()))))
+    for value in (-0.1, 1.1, float("nan"), float("inf"), True):
+        with pytest.raises(ValueError):
+            calibration.transform("soccer", {"1x2": {"1": value}})
 
 
 def test_soccer_double_chance_feedback_keeps_probabilities_coherent():
@@ -231,10 +367,10 @@ def test_runner_uses_durable_frozen_feedback_without_rewriting_old_receipts(tmp_
     assert "soccer:1x2: active" in (tmp_path / "reports" / "latest.txt").read_text()
     persisted = runner.load_state(tmp_path / "ledger.json")
     assert all(persisted["fixtures"][key] == row for key, row in original.items())
-    card = (tmp_path / "reports" / "auto_tickets_2026-12-27.txt").read_bytes()
+    card = (tmp_path / "reports" / "PICKS.txt").read_bytes()
     second, ok = execute(tmp_path, now=PRE + timedelta(hours=1))
     assert ok and all(row.get("already_frozen") for row in second["predictions"])
-    assert (tmp_path / "reports" / "auto_tickets_2026-12-27.txt").read_bytes() == card
+    assert (tmp_path / "reports" / "PICKS.txt").read_bytes() == card
 
 
 @pytest.mark.parametrize(("offset", "restored"), [(-1, True), (1, False)])
@@ -275,6 +411,44 @@ def test_benchmark_reports_raw_and_calibrated_scores(tmp_path):
     assert data["1x2"]["raw_model_brier"] is not None
     assert data["1x2"]["model_brier"] == data["1x2"]["raw_model_brier"]
     assert "raw_selected" in data
+
+
+def test_runner_benchmark_never_replays_same_day_results_for_feedback(tmp_path, monkeypatch):
+    flags = []
+
+    def replay(fixtures, as_of_day=None, *, include_as_of=False):
+        flags.append(include_as_of)
+        return []
+
+    monkeypatch.setattr(runner, "calibration_observations", replay)
+    report, ok = execute(tmp_path, action="benchmark")
+    assert ok and flags == [False]
+    assert report["calibration"]["scopes"]["soccer:1x2"]["observations"] == 0
+
+
+@pytest.mark.parametrize("sport", ["soccer", "nba", "nfl"])
+def test_benchmarks_apply_date_start_as_of_to_frozen_evidence(monkeypatch, sport):
+    day = date(2026, 12, 26)
+    league = NORTH if sport == "soccer" else f"espn:{sport}"
+    fixture = Fixture(league, "fixture", "Home", "Away", day, None, "finished", (2, 0))
+    if sport == "soccer":
+        module = model
+        value = forecast_value()
+    else:
+        module = sports_model
+        probabilities = {"home": 0.5, "away": 0.5} if sport == "nba" else {"home": 0.49, "away": 0.49, "draw": 0.02}
+        value = model.Forecast({"winner": probabilities}, {"winner": probabilities}, 100, 90, 0, 50, 5, 5, 10, 10)
+    monkeypatch.setattr(module, "forecast", lambda *args, **kwargs: value)
+    original = Calibration.fit
+    seen = []
+
+    def capture(cls, observations, **kwargs):
+        seen.append(kwargs)
+        return original(observations, **kwargs)
+
+    monkeypatch.setattr(Calibration, "fit", classmethod(capture))
+    module.benchmark([fixture], as_of_day=day, observations=[])
+    assert seen == [{"sports": (sport,), "before_day": day, "as_of": datetime.combine(day, time.min, SAST)}]
 
 
 @pytest.mark.parametrize(("sport", "market", "selection"), [

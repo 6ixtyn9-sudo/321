@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime, time
 
 from .calibration import Calibration, Observation, historical_observations
-from .source import Fixture, normalise_team
+from .source import SAST, Fixture, normalise_team
 
 MODEL_VERSION = "soccer-dc-v1.0"
 MODEL_STATUS = "not_proven_optimal"
@@ -329,7 +329,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
             continue
         key = ("soccer", fixture.day)
         if key not in cache:
-            cache[key] = Calibration.fit(observations, sports=("soccer",), before_day=fixture.day)
+            cache[key] = Calibration.fit(observations, sports=("soccer",), before_day=fixture.day, as_of=datetime.combine(fixture.day, time.min, SAST))
         calibrated = calibrated_forecast(value, cache[key])
         for market in MARKETS:
             totals[market]["model"] += _brier(calibrated.probabilities[market], market, fixture.score)

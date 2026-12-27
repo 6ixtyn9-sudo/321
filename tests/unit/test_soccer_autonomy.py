@@ -446,13 +446,14 @@ def test_live_defaults_to_all_sports_and_writes_human_readable_picks(tmp_path):
     markdown = (tmp_path / "reports" / "latest.md").read_text()
     assert "Basketball · NBA" in markdown and "American football · NFL" in markdown
     assert "experimental" in markdown and "not calibrated or validated" in markdown
-    assert "Match winner: Strong" in markdown and "Edge" in markdown
-    plain = (tmp_path / "reports" / f"picks_{target}.txt").read_text()
-    assert "321 SPORTS PICKS" in plain and "Model" in plain and "pp" in plain and "EXPERIMENTAL" in plain
-    ticket = (tmp_path / "reports" / f"auto_tickets_{target}.txt").read_text()
-    assert "321 AUTO TICKETS" in ticket and "BASKETBALL · NBA" in ticket and "AMERICAN FOOTBALL · NFL" in ticket
-    assert "Match winner: Strong" in ticket and "No bookmaker odds, staking or ROI" in ticket
-    assert f"auto_tickets_{target}.txt" in (tmp_path / "reports" / "latest.txt").read_text()
+    assert "PICKS.txt" in markdown and "Edge" in markdown and "Match winner: Strong" not in markdown
+    picks = (tmp_path / "reports" / "PICKS.txt").read_text()
+    assert "321 SPORTS PICKS" in picks and "Model" in picks and "pp" in picks and "EXPERIMENTAL" in picks
+    assert "BASKETBALL · NBA" in picks and "AMERICAN FOOTBALL · NFL" in picks
+    assert "Match winner: Strong" in picks and "No bookmaker odds, staking or ROI" in picks
+    assert "PICKS.txt" in (tmp_path / "reports" / "latest.txt").read_text()
+    assert not list((tmp_path / "reports").glob("auto_tickets_????-??-??.txt"))
+    assert not list((tmp_path / "reports").glob("picks_????-??-??.txt"))
     second, ok = run(**args)
     assert ok and len(second["predictions"]) == 4
     assert all(row.get("already_frozen") for row in second["predictions"])
