@@ -1,0 +1,44 @@
+{
+  "action": "auto",
+  "as_of": "2026-12-27T04:59:38Z",
+  "as_of_sast": "2026-12-27 06:59 SAST",
+  "benchmark": {},
+  "coverage": [],
+  "days": 3,
+  "discovery": {
+    "directory_leagues": 0,
+    "directory_sha256": null,
+    "directory_url": "https://www.soccerstats.com/en-gb/leagues",
+    "max_leagues": 0,
+    "selected_leagues": 0,
+    "workers": 6
+  },
+  "errors": [
+    "SoccerStats league directory unavailable; no leagues could be discovered"
+  ],
+  "league_filter": "all",
+  "metrics": {
+    "by_league": {},
+    "by_market": {},
+    "overall": {
+      "baseline_brier": null,
+      "hit_rate": null,
+      "issued": 0,
+      "lost": 0,
+      "model_brier": null,
+      "pending": 0,
+      "verdict": "insufficient_sample",
+      "void": 0,
+      "won": 0
+    }
+  },
+  "mode": "live",
+  "no_predictions": [],
+  "predictions": [],
+  "settlement_policy": "crosscheck",
+  "settlements": [],
+  "target_date": "2026-12-27",
+  "warnings": [
+    "https://www.soccerstats.com/en-gb/leagues: HTTP 403"
+  ]
+}

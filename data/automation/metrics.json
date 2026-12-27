@@ -1,0 +1,15 @@
+{
+  "by_league": {},
+  "by_market": {},
+  "overall": {
+    "baseline_brier": null,
+    "hit_rate": null,
+    "issued": 0,
+    "lost": 0,
+    "model_brier": null,
+    "pending": 0,
+    "verdict": "insufficient_sample",
+    "void": 0,
+    "won": 0
+  }
+}
