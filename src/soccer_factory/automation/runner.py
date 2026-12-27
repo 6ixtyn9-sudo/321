@@ -11,11 +11,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from .espn import EspnData, add_history, discover, raw_paths
 from .model import MODEL_VERSION, benchmark, forecast, outcome, pick
 from .source import (
     DEFAULT_LEAGUES,
     DIRECTORY_URL,
+    ESPN_BASE,
     SAST,
+    SITEMAP_URL,
     Client,
     Final,
     Fixture,
@@ -28,6 +31,7 @@ from .source import (
     parse_directory,
     parse_espn,
     parse_matchlist,
+    parse_sitemap,
     team_matches,
 )
 
@@ -168,6 +172,18 @@ def _same_final(record: dict, final: Final) -> bool:
     return team_matches(record["home"], final.home, final.home_aliases) and team_matches(record["away"], final.away, final.away_aliases)
 
 
+def _cross_source_match(record: dict, fixture: Fixture) -> bool:
+    if str(record.get("league", "")).startswith("espn:") == fixture.league.startswith("espn:"):
+        return False
+    if not _same_fixture(record, fixture) or not fixture.kickoff or not record.get("kickoff_utc"):
+        return False
+    try:
+        kickoff = datetime.fromisoformat(record["kickoff_utc"])
+        return kickoff.tzinfo is not None and abs((kickoff - fixture.kickoff).total_seconds()) <= 15 * 60
+    except (TypeError, ValueError):
+        return False
+
+
 def _schedule_update(record: dict, fixture: Fixture, now: datetime) -> None:
     if not fixture.kickoff or record.get("result") not in {"pending", "hold"}:
         return
@@ -229,7 +245,7 @@ def _markdown(report: dict) -> str:
         for row in report["predictions"]:
             lines.append(f"| {row['kickoff_sast']} | {row['home']} – {row['away']} | {row['market']} / {row['selection']} | {row['probability']:.1%} / {row['baseline']:.1%} |")
     else:
-        lines.append("No qualifying pre-match picks were issued in this window.")
+        lines.append("No pre-match picks were issued because source coverage failed." if report["errors"] else "No qualifying pre-match picks were issued in this window.")
     lines += ["", "## Settlement", ""]
     if report["settlements"]:
         lines += ["| Fixture | Result | Score | Source |", "|---|---|---|---|"]
@@ -241,7 +257,8 @@ def _markdown(report: dict) -> str:
     lines += ["", "## Coverage / no prediction", ""]
     discovery = report.get("discovery", {})
     if discovery:
-        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** SoccerStats leagues; selected **{discovery.get('selected_leagues', 0)}**; filter `{report.get('league_filter', 'all')}`.")
+        source = {"soccerstats": "SoccerStats", "soccerstats_sitemap": "SoccerStats (sitemap)", "espn": "ESPN", "soccerstats+espn": "SoccerStats/ESPN"}.get(discovery.get("source"), "SoccerStats")
+        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** {source} leagues; selected **{discovery.get('selected_leagues', 0)}**; filter `{report.get('league_filter', 'all')}`.")
     if report["coverage"]:
         for row in report["coverage"]:
             if row.get("status") == "ok":
@@ -292,10 +309,31 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         raise ValueError("fixture mode refuses to write the canonical ledger; use --state in a temporary directory")
     if mode == "fixture" and fixture_dir is None:
         raise ValueError("fixture mode requires --fixture-dir")
+    client = client or (Client() if mode == "live" else None)
     state = load_state(state_path) if action != "benchmark" else {"schema_version": STATE_VERSION, "fixtures": {}}
+    pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"}}
     report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "benchmark": {}, "metrics": _metrics(state)}
     directory_snapshot = None
     directory = []
+    directory_source = "soccerstats"
+    espn_data: EspnData | None = None
+    espn_daily = []
+
+    def use_espn() -> bool:
+        nonlocal espn_data, espn_daily, directory_snapshot, directory_source
+        if espn_data is not None:
+            return True
+        try:
+            espn_data, espn_daily = discover(client, target, days, now, workers)
+        except SourceError as exc:
+            report["warnings"].append(str(exc))
+            return False
+        directory_source = "espn" if not directory else "soccerstats+espn"
+        if not directory:
+            directory_snapshot = espn_data.raw["espn-discovery.json"]
+        report["warnings"].extend(espn_data.warnings)
+        return True
+
     if isinstance(leagues, list):
         directory = leagues
     else:
@@ -303,18 +341,27 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             directory_snapshot, directory = _directory(mode, fixture_dir, client, now)
         except SourceError as exc:
             report["warnings"].append(str(exc))
+            if mode == "live":
+                try:
+                    directory_snapshot = _snapshot(SITEMAP_URL, None, mode, client, now)
+                    directory = parse_sitemap(directory_snapshot.content)
+                    directory_source = "soccerstats_sitemap"
+                except SourceError as sitemap_exc:
+                    report["warnings"].append(str(sitemap_exc))
+                if not directory and (action != "settle" or any(key.startswith("espn:") for key in pending)) and use_espn():
+                    directory = espn_data.directory
     if isinstance(leagues, str):
         selected = filter_leagues(directory, leagues)
     else:
         selected = directory
     if action in {"auto", "settle"}:
-        pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"}}
         if action == "settle":
             selected = [league for league in selected if league.key in pending]
         for row in state["fixtures"].values():
             if row["league"] not in pending or any(league.key == row["league"] for league in selected):
                 continue
-            stored = league_from_path(row.get("league_path") or f"/en-gb/leagues/{row['league']}", row.get("league_name", ""))
+            default_path = f"espn/{row['league'].split(':', 1)[1]}" if row["league"].startswith("espn:") else f"/en-gb/leagues/{row['league']}"
+            stored = league_from_path(row.get("league_path") or default_path, row.get("league_name", ""))
             if stored and (not isinstance(leagues, str) or leagues.strip().lower() in {"", "all"} or filter_leagues([stored], leagues)):
                 selected.append(stored)
     if max_leagues and action != "settle":
@@ -325,35 +372,72 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         selected = limited
     if not selected and (action != "settle" or state["fixtures"]):
         if isinstance(leagues, str) and leagues.strip().lower() not in {"", "all"} and directory:
-            report["errors"].append(f"league filter matched no SoccerStats leagues: {leagues}")
-        elif not directory and action != "settle":
+            report["errors"].append(f"league filter matched no {directory_source} leagues: {leagues}")
+        elif not directory and action != "settle" and espn_data is None:
             report["errors"].append("SoccerStats league directory unavailable; no leagues could be discovered")
-    if not directory and action in {"auto", "predict", "benchmark"} and not report["errors"]:
+    if not directory and action in {"auto", "predict", "benchmark"} and espn_data is None and not report["errors"]:
         report["errors"].append("SoccerStats league directory unavailable; prediction coverage is incomplete")
-    report["discovery"] = {"directory_url": DIRECTORY_URL, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
+    if not directory and espn_data is not None and action in {"auto", "predict", "benchmark"}:
+        report["warnings"].append("ESPN global scoreboards returned no competitions in the requested window")
+    soccer_leagues = [league for league in selected if league.source == "soccerstats"]
+    fetched = _fetch_leagues(soccer_leagues, mode, fixture_dir, client, now, workers)
+    primary_ok = sum(error is None for _, _, error in fetched.values())
+    if mode == "live" and action in {"auto", "predict", "benchmark"} and isinstance(leagues, str) and soccer_leagues and primary_ok < (len(soccer_leagues) + 1) // 2 and use_espn():
+        for league in espn_data.directory:
+            if not any(item.key == league.key for item in directory):
+                directory.append(league)
+        for league in filter_leagues(espn_data.directory, leagues):
+            if not any(item.key == league.key for item in selected):
+                selected.append(league)
+    if espn_data is not None and action != "settle":
+        add_history(espn_data, espn_daily, client, selected, now, workers)
+        report["warnings"].extend(warning for warning in espn_data.warnings if warning not in report["warnings"])
+        if any(league.source == "espn" for league in selected) and not espn_data.history_available:
+            report["errors"].append("ESPN historical scoreboards unavailable; predictions cannot be evaluated")
+        raw_paths(output, espn_data)
+    elif espn_data is not None and any(league.source == "espn" for league in selected):
+        add_history(espn_data, espn_daily, client, selected, now, workers)
+        report["warnings"].extend(warning for warning in espn_data.warnings if warning not in report["warnings"])
+        raw_paths(output, espn_data)
+    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else DIRECTORY_URL, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
+    if espn_data is not None:
+        report["discovery"]["fallback_url"] = f"{ESPN_BASE}/all/scoreboard"
+        report["discovery"]["fallback_active"] = True
+        report["discovery"]["history_available"] = espn_data.history_available
     if directory_snapshot:
-        raw = output / "raw" / "directory.html"
+        raw = output / "raw" / ("directory.xml" if directory_snapshot.url == SITEMAP_URL else "directory.json" if directory_source == "espn" else "directory.html")
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(directory_snapshot.content)
-    fetched = _fetch_leagues(selected, mode, fixture_dir, client, now, workers)
     fixtures_by_league = {}
     snapshots = {}
     for league in selected:
-        snapshot, fixtures, error = fetched[league.key]
-        if error:
-            report["warnings"].append(f"{league.name}: {error}")
-            report["coverage"].append({"league": league.key, "league_name": league.name, "status": "unavailable", "error": error})
-            continue
-        assert snapshot is not None
+        if league.source == "espn":
+            if espn_data is None:
+                continue
+            snapshot = espn_data.snapshots.get(league.key)
+            fixtures = espn_data.rows.get(league.key, [])
+            if snapshot is None:
+                if not fixtures:
+                    continue
+                snapshot = directory_snapshot
+            if snapshot is None:
+                continue
+        else:
+            snapshot, fixtures, error = fetched[league.key]
+            if error:
+                report["warnings"].append(f"{league.name}: {error}")
+                report["coverage"].append({"league": league.key, "league_name": league.name, "status": "unavailable", "error": error})
+                continue
+            assert snapshot is not None
         fixtures_by_league[league.key] = fixtures
         snapshots[league.key] = snapshot
-        raw = output / "raw" / f"{hashlib.sha256(league.key.encode()).hexdigest()[:16]}.html"
+        raw = output / "raw" / f"{hashlib.sha256(league.key.encode()).hexdigest()[:16]}.{'json' if league.source == 'espn' else 'html'}"
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(snapshot.content)
-        report["coverage"].append({"league": league.key, "league_name": league.name, "status": "ok", "fixtures": len(fixtures), "finished": sum(row.status == "finished" for row in fixtures), "scheduled": sum(row.status == "scheduled" for row in fixtures), "url": snapshot.url, "sha256": snapshot.sha256, "fetched_at": utc_text(snapshot.fetched_at)})
-    if selected and not fixtures_by_league:
-        report["errors"].append("No selected SoccerStats league matchlists could be fetched or parsed")
-    elif selected and len(fixtures_by_league) < (len(selected) + 1) // 2:
+        report["coverage"].append({"league": league.key, "league_name": league.name, "source": league.source, "status": "ok", "fixtures": len(fixtures), "finished": sum(row.status == "finished" for row in fixtures), "scheduled": sum(row.status == "scheduled" for row in fixtures), "url": snapshot.url, "sha256": snapshot.sha256, "fetched_at": utc_text(snapshot.fetched_at)})
+    if selected and not fixtures_by_league and (action != "settle" or settlement_policy == "soccerstats"):
+        report["errors"].append("No selected league matchlists or ESPN fallback data could be fetched or parsed")
+    elif selected and len(fixtures_by_league) < (len(selected) + 1) // 2 and espn_data is None:
         report["errors"].append(f"Only {len(fixtures_by_league)} of {len(selected)} selected SoccerStats league matchlists were available")
     if action in {"auto", "predict"}:
         for league in selected:
@@ -368,11 +452,16 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 if existing:
                     if not _same_fixture(existing, fixture):
                         report["errors"].append(f"{league.name}: fixture ID {fixture.fixture_id} conflicts with the frozen fixture")
-                        _hold(existing, "SoccerStats fixture identity conflicts with frozen decision")
+                        _hold(existing, f"{league.source} fixture identity conflicts with frozen decision")
                         continue
                     _schedule_update(existing, fixture, now)
                     if existing.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now:
                         report["predictions"].append({**existing, "already_frozen": True})
+                    continue
+                equivalent = next((row for row in state["fixtures"].values() if _cross_source_match(row, fixture)), None)
+                if equivalent:
+                    if equivalent.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now and not any(row.get("fixture_id") == equivalent.get("fixture_id") and row.get("league") == equivalent.get("league") for row in report["predictions"]):
+                        report["predictions"].append({**equivalent, "already_frozen": True})
                     continue
                 if fixture.status != "scheduled":
                     report["no_predictions"].append({"league": league.key, "league_name": league.name, "home": fixture.home, "away": fixture.away, "reason": f"not scheduled: {fixture.status}"})
@@ -426,12 +515,12 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             if fixture:
                 _schedule_update(record, fixture, now)
                 kickoff = datetime.fromisoformat(record["kickoff_utc"])
-                if fixture.status == "postponed":
-                    _postponed(record, "SoccerStats")
+                if fixture.status == "postponed" and (settlement_policy == "crosscheck" or not fixture.league.startswith("espn:")):
+                    _postponed(record, "ESPN" if fixture.league.startswith("espn:") else "SoccerStats")
                     report["settlements"].append(record)
                     continue
-                if fixture.status in {"cancelled", "abandoned"}:
-                    _void(record, fixture.status, "soccerstats", now)
+                if fixture.status in {"cancelled", "abandoned"} and (settlement_policy == "crosscheck" or not fixture.league.startswith("espn:")):
+                    _void(record, fixture.status, "espn" if fixture.league.startswith("espn:") else "soccerstats", now)
                     report["settlements"].append(record)
                     continue
                 if kickoff > now:
@@ -444,10 +533,11 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 elif finals:
                     final = finals[0]
                     if final.status == "finished" and final.score is not None:
-                        if fixture and fixture.status == "finished" and fixture.score is not None and fixture.score != final.score:
+                        if fixture and fixture.status == "finished" and fixture.score is not None and fixture.score != final.score and not fixture.league.startswith("espn:"):
                             _hold(record, f"SoccerStats {fixture.score} disagrees with ESPN {final.score}")
                         else:
-                            _grade(record, final.score, "espn_crosschecked" if fixture and fixture.score == final.score else "espn", now)
+                            crosschecked = fixture and not fixture.league.startswith("espn:") and fixture.score == final.score
+                            _grade(record, final.score, "espn_crosschecked" if crosschecked else "espn", now)
                             record["settlement_url"] = final.source_url
                             if final.event_id:
                                 record["espn_event_id"] = final.event_id
@@ -462,11 +552,11 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     else:
                         record["hold_reason"] = "ESPN has no full-time result yet"
                 elif fixture and fixture.status == "finished" and fixture.score is not None:
-                    _grade(record, fixture.score, "soccerstats", now)
+                    _grade(record, fixture.score, "espn" if fixture.league.startswith("espn:") else "soccerstats", now)
                     record["settlement_url"] = fixture.source_url
                 else:
                     record["hold_reason"] = "ESPN final not found; not graded"
-            elif fixture and fixture.status == "finished" and fixture.score is not None:
+            elif fixture and fixture.status == "finished" and fixture.score is not None and not fixture.league.startswith("espn:"):
                 _grade(record, fixture.score, "soccerstats", now)
                 record["settlement_url"] = fixture.source_url
             else:

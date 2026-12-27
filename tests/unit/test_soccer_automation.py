@@ -211,12 +211,21 @@ def test_benchmark_is_walk_forward_and_reports_insufficient_sample(tmp_path):
     assert report["benchmark"][SOUTH]["1x2"]["n"] == 0
 
 
-def test_workflow_is_manual_global_and_durable():
+def test_workflow_is_autonomous_global_and_durable():
     document = yaml.load(Path(".github/workflows/soccer-automation.yml").read_text(), Loader=yaml.BaseLoader)
-    assert list(document["on"]) == ["workflow_dispatch"]
+    assert list(document["on"]) == ["schedule", "workflow_dispatch"]
+    assert document["on"]["schedule"] == [{"cron": "17 */3 * * *"}]
     assert document["on"]["workflow_dispatch"]["inputs"]["leagues"]["default"] == "all"
     assert document["on"]["workflow_dispatch"]["inputs"]["days"]["options"] == [str(day) for day in range(1, 15)]
     assert document["permissions"]["contents"] == "write"
     steps = document["jobs"]["soccer"]["steps"]
+    run_step = next(step for step in steps if step.get("id") == "run")
+    assert run_step["env"]["ACTION"] == "${{ inputs.action || 'auto' }}"
+    assert run_step["env"]["MODE"] == "${{ inputs.mode || 'live' }}"
+    assert run_step["env"]["DAYS"] == "${{ inputs.days || '3' }}"
+    assert run_step["env"]["LEAGUES"] == "${{ inputs.leagues || 'all' }}"
+    assert run_step["env"]["POLICY"] == "${{ inputs.settlement_policy || 'crosscheck' }}"
+    assert any("test_soccer_autonomy.py" in step.get("run", "") for step in steps)
     assert any(step.get("uses") == "actions/upload-artifact@v4" for step in steps)
-    assert any("git push origin" in step.get("run", "") for step in steps)
+    persist = next(step for step in steps if "git push origin" in step.get("run", ""))
+    assert "inputs.mode || 'live'" in persist["if"] and "inputs.action || 'auto'" in persist["if"]

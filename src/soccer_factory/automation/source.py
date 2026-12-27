@@ -1,4 +1,4 @@
-"""Modern SoccerStats match lists and keyless ESPN final-score cross-checks."""
+"""Modern SoccerStats match lists and keyless ESPN fixtures, history and finals."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import hashlib
 import re
 import time
 import unicodedata
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, timezone
@@ -17,7 +18,8 @@ from bs4 import BeautifulSoup, Tag
 SAST = timezone(timedelta(hours=2), "SAST")
 BASE = "https://www.soccerstats.com"
 ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
-USER_AGENT = "SoccerFactory/1.0 (+https://github.com/6ixtyn9-sudo/321)"
+ESPN_WEB_BASE = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 
 @dataclass(frozen=True)
@@ -25,13 +27,17 @@ class League:
     key: str
     name: str
     path: str
+    source: str = "soccerstats"
 
     @property
     def url(self) -> str:
+        if self.source == "espn":
+            return f"{ESPN_BASE}/all/scoreboard"
         return f"{BASE}{self.path}/matchlist"
 
 
 DIRECTORY_URL = f"{BASE}/en-gb/leagues"
+SITEMAP_URL = f"{BASE}/spsitemapssl.xml"
 DEFAULT_LEAGUES = "all"
 
 
@@ -88,12 +94,17 @@ class Client:
         self.timeout = timeout
         self.sleep = sleep
         self.session = requests.Session()
-        self.session.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,application/json;q=0.9,*/*;q=0.8"})
 
-    def get(self, url: str) -> Snapshot:
+    @staticmethod
+    def _headers(url: str) -> dict[str, str]:
+        if urlparse(url).hostname in {"soccerstats.com", "www.soccerstats.com"}:
+            return {"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-GB,en;q=0.9", "Referer": f"{BASE}/en-gb/"}
+        return {"User-Agent": requests.utils.default_user_agent(), "Accept": "application/json,text/plain,*/*;q=0.8"}
+
+    def _get(self, url: str) -> Snapshot:
         for attempt in range(3):
             try:
-                response = self.session.get(url, timeout=self.timeout)
+                response = self.session.get(url, headers=self._headers(url), timeout=self.timeout)
                 if response.status_code in (401, 403, 404):
                     raise SourceError(f"{url}: HTTP {response.status_code}")
                 if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
@@ -116,6 +127,18 @@ class Client:
                     raise SourceError(f"{url}: {exc}") from exc
                 self.sleep(2 ** (attempt + 1))
         raise AssertionError("unreachable")
+
+    def get(self, url: str) -> Snapshot:
+        try:
+            return self._get(url)
+        except SourceError as exc:
+            if url.startswith(ESPN_BASE + "/") and "HTTP 403" in str(exc):
+                alternate = ESPN_WEB_BASE + url[len(ESPN_BASE):]
+                try:
+                    return self._get(alternate)
+                except SourceError as alternate_exc:
+                    raise SourceError(f"{exc}; alternate ESPN host: {alternate_exc}") from alternate_exc
+            raise
 
 
 _MONTHS = {name.lower(): index for index, name in enumerate(
@@ -159,6 +182,9 @@ def _canonical_path(path: str) -> str:
 
 def league_from_path(path: str, name: str = "") -> League | None:
     path = _canonical_path(path)
+    if re.fullmatch(r"/?espn/\d+", path):
+        league_id = path.rsplit("/", 1)[-1]
+        return League(f"espn:{league_id}", name or f"ESPN league {league_id}", f"espn/{league_id}", "espn")
     match = _LEAGUE_PATH.match(path)
     if not match or any(segment in {".", ".."} for segment in match.groups()):
         return None
@@ -180,6 +206,24 @@ def parse_directory(content: bytes) -> list[League]:
             found[league.key] = league
     if not found:
         raise SourceError("SoccerStats league directory returned no league links; layout changed or access blocked")
+    return list(found.values())
+
+
+def parse_sitemap(content: bytes) -> list[League]:
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError as exc:
+        raise SourceError("SoccerStats sitemap is not valid XML") from exc
+    found: dict[str, League] = {}
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] != "loc" or not node.text:
+            continue
+        path = _canonical_path(urlparse(node.text.strip()).path).removesuffix("/matchlist")
+        league = league_from_path(path)
+        if league and league.source == "soccerstats":
+            found.setdefault(league.key, league)
+    if not found:
+        raise SourceError("SoccerStats sitemap returned no league paths")
     return list(found.values())
 
 
@@ -494,11 +538,13 @@ def parse_espn(payload: dict, day: date, source_url: str) -> list[Final]:
         away_name, away_aliases = team(away)
         if not home_name or not away_name:
             continue
-        uid = str(competition.get("uid") or event.get("uid") or "")
+        uid = " ".join(str(value or "") for value in (competition.get("uid"), event.get("uid")))
         league_id_match = re.search(r"~l:(\d+)", uid)
-        league_id = league_id_match.group(1) if league_id_match else ""
         event_league = event.get("league") if isinstance(event.get("league"), dict) else {}
-        league_name = str(competition.get("altGameNote") or event_league.get("name") or "")
+        competition_league = competition.get("league") if isinstance(competition.get("league"), dict) else {}
+        league_info = event_league or competition_league
+        league_id = league_id_match.group(1) if league_id_match else str(league_info.get("id") or "")
+        league_name = str(league_info.get("name") or league_info.get("displayName") or competition.get("altGameNote") or "")
         if not league_name:
             season = event.get("season") or {}
             league_name = str(season.get("slug") or "") if isinstance(season, dict) else ""
