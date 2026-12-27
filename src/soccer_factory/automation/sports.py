@@ -28,20 +28,19 @@ SPORT_ALIASES = {
 SUPPORTED_SPORTS = ("soccer", "nba", "nfl")
 
 
-def requested_sports(value: str | list[str] | tuple[str, ...] = "soccer") -> tuple[str, ...]:
+def requested_sports(value: str | list[str] | tuple[str, ...] = "all") -> tuple[str, ...]:
     """Resolve a sports filter.
 
-    The default is soccer only: the NBA/NFL winner models are experimental
-    and unvalidated on live outcomes, so they are opt-in via an explicit
-    ``all``/``nba``/``nfl`` request rather than silently included.
+    The default is all sports (soccer, NBA and NFL). The NBA/NFL winner
+    models remain experimental and unvalidated on live outcomes, so their
+    picks are labelled as such; pass an explicit sports list (for example
+    ``"soccer"``) to narrow a run.
     """
     if isinstance(value, str):
         tokens = [item.strip().lower() for item in value.split(",") if item.strip()]
     else:
         tokens = [str(item).strip().lower() for item in value if str(item).strip()]
-    if not tokens:
-        return ("soccer",)
-    if tokens == ["all"]:
+    if not tokens or tokens == ["all"]:
         return SUPPORTED_SPORTS
     if "all" in tokens:
         raise ValueError("sports filter 'all' cannot be combined with other sports")

@@ -464,6 +464,7 @@ def test_source_outage_preserves_picks_and_reports_unavailable(tmp_path, monkeyp
         raise SourceError("ESPN unavailable for test")
 
     monkeypatch.setattr(runner, "discover", unavailable)
+    monkeypatch.setattr(runner, "_espn", unavailable)
     failed, ok = run(action="auto", target=date(2026, 12, 27), days=1, leagues="all", mode="live",
                      state_path=tmp_path / "ledger.json", output=tmp_path / "reports",
                      now=datetime.now(UTC), sports="soccer", workers=1)
@@ -491,19 +492,20 @@ def test_no_latest_json_is_generated(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# Experimental sports gating: default soccer-only, explicit opt-in only
+# Sports scope: all sports by default, explicit lists narrow the run
 # --------------------------------------------------------------------------
 
 
-def test_defaults_are_soccer_only_everywhere(monkeypatch):
-    assert inspect.signature(run).parameters["sports"].default == "soccer"
+def test_defaults_are_all_sports_everywhere(monkeypatch):
+    assert inspect.signature(run).parameters["sports"].default == "all"
     monkeypatch.setattr("sys.argv", ["cli", "automation"])
-    assert cli.parse_args().sports == "soccer"
+    assert cli.parse_args().sports == "all"
     from soccer_factory.automation.sports import requested_sports
 
-    assert requested_sports() == ("soccer",)
-    assert requested_sports("") == ("soccer",)
+    assert requested_sports() == ("soccer", "nba", "nfl")
+    assert requested_sports("") == ("soccer", "nba", "nfl")
     assert requested_sports("all") == ("soccer", "nba", "nfl")
+    assert requested_sports("soccer") == ("soccer",)
 
 
 def test_discovery_scope_matches_requested_sports(tmp_path, monkeypatch):
@@ -517,8 +519,8 @@ def test_discovery_scope_matches_requested_sports(tmp_path, monkeypatch):
     kwargs = {"action": "predict", "target": date(2027, 1, 2), "days": 1, "leagues": "all", "mode": "live",
               "now": datetime.now(UTC), "client": object(), "workers": 1}
     run(state_path=tmp_path / "a" / "ledger.json", output=tmp_path / "a" / "reports", **kwargs)
-    run(state_path=tmp_path / "b" / "ledger.json", output=tmp_path / "b" / "reports", sports="all", **kwargs)
-    assert seen == [("soccer",), ("soccer", "nba", "nfl")]
+    run(state_path=tmp_path / "b" / "ledger.json", output=tmp_path / "b" / "reports", sports="soccer", **kwargs)
+    assert seen == [("soccer", "nba", "nfl"), ("soccer",)]
 
 
 def test_previously_frozen_experimental_pick_still_settles_on_soccer_only_run(tmp_path):

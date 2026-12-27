@@ -530,7 +530,7 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
 
 
 
-def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "soccer", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> tuple[dict, bool]:
+def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> tuple[dict, bool]:
     if action not in {"auto", "predict", "settle", "benchmark"}:
         raise ValueError("action must be auto, predict, settle or benchmark")
     if mode not in {"live", "fixture"}:
@@ -566,9 +566,9 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     client = client or (Client() if mode == "live" else FixtureClient(fixture_dir, now))
     state = load_state(state_path) if action != "benchmark" else {"schema_version": STATE_VERSION, "fixtures": {}}
     # Settlement scope is wider than prediction scope: picks frozen under an
-    # earlier opt-in (for example NBA/NFL before they were parked behind an
-    # explicit sports request) must still settle, while new predictions are
-    # only issued for the sports requested for this run.
+    # earlier sports filter (for example an NBA pick from a run narrowed to
+    # soccer) must still settle, while new predictions are only issued for
+    # the sports requested for this run.
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"}}
     settlement_sports = tuple(sport for sport in ("soccer", "nba", "nfl") if sport in sports or any(league_sport(key) == sport for key in pending))
     coverage_sports = settlement_sports if action in {"auto", "settle"} else sports
