@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
+from .calibration import Calibration, Observation, historical_observations
 from .source import Fixture, normalise_team
 
 MODEL_VERSION = "soccer-dc-v1.0"
@@ -33,6 +34,8 @@ class Forecast:
     away_venue_games: int
     home_total_games: int
     away_total_games: int
+    raw_probabilities: dict[str, dict[str, float]] | None = None
+    calibration: Calibration | None = None
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,8 @@ class Pick:
     baseline: float
     edge: float
     reasons: list[str]
+    raw_probability: float | None = None
+    calibration: dict | None = None
 
 
 def _clamp(value: float, low: float, high: float) -> float:
@@ -220,7 +225,7 @@ def _league_baseline(rows: list[Fixture], reference: date) -> dict[str, dict[str
     return {"1x2": {"1": home, "X": draw, "2": away}, "double_chance": {"1X": home + draw, "X2": draw + away, "12": home + away}, "over25": {"Over 2.5": over, "Under 2.5": 1 - over}, "btts": {"Yes": btts, "No": 1 - btts}}
 
 
-def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None) -> Forecast | None:
+def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None) -> Forecast | None:
     reference = min(fixture.day, as_of_day) if as_of_day else fixture.day
     rows = [row for row in prior_results(history, reference) if row.league == fixture.league]
     if len(rows) < MIN_LEAGUE:
@@ -238,12 +243,25 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
     home_rate = _clamp(rate * attack.get(home, 1.0) * defence.get(away, 1.0) * math.sqrt(factor) * home_adjust, 0.25, 3.8)
     away_rate = _clamp(rate * attack.get(away, 1.0) * defence.get(home, 1.0) / math.sqrt(factor) * away_adjust, 0.25, 3.8)
     rho = _rho(rows, reference, rate, factor, attack, defence)
-    return Forecast(_probabilities(home_rate, away_rate, rho), _league_baseline(rows, reference), home_rate, away_rate, rho, len(rows), home_venue, away_venue, home_total, away_total)
+    raw = _probabilities(home_rate, away_rate, rho)
+    probabilities = calibration.transform("soccer", raw) if calibration else raw
+    return Forecast(probabilities, _league_baseline(rows, reference), home_rate, away_rate, rho, len(rows), home_venue, away_venue, home_total, away_total, raw, calibration)
 
 
-def pick(forecast_value: Forecast | None) -> Pick | None:
+def calibrated_forecast(value: Forecast, calibration: Calibration | None) -> Forecast:
+    if calibration is None:
+        return value
+    raw = value.raw_probabilities or value.probabilities
+    return replace(value, probabilities=calibration.transform("soccer", raw), raw_probabilities=raw, calibration=calibration)
+
+
+def pick(forecast_value: Forecast | None, calibration: Calibration | None = None) -> Pick | None:
     if forecast_value is None:
         return None
+    if calibration is not None:
+        forecast_value = calibrated_forecast(forecast_value, calibration)
+    calibration = forecast_value.calibration
+    raw = forecast_value.raw_probabilities or forecast_value.probabilities
     candidates = []
     for market in MARKETS:
         for selection, probability in forecast_value.probabilities[market].items():
@@ -254,12 +272,17 @@ def pick(forecast_value: Forecast | None) -> Pick | None:
     if not candidates:
         return None
     edge, probability, _, market, selection, baseline = max(candidates)
+    raw_probability = raw[market][selection]
+    info = calibration.selection_info("soccer", market, raw_probability, probability) if calibration else None
+    adjusted = bool(info and info["applied"])
     reasons = [
         f"{forecast_value.league_games} prior league results; home venue {forecast_value.home_venue_games}, away venue {forecast_value.away_venue_games}",
         f"Expected goals: home {forecast_value.expected_home:.2f}, away {forecast_value.expected_away:.2f}; 120-day decay and venue shrinkage",
-        f"Model {probability:.1%} versus {baseline:.1%} prior league baseline; edge {edge:.1%} (not calibrated)",
+        f"Model {probability:.1%} versus {baseline:.1%} prior league baseline; edge {edge:.1%} ({'calibrated from historical outcomes; not proven optimal' if adjusted else 'not calibrated'})",
     ]
-    return Pick(market, selection, probability, baseline, edge, reasons)
+    if adjusted:
+        reasons.append(f"Raw model {raw_probability:.1%}; reliability adjustment {info['adjustment_pp']:+.1f} pp")
+    return Pick(market, selection, probability, baseline, edge, reasons, raw_probability, info)
 
 
 def outcome(market: str, selection: str, score: tuple[int, int]) -> bool:
@@ -288,34 +311,50 @@ def _brier(probabilities: dict[str, float], market: str, score: tuple[int, int])
     return value / len(probabilities) if market == "double_chance" else value
 
 
-def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None) -> dict:
+def calibration_observations(fixtures: Iterable[Fixture], as_of_day: date | None = None, *, include_as_of: bool = False) -> list[Observation]:
+    return historical_observations(fixtures, "soccer", forecast, lambda market, selection, score: outcome(market, selection, score), as_of_day, include_as_of=include_as_of)
+
+
+def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observations: list[Observation] | None = None, calibration_cache: dict | None = None) -> dict:
     rows = sorted((row for row in fixtures if row.status == "finished" and row.score is not None and (as_of_day is None or row.day <= as_of_day)), key=lambda row: (row.day, row.fixture_id))
-    totals = {market: {"model": 0.0, "baseline": 0.0, "n": 0} for market in MARKETS}
-    selected = {"model": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
+    observations = calibration_observations(rows, as_of_day, include_as_of=True) if observations is None else observations
+    cache = calibration_cache if calibration_cache is not None else {}
+    totals = {market: {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0} for market in MARKETS}
+    selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
+    raw_selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
     for fixture in rows:
         assert fixture.score is not None
         value = forecast(fixture, rows)
         if value is None:
             continue
+        key = ("soccer", fixture.day)
+        if key not in cache:
+            cache[key] = Calibration.fit(observations, sports=("soccer",), before_day=fixture.day)
+        calibrated = calibrated_forecast(value, cache[key])
         for market in MARKETS:
-            totals[market]["model"] += _brier(value.probabilities[market], market, fixture.score)
+            totals[market]["model"] += _brier(calibrated.probabilities[market], market, fixture.score)
+            totals[market]["raw"] += _brier(value.probabilities[market], market, fixture.score)
             totals[market]["baseline"] += _brier(value.baseline[market], market, fixture.score)
             totals[market]["n"] += 1
-        selected_pick = pick(value)
-        if selected_pick:
-            actual = int(outcome(selected_pick.market, selected_pick.selection, fixture.score))
-            selected["model"] += (selected_pick.probability - actual) ** 2
-            selected["baseline"] += (selected_pick.baseline - actual) ** 2
-            selected["n"] += 1
-            selected["wins"] += actual
+        for choice, record in ((pick(calibrated), selected), (pick(value), raw_selected)):
+            if choice:
+                actual = int(outcome(choice.market, choice.selection, fixture.score))
+                record["model"] += (choice.probability - actual) ** 2
+                record["raw"] += (choice.raw_probability - actual) ** 2
+                record["baseline"] += (choice.baseline - actual) ** 2
+                record["n"] += 1
+                record["wins"] += actual
+
     def summary(record: dict) -> dict:
         n = record["n"]
         if not n:
-            return {"n": 0, "model_brier": None, "baseline_brier": None, "model_minus_baseline": None, "verdict": "insufficient_sample"}
-        model, baseline = record["model"] / n, record["baseline"] / n
-        return {"n": n, "model_brier": round(model, 5), "baseline_brier": round(baseline, 5), "model_minus_baseline": round(model - baseline, 5), "verdict": "insufficient_sample" if n < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
+            return {"n": 0, "model_brier": None, "calibrated_model_brier": None, "raw_model_brier": None, "baseline_brier": None, "model_minus_baseline": None, "verdict": "insufficient_sample"}
+        model, raw, baseline = record["model"] / n, record["raw"] / n, record["baseline"] / n
+        return {"n": n, "model_brier": round(model, 5), "calibrated_model_brier": round(model, 5), "raw_model_brier": round(raw, 5), "baseline_brier": round(baseline, 5), "model_minus_baseline": round(model - baseline, 5), "verdict": "insufficient_sample" if n < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
+
     result = {market: summary(record) for market, record in totals.items()}
-    result["selected"] = summary(selected)
-    result["selected"]["wins"] = selected["wins"]
-    result["selected"]["hit_rate"] = round(selected["wins"] / selected["n"], 4) if selected["n"] else None
+    for key, record in (("selected", selected), ("raw_selected", raw_selected)):
+        result[key] = summary(record)
+        result[key]["wins"] = record["wins"]
+        result[key]["hit_rate"] = round(record["wins"] / record["n"], 4) if record["n"] else None
     return result

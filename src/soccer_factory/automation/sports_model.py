@@ -5,8 +5,10 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import replace
 from datetime import date
 
+from .calibration import Calibration, Observation, historical_observations
 from .model import Forecast, Pick, prior_results
 from .source import Fixture, normalise_team
 from .sports import SPORTS, league_sport
@@ -88,7 +90,7 @@ def _points(rows: list[Fixture], team: str, reference: date) -> float:
     return (points + 4 * league) / (weighted + 4)
 
 
-def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None) -> Forecast | None:
+def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None) -> Forecast | None:
     sport = league_sport(fixture.league)
     if sport not in SPORTS:
         raise ValueError(f"winner model does not support sport: {sport}")
@@ -109,53 +111,87 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
         probabilities = {"home": home_probability * (1 - draw), "away": (1 - home_probability) * (1 - draw), "draw": draw}
     home_venue = sum(_team(row, "home") == home for row in rows)
     away_venue = sum(_team(row, "away") == away for row in rows)
-    return Forecast({"winner": probabilities}, {"winner": baseline}, _points(rows, home, reference), _points(rows, away, reference), 0.0, len(rows), home_venue, away_venue, games[home], games[away])
+    raw = {"winner": probabilities}
+    adjusted = calibration.transform(sport, raw) if calibration else raw
+    return Forecast(adjusted, {"winner": baseline}, _points(rows, home, reference), _points(rows, away, reference), 0.0, len(rows), home_venue, away_venue, games[home], games[away], raw, calibration)
 
 
-def pick(value: Forecast | None) -> Pick | None:
+def calibrated_forecast(value: Forecast, sport: str, calibration: Calibration | None) -> Forecast:
+    if calibration is None:
+        return value
+    raw = value.raw_probabilities or value.probabilities
+    return replace(value, probabilities=calibration.transform(sport, raw), raw_probabilities=raw, calibration=calibration)
+
+
+def pick(value: Forecast | None, calibration: Calibration | None = None, sport: str | None = None) -> Pick | None:
     if value is None:
         return None
+    sport = sport or ("nfl" if "draw" in value.probabilities["winner"] else "nba")
+    if calibration is not None:
+        value = calibrated_forecast(value, sport, calibration)
+    calibration = value.calibration
     probabilities, baseline = value.probabilities["winner"], value.baseline["winner"]
     choices = [(probability - baseline[selection], probability, selection) for selection, probability in probabilities.items() if probability >= MIN_PROBABILITY and probability - baseline[selection] >= MIN_EDGE]
     if not choices:
         return None
     edge, probability, selection = max(choices)
+    raw = (value.raw_probabilities or value.probabilities)["winner"][selection]
+    info = calibration.selection_info(sport, "winner", raw, probability) if calibration else None
+    adjusted = bool(info and info["applied"])
     reasons = [
         f"{value.league_games} prior league results; team samples {value.home_total_games} and {value.away_total_games}",
         f"120-day weighted Elo; home advantage and score margin; expected points {value.expected_home:.1f} / {value.expected_away:.1f}",
-        f"Model {probability:.1%} versus {baseline[selection]:.1%} prior league baseline; edge {edge:.1%} (not calibrated)",
+        f"Model {probability:.1%} versus {baseline[selection]:.1%} prior league baseline; edge {edge:.1%} ({'calibrated from historical outcomes; experimental' if adjusted else 'not calibrated'})",
     ]
-    return Pick("winner", selection, probability, baseline[selection], edge, reasons)
+    if adjusted:
+        reasons.append(f"Raw model {raw:.1%}; reliability adjustment {info['adjustment_pp']:+.1f} pp")
+    return Pick("winner", selection, probability, baseline[selection], edge, reasons, raw, info)
 
 
-def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None) -> dict:
+def calibration_observations(fixtures: Iterable[Fixture], sport: str, as_of_day: date | None = None, *, include_as_of: bool = False) -> list[Observation]:
+    return historical_observations(fixtures, sport, forecast, lambda market, selection, score: winner_outcome(selection, score), as_of_day, include_as_of=include_as_of)
+
+
+def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observations: list[Observation] | None = None, calibration_cache: dict | None = None) -> dict:
     rows = sorted((row for row in fixtures if row.status == "finished" and row.score is not None and (as_of_day is None or row.day <= as_of_day)), key=lambda row: (row.day, row.fixture_id))
-    totals = {"model": 0.0, "baseline": 0.0, "n": 0}
-    selected = {"model": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
+    sport = league_sport(rows[0].league) if rows else "nba"
+    observations = calibration_observations(rows, sport, as_of_day, include_as_of=True) if observations is None else observations
+    cache = calibration_cache if calibration_cache is not None else {}
+    totals = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0}
+    selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
+    raw_selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
     for fixture in rows:
         assert fixture.score is not None
         value = forecast(fixture, rows)
         if value is None:
             continue
-        totals["model"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.probabilities["winner"].items())
+        key = (sport, fixture.day)
+        if key not in cache:
+            cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day)
+        calibrated = calibrated_forecast(value, sport, cache[key])
+        totals["model"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in calibrated.probabilities["winner"].items())
+        totals["raw"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.probabilities["winner"].items())
         totals["baseline"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.baseline["winner"].items())
         totals["n"] += 1
-        selection = pick(value)
-        if selection:
-            actual = int(winner_outcome(selection.selection, fixture.score))
-            selected["model"] += (selection.probability - actual) ** 2
-            selected["baseline"] += (selection.baseline - actual) ** 2
-            selected["n"] += 1
-            selected["wins"] += actual
+        for choice, record in ((pick(calibrated, sport=sport), selected), (pick(value, sport=sport), raw_selected)):
+            if choice:
+                actual = int(winner_outcome(choice.selection, fixture.score))
+                record["model"] += (choice.probability - actual) ** 2
+                record["raw"] += (choice.raw_probability - actual) ** 2
+                record["baseline"] += (choice.baseline - actual) ** 2
+                record["n"] += 1
+                record["wins"] += actual
 
     def summary(record: dict) -> dict:
         n = record["n"]
         if not n:
-            return {"n": 0, "model_brier": None, "baseline_brier": None, "model_minus_baseline": None, "verdict": "insufficient_sample"}
-        model, baseline = record["model"] / n, record["baseline"] / n
-        return {"n": n, "model_brier": round(model, 5), "baseline_brier": round(baseline, 5), "model_minus_baseline": round(model - baseline, 5), "verdict": "insufficient_sample" if n < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
+            return {"n": 0, "model_brier": None, "calibrated_model_brier": None, "raw_model_brier": None, "baseline_brier": None, "model_minus_baseline": None, "verdict": "insufficient_sample"}
+        model, raw, baseline = record["model"] / n, record["raw"] / n, record["baseline"] / n
+        return {"n": n, "model_brier": round(model, 5), "calibrated_model_brier": round(model, 5), "raw_model_brier": round(raw, 5), "baseline_brier": round(baseline, 5), "model_minus_baseline": round(model - baseline, 5), "verdict": "insufficient_sample" if n < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
 
-    result = {"winner": summary(totals), "selected": summary(selected)}
-    result["selected"]["wins"] = selected["wins"]
-    result["selected"]["hit_rate"] = round(selected["wins"] / selected["n"], 4) if selected["n"] else None
+    result = {"winner": summary(totals)}
+    for key, record in (("selected", selected), ("raw_selected", raw_selected)):
+        result[key] = summary(record)
+        result[key]["wins"] = record["wins"]
+        result[key]["hit_rate"] = round(record["wins"] / record["n"], 4) if record["n"] else None
     return result
