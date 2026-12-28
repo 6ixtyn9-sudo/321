@@ -337,8 +337,20 @@ def _ticket_reasons(report: dict, day: date) -> dict[str, int]:
     return dict(Counter(reasons))
 
 
+def _provisional_picks(report: dict, day: date) -> list[dict]:
+    rows = [row for row in report.get("no_predictions", []) if row.get("provisional") and row.get("day") == day.isoformat()]
+    return sorted(rows, key=lambda row: (row.get("kickoff_utc") or "", row.get("league_name", row.get("league", "")), row.get("home", "")))
+
+
+def _provisional_line(row: dict) -> str:
+    kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
+    opens = row.get("freeze_opens_sast") or "freeze open"
+    return f"{kickoff} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {_edge(row) * 100:+.1f} pp | provisional — freeze opens {opens}"
+
+
 def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None = None, provenance: str | None = None, *, footer: bool = True) -> str:
     rows = _ticket_unique(rows)
+    provisional = _provisional_picks(report, day)
     counts = _ticket_counts(rows)
     issues = _ticket_coverage(report) if not rows and not empty and report.get("action") != "settle" else []
     scope = {"sports": empty.get("sports"), "league_filter": empty.get("league_filter")} if empty and not rows else report
@@ -380,12 +392,18 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
                     lines.append(note)
             lines.extend(_ticket_table(picks))
             lines.append("")
+        if provisional:
+            lines.extend(["NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)", *(_provisional_line(row) for row in provisional), ""])
     else:
-        reasons = (empty or {}).get("reasons") or _ticket_reasons(report, day)
+        reasons = dict((empty or {}).get("reasons") or _ticket_reasons(report, day))
+        if provisional:
+            for reason in [key for key in reasons if key.startswith("freeze opens")]:
+                del reasons[reason]
+            lines.extend(["NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)", *(_provisional_line(row) for row in provisional), ""])
         if reasons:
             for reason, count in reasons.items():
                 lines.append(f"- {reason} ({count})")
-        elif not issues and report.get("action") != "settle":
+        elif not provisional and not issues and report.get("action") != "settle":
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:

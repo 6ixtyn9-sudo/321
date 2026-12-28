@@ -9,6 +9,7 @@ import yaml
 from soccer_factory.automation.model import forecast, outcome, pick, prior_results
 from soccer_factory.automation.runner import (
     DEFAULT_STATE,
+    _auto_ticket,
     _schedule_update,
     _ticket_day,
     load_state,
@@ -219,9 +220,29 @@ def test_freeze_window_opens_12_hours_before_kickoff(tmp_path):
     assert ok and not early["predictions"]
     assert any("freeze opens 12 hours before kickoff" in row["reason"] for row in early["no_predictions"])
     assert load_state(tmp_path / "ledger.json")["fixtures"] == {}
+    provisional = {row.get("fixture_id"): row for row in early["no_predictions"] if row.get("provisional")}
+    assert {"2001", "2002"} <= set(provisional) and provisional["2001"]["selection"]
+    ticket = (tmp_path / "reports" / PICKS).read_text()
+    assert "NOT FROZEN YET" in ticket and "provisional" in ticket and "Alpha vs Beta" in ticket
     later, ok = execute(tmp_path, now=datetime(2026, 12, 27, 6, tzinfo=UTC))
     assert ok and later["predictions"]
     assert {row["fixture_id"] for row in later["predictions"]} == {"2001", "2002"}
+
+
+def test_auto_ticket_shows_provisional_picks_alongside_frozen():
+    report = {"action": "predict", "sports": ["soccer"], "no_predictions": [{
+        "league": "espn:999", "league_name": "Northland First Division", "fixture_id": "2003",
+        "home": "Third", "away": "Fourth", "kickoff_utc": "2026-12-27T18:00:00Z", "day": "2026-12-27",
+        "reason": "freeze opens 12 hours before kickoff (2026-12-27 08:00 SAST); not frozen yet",
+        "freeze_opens_sast": "2026-12-27 08:00 SAST", "provisional": True,
+        "market": "1x2", "selection": "1", "probability": 0.6, "baseline": 0.4, "edge": 0.2,
+    }]}
+    frozen = {"league": "espn:999", "league_name": "Northland First Division", "fixture_id": "2001", "home": "Alpha", "away": "Beta", "kickoff_utc": "2026-12-27T15:00:00Z", "issued_at": "2026-12-27T06:00:00Z", "market": "1x2", "selection": "1", "probability": 0.6, "baseline": 0.4, "edge": 0.2, "result": "pending", "sport": "soccer"}
+    text = _auto_ticket([frozen], date(2026, 12, 27), report)
+    assert "NOT FROZEN YET" in text and "Third vs Fourth" in text
+    assert "provisional — freeze opens 2026-12-27 08:00 SAST" in text
+    empty_text = _auto_ticket([], date(2026, 12, 27), report)
+    assert "Third vs Fourth" in empty_text and "freeze opens 12 hours" not in empty_text.split("NO PICK DETAILS")[1]
 
 
 def test_no_pick_ticket_records_empty_scan_without_replacing_it_on_failure(tmp_path, monkeypatch):
