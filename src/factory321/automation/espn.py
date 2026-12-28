@@ -147,14 +147,22 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
         url = espn_url(day) if slug is None else f"{ESPN_BASE}/{slug}/scoreboard?dates={day:%Y%m%d}&limit={ESPN_LIMIT}"
         try:
             snapshot, payload = _read(client, url)
-            return day, slug, snapshot, parse_espn(payload, day, snapshot.url), None
+            stats: dict = {}
+            finals = parse_espn(payload, day, snapshot.url, stats=stats)
+            return day, slug, snapshot, finals, None, len(payload.get("events") or []), stats
         except SourceError as exc:
-            return day, slug, None, [], str(exc)
+            return day, slug, None, [], str(exc), 0, {}
 
     fetched = _parallel(jobs, fetch, workers)
     successful = []
     global_successful = 0
-    for day, slug, snapshot, finals, error in fetched:
+    slug_totals: dict[str, list[int]] = {}
+    for day, slug, snapshot, finals, error, raw_events, stats in fetched:
+        if slug is not None:
+            totals = slug_totals.setdefault(slug, [0, 0, 0])
+            totals[0] += raw_events
+            totals[1] += len(finals)
+            totals[2] += int(stats.get("sport_marker_rejected") or 0)
         if error:
             data.warnings.append(error)
             continue
@@ -167,6 +175,13 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
         raise SourceError("ESPN global scoreboard unavailable for the requested dates")
     if global_successful < len(dates):
         data.warnings.append(f"ESPN global discovery: {global_successful}/{len(dates)} date scoreboards available")
+    # A curated slug board that returns events but parses none must be loud,
+    # not silently absent from coverage (the NHL zero-fixture failure shape):
+    # without this, a broken parse on esp.1/ita.1/... is indistinguishable
+    # from a genuine winter-break blank in the window.
+    for slug, (raw_events, parsed, marker_rejected) in sorted(slug_totals.items()):
+        if raw_events and not parsed:
+            data.warnings.append(f"{slug} scoreboard returned {raw_events} events but no fixtures parsed for the scan window (sport-marker-rejected {marker_rejected}, parsed 0); coverage for this league is likely wrong")
     leagues = {}
     rows = defaultdict(dict)
     for snapshot, finals in successful:
@@ -180,7 +195,7 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
             _merge(rows[league.key], [_fixture(final)])
     data.directory.extend(leagues.values())
     data.rows.update({key: list(value.values()) for key, value in rows.items()})
-    data.raw["espn-discovery.json"] = _snapshot(f"{ESPN_BASE}/all/scoreboard", {"dates": sorted({day.isoformat() for day, _, snapshot, _, error in fetched if snapshot and error is None}), "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
+    data.raw["espn-discovery.json"] = _snapshot(f"{ESPN_BASE}/all/scoreboard", {"dates": sorted({day.isoformat() for day, _, snapshot, _, error, _, _ in fetched if snapshot and error is None}), "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
     for league_id, evidence in _evidence(successful, {league.path.rsplit("/", 1)[-1] for league in leagues.values()}).items():
         data.snapshots[f"espn:{league_id}"] = evidence
     return successful
