@@ -1,0 +1,39 @@
+321 SPORTS PICKS
+================
+One file per SAST kickoff date; this file contains only the date below.
+File date: 2026-12-30 (SAST kickoff date)
+Frozen picks for this date: 0
+Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
+
+=== 2026-12-30 ===
+Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
+Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
+Status: NO PICKS — no qualifying pre-match picks in the recorded scan
+No-pick scan recorded at: 2026-12-28 03:05 SAST
+Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan.
+
+NO PICK DETAILS
+
+- freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-30 03:00 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 05:15 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 08:00 SAST); not frozen yet (2)
+- freeze opens 12 hours before kickoff (2026-12-30 08:30 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 09:00 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 10:00 SAST); not frozen yet (8)
+- freeze opens 12 hours before kickoff (2026-12-30 11:30 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet (5)
+- freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet (6)
+- freeze opens 12 hours before kickoff (2026-12-29 14:00 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet (2)
+- freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet (1)
+
+Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
+Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
+Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.
+Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
+Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.
+No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.
