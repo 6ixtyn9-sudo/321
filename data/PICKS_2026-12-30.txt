@@ -14,22 +14,22 @@ Current scan diagnostics are in latest.txt; this date retains the prior successf
 
 NO PICK DETAILS
 
-- freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-29 14:00 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet (2)
+- freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet (1)
 - freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet (1)
 - freeze opens 12 hours before kickoff (2026-12-30 03:00 SAST); not frozen yet (1)
 - freeze opens 12 hours before kickoff (2026-12-30 05:15 SAST); not frozen yet (1)
 - freeze opens 12 hours before kickoff (2026-12-30 08:00 SAST); not frozen yet (2)
 - freeze opens 12 hours before kickoff (2026-12-30 08:30 SAST); not frozen yet (1)
 - freeze opens 12 hours before kickoff (2026-12-30 09:00 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 10:00 SAST); not frozen yet (8)
-- freeze opens 12 hours before kickoff (2026-12-30 11:30 SAST); not frozen yet (1)
 - freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet (5)
 - freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet (6)
-- freeze opens 12 hours before kickoff (2026-12-29 14:00 SAST); not frozen yet (3)
-- freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet (3)
-- freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet (2)
-- freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet (1)
+- freeze opens 12 hours before kickoff (2026-12-30 10:00 SAST); not frozen yet (8)
+- freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet (3)
+- freeze opens 12 hours before kickoff (2026-12-30 11:30 SAST); not frozen yet (1)
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Monday 28 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Soccer | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 19 | pending 19 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 19 | pending 11 | held 0 | won 7 | lost 1 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-27 21:30 SAST
 
@@ -18,16 +18,16 @@ FROZEN PICKS
 BASKETBALL · NBA
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                     | Selection                         | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼───────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-01:00 SAST     | NBA    | Cleveland Cavaliers vs Washington Wizards | Match winner: Cleveland Cavaliers | Model 61.3% | Baseline 49.8% | Edge +11.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910196 | raw 62.7%; calibration -1.4 pp
-01:00 SAST     | NBA    | Miami Heat vs Charlotte Hornets           | Match winner: Miami Heat          | Model 61.7% | Baseline 49.8% | Edge +11.9 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910197 | raw 67.7%; calibration -6.0 pp
-01:00 SAST     | NBA    | Orlando Magic vs Milwaukee Bucks          | Match winner: Orlando Magic       | Model 82.6% | Baseline 49.8% | Edge +32.9 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910199 | raw 77.5%; calibration +5.1 pp
-02:00 SAST     | NBA    | Detroit Pistons vs Portland Trail Blazers | Match winner: Detroit Pistons     | Model 60.5% | Baseline 49.8% | Edge +10.8 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910201 | raw 59.6%; calibration +1.0 pp
-02:00 SAST     | NBA    | San Antonio Spurs vs Atlanta Hawks        | Match winner: San Antonio Spurs   | Model 61.9% | Baseline 49.8% | Edge +12.1 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910202 | raw 69.8%; calibration -7.9 pp
-03:00 SAST     | NBA    | Denver Nuggets vs Indiana Pacers          | Match winner: Denver Nuggets      | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910203 | raw 63.5%; calibration -2.2 pp
-04:00 SAST     | NBA    | LA Clippers vs Philadelphia 76ers         | Match winner: Philadelphia 76ers  | Model 61.3% | Baseline 50.2% | Edge +11.1 pp | ⚪ PENDING | ID espn:nba:401910205 | raw 63.3%; calibration -2.0 pp
-04:00 SAST     | NBA    | Los Angeles Lakers vs Memphis Grizzlies   | Match winner: Los Angeles Lakers  | Model 61.2% | Baseline 49.8% | Edge +11.4 pp | ⚪ PENDING | ID espn:nba:401910206 | raw 61.7%; calibration -0.6 pp
+Kickoff (SAST) | League | Match                                     | Selection                         | Model       | Baseline       | Edge          | Status
+───────────────┼────────┼───────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
+01:00 SAST     | NBA    | Cleveland Cavaliers vs Washington Wizards | Match winner: Cleveland Cavaliers | Model 61.3% | Baseline 49.8% | Edge +11.5 pp | 🟢 WON  | score 123–104 | espn | ID espn:nba:401910196 | raw 62.7%; calibration -1.4 pp
+01:00 SAST     | NBA    | Miami Heat vs Charlotte Hornets           | Match winner: Miami Heat          | Model 61.7% | Baseline 49.8% | Edge +11.9 pp | 🔴 LOST | score 123–129 | espn | ID espn:nba:401910197 | raw 67.7%; calibration -6.0 pp
+01:00 SAST     | NBA    | Orlando Magic vs Milwaukee Bucks          | Match winner: Orlando Magic       | Model 82.6% | Baseline 49.8% | Edge +32.9 pp | 🟢 WON  | score 113–92 | espn | ID espn:nba:401910199 | raw 77.5%; calibration +5.1 pp
+02:00 SAST     | NBA    | Detroit Pistons vs Portland Trail Blazers | Match winner: Detroit Pistons     | Model 60.5% | Baseline 49.8% | Edge +10.8 pp | 🟢 WON  | score 104–97 | espn | ID espn:nba:401910201 | raw 59.6%; calibration +1.0 pp
+02:00 SAST     | NBA    | San Antonio Spurs vs Atlanta Hawks        | Match winner: San Antonio Spurs   | Model 61.9% | Baseline 49.8% | Edge +12.1 pp | 🟢 WON  | score 132–96 | espn | ID espn:nba:401910202 | raw 69.8%; calibration -7.9 pp
+03:00 SAST     | NBA    | Denver Nuggets vs Indiana Pacers          | Match winner: Denver Nuggets      | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | 🟢 WON  | score 125–102 | espn | ID espn:nba:401910203 | raw 63.5%; calibration -2.2 pp
+04:00 SAST     | NBA    | LA Clippers vs Philadelphia 76ers         | Match winner: Philadelphia 76ers  | Model 61.3% | Baseline 50.2% | Edge +11.1 pp | 🟢 WON  | score 117–119 | espn | ID espn:nba:401910205 | raw 63.3%; calibration -2.0 pp
+04:00 SAST     | NBA    | Los Angeles Lakers vs Memphis Grizzlies   | Match winner: Los Angeles Lakers  | Model 61.2% | Baseline 49.8% | Edge +11.4 pp | 🟢 WON  | score 110–98 | espn | ID espn:nba:401910206 | raw 61.7%; calibration -0.6 pp
 
 SOCCER
 ──────

@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-28T01:05:36Z",
+    "as_of": "2026-12-28T05:47:35Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -63,23 +63,23 @@
             "wins": 2
           },
           {
-            "adjustment_pp": 7.037037,
-            "calibrated": 0.37037,
+            "adjustment_pp": 7.614679,
+            "calibrated": 0.376147,
             "calibrated_rank": 6,
-            "effective_observations": 98.0,
+            "effective_observations": 99.0,
             "evidence": "direct",
             "label": 30,
-            "mean_probability": 0.308116,
-            "n": 98,
-            "observed_error_pp": 6.943488,
+            "mean_probability": 0.308258,
+            "n": 99,
+            "observed_error_pp": 7.558084,
             "observed_rank": 6,
-            "probability_sum": 30.195381722912,
+            "probability_sum": 30.517496781856,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": 0.377551,
-            "wins": 37
+            "win_rate": 0.383838,
+            "wins": 38
           },
           {
             "adjustment_pp": -0.893855,
@@ -120,61 +120,61 @@
             "wins": 93
           },
           {
-            "adjustment_pp": 0.893855,
-            "calibrated": 0.608939,
+            "adjustment_pp": 1.956522,
+            "calibrated": 0.619565,
             "calibrated_rank": 3,
-            "effective_observations": 169.0,
+            "effective_observations": 174.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.593069,
-            "n": 169,
-            "observed_error_pp": 1.639837,
-            "observed_rank": 3,
-            "probability_sum": 100.228675801782,
+            "mean_probability": 0.593893,
+            "n": 174,
+            "observed_error_pp": 2.679711,
+            "observed_rank": 2,
+            "probability_sum": 103.337302037435,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.609467,
-            "wins": 103
+            "win_rate": 0.62069,
+            "wins": 108
           },
           {
-            "adjustment_pp": -7.614679,
-            "calibrated": 0.623853,
+            "adjustment_pp": -7.837838,
+            "calibrated": 0.621622,
             "calibrated_rank": 2,
-            "effective_observations": 99.0,
+            "effective_observations": 101.0,
             "evidence": "direct",
             "label": 70,
-            "mean_probability": 0.691742,
-            "n": 99,
-            "observed_error_pp": -7.558084,
-            "observed_rank": 2,
-            "probability_sum": 68.482503218144,
+            "mean_probability": 0.691664,
+            "n": 101,
+            "observed_error_pp": -7.780227,
+            "observed_rank": 3,
+            "probability_sum": 69.858029455687,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": 0.616162,
-            "wins": 61
+            "win_rate": 0.613861,
+            "wins": 62
           },
           {
-            "adjustment_pp": 9.473684,
-            "calibrated": 0.894737,
+            "adjustment_pp": 9.74359,
+            "calibrated": 0.897436,
             "calibrated_rank": 1,
-            "effective_observations": 28.0,
+            "effective_observations": 29.0,
             "evidence": "direct",
             "label": 80,
-            "mean_probability": 0.785119,
-            "n": 28,
-            "observed_error_pp": 14.345201,
+            "mean_probability": 0.784779,
+            "n": 29,
+            "observed_error_pp": 14.625592,
             "observed_rank": 1,
-            "probability_sum": 21.983343714086,
+            "probability_sum": 22.7585783465,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": 0.928571,
-            "wins": 26
+            "win_rate": 0.931034,
+            "wins": 27
           },
           {
             "adjustment_pp": null,
@@ -215,16 +215,16 @@
             "wins": 0
           }
         ],
-        "fixtures": 389,
+        "fixtures": 397,
         "market": "winner",
         "market_counts": {
-          "winner": 777
+          "winner": 786
         },
-        "observations": 777,
+        "observations": 786,
         "restored": false,
         "sources": {
-          "frozen": 1,
-          "walk_forward": 776
+          "frozen": 9,
+          "walk_forward": 777
         },
         "sport": "nba",
         "status": "active"
@@ -232,22 +232,22 @@
       "nfl:winner": {
         "bins": [
           {
-            "adjustment_pp": 1.010101,
-            "calibrated": 0.010101,
+            "adjustment_pp": 1.0,
+            "calibrated": 0.01,
             "calibrated_rank": 6,
-            "effective_observations": 188.0,
+            "effective_observations": 190.0,
             "evidence": "direct",
             "label": 0,
-            "mean_probability": 0.016513,
-            "n": 188,
-            "observed_error_pp": -0.587447,
+            "mean_probability": 0.016498,
+            "n": 190,
+            "observed_error_pp": -0.597183,
             "observed_rank": 6,
-            "probability_sum": 3.104400769987,
+            "probability_sum": 3.134647138308,
             "range": [
               0.0,
               0.05
             ],
-            "win_rate": 0.010638,
+            "win_rate": 0.010526,
             "wins": 2
           },
           {
@@ -308,61 +308,61 @@
             "wins": 6
           },
           {
-            "adjustment_pp": 2.307692,
-            "calibrated": 0.423077,
+            "adjustment_pp": 2.45283,
+            "calibrated": 0.424528,
             "calibrated_rank": 4,
-            "effective_observations": 94.0,
+            "effective_observations": 96.0,
             "evidence": "direct",
             "label": 40,
-            "mean_probability": 0.407316,
-            "n": 94,
-            "observed_error_pp": 1.821571,
+            "mean_probability": 0.407745,
+            "n": 96,
+            "observed_error_pp": 1.933788,
             "observed_rank": 4,
-            "probability_sum": 38.287723252124,
+            "probability_sum": 39.143563824284,
             "range": [
               0.35,
               0.45
             ],
-            "win_rate": 0.425532,
-            "wins": 40
+            "win_rate": 0.427083,
+            "wins": 41
           },
           {
-            "adjustment_pp": -2.317881,
-            "calibrated": 0.476821,
+            "adjustment_pp": -2.631579,
+            "calibrated": 0.473684,
             "calibrated_rank": 3,
-            "effective_observations": 141.0,
+            "effective_observations": 142.0,
             "evidence": "direct",
             "label": 50,
-            "mean_probability": 0.498488,
-            "n": 141,
-            "observed_error_pp": -2.331089,
+            "mean_probability": 0.498831,
+            "n": 142,
+            "observed_error_pp": -2.699974,
             "observed_rank": 3,
-            "probability_sum": 70.28683617432,
+            "probability_sum": 70.833962866714,
             "range": [
               0.45,
               0.55
             ],
-            "win_rate": 0.475177,
+            "win_rate": 0.471831,
             "wins": 67
           },
           {
-            "adjustment_pp": 1.702128,
-            "calibrated": 0.617021,
+            "adjustment_pp": 2.105263,
+            "calibrated": 0.621053,
             "calibrated_rank": 2,
-            "effective_observations": 84.0,
+            "effective_observations": 85.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.589917,
-            "n": 84,
-            "observed_error_pp": 2.913093,
+            "mean_probability": 0.589645,
+            "n": 85,
+            "observed_error_pp": 3.388485,
             "observed_rank": 2,
-            "probability_sum": 49.553001727713,
+            "probability_sum": 50.119788094839,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.619048,
-            "wins": 52
+            "win_rate": 0.623529,
+            "wins": 53
           },
           {
             "adjustment_pp": 12.352941,
@@ -441,15 +441,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 188,
+        "fixtures": 190,
         "market": "winner",
         "market_counts": {
-          "winner": 564
+          "winner": 570
         },
-        "observations": 564,
+        "observations": 570,
         "restored": false,
         "sources": {
-          "walk_forward": 564
+          "walk_forward": 570
         },
         "sport": "nfl",
         "status": "active"
@@ -730,7 +730,7 @@
             "n": 1903,
             "observed_error_pp": 1.637534,
             "observed_rank": 3,
-            "probability_sum": 361.837723987497,
+            "probability_sum": 361.837723987496,
             "range": [
               0.15,
               0.25
@@ -25654,6 +25654,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.115002,
+      "espn_event_id": "401910196",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910196",
       "history": {
@@ -25661,7 +25663,6 @@
         "home_venue": 17,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Cleveland Cavaliers",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -25695,11 +25696,15 @@
         "Model 61.3% versus 49.8% prior league baseline; edge 11.5% (calibrated from historical outcomes; experimental)",
         "Raw model 62.7%; reliability adjustment -1.4 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        123,
+        104
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -25736,6 +25741,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.119486,
+      "espn_event_id": "401910197",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910197",
       "history": {
@@ -25743,7 +25750,6 @@
         "home_venue": 17,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Miami Heat",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -25777,11 +25783,15 @@
         "Model 61.7% versus 49.8% prior league baseline; edge 11.9% (calibrated from historical outcomes; experimental)",
         "Raw model 67.7%; reliability adjustment -6.0 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "loss",
+      "score": [
+        123,
+        129
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -25818,6 +25828,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.328899,
+      "espn_event_id": "401910199",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910199",
       "history": {
@@ -25825,7 +25837,6 @@
         "home_venue": 12,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Orlando Magic",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -25859,11 +25870,15 @@
         "Model 82.6% versus 49.8% prior league baseline; edge 32.9% (calibrated from historical outcomes; experimental)",
         "Raw model 77.5%; reliability adjustment +5.1 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        113,
+        92
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -25900,6 +25915,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.107925,
+      "espn_event_id": "401910201",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910201",
       "history": {
@@ -25907,7 +25924,6 @@
         "home_venue": 14,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Detroit Pistons",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -25941,11 +25957,15 @@
         "Model 60.5% versus 49.8% prior league baseline; edge 10.8% (calibrated from historical outcomes; experimental)",
         "Raw model 59.6%; reliability adjustment +1.0 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        104,
+        97
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -25982,6 +26002,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.121311,
+      "espn_event_id": "401910202",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910202",
       "history": {
@@ -25989,7 +26011,6 @@
         "home_venue": 16,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "San Antonio Spurs",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -26023,11 +26044,15 @@
         "Model 61.9% versus 49.8% prior league baseline; edge 12.1% (calibrated from historical outcomes; experimental)",
         "Raw model 69.8%; reliability adjustment -7.9 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        132,
+        96
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -26064,6 +26089,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.115733,
+      "espn_event_id": "401910203",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910203",
       "history": {
@@ -26071,7 +26098,6 @@
         "home_venue": 11,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Denver Nuggets",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -26105,11 +26131,15 @@
         "Model 61.3% versus 49.8% prior league baseline; edge 11.6% (calibrated from historical outcomes; experimental)",
         "Raw model 63.5%; reliability adjustment -2.2 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        125,
+        102
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -26146,6 +26176,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.110699,
+      "espn_event_id": "401910205",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910205",
       "history": {
@@ -26186,11 +26218,15 @@
         "Model 61.3% versus 50.2% prior league baseline; edge 11.1% (calibrated from historical outcomes; experimental)",
         "Raw model 63.3%; reliability adjustment -2.0 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        117,
+        119
+      ],
       "selection": "away",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -26227,6 +26263,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.11414,
+      "espn_event_id": "401910206",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910206",
       "history": {
@@ -26267,11 +26305,15 @@
         "Model 61.2% versus 49.8% prior league baseline; edge 11.4% (calibrated from historical outcomes; experimental)",
         "Raw model 61.7%; reliability adjustment -0.6 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        110,
+        98
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T05:47:35Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
