@@ -5,16 +5,16 @@ from pathlib import Path
 
 import pytest
 
-from soccer_factory.automation import model, runner, sports_model
-from soccer_factory.automation.calibration import (
+from factory321.automation import model, runner, sports_model
+from factory321.automation.calibration import (
     COMBO_MARKETS,
     COMBO_SELECTIONS,
     Calibration,
     Observation,
 )
-from soccer_factory.automation.calibration import VERSION as CALIBRATION_VERSION
-from soccer_factory.automation.espn import _fixture
-from soccer_factory.automation.source import ESPN_BASE, parse_espn
+from factory321.automation.calibration import VERSION as CALIBRATION_VERSION
+from factory321.automation.espn import _fixture
+from factory321.automation.source import ESPN_BASE, parse_espn
 
 FIXTURES = Path("tests/fixtures/automation")
 

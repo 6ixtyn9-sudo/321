@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from soccer_factory.automation.model import forecast, outcome, pick, prior_results
-from soccer_factory.automation.runner import (
+from factory321.automation.model import forecast, outcome, pick, prior_results
+from factory321.automation.runner import (
     DEFAULT_STATE,
     _auto_ticket,
     _schedule_update,
@@ -15,7 +15,7 @@ from soccer_factory.automation.runner import (
     load_state,
     run,
 )
-from soccer_factory.automation.source import (
+from factory321.automation.source import (
     SAST,
     Fixture,
     SourceError,
@@ -25,7 +25,9 @@ from soccer_factory.automation.source import (
 )
 
 FIXTURES = Path("tests/fixtures/automation")
-ACTIVE_WORKFLOW = Path(".github/workflows/soccer-automation.yml")
+ACTIVE_WORKFLOW = Path(".github/workflows/321-automation.yml")
+if not ACTIVE_WORKFLOW.exists():  # transition fallback until the workflow file is renamed
+    ACTIVE_WORKFLOW = Path(".github/workflows/soccer-automation.yml")
 NORTH = "espn:999"
 SOUTH = "espn:998"
 # Matchday morning (08:00 SAST) so Dec 27 fixtures are inside the 12-hour freeze window.
@@ -43,7 +45,7 @@ def execute(tmp_path, action="predict", now=PRE, fixture_dir=FIXTURES, state_nam
 
 
 def history():
-    from soccer_factory.automation.espn import _fixture
+    from factory321.automation.espn import _fixture
     payload = json.loads((FIXTURES / "events.json").read_text())
     return [_fixture(final) for final in parse_espn(payload, date(2026, 12, 27), espn_url(date(2026, 12, 27))) if final.league_id == "999"]
 
@@ -256,7 +258,7 @@ def test_no_pick_ticket_records_empty_scan_without_replacing_it_on_failure(tmp_p
     execute(tmp_path, leagues="southland", now=datetime(2026, 12, 26, 11, tzinfo=UTC))
     assert load_state(tmp_path / "ledger.json")["ticket_days"]["2026-12-27"]["scanned_at"] == first
     prior_card = path.read_bytes()
-    from soccer_factory.automation import runner
+    from factory321.automation import runner
     def unavailable(*args, **kwargs):
         raise SourceError("ESPN unavailable for test")
     monkeypatch.setattr(runner, "discover", unavailable)
@@ -306,7 +308,7 @@ def test_dated_picks_keep_each_kickoff_date_separate(tmp_path):
 
 def test_picks_files_never_mix_kickoff_dates(tmp_path):
     execute(tmp_path)
-    from soccer_factory.automation import runner
+    from factory321.automation import runner
     state = load_state(tmp_path / "ledger.json")
     original = state["fixtures"][f"{NORTH}:2001"]
     next_day = {**original, "fixture_id": "2003", "home": "Third", "away": "Fourth", "kickoff_utc": "2026-12-28T15:00:00Z", "original_kickoff_utc": "2026-12-28T15:00:00Z", "kickoff_sast": "2026-12-28 17:00 SAST"}
@@ -336,7 +338,7 @@ def test_failed_scan_does_not_rewrite_current_frozen_ticket(tmp_path, monkeypatc
     execute(tmp_path)
     path = tmp_path / "reports" / PICKS
     original = path.read_bytes()
-    from soccer_factory.automation import runner
+    from factory321.automation import runner
     def unavailable(*args, **kwargs):
         raise SourceError("ESPN unavailable for test")
     monkeypatch.setattr(runner, "discover", unavailable)
