@@ -10,10 +10,10 @@ ESPN-only sports analytics. The 321 model covers soccer with a dynamic form mode
 pip install -e '.[dev]'
 
 # Offline ESPN fixture; never writes the canonical ledger or picks
-python -m soccer_factory.cli automation --action auto --mode fixture --date 2026-12-27 --as-of 2026-12-26T10:00:00Z --fixture-dir tests/fixtures/automation --state /tmp/321-ledger.json --output /tmp/321-reports
+python -m factory321.cli automation --action auto --mode fixture --date 2026-12-27 --as-of 2026-12-26T10:00:00Z --fixture-dir tests/fixtures/automation --state /tmp/321-ledger.json --output /tmp/321-reports
 
 # Live ESPN scan; explicitly requires confirmation
-python -m soccer_factory.cli automation --action auto --mode live --confirm-live
+python -m factory321.cli automation --action auto --mode live --confirm-live
 ```
 
 ## 321 model

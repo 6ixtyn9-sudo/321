@@ -16,18 +16,18 @@ from pathlib import Path
 import pytest
 import requests
 
-from soccer_factory import cli
-from soccer_factory.automation import model, runner, sports_model
-from soccer_factory.automation.calibration import (
+from factory321 import cli
+from factory321.automation import model, runner, sports_model
+from factory321.automation.calibration import (
     Calibration,
     Observation,
     frozen_observations,
     merge_observations,
     probability_bin,
 )
-from soccer_factory.automation.presentation import _ticket_day
-from soccer_factory.automation.runner import DEFAULT_STATE, load_state, run
-from soccer_factory.automation.source import (
+from factory321.automation.presentation import _ticket_day
+from factory321.automation.runner import DEFAULT_STATE, load_state, run
+from factory321.automation.source import (
     ESPN_BASE,
     Client,
     Fixture,
@@ -323,7 +323,7 @@ def test_historical_observations_respect_the_as_of_day():
         )
 
     rows = [finished(date(2026, 12, 1), "1"), finished(date(2026, 12, 2), "2"), finished(date(2026, 12, 5), "5"), finished(date(2026, 12, 10), "10")]
-    from soccer_factory.automation.calibration import historical_observations
+    from factory321.automation.calibration import historical_observations
 
     # as_of Dec 5: the Dec 5 fixture itself (same-day) and the future Dec 10
     # fixture are both excluded; Dec 1 has no prior history to learn from.
@@ -347,7 +347,7 @@ def test_top_band_shrink_pulls_leaders_toward_baseline_only():
 
 
 def test_forecast_raw_probabilities_are_shrunk_and_coherent():
-    from soccer_factory.automation.espn import _fixture
+    from factory321.automation.espn import _fixture
 
     payload = json.loads((FIXTURES / "events.json").read_text())
     rows = [_fixture(final) for final in parse_espn(payload, date(2026, 12, 27), espn_url(date(2026, 12, 27))) if final.league_id == "999"]
@@ -501,7 +501,7 @@ def test_defaults_are_all_sports_everywhere(monkeypatch):
     assert inspect.signature(run).parameters["sports"].default == "all"
     monkeypatch.setattr("sys.argv", ["cli", "automation"])
     assert cli.parse_args().sports == "all"
-    from soccer_factory.automation.sports import requested_sports
+    from factory321.automation.sports import requested_sports
 
     assert requested_sports() == ("soccer", "nba", "nfl", "nhl")
     assert requested_sports("") == ("soccer", "nba", "nfl", "nhl")

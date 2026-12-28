@@ -8,17 +8,17 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import requests
 
-from soccer_factory.automation import espn, runner, sports_model
-from soccer_factory.automation.calibration import Calibration, Observation
-from soccer_factory.automation.model import Forecast
-from soccer_factory.automation.runner import (
+from factory321.automation import espn, runner, sports_model
+from factory321.automation.calibration import Calibration, Observation
+from factory321.automation.model import Forecast
+from factory321.automation.runner import (
     _is_current_model,
     _same_event_match,
     _ticket_unique,
     load_state,
     run,
 )
-from soccer_factory.automation.source import (
+from factory321.automation.source import (
     ESPN_API_ROOT,
     ESPN_BASE,
     ESPN_WEB_BASE,
@@ -31,7 +31,7 @@ from soccer_factory.automation.source import (
     SourceError,
     parse_espn,
 )
-from soccer_factory.automation.sports import requested_sports
+from factory321.automation.sports import requested_sports
 
 FIXTURES = Path("tests/fixtures/automation")
 FIXED_NOW = datetime(2026, 12, 27, 6, tzinfo=UTC)
@@ -350,7 +350,7 @@ def test_pick_can_return_winner_total_combo():
     choice = sports_model.pick(value, sport="nba")
     assert choice.market == "winner_total" and choice.selection == "home & Over 226.5"
     assert choice.edge == pytest.approx(0.25)
-    from soccer_factory.automation.presentation import _pick_label
+    from factory321.automation.presentation import _pick_label
     row = {"market": choice.market, "selection": choice.selection, "home": "Strong", "away": "Weak"}
     assert _pick_label(row) == "Strong to win + Over 226.5"
 
@@ -370,7 +370,7 @@ def test_winner_combo_gate_relaxes_only_on_active_calibration():
 
 
 def test_each_winner_sport_has_its_own_brain_spec():
-    from soccer_factory.automation.sports import SPORTS
+    from factory321.automation.sports import SPORTS
 
     assert set(sports_model.SPECS) == set(SPORTS)
     specs = sports_model.SPECS

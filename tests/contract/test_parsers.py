@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from soccer_factory.automation.source import SAST, Client, SourceError, espn_url, parse_espn
+from factory321.automation.source import SAST, Client, SourceError, espn_url, parse_espn
 
 FIXTURES = Path("tests/fixtures/automation")
 

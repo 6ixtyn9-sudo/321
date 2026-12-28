@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from soccer_factory.automation.model import MODEL_VERSION
-from soccer_factory.cli import main
+from factory321.automation.model import MODEL_VERSION
+from factory321.cli import main
 
 
 def test_end_to_end_fixture_mode(tmp_path, monkeypatch):

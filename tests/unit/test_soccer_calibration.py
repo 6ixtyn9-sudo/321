@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from soccer_factory.automation import model, runner, sports_model
-from soccer_factory.automation.calibration import (
+from factory321.automation import model, runner, sports_model
+from factory321.automation.calibration import (
     MIN_BIN,
     MIN_FIXTURES,
     Calibration,
@@ -18,7 +18,7 @@ from soccer_factory.automation.calibration import (
     merge_observations,
     probability_bin,
 )
-from soccer_factory.automation.source import SAST, Fixture
+from factory321.automation.source import SAST, Fixture
 
 FIXTURES = Path("tests/fixtures/automation")
 NORTH = "espn:999"
