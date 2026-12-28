@@ -14,22 +14,26 @@ Current scan diagnostics are in latest.txt; this date retains the prior successf
 
 NO PICK DETAILS
 
-- freeze opens 12 hours before kickoff (2026-12-29 14:00 SAST); not frozen yet (3)
-- freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet (3)
-- freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet (2)
-- freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 03:00 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 05:15 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 08:00 SAST); not frozen yet (2)
-- freeze opens 12 hours before kickoff (2026-12-30 08:30 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 09:00 SAST); not frozen yet (1)
-- freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet (5)
-- freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet (6)
-- freeze opens 12 hours before kickoff (2026-12-30 10:00 SAST); not frozen yet (8)
-- freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet (3)
-- freeze opens 12 hours before kickoff (2026-12-30 11:30 SAST); not frozen yet (1)
+NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
+02:00 SAST | NBA | Atlanta Hawks vs Chicago Bulls | Match winner: Atlanta Hawks | Model 61.8% | Baseline 49.6% | Edge +12.2 pp | provisional — freeze opens 2026-12-29 14:00 SAST
+02:00 SAST | NBA | Indiana Pacers vs LA Clippers | Match winner: Indiana Pacers | Model 77.8% | Baseline 49.6% | Edge +28.1 pp | provisional — freeze opens 2026-12-29 14:00 SAST
+03:00 SAST | NBA | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | Model 60.4% | Baseline 49.6% | Edge +10.8 pp | provisional — freeze opens 2026-12-29 15:00 SAST
+03:00 SAST | NBA | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder | Model 88.4% | Baseline 49.6% | Edge +38.8 pp | provisional — freeze opens 2026-12-29 15:00 SAST
+05:00 SAST | NBA | Portland Trail Blazers vs Brooklyn Nets | Match winner: Portland Trail Blazers | Model 61.7% | Baseline 49.6% | Edge +12.0 pp | provisional — freeze opens 2026-12-29 17:00 SAST
+05:00 SAST | NBA | Sacramento Kings vs Philadelphia 76ers | Match winner: Philadelphia 76ers | Model 62.0% | Baseline 50.4% | Edge +11.6 pp | provisional — freeze opens 2026-12-29 17:00 SAST
+05:30 SAST | NBA | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | Model 61.0% | Baseline 49.6% | Edge +11.4 pp | provisional — freeze opens 2026-12-29 17:30 SAST
+07:50 SAST | A-League Women | Brisbane Roar vs Perth Glory | Perth Glory or draw | Model 76.2% | Baseline 61.4% | Edge +14.8 pp | provisional — freeze opens 2026-12-29 19:50 SAST
+10:40 SAST | A-League Men | Brisbane Roar FC vs Perth Glory FC | Under 2.5 goals (0–2) | Model 57.4% | Baseline 41.4% | Edge +16.0 pp | provisional — freeze opens 2026-12-29 22:40 SAST
+21:30 SAST | English Premier League | Coventry City vs Brentford | Brentford or draw | Model 78.4% | Baseline 57.7% | Edge +20.6 pp | provisional — freeze opens 2026-12-30 09:30 SAST
+21:30 SAST | English Premier League | Crystal Palace vs AFC Bournemouth | Over 2.5 goals (3 or more) | Model 56.2% | Baseline 50.3% | Edge +5.9 pp | provisional — freeze opens 2026-12-30 09:30 SAST
+21:30 SAST | English Premier League | Fulham vs Arsenal | Arsenal or draw | Model 84.2% | Baseline 57.7% | Edge +26.5 pp | provisional — freeze opens 2026-12-30 09:30 SAST
+21:45 SAST | SPFL Premiership | Aberdeen vs Motherwell | Motherwell or draw | Model 72.4% | Baseline 58.0% | Edge +14.4 pp | provisional — freeze opens 2026-12-30 09:45 SAST
+21:45 SAST | SPFL Premiership | Dundee United vs Celtic | Celtic or draw | Model 78.3% | Baseline 58.0% | Edge +20.3 pp | provisional — freeze opens 2026-12-30 09:45 SAST
+21:45 SAST | SPFL Premiership | Kilmarnock vs Falkirk | Falkirk or draw | Model 73.6% | Baseline 58.0% | Edge +15.7 pp | provisional — freeze opens 2026-12-30 09:45 SAST
+21:45 SAST | SPFL Premiership | Rangers vs Dundee | Rangers to win + Over 2.5 goals | Model 47.1% | Baseline 30.4% | Edge +16.8 pp | provisional — freeze opens 2026-12-30 09:45 SAST
+21:45 SAST | SPFL Premiership | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 54.1% | Baseline 26.4% | Edge +27.7 pp | provisional — freeze opens 2026-12-30 09:45 SAST
+22:15 SAST | English Premier League | Ipswich Town vs Chelsea | Chelsea or draw | Model 78.6% | Baseline 57.7% | Edge +20.9 pp | provisional — freeze opens 2026-12-30 10:15 SAST
+22:15 SAST | Liga Portugal | Estoril vs Alverca | Alverca or draw | Model 77.8% | Baseline 60.5% | Edge +17.3 pp | provisional — freeze opens 2026-12-30 10:15 SAST
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
