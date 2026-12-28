@@ -7,7 +7,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 
 === 2026-12-30 ===
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
-Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
+Scope: 321, Basketball · NBA, American football · NFL | leagues: all
 Status: NO PICKS — no qualifying pre-match picks in the recorded scan
 No-pick scan recorded at: 2026-12-28 03:05 SAST
 Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan.

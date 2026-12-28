@@ -1,4 +1,4 @@
-name:  321
+name: "321 predictions and settlement"
 
 on:
   schedule:
@@ -42,7 +42,7 @@ on:
         type: string
         default: all
       sports:
-        description: all sports by default (soccer, NBA, NFL); pass soccer, nba or nfl to narrow the run. NBA/NFL models are experimental
+        description: all sports by default (321 soccer, NBA, NFL, NHL); pass soccer, nba, nfl or nhl to narrow the run. NBA/NFL/NHL models are experimental
         type: string
         default: all
       mode:
@@ -65,11 +65,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: soccer-automation-${{ github.ref }}
+  group: 321-automation-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  soccer:
+  automation:
+    name: 321 predictions and settlement
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -91,7 +92,7 @@ jobs:
       - name: Test global automation and ESPN contracts
         run: python -m pytest -q tests/unit/test_soccer_automation.py tests/unit/test_soccer_autonomy.py tests/unit/test_soccer_calibration.py tests/unit/test_soccer_combos.py tests/unit/test_redteam_hardening.py tests/contract
 
-      - name: Run soccer automation
+      - name: Run 321 automation
         id: run
         continue-on-error: true
         env:
@@ -113,11 +114,11 @@ jobs:
             args+=(--confirm-live)
             if [ -n "$AS_OF" ] && [ "$ACTION" = benchmark ]; then args+=(--as-of "$AS_OF"); fi
           else
-            args+=(--state "$RUNNER_TEMP/soccer-fixture-ledger.json" --output "$RUNNER_TEMP/soccer-fixture-reports" --fixture-dir tests/fixtures/automation)
+            args+=(--state "$RUNNER_TEMP/321-fixture-ledger.json" --output "$RUNNER_TEMP/321-fixture-reports" --fixture-dir tests/fixtures/automation)
             if [ -z "$DATE" ]; then args+=(--date 2026-12-27); fi
             if [ -n "$AS_OF" ]; then args+=(--as-of "$AS_OF"); else args+=(--as-of 2026-12-26T10:00:00Z); fi
           fi
-          python -m soccer_factory.cli "${args[@]}"
+          python -m factory321.cli "${args[@]}"
 
       - name: Publish job summary
         if: always()
@@ -126,7 +127,7 @@ jobs:
         shell: bash
         run: |
           reports=data/automation/reports
-          if [ "$MODE" = fixture ]; then reports="$RUNNER_TEMP/soccer-fixture-reports"; fi
+          if [ "$MODE" = fixture ]; then reports="$RUNNER_TEMP/321-fixture-reports"; fi
           if [ -f "$reports/latest.md" ]; then
             cat "$reports/latest.md" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -135,7 +136,7 @@ jobs:
         if: ${{ always() && (inputs.mode || 'live') == 'live' }}
         uses: actions/upload-artifact@v4
         with:
-          name: soccer-${{ github.run_id }}-${{ github.run_attempt }}
+          name: 321-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             data/PICKS_*.txt
             data/automation/reports/**
@@ -146,8 +147,8 @@ jobs:
         if: ${{ always() && inputs.mode == 'fixture' }}
         uses: actions/upload-artifact@v4
         with:
-          name: soccer-fixture-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/soccer-fixture-reports/**
+          name: 321-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/321-fixture-reports/**
           if-no-files-found: warn
           retention-days: 30
 
@@ -163,7 +164,7 @@ jobs:
             if [ -f "$file" ]; then git add -- "$file"; fi
           done
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Update soccer predictions and settlement [skip ci]'
+          git commit -m 'Update 321 predictions and settlement [skip ci]'
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF}"; then exit 0; fi
             git fetch origin "$GITHUB_REF"
