@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-28 10:15 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-28 13:28 SAST** · auto · live · horizon 3 day(s)
 
 Model status: soccer is not proven optimal; NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -69,32 +69,30 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 ## Settlement
 
-| Fixture | Result | Score | Source |
-|---|---|---|---|
-| Western Sydney  – Canberra United  | **🟢 WON** | 1–2 | espn |
+No frozen picks were due for settlement.
 
 ## Coverage / no prediction
 
 Discovered **12** ESPN leagues; selected **12**; sports `soccer, nba, nfl`; filter `all`.
-- **A-League Men**: 52 fixtures parsed; 49 finished; 2 scheduled; snapshot `295a7ce1a653`
-- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `85fe8e56217c`
-- **Liga Portugal**: 113 fixtures parsed; 107 finished; 6 scheduled; snapshot `59482d18d466`
-- **Club Friendly**: 393 fixtures parsed; 373 finished; 20 scheduled; snapshot `8eee5a504ac8`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `345245fb28a3`
-- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `4a0d1024b36c`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `47a13429c92d`
-- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `9658892f45f1`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `faccb76d8f47`
-- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `1698f4524841`
-- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `d78d478ee5c2`
-- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `29686500c270`
-- Sydney FC – Macarthur FC (A-League Men): not scheduled: live
+- **A-League Men**: 52 fixtures parsed; 50 finished; 2 scheduled; snapshot `8e18a20c48a9`
+- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `85d53c546ed0`
+- **Liga Portugal**: 113 fixtures parsed; 107 finished; 6 scheduled; snapshot `464dbf4cfec1`
+- **Club Friendly**: 393 fixtures parsed; 373 finished; 20 scheduled; snapshot `d6b99b30d3f9`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `7019bc45a6c8`
+- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `05410900e95a`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `b1455ef0e8bd`
+- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `f4ab30c4073f`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `d01980d0a6a9`
+- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `670b1060eb9f`
+- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `a9094b2ecfbf`
+- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `f56decffb3d3`
+- Sydney FC – Macarthur FC (A-League Men): not scheduled: finished
 - Brisbane Roar FC – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
 - Brisbane Roar – Perth Glory (A-League Women): freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet
 - Estoril – Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
+- Tijuana – Puebla (Club Friendly): kickoff already passed; no retroactive pick
 - Necaxa – Club Atlético Morelia (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
-- Tijuana – Puebla (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
 - Londrina – Operário MS (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 03:00 SAST); not frozen yet
 - Tropezón – Rayo Cantabria (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 08:00 SAST); not frozen yet
 - Tigres UANL – Club Jaiba Brava (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 10:00 SAST); not frozen yet
