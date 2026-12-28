@@ -361,6 +361,52 @@ def test_winner_combo_gate_relaxes_only_on_active_calibration():
     assert sports_model._combo_threshold("nba", "winner_total", calibration) == 0.40
 
 
+def test_each_winner_sport_has_its_own_brain_spec():
+    from soccer_factory.automation.sports import SPORTS
+
+    assert set(sports_model.SPECS) == set(SPORTS)
+    specs = sports_model.SPECS
+    assert len({tuple(vars(spec).values()) for spec in specs.values()}) == 3
+    assert specs["nfl"].half_life_days < specs["nba"].half_life_days < specs["nhl"].half_life_days
+    assert specs["nfl"].margin_scale > specs["nba"].margin_scale > specs["nhl"].margin_scale
+    assert specs["nfl"].rest_elo_per_day == 0.0 < specs["nhl"].rest_elo_per_day < specs["nba"].rest_elo_per_day
+    assert specs["nfl"].points_prior > specs["nba"].points_prior == specs["nhl"].points_prior
+    assert sports_model.MODEL_VERSION == "espn-winner-v2"
+
+
+def test_dynamic_form_blend_moves_probability_toward_recent_results():
+    target = date(2026, 12, 27)
+    events = []
+    for index in range(20):
+        day = target - timedelta(days=100 - 3 * index)
+        events.append(sport_event("nba", f"old-{index}", day, "Alpha", "Foe", (91, 118)) if index % 2 else sport_event("nba", f"old-{index}", day, "Foe", "Alpha", (118, 91)))
+    for index in range(10):
+        day = target - timedelta(days=12 - index)
+        events.append(sport_event("nba", f"recent-{index}", day, "Alpha", "Foe", (118, 91)) if index % 2 else sport_event("nba", f"recent-{index}", day, "Foe", "Alpha", (91, 118)))
+    history = []
+    for event in events:
+        final = parse_espn({"events": [event]}, target, "https://example.test", "nba")[0]
+        if final.status == "finished":
+            history.append(espn._fixture(final))
+    fixture = Fixture("espn:nba", "alpha-foe", "Alpha", "Foe", target, datetime.combine(target, time(15), UTC), "scheduled")
+    value = sports_model.forecast(fixture, history, as_of_day=target)
+    assert value is not None and value.form and value.form["blend_weight"] > 0
+    ratings, _ = sports_model._ratings(history, target, "nba")
+    home, away = sports_model._team(fixture, "home"), sports_model._team(fixture, "away")
+    season_probability = 1 / (1 + 10 ** ((ratings.get(away, 1500.0) - ratings.get(home, 1500.0) - 55.0) / 400))
+    assert value.probabilities["winner"]["home"] > season_probability + 0.005
+
+
+def test_rest_elo_rewards_the_rested_team():
+    def game(day, home, away):
+        return Fixture("espn:nba", f"g-{day}-{home}", home, away, day, datetime.combine(day, time(15), UTC), "finished", (100, 90))
+
+    reference = date(2026, 12, 27)
+    rows = [game(reference - timedelta(days=1), "Alpha", "Gamma"), game(reference - timedelta(days=4), "Beta", "Gamma")]
+    assert sports_model._rest_elo(rows, reference, "alpha", "beta", sports_model.SPECS["nba"]) == -8.0
+    assert sports_model._rest_elo(rows, reference, "alpha", "beta", sports_model.SPECS["nfl"]) == 0.0
+
+
 def test_unsupported_settlement_policy_is_rejected(tmp_path):
     with pytest.raises(ValueError, match="crosscheck"):
         run(action="auto", target=date(2026, 12, 27), days=1, leagues="all", mode="fixture", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", fixture_dir=FIXTURES, now=datetime(2026, 12, 26, 10, tzinfo=UTC), sports="soccer", settlement_policy="other")

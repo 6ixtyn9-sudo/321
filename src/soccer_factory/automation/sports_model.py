@@ -1,13 +1,21 @@
 """Point-in-time, regularised winner probabilities for NBA, NFL and NHL.
 
+Each winner sport has its own dynamic brain (``SPECS``): its own recency
+half-life, Elo K and margin handling, recent-form blend window/weight
+(mirroring the soccer form blend), scoring-expectation shrinkage, and —
+where the schedule makes it meaningful — a rest-day adjustment. The
+mechanisms are shared; the parameters and features are per-sport, because
+a 17-game weekly football season, an 82-game basketball season with
+back-to-backs, and low-scoring hockey do not share the same statistics.
+
 Winner markets are joined with total-points over/under combos
-(``winner_total``) at each sport's fixed reference total
-line: the winner probability comes from the Elo ratings, the over
-probability from a normal total model around the teams' shrunk scoring
-expectations, and the joint from a Gaussian copula whose correlation is
-estimated from league history. Baselines are historical joint frequencies,
-and combo picks face the same evidence gates (with calibration-adaptive
-probability floors) as soccer combos.
+(``winner_total``) at each sport's fixed reference total line: the winner
+probability comes from the blended ratings, the over probability from a
+normal total model around the teams' shrunk scoring expectations, and the
+joint from a Gaussian copula whose correlation is estimated from league
+history. Baselines are historical joint frequencies, and combo picks face
+the same evidence gates (with calibration-adaptive probability floors) as
+soccer combos.
 """
 
 from __future__ import annotations
@@ -15,7 +23,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time
 from statistics import NormalDist
 
@@ -24,7 +32,7 @@ from .model import Forecast, Pick, prior_results
 from .source import SAST, Fixture, normalise_team
 from .sports import SPORTS, league_sport
 
-MODEL_VERSION = "espn-winner"
+MODEL_VERSION = "espn-winner-v2"
 MODEL_STATUS = "experimental_unvalidated"
 MIN_LEAGUE = 30
 HALF_LIFE_DAYS = 120.0
@@ -37,8 +45,40 @@ COMBO_ADAPTIVE_FLOOR = 0.40
 _ND = NormalDist()
 
 
-def _weight(day: date, reference: date) -> float:
-    return 0.5 ** (max(0, (reference - day).days) / HALF_LIFE_DAYS)
+@dataclass(frozen=True)
+class WinnerSpec:
+    """Per-sport brain parameters for the dynamic winner model."""
+
+    half_life_days: float
+    k_base: float
+    margin_cap: float
+    margin_scale: float
+    form_window_days: int
+    form_half_life: float
+    form_games: int
+    form_prior: float
+    max_form_blend: float
+    rest_elo_per_day: float
+    points_prior: float
+
+
+# NBA: 82 games, games every night or two, deep margin information,
+# back-to-backs measurably tire teams. NFL: 17 games at a weekly cadence —
+# seasons turn over fast (shorter half-life), margins are the least
+# informative (garbage time, script effects) so they are damped hardest,
+# scoring expectations shrink more, no rest term at a weekly cadence.
+# NHL: 82 games but low-scoring — each extra goal carries more signal
+# (margin_scale 5), team strength is persistent (long half-life), and
+# back-to-backs matter less than in basketball.
+SPECS = {
+    "nba": WinnerSpec(120.0, 20.0, 1.5, 10.0, 28, 14.0, 8, 4.0, 0.35, 4.0, 4.0),
+    "nfl": WinnerSpec(90.0, 20.0, 1.3, 16.0, 42, 21.0, 4, 3.0, 0.25, 0.0, 6.0),
+    "nhl": WinnerSpec(150.0, 18.0, 1.7, 5.0, 35, 18.0, 8, 4.0, 0.30, 2.0, 4.0),
+}
+
+
+def _weight(day: date, reference: date, half_life: float) -> float:
+    return 0.5 ** (max(0, (reference - day).days) / half_life)
 
 
 def _team(row: Fixture, side: str) -> str:
@@ -75,10 +115,12 @@ def _outcome(market: str, selection: str, score: tuple[int, int]) -> bool:
     return winner_outcome(selection, score) if market == "winner" else combo_outcome(market, selection, score)
 
 
-def _ratings(rows: list[Fixture], reference: date, sport: str) -> tuple[dict[str, float], dict[str, int]]:
+def _ratings(rows: list[Fixture], reference: date, sport: str, half_life: float | None = None) -> tuple[dict[str, float], dict[str, int]]:
     ratings = defaultdict(lambda: 1500.0)
     games = defaultdict(int)
     config = SPORTS[sport]
+    spec = SPECS[sport]
+    decay = half_life if half_life is not None else spec.half_life_days
     for row in rows:
         assert row.score is not None
         home, away = _team(row, "home"), _team(row, "away")
@@ -86,15 +128,37 @@ def _ratings(rows: list[Fixture], reference: date, sport: str) -> tuple[dict[str
         expected = 1 / (1 + 10 ** ((ratings[away] - ratings[home] - advantage) / 400))
         actual = 1.0 if row.score[0] > row.score[1] else 0.0 if row.score[0] < row.score[1] else 0.5
         margin = abs(row.score[0] - row.score[1])
-        multiplier = min(1.5, 1 + math.log1p(margin) / 10)
-        weight = _weight(row.day, reference)
-        k = (20.0 if sport == "nba" else 24.0) * multiplier * weight
+        multiplier = min(spec.margin_cap, 1 + math.log1p(margin) / spec.margin_scale)
+        k = spec.k_base * multiplier * _weight(row.day, reference, decay)
         change = k * (actual - expected)
         ratings[home] += change
         ratings[away] -= change
         games[home] += 1
         games[away] += 1
     return dict(ratings), dict(games)
+
+
+def _form_ratings(rows: list[Fixture], reference: date, sport: str) -> tuple[dict[str, float], dict[str, int]]:
+    spec = SPECS[sport]
+    recent = [row for row in rows if (reference - row.day).days <= spec.form_window_days]
+    if not recent:
+        return {}, {}
+    return _ratings(recent, reference, sport, half_life=spec.form_half_life)
+
+
+def _rest_elo(rows: list[Fixture], reference: date, home: str, away: str, spec: WinnerSpec) -> float:
+    if not spec.rest_elo_per_day:
+        return 0.0
+
+    def last_played(team: str) -> date | None:
+        days = [row.day for row in rows if row.day <= reference and team in (_team(row, "home"), _team(row, "away"))]
+        return max(days) if days else None
+
+    home_last, away_last = last_played(home), last_played(away)
+    if home_last is None or away_last is None:
+        return 0.0
+    diff = (reference - home_last).days - (reference - away_last).days
+    return max(-2, min(2, diff)) * spec.rest_elo_per_day
 
 
 def _baseline(rows: list[Fixture], reference: date, sport: str) -> dict[str, float]:
@@ -105,32 +169,33 @@ def _baseline(rows: list[Fixture], reference: date, sport: str) -> dict[str, flo
         assert row.score is not None
         key = _winner(row.score)
         if key in counts:
-            counts[key] += _weight(row.day, reference)
+            counts[key] += _weight(row.day, reference, SPECS[sport].half_life_days)
     total = sum(counts.values())
     return {key: value / total for key, value in counts.items()}
 
 
-def _points(rows: list[Fixture], team: str, reference: date) -> float:
+def _points(rows: list[Fixture], team: str, reference: date, sport: str) -> float:
+    spec = SPECS[sport]
     points = weighted = 0.0
     for row in rows:
         assert row.score is not None
         if _team(row, "home") == team:
-            points += _weight(row.day, reference) * row.score[0]
-            weighted += _weight(row.day, reference)
+            points += _weight(row.day, reference, spec.half_life_days) * row.score[0]
+            weighted += _weight(row.day, reference, spec.half_life_days)
         elif _team(row, "away") == team:
-            points += _weight(row.day, reference) * row.score[1]
-            weighted += _weight(row.day, reference)
+            points += _weight(row.day, reference, spec.half_life_days) * row.score[1]
+            weighted += _weight(row.day, reference, spec.half_life_days)
     if not weighted:
         return 0.0
-    league = sum(_weight(row.day, reference) * (row.score[0] + row.score[1]) / 2 for row in rows) / sum(_weight(row.day, reference) for row in rows)
-    return (points + 4 * league) / (weighted + 4)
+    league = sum(_weight(row.day, reference, spec.half_life_days) * (row.score[0] + row.score[1]) / 2 for row in rows) / sum(_weight(row.day, reference, spec.half_life_days) for row in rows)
+    return (points + spec.points_prior * league) / (weighted + spec.points_prior)
 
 
-def _total_stats(rows: list[Fixture], reference: date) -> tuple[float, float, float]:
+def _total_stats(rows: list[Fixture], reference: date, sport: str) -> tuple[float, float, float]:
     weights, totals, margins = [], [], []
     for row in rows:
         assert row.score is not None
-        weights.append(_weight(row.day, reference))
+        weights.append(_weight(row.day, reference, SPECS[sport].half_life_days))
         totals.append(row.score[0] + row.score[1])
         margins.append(row.score[0] - row.score[1])
     total_weight = sum(weights)
@@ -172,7 +237,7 @@ def _combo_baseline(rows: list[Fixture], reference: date, sport: str) -> dict[st
         assert row.score is not None
         side = "home" if row.score[0] > row.score[1] else "away" if row.score[1] > row.score[0] else "draw"
         kind = "Over" if row.score[0] + row.score[1] > line else "Under"
-        counts[f"{side} & {kind} {suffix}"] += _weight(row.day, reference)
+        counts[f"{side} & {kind} {suffix}"] += _weight(row.day, reference, SPECS[sport].half_life_days)
     total = sum(counts.values())
     return {key: value / total for key, value in counts.items()}
 
@@ -181,7 +246,7 @@ def _combo_probabilities(rows: list[Fixture], reference: date, sport: str, proba
     config = SPORTS[sport]
     line = config.total_line
     assert line is not None
-    _, sd_total, rho = _total_stats(rows, reference)
+    _, sd_total, rho = _total_stats(rows, reference, sport)
     sd_total = max(sd_total, config.total_sd_floor)
     p_over = _ND.cdf((expected_total - line) / sd_total)
     p_home = probabilities["home"]
@@ -231,8 +296,24 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
     home, away = _team(fixture, "home"), _team(fixture, "away")
     if min(games.get(home, 0), games.get(away, 0)) < SPORTS[sport].min_team_games:
         return None
-    advantage = 0.0 if fixture.neutral_site else SPORTS[sport].home_advantage
-    home_probability = 1 / (1 + 10 ** ((ratings.get(away, 1500.0) - ratings.get(home, 1500.0) - advantage) / 400))
+    spec = SPECS[sport]
+    home_rating = ratings.get(home, 1500.0)
+    away_rating = ratings.get(away, 1500.0)
+    form_ratings, form_games = _form_ratings(rows, reference, sport)
+    blend_weight = 0.0
+    if form_games.get(home, 0) and form_games.get(away, 0):
+        confidence = min(1.0, min(form_games[home], form_games[away]) / spec.form_games)
+        blend_weight = spec.max_form_blend * confidence
+
+        def shrunk_form(team: str) -> float:
+            played = form_games.get(team, 0)
+            return 1500.0 + (form_ratings.get(team, 1500.0) - 1500.0) * played / (played + spec.form_prior)
+
+        home_rating = (1 - blend_weight) * home_rating + blend_weight * shrunk_form(home)
+        away_rating = (1 - blend_weight) * away_rating + blend_weight * shrunk_form(away)
+    rest_elo = 0.0 if fixture.neutral_site else _rest_elo(rows, reference, home, away, spec)
+    advantage = (0.0 if fixture.neutral_site else SPORTS[sport].home_advantage) + rest_elo
+    home_probability = 1 / (1 + 10 ** ((away_rating - home_rating - advantage) / 400))
     baseline = _baseline(rows, reference, sport)
     probabilities = {"home": home_probability, "away": 1 - home_probability}
     if sport == "nfl":
@@ -240,15 +321,18 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
         probabilities = {"home": home_probability * (1 - draw), "away": (1 - home_probability) * (1 - draw), "draw": draw}
     home_venue = sum(_team(row, "home") == home for row in rows)
     away_venue = sum(_team(row, "away") == away for row in rows)
-    expected_home = _points(rows, home, reference)
-    expected_away = _points(rows, away, reference)
+    expected_home = _points(rows, home, reference, sport)
+    expected_away = _points(rows, away, reference, sport)
     raw = {"winner": probabilities}
     baselines = {"winner": baseline}
     if SPORTS[sport].total_line is not None:
         raw.update(_combo_probabilities(rows, reference, sport, probabilities, expected_home + expected_away))
         baselines["winner_total"] = _combo_baseline(rows, reference, sport)
     adjusted = calibration.transform(sport, raw) if calibration else raw
-    return Forecast(adjusted, baselines, expected_home, expected_away, 0.0, len(rows), home_venue, away_venue, games[home], games[away], raw, calibration)
+    form = None
+    if blend_weight or rest_elo:
+        form = {"blend_weight": blend_weight, "window_days": spec.form_window_days, "half_life_days": spec.form_half_life, "rest_elo": rest_elo, "home_recent_games": form_games.get(home, 0), "away_recent_games": form_games.get(away, 0)}
+    return Forecast(adjusted, baselines, expected_home, expected_away, 0.0, len(rows), home_venue, away_venue, games[home], games[away], raw, calibration, form=form)
 
 
 def calibrated_forecast(value: Forecast, sport: str, calibration: Calibration | None) -> Forecast:
@@ -288,9 +372,12 @@ def pick(value: Forecast | None, calibration: Calibration | None = None, sport: 
     adjusted = bool(info and info["applied"])
     reasons = [
         f"{value.league_games} prior league results; team samples {value.home_total_games} and {value.away_total_games}",
-        f"120-day weighted Elo; home advantage and score margin; expected points {value.expected_home:.1f} / {value.expected_away:.1f}",
+        f"{SPECS[sport].half_life_days:g}-day weighted {sport.upper()} Elo brain; home advantage and score margin; expected points {value.expected_home:.1f} / {value.expected_away:.1f}",
         f"Model {probability:.1%} versus {baseline[selection]:.1%} prior league baseline; edge {edge:.1%} ({'calibrated from historical outcomes; experimental' if adjusted else 'not calibrated'})",
     ]
+    form_evidence = value.form or {}
+    if form_evidence.get("blend_weight"):
+        reasons.append(f"Dynamic recent-form blend {form_evidence['blend_weight']:.1%} ({form_evidence['window_days']}-day window, {form_evidence['half_life_days']:g}-day decay; recent games {form_evidence['home_recent_games']} / {form_evidence['away_recent_games']}); rest adjustment {form_evidence.get('rest_elo', 0.0):+.1f} Elo.")
     if market in WINNER_COMBO_MARKETS:
         reasons.append(f"Winner combined with total points: expected total {value.expected_home + value.expected_away:.1f} versus line {SPORTS[sport].total_line:g}; joint probability from a Gaussian copula fitted to league history.")
     if market in WINNER_COMBO_MARKETS and threshold < COMBO_MIN_PROBABILITY:
