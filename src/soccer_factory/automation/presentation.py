@@ -82,6 +82,12 @@ def _pick_label(row: dict) -> str:
         if selection == "away":
             return f"Match winner: {row['away']}"
         return "Match winner: draw"
+    if market == "winner_total":
+        side, leg = (part.strip() for part in selection.split("&", 1))
+        if side == "draw":
+            return f"Draw + {leg}"
+        who = row["home"] if side == "home" else row["away"]
+        return f"{who} to win + {leg}"
     if market == "1x2":
         return {"1": f"{row['home']} to win", "X": "Draw", "2": f"{row['away']} to win"}.get(selection, selection)
     if market == "double_chance":

@@ -62,15 +62,16 @@ COMBO_MARKETS = ("1x2_over25", "1x2_btts")
 COMBO_SELECTIONS = {"1x2_over25": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Over 2.5", "Under 2.5")), "1x2_btts": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Yes", "No"))}
 MARKETS = {
     "soccer": ("1x2", "double_chance", "over25", "btts", *COMBO_MARKETS),
-    "nba": ("winner",),
-    "nfl": ("winner",),
-    "nhl": ("winner",),
+    "nba": ("winner", "winner_total"),
+    "nfl": ("winner", "winner_total"),
+    "nhl": ("winner", "winner_total"),
 }
 SELECTIONS = {
     "1x2": {"1", "X", "2"}, "double_chance": {"1X", "X2", "12"},
     "over25": {"Over 2.5", "Under 2.5"}, "btts": {"Yes", "No"},
     **{market: set(selections) for market, selections in COMBO_SELECTIONS.items()},
     "winner": {"home", "away", "draw"},
+    "winner_total": {f"{side} & {kind} {config.total_line:g}" for config in SPORTS.values() if config.total_line is not None for side in ("home", "away", "draw") for kind in ("Over", "Under")},
 }
 
 
@@ -156,7 +157,12 @@ def _timestamp(value: object) -> datetime | None:
 
 
 def _valid_selection(sport: str, market: str, selection: str) -> bool:
-    return isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ()) and selection in SELECTIONS.get(market, set()) and not (sport in {"nba", "nhl"} and market == "winner" and selection == "draw")
+    if not (isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ()) and selection in SELECTIONS.get(market, set()) and not (sport in {"nba", "nhl"} and market == "winner" and selection == "draw")):
+        return False
+    if market == "winner_total":
+        config = SPORTS.get(sport)
+        return config is not None and config.total_line is not None and selection.endswith(f" {config.total_line:g}")
+    return True
 
 
 def _ranks(values: dict[int, float]) -> dict[int, int]:
@@ -751,6 +757,12 @@ class Calibration:
                 curve = self.effective_curve(sport, "winner")
                 if curve and any(curve.support(value) for value in values.values()):
                     result["winner"] = self._distribution(curve, values)
+        if sport in SPORTS:
+            for market in ("winner_total",):
+                if market in probabilities:
+                    curve = self.curve(sport, market)
+                    if curve and curve.active:
+                        result[market] = self._distribution(curve, probabilities[market])
         return result
 
     def selection_info(self, sport: str, market: str, raw: float, final: float) -> dict:
