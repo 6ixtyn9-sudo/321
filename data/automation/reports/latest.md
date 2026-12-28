@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-28 19:34 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-28 20:29 SAST** · auto · live · horizon 3 day(s)
 
 Model status: soccer is not proven optimal; NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -16,11 +16,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**39 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**38 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-28 20:00 | Liga Portugal | Maritimo – Braga | Braga or draw | 76.7% | 61.4% | +15.3 pp | **⚪ PENDING** |
 | 2026-12-28 20:45 | Liga Portugal | Gil Vicente – Arouca | Under 2.5 goals (0–2) | 56.9% | 44.4% | +12.5 pp | **⚪ PENDING** |
 | 2026-12-28 22:45 | Liga Portugal | FC Porto – C.D. Nacional | FC Porto to win | 65.3% | 38.6% | +26.7 pp | **⚪ PENDING** |
 | 2026-12-29 02:30 | NBA | Toronto Raptors – New Orleans Pelicans | Match winner: Toronto Raptors | 61.8% | 49.8% | +12.1 pp | **⚪ PENDING** |
@@ -65,29 +64,23 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Worthing – Aldershot Town | **🟢 WON** | 3–1 | espn |
-| Woking – Yeovil Town | **🟢 WON** | 2–1 | espn |
-| Sutton United – Southend United | **🟢 WON** | 0–3 | espn |
-| FC Halifax Town – Scunthorpe United | **🔴 LOST** | 1–2 | espn |
-| Carlisle United – Hartlepool United | **🔴 LOST** | 1–2 | espn |
-| AFC Fylde – Gateshead | **🟢 WON** | 2–1 | espn |
-| AFC Hornchurch – Boreham Wood | **🟢 WON** | 0–3 | espn |
+| Maritimo – Braga | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Coverage / no prediction
 
 Discovered **12** ESPN leagues; selected **12**; sports `soccer, nba, nfl`; filter `all`.
-- **A-League Men**: 52 fixtures parsed; 50 finished; 2 scheduled; snapshot `cc96a43325ac`
-- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `339c730bbe88`
-- **Liga Portugal**: 113 fixtures parsed; 107 finished; 6 scheduled; snapshot `9cefccd41389`
-- **Club Friendly**: 393 fixtures parsed; 373 finished; 20 scheduled; snapshot `cba1f0eec473`
-- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `ee5bd9a3d643`
-- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `8ea2c3e30264`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `248f37cb059d`
-- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `5f71c36123ef`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `3640b69fec94`
-- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `347a91f8a5fd`
-- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `7b2f12595506`
-- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `74c322f90695`
+- **A-League Men**: 52 fixtures parsed; 50 finished; 2 scheduled; snapshot `9d33427d3432`
+- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `f7aae4943885`
+- **Liga Portugal**: 113 fixtures parsed; 107 finished; 5 scheduled; snapshot `37f376b8ef29`
+- **Club Friendly**: 393 fixtures parsed; 373 finished; 20 scheduled; snapshot `21946efb77b0`
+- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `0680ea987544`
+- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `288ec503cca9`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `990c3e57f831`
+- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `974edab45568`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `6ca89f34a592`
+- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `4f8b9955c894`
+- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `9afff6e4f6a1`
+- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `d4c763520b0e`
 - Sydney FC – Macarthur FC (A-League Men): not scheduled: finished
 - Brisbane Roar FC – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed

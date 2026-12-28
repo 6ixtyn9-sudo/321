@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-28T17:34:31Z",
+    "as_of": "2026-12-28T18:29:07Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -24397,6 +24397,7 @@
         "home_venue": 5,
         "league": 109
       },
+      "hold_reason": "ESPN has no full-time result yet",
       "home": "Maritimo",
       "issued_at": "2026-12-27T16:19:45Z",
       "kickoff_confidence": "explicit_utc",

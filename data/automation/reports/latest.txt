@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-28 19:34 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-28 20:29 SAST | auto | live | horizon 3 day(s)
 Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
 Source: ESPN available.
 
@@ -105,22 +105,16 @@ nfl:winner: active | 190 fixtures, 570 selection-outcome observations | frozen 0
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-39 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+38 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Worthing vs Aldershot Town | win | score 3–1 | espn
-Woking vs Yeovil Town | win | score 2–1 | espn
-Sutton United vs Southend United | win | score 0–3 | espn
-FC Halifax Town vs Scunthorpe United | loss | score 1–2 | espn
-Carlisle United vs Hartlepool United | loss | score 1–2 | espn
-AFC Fylde vs Gateshead | win | score 2–1 | espn
-AFC Hornchurch vs Boreham Wood | win | score 0–3 | espn
+Maritimo vs Braga | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 12 leagues; selected 12; source espn.
 A-League Men: 52 fixtures; 50 finished; 2 scheduled.
 A-League Women: 43 fixtures; 41 finished; 1 scheduled.
-Liga Portugal: 113 fixtures; 107 finished; 6 scheduled.
+Liga Portugal: 113 fixtures; 107 finished; 5 scheduled.
 Club Friendly: 393 fixtures; 373 finished; 20 scheduled.
 National League: 242 fixtures; 239 finished; 3 scheduled.
 English Premier League: 165 fixtures; 155 finished; 10 scheduled.
