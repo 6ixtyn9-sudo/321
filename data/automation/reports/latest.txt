@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-28 07:47 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-28 10:15 SAST | auto | live | horizon 3 day(s)
 Scope: Soccer, Basketball · NBA, American football · NFL | leagues: all
 Source: ESPN available.
 
@@ -105,22 +105,15 @@ nfl:winner: active | 190 fixtures, 570 selection-outcome observations | frozen 0
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-46 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+45 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Cleveland Cavaliers vs Washington Wizards | win | score 123–104 | espn
-Miami Heat vs Charlotte Hornets | loss | score 123–129 | espn
-Orlando Magic vs Milwaukee Bucks | win | score 113–92 | espn
-Detroit Pistons vs Portland Trail Blazers | win | score 104–97 | espn
-San Antonio Spurs vs Atlanta Hawks | win | score 132–96 | espn
-Denver Nuggets vs Indiana Pacers | win | score 125–102 | espn
-LA Clippers vs Philadelphia 76ers | win | score 117–119 | espn
-Los Angeles Lakers vs Memphis Grizzlies | win | score 110–98 | espn
+Western Sydney  vs Canberra United  | win | score 1–2 | espn
 
 COVERAGE / NO PREDICTION
 Discovered 12 leagues; selected 12; source espn.
-A-League Men: 52 fixtures; 49 finished; 3 scheduled.
-A-League Women: 43 fixtures; 40 finished; 2 scheduled.
+A-League Men: 52 fixtures; 49 finished; 2 scheduled.
+A-League Women: 43 fixtures; 41 finished; 1 scheduled.
 Liga Portugal: 113 fixtures; 107 finished; 6 scheduled.
 Club Friendly: 393 fixtures; 373 finished; 20 scheduled.
 National League: 242 fixtures; 230 finished; 12 scheduled.
@@ -131,13 +124,13 @@ EFL League Two: 226 fixtures; 214 finished; 12 scheduled.
 SPFL Premiership: 107 fixtures; 101 finished; 6 scheduled.
 NBA: 491 fixtures; 478 finished; 13 scheduled.
 NFL: 240 fixtures; 239 finished; 1 scheduled.
-Sydney FC vs Macarthur FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
+Sydney FC vs Macarthur FC (A-League Men): not scheduled: live
 Brisbane Roar FC vs Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 Melbourne Victory  vs Wellington Phoenix (A-League Women): not scheduled: postponed
 Brisbane Roar vs Perth Glory (A-League Women): freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet
 Estoril vs Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Necaxa vs Club Atlético Morelia (Club Friendly): freeze opens 12 hours before kickoff (2026-12-28 10:00 SAST); not frozen yet
-Tijuana vs Puebla (Club Friendly): freeze opens 12 hours before kickoff (2026-12-28 10:00 SAST); not frozen yet
+Necaxa vs Club Atlético Morelia (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
+Tijuana vs Puebla (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
 Londrina vs Operário MS (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 03:00 SAST); not frozen yet
 Tropezón vs Rayo Cantabria (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 08:00 SAST); not frozen yet
 Tigres UANL vs Club Jaiba Brava (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 10:00 SAST); not frozen yet
@@ -184,9 +177,9 @@ Rangers vs Dundee (SPFL Premiership): freeze opens 12 hours before kickoff (2026
 18 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 57 | won 9 | lost 2 | pending/held 46 | void 0.
-Hit rate: 0.8182 | model Brier: 0.16409 | raw model Brier: 0.16817 | baseline Brier: 0.23064 | insufficient_sample.
-Basis: 11 settled frozen pick(s) (9 from the current model version); status unproven_insufficient_settled_frozen_picks.
+Frozen picks: 57 | won 10 | lost 2 | pending/held 45 | void 0.
+Hit rate: 0.8333 | model Brier: 0.15562 | raw model Brier: 0.15844 | baseline Brier: 0.22153 | insufficient_sample.
+Basis: 12 settled frozen pick(s) (9 from the current model version); status unproven_insufficient_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
 
 No bookmaker odds, staking or ROI. Model probabilities are not guarantees; no sport is claimed optimal.

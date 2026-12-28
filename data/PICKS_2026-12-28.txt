@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Monday 28 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Soccer | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 19 | pending 11 | held 0 | won 7 | lost 1 | void 0
+Frozen picks: 19 | pending 10 | held 0 | won 8 | lost 1 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-27 21:30 SAST
 
@@ -35,7 +35,7 @@ Soccer model: not proven optimal.
 Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League          | Match                                | Selection                  | Model       | Baseline       | Edge          | Status   
 ───────────────┼─────────────────┼──────────────────────────────────────┼────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-08:00 SAST     | A-League Women  | Western Sydney  vs Canberra United   | Canberra United  or draw   | Model 75.0% | Baseline 65.2% | Edge +9.9 pp  | ⚪ PENDING | ID espn:18992:401913213 | raw 77.3%; calibration -2.3 pp
+08:00 SAST     | A-League Women  | Western Sydney  vs Canberra United   | Canberra United  or draw   | Model 75.0% | Baseline 65.2% | Edge +9.9 pp  | 🟢 WON     | score 1–2 | espn | ID espn:18992:401913213 | raw 77.3%; calibration -2.3 pp
 17:00 SAST     | National League | AFC Fylde vs Gateshead               | AFC Fylde or draw          | Model 78.1% | Baseline 65.5% | Edge +12.6 pp | ⚪ PENDING | ID espn:3917:401889124 | raw 84.0%; calibration -5.9 pp
 17:00 SAST     | National League | AFC Hornchurch vs Boreham Wood       | Boreham Wood or draw       | Model 75.9% | Baseline 53.8% | Edge +22.1 pp | ⚪ PENDING | ID espn:3917:401889410 | raw 80.3%; calibration -4.4 pp
 17:00 SAST     | National League | Carlisle United vs Hartlepool United | Carlisle United or draw    | Model 74.6% | Baseline 65.5% | Edge +9.1 pp  | ⚪ PENDING | ID espn:3917:401889121 | raw 73.6%; calibration +1.0 pp

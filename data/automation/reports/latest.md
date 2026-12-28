@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-28 07:47 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-28 10:15 SAST** · auto · live · horizon 3 day(s)
 
 Model status: soccer is not proven optimal; NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -16,11 +16,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**46 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**45 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-28 08:00 | A-League Women | Western Sydney  – Canberra United  | Canberra United  or draw | 75.0% | 65.2% | +9.9 pp | **⚪ PENDING** |
 | 2026-12-28 17:00 | National League | AFC Fylde – Gateshead | AFC Fylde or draw | 78.1% | 65.5% | +12.6 pp | **⚪ PENDING** |
 | 2026-12-28 17:00 | National League | AFC Hornchurch – Boreham Wood | Boreham Wood or draw | 75.9% | 53.8% | +22.1 pp | **⚪ PENDING** |
 | 2026-12-28 17:00 | National League | Carlisle United – Hartlepool United | Carlisle United or draw | 74.6% | 65.5% | +9.1 pp | **⚪ PENDING** |
@@ -72,37 +71,30 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Cleveland Cavaliers – Washington Wizards | **🟢 WON** | 123–104 | espn |
-| Miami Heat – Charlotte Hornets | **🔴 LOST** | 123–129 | espn |
-| Orlando Magic – Milwaukee Bucks | **🟢 WON** | 113–92 | espn |
-| Detroit Pistons – Portland Trail Blazers | **🟢 WON** | 104–97 | espn |
-| San Antonio Spurs – Atlanta Hawks | **🟢 WON** | 132–96 | espn |
-| Denver Nuggets – Indiana Pacers | **🟢 WON** | 125–102 | espn |
-| LA Clippers – Philadelphia 76ers | **🟢 WON** | 117–119 | espn |
-| Los Angeles Lakers – Memphis Grizzlies | **🟢 WON** | 110–98 | espn |
+| Western Sydney  – Canberra United  | **🟢 WON** | 1–2 | espn |
 
 ## Coverage / no prediction
 
 Discovered **12** ESPN leagues; selected **12**; sports `soccer, nba, nfl`; filter `all`.
-- **A-League Men**: 52 fixtures parsed; 49 finished; 3 scheduled; snapshot `920dde3ad5e9`
-- **A-League Women**: 43 fixtures parsed; 40 finished; 2 scheduled; snapshot `a1e33259b246`
-- **Liga Portugal**: 113 fixtures parsed; 107 finished; 6 scheduled; snapshot `e12b88853cb3`
-- **Club Friendly**: 393 fixtures parsed; 373 finished; 20 scheduled; snapshot `c7e6057ad987`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `f4a3c8026122`
-- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `02d3721b7036`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `05b0ad2b03a2`
-- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `79a0437b6139`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `c39374ce620b`
-- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `daeffdec10c8`
-- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `e8dd75c37ece`
-- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `5bd5afc0a77a`
-- Sydney FC – Macarthur FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
+- **A-League Men**: 52 fixtures parsed; 49 finished; 2 scheduled; snapshot `295a7ce1a653`
+- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `85fe8e56217c`
+- **Liga Portugal**: 113 fixtures parsed; 107 finished; 6 scheduled; snapshot `59482d18d466`
+- **Club Friendly**: 393 fixtures parsed; 373 finished; 20 scheduled; snapshot `8eee5a504ac8`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `345245fb28a3`
+- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `4a0d1024b36c`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `47a13429c92d`
+- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `9658892f45f1`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `faccb76d8f47`
+- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `1698f4524841`
+- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `d78d478ee5c2`
+- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `29686500c270`
+- Sydney FC – Macarthur FC (A-League Men): not scheduled: live
 - Brisbane Roar FC – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
 - Brisbane Roar – Perth Glory (A-League Women): freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet
 - Estoril – Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-- Necaxa – Club Atlético Morelia (Club Friendly): freeze opens 12 hours before kickoff (2026-12-28 10:00 SAST); not frozen yet
-- Tijuana – Puebla (Club Friendly): freeze opens 12 hours before kickoff (2026-12-28 10:00 SAST); not frozen yet
+- Necaxa – Club Atlético Morelia (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
+- Tijuana – Puebla (Club Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
 - Londrina – Operário MS (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 03:00 SAST); not frozen yet
 - Tropezón – Rayo Cantabria (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 08:00 SAST); not frozen yet
 - Tigres UANL – Club Jaiba Brava (Club Friendly): freeze opens 12 hours before kickoff (2026-12-29 10:00 SAST); not frozen yet
@@ -152,8 +144,8 @@ Discovered **12** ESPN leagues; selected **12**; sports `soccer, nba, nfl`; filt
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 57 · won 9 · lost 2 · pending/held 46 · void 0.
-Live accuracy basis: settled frozen picks only (11 settled, 9 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
+Frozen picks: 57 · won 10 · lost 2 · pending/held 45 · void 0.
+Live accuracy basis: settled frozen picks only (12 settled, 9 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration
 
