@@ -67,7 +67,7 @@ def test_combo_outcomes_require_both_legs(market, selection, score, won):
 
 def test_model_labels_are_descriptive():
     assert model.MODEL_VERSION == "soccer-dynamic-v2"
-    assert sports_model.MODEL_VERSION == "espn-winner"
+    assert sports_model.MODEL_VERSION == "espn-winner-v2"
     assert CALIBRATION_VERSION == "reliability-full-band"
     assert runner.compatible_version("reliability-" + "a1.0")
     assert not runner.compatible_version("reliability-unknown")
