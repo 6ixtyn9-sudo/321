@@ -26,6 +26,11 @@ htmlcov/
 # Automation keeps raw source snapshots as run artifacts, not Git state.
 data/automation/reports/raw/
 
+# One-off agent handoff/report notes are not repo state and go stale
+# immediately; automation reports (latest.*) are regenerated each run.
+data/automation/reports/bullion-handoff*.md
+data/automation/reports/handoff*.md
+
 # Generated Python package metadata is local-only.
 *.egg-info/
 
