@@ -2,16 +2,16 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-29 (SAST kickoff date)
-Frozen picks for this date: 36
+Frozen picks for this date: 38
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-29 ===
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
-Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
+Scope: Basketball · NBA, American football · NFL, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 36 | pending 36 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 38 | pending 38 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
-Latest selection frozen at: 2026-12-28 19:34 SAST
+Latest selection frozen at: 2026-12-28 22:35 SAST
 
 FROZEN PICKS
 
@@ -31,6 +31,14 @@ EXPERIMENTAL — probability feedback active; not independently validated on liv
 Kickoff (SAST) | League | Match                            | Selection                   | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼──────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 03:15 SAST     | NFL    | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | ⚪ PENDING | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
+
+ICE HOCKEY · NHL
+────────────────
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge          | Status   
+───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+02:00 SAST     | NHL    | Buffalo Sabres vs Detroit Red Wings        | Match winner: Buffalo Sabres      | Model 61.4% | Baseline 52.7% | Edge +8.7 pp  | ⚪ PENDING | ID espn:nhl:401893013 | raw 67.1%; calibration -5.7 pp
+02:00 SAST     | NHL    | Carolina Hurricanes vs Tampa Bay Lightning | Match winner: Carolina Hurricanes | Model 62.7% | Baseline 52.7% | Edge +10.0 pp | ⚪ PENDING | ID espn:nhl:401893016 | raw 71.1%; calibration -8.4 pp
 
 321
 ───
