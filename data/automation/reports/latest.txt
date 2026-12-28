@@ -1,8 +1,8 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-28 21:42 SAST | auto | live | horizon 3 day(s)
-Scope: Soccer, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
-Source: ESPN available.
+Run: 2026-12-28 22:21 SAST | auto | live | horizon 3 day(s)
+Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
+Source: ESPN degraded - partial failures are listed under WARNINGS/ERRORS; published frozen picks are preserved.
 
 PICKS FILES
 One human-readable file per SAST kickoff date.
@@ -16,7 +16,7 @@ data/PICKS_2026-12-30.txt
 2026-12-30 | no_picks | 0 frozen pick(s) | data/PICKS_2026-12-30.txt
 
 MODEL STATUS
-Soccer: not proven optimal.
+321: not proven optimal.
 NBA/NFL/NHL: experimental; probability feedback active, not independently validated on live outcomes.
 
 PROBABILITY CALIBRATION
@@ -77,7 +77,7 @@ soccer:1x2_btts: active | 785 fixtures, 4710 selection-outcome observations | fr
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 786 fixtures, 7851 selection-outcome observations | frozen 1, walk-forward 7850 | markets: 1x2 2355, over25 1571, btts 1570, double_chance 2355
   Bands: 0% n=0; raw; 10% 3/39 (7.7% observed), mean raw 13.8%, gap -6.1 pp → 8.2% (-1.8 pp; obs rank 9, adj rank 9); 20% 184/810 (22.7% observed), mean raw 20.6%, gap +2.1 pp → 22.7% (+2.7 pp; obs rank 8, adj rank 8); 30% 323/997 (32.4% observed), mean raw 30.3%, gap +2.1 pp → 32.4% (+2.4 pp; obs rank 7, adj rank 7)
-  Bands: 40% 601/1361 (44.2% observed), mean raw 39.9%, gap +4.2 pp → 44.1% (+4.1 pp; obs rank 6, adj rank 6); 50% 718/1436 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 760/1361 (55.8% observed), mean raw 60.1%, gap -4.2 pp → 55.9% (-4.1 pp; obs rank 4, adj rank 4); 70% 675/998 (67.6% observed), mean raw 69.7%, gap -2.1 pp → 67.7% (-2.3 pp; obs rank 3, adj rank 3)
+  Bands: 40% 601/1361 (44.2% observed), mean raw 39.9%, gap +4.2 pp → 44.1% (+4.1 pp; obs rank 6, adj rank 6); 50% 718/1436 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 760/1361 (55.8% observed), mean raw 60.1%, gap -4.2 pp → 55.9% (-4.1 pp; obs rank 4, adj rank 4); 70% 675/998 (67.6% observed), mean raw 69.7%, gap -2.1 pp → 67.7% (-2.3 pp; obs rank 3, adj rank 3)
   Bands: 80% 626/810 (77.3% observed), mean raw 79.4%, gap -2.1 pp → 77.3% (-2.7 pp; obs rank 2, adj rank 2); 90% 36/39 (92.3% observed), mean raw 86.2%, gap +6.1 pp → 91.8% (+1.8 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.5 pp | max direct-band gap: 6.1 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-15.0 pp); < adjusted (-14.5 pp); 20% < 30% observed (-9.7 pp); < adjusted (-9.7 pp); 30% < 40% observed (-11.8 pp); < adjusted (-11.8 pp)
@@ -138,14 +138,14 @@ PREDICTIONS
 37 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Maritimo vs Braga | pending | score — | ESPN has no full-time result yet
+Maritimo vs Braga | win | score 0–2 | espn
 Gil Vicente vs Arouca | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 12 leagues; selected 12; source espn.
 A-League Men: 52 fixtures; 50 finished; 2 scheduled.
 A-League Women: 43 fixtures; 41 finished; 1 scheduled.
-Liga Portugal: 113 fixtures; 107 finished; 4 scheduled.
+Liga Portugal: 113 fixtures; 108 finished; 4 scheduled.
 National League: 242 fixtures; 239 finished; 3 scheduled.
 English Premier League: 165 fixtures; 155 finished; 10 scheduled.
 EFL Championship: 252 fixtures; 240 finished; 12 scheduled.
@@ -203,10 +203,13 @@ Sacramento Kings vs Philadelphia 76ers (NBA): freeze opens 12 hours before kicko
 Los Angeles Lakers vs Houston Rockets (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet
 Dallas Cowboys vs Jacksonville Jaguars (NFL): not scheduled: finished
 
+WARNINGS
+- NHL: scoreboard returned 38 events but no fixtures parsed for the scan window (season-rejected 0, sport-marker-rejected 38, parsed 0); coverage for this sport is likely wrong
+
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 58 | won 15 | lost 4 | pending/held 39 | void 0.
-Hit rate: 0.7895 | model Brier: 0.16698 | raw model Brier: 0.17391 | baseline Brier: 0.21503 | insufficient_sample.
-Basis: 19 settled frozen pick(s) (1 from the current model version); status unproven_insufficient_settled_frozen_picks.
+Frozen picks: 58 | won 16 | lost 4 | pending/held 38 | void 0.
+Hit rate: 0.8 | model Brier: 0.16135 | raw model Brier: 0.16693 | baseline Brier: 0.21172 | insufficient_sample.
+Basis: 20 settled frozen pick(s) (1 from the current model version); status unproven_insufficient_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
 
 No bookmaker odds, staking or ROI. Model probabilities are not guarantees; no sport is claimed optimal.

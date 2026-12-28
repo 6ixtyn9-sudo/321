@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-28T19:42:57Z",
+    "as_of": "2026-12-28T20:21:46Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -1622,7 +1622,7 @@
             "n": 1903,
             "observed_error_pp": 1.637534,
             "observed_rank": 3,
-            "probability_sum": 361.837723987497,
+            "probability_sum": 361.837723987496,
             "range": [
               0.15,
               0.25
@@ -2127,7 +2127,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1436,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 718.0,
             "range": [
@@ -24997,6 +24997,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.152715,
+      "espn_event_id": "401885354",
+      "espn_league_id": "715",
       "feature_cutoff": "2026-12-27T16:19:45Z",
       "fixture_id": "401885354",
       "form": {
@@ -25289,7 +25291,6 @@
         "home_venue": 5,
         "league": 109
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Maritimo",
       "issued_at": "2026-12-27T16:19:45Z",
       "kickoff_confidence": "explicit_utc",
@@ -25386,8 +25387,11 @@
         "Model 76.7% versus 61.4% prior league baseline; edge 15.3% (calibrated from historical outcomes; not proven optimal)",
         "Raw model 81.5%; reliability adjustment -4.8 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        0,
+        2
+      ],
       "selection": "X2",
       "selection_evidence": {
         "combo_candidates": [],
@@ -25432,8 +25436,9 @@
         ],
         "rule": "draw protection for a modest favorite"
       },
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T20:21:46Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261228&limit=1000",
       "snapshot_sha256": "38ec4b5c6777b2bd13a423a3095cc0a66d86fd16446dd5c6e3e87b833ce80270",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
@@ -26530,7 +26535,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-27T20:30:00Z",
       "probabilities": {
@@ -26617,7 +26623,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-27T23:00:00Z",
       "probabilities": {
@@ -26704,7 +26711,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-27T23:00:00Z",
       "probabilities": {
@@ -26791,7 +26799,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-27T23:00:00Z",
       "probabilities": {
@@ -26878,7 +26887,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-28T00:00:00Z",
       "probabilities": {
@@ -26965,7 +26975,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-28T00:00:00Z",
       "probabilities": {
@@ -27052,7 +27063,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-28T01:00:00Z",
       "probabilities": {
@@ -27139,7 +27151,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-28T02:00:00Z",
       "probabilities": {
@@ -27226,7 +27239,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-28T02:00:00Z",
       "probabilities": {
@@ -27311,7 +27325,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T00:30:00Z",
       "probabilities": {
@@ -27392,7 +27407,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T01:00:00Z",
       "probabilities": {
@@ -27473,7 +27489,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T02:00:00Z",
       "probabilities": {
@@ -27559,7 +27576,8 @@
       "league_path": "espn/basketball/nba",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T03:30:00Z",
       "probabilities": {
@@ -27640,7 +27658,8 @@
       "league_path": "espn/football/nfl",
       "market": "winner",
       "model_status": "experimental_unvalidated",
-      "model_version": "espn-winner",
+      "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T01:15:00Z",
       "probabilities": {

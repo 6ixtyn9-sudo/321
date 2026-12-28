@@ -7,7 +7,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 
 === 2026-12-29 ===
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
-Scope: Basketball · NBA, American football · NFL, Soccer | leagues: published frozen picks
+Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
 Frozen picks: 36 | pending 36 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
@@ -32,10 +32,10 @@ Kickoff (SAST) | League | Match                            | Selection          
 ───────────────┼────────┼──────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 03:15 SAST     | NFL    | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | ⚪ PENDING | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
 
-SOCCER
-──────
-Soccer model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+321
+───
+321 model: not proven optimal.
+Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League                 | Match                                       | Selection                                   | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────────────────────┼─────────────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 10:45 SAST     | A-League Men           | Melbourne Victory vs Wellington Phoenix     | Wellington Phoenix or draw                  | Model 75.6% | Baseline 61.5% | Edge +14.1 pp | ⚪ PENDING | ID espn:3906:401892112 | raw 79.5%; calibration -3.9 pp

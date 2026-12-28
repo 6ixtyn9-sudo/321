@@ -7,7 +7,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 
 === 2026-12-27 ===
 Kickoff date: Sunday 27 December 2026 (SAST, UTC+02:00)
-Scope: Basketball · NBA, Soccer | leagues: published frozen picks
+Scope: Basketball · NBA, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
 Frozen picks: 3 | pending 0 | held 0 | won 2 | lost 1 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
@@ -22,10 +22,10 @@ Kickoff (SAST) | League | Match                                    | Selection  
 ───────────────┼────────┼──────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
 22:30 SAST     | NBA    | Houston Rockets vs Oklahoma City Thunder | Match winner: Houston Rockets | Model 61.7% | Baseline 49.8% | Edge +12.0 pp | 🔴 LOST | score 102–119 | espn | ID espn:nba:401910195 | raw 67.8%; calibration -6.1 pp
 
-SOCCER
-──────
-Soccer model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+321
+───
+321 model: not proven optimal.
+Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League                 | Match                     | Selection        | Model       | Baseline       | Edge          | Status
 ───────────────┼────────────────────────┼───────────────────────────┼──────────────────┼─────────────┼────────────────┼───────────────┼───────
 19:30 SAST     | Belgian Pro League     | KAA Gent vs Antwerp       | KAA Gent or draw | Model 76.9% | Baseline 67.6% | Edge +9.3 pp  | 🟢 WON  | score 3–0 | espn | ID espn:3901:401878904 | raw 81.8%; calibration -4.9 pp

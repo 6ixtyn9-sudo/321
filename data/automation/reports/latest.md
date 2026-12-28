@@ -1,10 +1,10 @@
 # Sports automation report
 
-Run: **2026-12-28 21:42 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-28 22:21 SAST** · auto · live · horizon 3 day(s)
 
-Model status: soccer is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
+Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
-Sports: Soccer, Basketball · NBA, American football · NFL, Ice hockey · NHL.
+Sports: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL.
 
 ## Picks
 
@@ -63,24 +63,24 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Maritimo – Braga | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Maritimo – Braga | **🟢 WON** | 0–2 | espn |
 | Gil Vicente – Arouca | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Coverage / no prediction
 
-Discovered **12** ESPN leagues; selected **12**; sports `soccer, nba, nfl, nhl`; filter `all`.
-- **A-League Men**: 52 fixtures parsed; 50 finished; 2 scheduled; snapshot `c6749387f7be`
-- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `95e117853485`
-- **Liga Portugal**: 113 fixtures parsed; 107 finished; 4 scheduled; snapshot `18dc641ba17d`
-- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `0170d208c044`
-- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `96ac672f1965`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `d4f6fad3aba9`
-- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `5de2f7d34c1a`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `0043639fadea`
-- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `ce6921cbefea`
-- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `98b86bcad994`
-- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `758708c10861`
-- **NHL**: 0 fixtures parsed; 0 finished; 0 scheduled; snapshot `6eabb48d1ddf`
+Discovered **12** ESPN leagues; selected **12**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
+- **A-League Men**: 52 fixtures parsed; 50 finished; 2 scheduled; snapshot `b1c8573b1273`
+- **A-League Women**: 43 fixtures parsed; 41 finished; 1 scheduled; snapshot `26cb3a20ebb6`
+- **Liga Portugal**: 113 fixtures parsed; 108 finished; 4 scheduled; snapshot `330233651bef`
+- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `051a7486955f`
+- **English Premier League**: 165 fixtures parsed; 155 finished; 10 scheduled; snapshot `433bd0afd9ca`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `111b5a19024e`
+- **EFL League One**: 223 fixtures parsed; 211 finished; 12 scheduled; snapshot `4c961033a089`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `2f45ad534d73`
+- **SPFL Premiership**: 107 fixtures parsed; 101 finished; 6 scheduled; snapshot `b90ffb04d61b`
+- **NBA**: 491 fixtures parsed; 478 finished; 13 scheduled; snapshot `34619f9e0c34`
+- **NFL**: 240 fixtures parsed; 239 finished; 1 scheduled; snapshot `dc4b2b82df2a`
+- **NHL**: 0 fixtures parsed; 0 finished; 0 scheduled; snapshot `1401ef11b7c8`
 - Sydney FC – Macarthur FC (A-League Men): not scheduled: finished
 - Brisbane Roar FC – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
@@ -129,12 +129,16 @@ Discovered **12** ESPN leagues; selected **12**; sports `soccer, nba, nfl, nhl`;
 - Los Angeles Lakers – Houston Rockets (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet
 - Dallas Cowboys – Jacksonville Jaguars (NFL): not scheduled: finished
 
+## Warnings
+
+- NHL: scoreboard returned 38 events but no fixtures parsed for the scan window (season-rejected 0, sport-marker-rejected 38, parsed 0); coverage for this sport is likely wrong
+
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 58 · won 15 · lost 4 · pending/held 39 · void 0.
-Live accuracy basis: settled frozen picks only (19 settled, 1 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
+Frozen picks: 58 · won 16 · lost 4 · pending/held 38 · void 0.
+Live accuracy basis: settled frozen picks only (20 settled, 1 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration
 
@@ -195,7 +199,7 @@ Live accuracy basis: settled frozen picks only (19 settled, 1 from the current m
 -   Observed rank inversions (all pairs): none among eligible bands.
 - soccer:all: active | 786 fixtures, 7851 selection-outcome observations | frozen 1, walk-forward 7850 | markets: 1x2 2355, over25 1571, btts 1570, double_chance 2355
 -   Bands: 0% n=0; raw; 10% 3/39 (7.7% observed), mean raw 13.8%, gap -6.1 pp → 8.2% (-1.8 pp; obs rank 9, adj rank 9); 20% 184/810 (22.7% observed), mean raw 20.6%, gap +2.1 pp → 22.7% (+2.7 pp; obs rank 8, adj rank 8); 30% 323/997 (32.4% observed), mean raw 30.3%, gap +2.1 pp → 32.4% (+2.4 pp; obs rank 7, adj rank 7)
--   Bands: 40% 601/1361 (44.2% observed), mean raw 39.9%, gap +4.2 pp → 44.1% (+4.1 pp; obs rank 6, adj rank 6); 50% 718/1436 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 760/1361 (55.8% observed), mean raw 60.1%, gap -4.2 pp → 55.9% (-4.1 pp; obs rank 4, adj rank 4); 70% 675/998 (67.6% observed), mean raw 69.7%, gap -2.1 pp → 67.7% (-2.3 pp; obs rank 3, adj rank 3)
+-   Bands: 40% 601/1361 (44.2% observed), mean raw 39.9%, gap +4.2 pp → 44.1% (+4.1 pp; obs rank 6, adj rank 6); 50% 718/1436 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 760/1361 (55.8% observed), mean raw 60.1%, gap -4.2 pp → 55.9% (-4.1 pp; obs rank 4, adj rank 4); 70% 675/998 (67.6% observed), mean raw 69.7%, gap -2.1 pp → 67.7% (-2.3 pp; obs rank 3, adj rank 3)
 -   Bands: 80% 626/810 (77.3% observed), mean raw 79.4%, gap -2.1 pp → 77.3% (-2.7 pp; obs rank 2, adj rank 2); 90% 36/39 (92.3% observed), mean raw 86.2%, gap +6.1 pp → 91.8% (+1.8 pp; obs rank 1, adj rank 1); 100% n=0; raw
 -   Full-band ECE (descriptive): 2.5 pp | max direct-band gap: 6.1 pp | supported bands: 9/11.
 -   Adjacent ranks: 10% < 20% observed (-15.0 pp); < adjusted (-14.5 pp); 20% < 30% observed (-9.7 pp); < adjusted (-9.7 pp); 30% < 40% observed (-11.8 pp); < adjusted (-11.8 pp)

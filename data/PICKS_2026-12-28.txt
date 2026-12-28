@@ -7,9 +7,9 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 
 === 2026-12-28 ===
 Kickoff date: Monday 28 December 2026 (SAST, UTC+02:00)
-Scope: Basketball · NBA, Soccer | leagues: published frozen picks
+Scope: Basketball · NBA, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 19 | pending 3 | held 0 | won 13 | lost 3 | void 0
+Frozen picks: 19 | pending 2 | held 0 | won 14 | lost 3 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-27 21:30 SAST
 
@@ -29,10 +29,10 @@ Kickoff (SAST) | League | Match                                     | Selection 
 04:00 SAST     | NBA    | LA Clippers vs Philadelphia 76ers         | Match winner: Philadelphia 76ers  | Model 61.3% | Baseline 50.2% | Edge +11.1 pp | 🟢 WON  | score 117–119 | espn | ID espn:nba:401910205 | raw 63.3%; calibration -2.0 pp
 04:00 SAST     | NBA    | Los Angeles Lakers vs Memphis Grizzlies   | Match winner: Los Angeles Lakers  | Model 61.2% | Baseline 49.8% | Edge +11.4 pp | 🟢 WON  | score 110–98 | espn | ID espn:nba:401910206 | raw 61.7%; calibration -0.6 pp
 
-SOCCER
-──────
-Soccer model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+321
+───
+321 model: not proven optimal.
+Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League          | Match                                | Selection                  | Model       | Baseline       | Edge          | Status   
 ───────────────┼─────────────────┼──────────────────────────────────────┼────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 08:00 SAST     | A-League Women  | Western Sydney  vs Canberra United   | Canberra United  or draw   | Model 75.0% | Baseline 65.2% | Edge +9.9 pp  | 🟢 WON     | score 1–2 | espn | ID espn:18992:401913213 | raw 77.3%; calibration -2.3 pp
@@ -43,7 +43,7 @@ Kickoff (SAST) | League          | Match                                | Select
 17:00 SAST     | National League | Sutton United vs Southend United     | Southend United or draw    | Model 77.2% | Baseline 53.8% | Edge +23.4 pp | 🟢 WON     | score 0–3 | espn | ID espn:3917:401889118 | raw 78.3%; calibration -1.1 pp
 17:00 SAST     | National League | Woking vs Yeovil Town                | Over 2.5 goals (3 or more) | Model 73.6% | Baseline 65.3% | Edge +8.2 pp  | 🟢 WON     | score 2–1 | espn | ID espn:3917:401889115 | raw 74.9%; calibration -1.3 pp
 17:00 SAST     | National League | Worthing vs Aldershot Town           | Worthing or draw           | Model 76.1% | Baseline 65.5% | Edge +10.5 pp | 🟢 WON     | score 3–1 | espn | ID espn:3917:401889114 | raw 76.4%; calibration -0.3 pp
-20:00 SAST     | Liga Portugal   | Maritimo vs Braga                    | Braga or draw              | Model 76.7% | Baseline 61.4% | Edge +15.3 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:715:401885354 | raw 81.5%; calibration -4.8 pp
+20:00 SAST     | Liga Portugal   | Maritimo vs Braga                    | Braga or draw              | Model 76.7% | Baseline 61.4% | Edge +15.3 pp | 🟢 WON     | score 0–2 | espn | ID espn:715:401885354 | raw 81.5%; calibration -4.8 pp
 20:45 SAST     | Liga Portugal   | Gil Vicente vs Arouca                | Under 2.5 goals (0–2)      | Model 56.9% | Baseline 44.4% | Edge +12.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:715:401885355 | raw 65.7%; calibration -8.8 pp
 22:45 SAST     | Liga Portugal   | FC Porto vs C.D. Nacional            | FC Porto to win            | Model 65.3% | Baseline 38.6% | Edge +26.7 pp | ⚪ PENDING | ID espn:715:401885352 | raw 75.2%; calibration -9.9 pp
 
