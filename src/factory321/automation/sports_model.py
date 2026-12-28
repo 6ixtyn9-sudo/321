@@ -284,6 +284,27 @@ def _combo_threshold(sport: str, market: str, calibration: Calibration | None) -
     return max(COMBO_ADAPTIVE_FLOOR, min(COMBO_MIN_PROBABILITY, mapped))
 
 
+def combo_candidate(value: Forecast, sport: str) -> dict | None:
+    """Best winner_total candidate by edge (diagnostic for no-pick fixtures).
+
+    winner_total has never frozen a pick in production; this makes every
+    near-miss self-describing in the report instead of a bare gate failure,
+    so live runs accumulate evidence on whether candidates or gates bind.
+    """
+    probabilities = value.probabilities.get("winner_total") or {}
+    baselines = value.baseline.get("winner_total") or {}
+    best: dict | None = None
+    for selection, probability in probabilities.items():
+        if selection not in baselines:
+            continue
+        edge = probability - baselines[selection]
+        if best is None or (edge, probability) > (best["edge"], best["probability"]):
+            best = {"selection": selection, "probability": probability, "baseline": baselines[selection], "edge": edge}
+    if best is not None:
+        best["threshold"] = _combo_threshold(sport, "winner_total", value.calibration)
+    return best
+
+
 def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None) -> Forecast | None:
     sport = league_sport(fixture.league)
     if sport not in SPORTS:

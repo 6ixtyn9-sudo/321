@@ -120,6 +120,19 @@ def test_double_chance_protects_a_modest_favorite_with_draw_evidence():
     assert choice.selection_evidence["rule"] == "draw protection for a modest favorite"
 
 
+def test_winner_combo_candidate_reports_best_edge_and_gate():
+    probabilities = {"winner": {"home": 0.62, "away": 0.38}, "winner_total": {"home & Over 226.5": 0.52, "home & Under 226.5": 0.10, "away & Over 226.5": 0.30, "away & Under 226.5": 0.08}}
+    baseline = {"winner": {"home": 0.55, "away": 0.45}, "winner_total": {"home & Over 226.5": 0.47, "home & Under 226.5": 0.18, "away & Over 226.5": 0.25, "away & Under 226.5": 0.10}}
+    value = model.Forecast(probabilities, baseline, 120.0, 106.5, 0.0, 100, 50, 50, 50, 50)
+    candidate = sports_model.combo_candidate(value, "nba")
+    assert candidate["selection"] == "home & Over 226.5"
+    assert candidate["probability"] == pytest.approx(0.52)
+    assert candidate["baseline"] == pytest.approx(0.47)
+    assert candidate["edge"] == pytest.approx(0.05)
+    assert candidate["threshold"] == sports_model.COMBO_MIN_PROBABILITY
+    assert sports_model.combo_candidate(model.Forecast({}, {}, 1.5, 1.0, 0, 50, 5, 5, 10, 10), "nba") is None
+
+
 def test_combo_selection_respects_both_legs_and_edge():
     value = forecast_value("1x2_over25", 0.60)
     value.probabilities["over25"] = {"Over 2.5": 0.55, "Under 2.5": 0.45}

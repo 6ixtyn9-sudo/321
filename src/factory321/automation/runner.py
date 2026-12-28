@@ -752,9 +752,15 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     continue
                 selection = sports_model.pick(value, sport=sport) if sport in SPORTS else pick(value)
                 if not selection:
-                    row = _no_prediction(league, fixture, "no market clears its probability, baseline-edge and evidence gates")
+                    reason = "no market clears its probability, baseline-edge and evidence gates"
+                    candidate = sports_model.combo_candidate(value, sport) if sport in SPORTS else None
+                    if candidate:
+                        reason += f"; best winner_total {candidate['selection']} at {candidate['probability']:.1%} (gate {candidate['threshold']:.1%}), edge {candidate['edge']:.1%} vs {sports_model.COMBO_MIN_EDGE:.1%} required"
+                    row = _no_prediction(league, fixture, reason)
                     if sport == "soccer":
                         row["combo_forecasts"] = combo_forecasts(value)
+                    if candidate:
+                        row["combo_candidate"] = candidate
                     report["no_predictions"].append(row)
                     continue
                 record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes)

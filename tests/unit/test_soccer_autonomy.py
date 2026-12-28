@@ -441,6 +441,33 @@ def test_winner_sport_parser_rejects_only_other_registered_sport_markers():
     assert stats["sport_marker_rejected"] == 1
 
 
+def test_soccer_slug_board_with_unparseable_events_warns_loudly():
+    target = date(2026, 12, 27)
+    intruder = sport_event("nba", "esp1-intruder", target, "Houston Rockets", "Oklahoma City Thunder")
+
+    class SlugSaboteur(FakeClient):
+        def get(self, url):
+            if "/esp.1/" in urlparse(url).path:
+                content = json.dumps({"events": [intruder]}).encode()
+                return Snapshot(url, self.now, content, hashlib.sha256(content).hexdigest())
+            return super().get(url)
+
+    data, _ = espn.discover(SlugSaboteur(generic_events(target), FIXED_NOW), target, 1, FIXED_NOW, 1, ("soccer",))
+    assert any("esp.1 scoreboard returned" in warning and "sport-marker-rejected" in warning and "parsed 0" in warning for warning in data.warnings)
+
+
+def test_winner_no_pick_reason_reports_best_combo_candidate(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    monkeypatch.setattr(sports_model, "pick", lambda *args, **kwargs: None)
+    target = date(2026, 12, 27)
+    client = FakeClient(generic_events(target), FIXED_NOW, {"nba": sports_history("nba", target)})
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=FIXED_NOW, client=client, workers=1, sports="nba")
+    assert ok and report["predictions"] == []
+    row = next(row for row in report["no_predictions"] if "best winner_total" in row["reason"])
+    assert row["combo_candidate"]["selection"] in row["reason"]
+    assert row["combo_candidate"]["threshold"] == sports_model.COMBO_MIN_PROBABILITY
+
+
 def test_sport_discovery_warns_when_scoreboard_parses_to_zero_fixtures():
     target = date(2026, 12, 27)
     event = sport_event("nhl", "nhl-preseason-only", target, "Boston Bruins", "Toronto Maple Leafs")
