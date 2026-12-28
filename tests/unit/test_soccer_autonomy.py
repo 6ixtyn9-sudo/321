@@ -9,6 +9,8 @@ import pytest
 import requests
 
 from soccer_factory.automation import espn, runner, sports_model
+from soccer_factory.automation.calibration import Calibration, Observation
+from soccer_factory.automation.model import Forecast
 from soccer_factory.automation.runner import _same_event_match, _ticket_unique, load_state, run
 from soccer_factory.automation.source import (
     ESPN_API_ROOT,
@@ -236,6 +238,10 @@ def test_sports_model_is_point_in_time_and_benchmarks_winners(sport):
     value = sports_model.forecast(fixture, history, as_of_day=target - timedelta(days=1))
     assert value is not None and value.league_games == 40
     assert abs(sum(value.probabilities["winner"].values()) - 1) < 1e-9
+    for combo in ("winner_total",):
+        assert combo in value.probabilities and combo in value.baseline
+        assert abs(sum(value.probabilities[combo].values()) - 1) < 1e-9
+        assert abs(sum(value.baseline[combo].values()) - 1) < 1e-9
     assert sports_model.pick(value, sport=sport).selection == "home"
     assert sports_model.winner_outcome("home", (110, 90))
     assert not sports_model.winner_outcome("away", (110, 90))
@@ -308,6 +314,51 @@ def test_top_european_league_slug_boards_are_discovered_once(tmp_path, monkeypat
         assert any(f"/soccer/{slug}/scoreboard" in url for url in client.calls), slug
     assert report["discovery"]["directory_leagues"] == 1
     assert len(report["predictions"]) == 2
+
+
+def test_winner_combo_outcome_and_copula():
+    assert sports_model.combo_outcome("winner_total", "home & Over 226.5", (120, 110))
+    assert not sports_model.combo_outcome("winner_total", "home & Under 226.5", (120, 110))
+    assert sports_model.combo_outcome("winner_total", "away & Under 5.5", (2, 3))
+    assert sports_model.combo_outcome("winner_total", "draw & Over 43.5", (24, 24))
+    assert not sports_model.combo_outcome("winner_total", "home & Over 226.5", (110, 110))
+    with pytest.raises(ValueError, match="unknown"):
+        sports_model.combo_outcome("winner", "home & Over 226.5", (120, 110))
+    # Gaussian copula: independence at rho=0; P(X>0,Y>0) = 1/4 + asin(rho)/(2*pi) at rho=0.3.
+    assert sports_model._copula_probability(0.0, None, 0.0, 0.0) == pytest.approx(0.25)
+    assert sports_model._copula_probability(0.0, None, 0.3, 0.0) == pytest.approx(0.25 + 0.304693 / (2 * 3.141592653589793), abs=2e-3)
+
+
+def test_pick_can_return_winner_total_combo():
+    probabilities = {
+        "winner": {"home": 0.66, "away": 0.34},
+        "winner_total": {"home & Over 226.5": 0.55, "away & Over 226.5": 0.08, "home & Under 226.5": 0.11, "away & Under 226.5": 0.26},
+    }
+    baseline = {
+        "winner": {"home": 0.5, "away": 0.5},
+        "winner_total": {"home & Over 226.5": 0.30, "away & Over 226.5": 0.20, "home & Under 226.5": 0.20, "away & Under 226.5": 0.30},
+    }
+    value = Forecast(probabilities, baseline, 118.0, 112.0, 0, 50, 5, 5, 10, 10, probabilities)
+    choice = sports_model.pick(value, sport="nba")
+    assert choice.market == "winner_total" and choice.selection == "home & Over 226.5"
+    assert choice.edge == pytest.approx(0.25)
+    from soccer_factory.automation.presentation import _pick_label
+    row = {"market": choice.market, "selection": choice.selection, "home": "Strong", "away": "Weak"}
+    assert _pick_label(row) == "Strong to win + Over 226.5"
+
+
+def test_winner_combo_gate_relaxes_only_on_active_calibration():
+    observations = [
+        Observation("nba", "winner_total", "home & Over 226.5", 0.44, index < 90, f"nba-a-{index}", date(2026, 12, 1), "Strong", "Weak", datetime(2026, 12, 1, tzinfo=UTC))
+        for index in range(300)
+    ] + [
+        Observation("nba", "winner_total", "home & Over 226.5", 0.50, index < 120, f"nba-b-{index}", date(2026, 12, 1), "Strong", "Weak", datetime(2026, 12, 1, tzinfo=UTC))
+        for index in range(300)
+    ]
+    calibration = Calibration.fit(observations, sports=("nba",))
+    assert calibration.curve("nba", "winner_total") is not None and calibration.curve("nba", "winner_total").active
+    assert sports_model._combo_threshold("nba", "winner_total", None) == 0.45
+    assert sports_model._combo_threshold("nba", "winner_total", calibration) == 0.40
 
 
 def test_unsupported_settlement_policy_is_rejected(tmp_path):

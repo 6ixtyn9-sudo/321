@@ -377,7 +377,7 @@ def _schedule_update(record: dict, fixture: Fixture, now: datetime) -> None:
 def _grade(record: dict, score: tuple[int, int], source: str, now: datetime) -> None:
     if record.get("result") in {"win", "loss", "void"}:
         return
-    actual = sports_model.winner_outcome(record["selection"], score) if record["market"] == "winner" else outcome(record["market"], record["selection"], score)
+    actual = sports_model.winner_outcome(record["selection"], score) if record["market"] == "winner" else sports_model.combo_outcome(record["market"], record["selection"], score) if record["market"] in sports_model.WINNER_COMBO_MARKETS else outcome(record["market"], record["selection"], score)
     record.update(result="win" if actual else "loss", score=list(score), settled_at=utc_text(now), settlement_source=source)
     record.pop("hold_reason", None)
 

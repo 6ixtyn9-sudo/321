@@ -14,12 +14,18 @@ class Sport:
     league_id: str
     min_team_games: int
     home_advantage: float
+    # Fixed reference total for winner x over/under combos, rounded to .5 so
+    # totals can never push. Approximate current league-average totals; the
+    # model mean/sd and baselines are re-estimated from live history each
+    # run, so the line is a reference point, not a forecast.
+    total_line: float | None = None
+    total_sd_floor: float = 0.0
 
 
 SPORTS = {
-    "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0),
-    "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0),
-    "nhl": Sport("nhl", "NHL", "hockey/nhl", "7", "7", 5, 45.0),
+    "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0, total_line=226.5, total_sd_floor=12.0),
+    "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0, total_line=43.5, total_sd_floor=7.0),
+    "nhl": Sport("nhl", "NHL", "hockey/nhl", "7", "7", 5, 45.0, total_line=5.5, total_sd_floor=1.0),
 }
 SPORT_LABELS = {"soccer": "Soccer", "nba": "Basketball · NBA", "nfl": "American football · NFL", "nhl": "Ice hockey · NHL"}
 SPORT_ALIASES = {

@@ -40,7 +40,7 @@ Live accuracy is measured only on settled frozen picks (hit rate and frozen-pick
 
 ### NBA, NFL and NHL
 
-NBA/NFL/NHL use a separate 120-day weighted Elo winner model, including overtime. NBA and NHL require five prior games per team and NFL three; all require 30 league results. NBA and NHL ties are not treated as finals; NFL ties are possible and a home/away selection does not win on a tie. These models remain experimental and unvalidated on live outcomes, so treat their picks accordingly; pass `--sports soccer` to exclude them from a run. The soccer top-band shrink (`soccer-dynamic-v2`) does not change the NBA/NFL/NHL models.
+NBA/NFL/NHL use a separate 120-day weighted Elo winner model, including overtime. NBA and NHL require five prior games per team and NFL three; all require 30 league results. NBA and NHL ties are not treated as finals; NFL ties are possible and a home/away selection does not win on a tie. Each winner sport also offers winner + total-points combos (over/under the sport's fixed .5 reference line: NBA 226.5, NFL 43.5, NHL 5.5), joined from the Elo winner probability and a normal total model via a Gaussian copula fitted to league history; combo picks face a 0.45 probability gate and 0.08 edge gate, relaxable only on active calibration evidence, mirroring the soccer combo gates. These models remain experimental and unvalidated on live outcomes, so treat their picks accordingly; pass `--sports soccer` to exclude them from a run. The soccer top-band shrink (`soccer-dynamic-v2`) does not change the NBA/NFL/NHL models.
 
 ## GitHub Actions
 

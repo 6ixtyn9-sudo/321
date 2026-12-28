@@ -1,4 +1,14 @@
-"""Point-in-time, regularised winner probabilities for NBA and NFL."""
+"""Point-in-time, regularised winner probabilities for NBA, NFL and NHL.
+
+Winner markets are joined with total-points over/under combos
+(``winner_total``) at each sport's fixed reference total
+line: the winner probability comes from the Elo ratings, the over
+probability from a normal total model around the teams' shrunk scoring
+expectations, and the joint from a Gaussian copula whose correlation is
+estimated from league history. Baselines are historical joint frequencies,
+and combo picks face the same evidence gates (with calibration-adaptive
+probability floors) as soccer combos.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +17,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import replace
 from datetime import date, datetime, time
+from statistics import NormalDist
 
 from .calibration import Calibration, Observation, historical_observations
 from .model import Forecast, Pick, prior_results
@@ -19,6 +30,11 @@ MIN_LEAGUE = 30
 HALF_LIFE_DAYS = 120.0
 MIN_PROBABILITY = 0.60
 MIN_EDGE = 0.05
+WINNER_COMBO_MARKETS = ("winner_total",)
+COMBO_MIN_PROBABILITY = 0.45
+COMBO_MIN_EDGE = 0.08
+COMBO_ADAPTIVE_FLOOR = 0.40
+_ND = NormalDist()
 
 
 def _weight(day: date, reference: date) -> float:
@@ -37,6 +53,26 @@ def winner_outcome(selection: str, score: tuple[int, int]) -> bool:
     if selection not in {"home", "away", "draw"}:
         raise ValueError(f"unknown winner selection {selection!r}")
     return selection == _winner(score)
+
+
+def combo_outcome(market: str, selection: str, score: tuple[int, int]) -> bool:
+    if market not in WINNER_COMBO_MARKETS:
+        raise ValueError(f"unknown winner combo market {market!r}")
+    try:
+        side, leg = (part.strip() for part in selection.split("&", 1))
+        kind, line_text = leg.split(None, 1)
+        line = float(line_text)
+    except (ValueError, AttributeError):
+        raise ValueError(f"unknown combo selection {selection!r}") from None
+    if side not in {"home", "away", "draw"} or kind not in {"Over", "Under"}:
+        raise ValueError(f"unknown combo selection {selection!r}")
+    won = score[0] == score[1] if side == "draw" else (score[0] > score[1]) if side == "home" else (score[1] > score[0])
+    total = score[0] + score[1]
+    return won and (total > line if kind == "Over" else total < line)
+
+
+def _outcome(market: str, selection: str, score: tuple[int, int]) -> bool:
+    return winner_outcome(selection, score) if market == "winner" else combo_outcome(market, selection, score)
 
 
 def _ratings(rows: list[Fixture], reference: date, sport: str) -> tuple[dict[str, float], dict[str, int]]:
@@ -90,6 +126,99 @@ def _points(rows: list[Fixture], team: str, reference: date) -> float:
     return (points + 4 * league) / (weighted + 4)
 
 
+def _total_stats(rows: list[Fixture], reference: date) -> tuple[float, float, float]:
+    weights, totals, margins = [], [], []
+    for row in rows:
+        assert row.score is not None
+        weights.append(_weight(row.day, reference))
+        totals.append(row.score[0] + row.score[1])
+        margins.append(row.score[0] - row.score[1])
+    total_weight = sum(weights)
+    mean_total = sum(weight * value for weight, value in zip(weights, totals)) / total_weight
+    mean_margin = sum(weight * value for weight, value in zip(weights, margins)) / total_weight
+    var_total = sum(weight * (value - mean_total) ** 2 for weight, value in zip(weights, totals)) / total_weight
+    var_margin = sum(weight * (value - mean_margin) ** 2 for weight, value in zip(weights, margins)) / total_weight
+    covariance = sum(weight * (t - mean_total) * (m - mean_margin) for weight, t, m in zip(weights, totals, margins)) / total_weight
+    rho = covariance / math.sqrt(var_total * var_margin) if var_total > 0 and var_margin > 0 else 0.0
+    rho *= len(rows) / (len(rows) + 50)
+    return mean_total, math.sqrt(var_total), max(-0.5, min(0.7, rho))
+
+
+def _copula_probability(lo: float | None, hi: float | None, rho: float, threshold: float) -> float:
+    """P(lo < X < hi and Y > threshold) for standard normal (X, Y) with correlation rho."""
+    if abs(rho) < 1e-12:
+        p_x = (_ND.cdf(hi) if hi is not None else 1.0) - (_ND.cdf(lo) if lo is not None else 0.0)
+        return p_x * (1 - _ND.cdf(threshold))
+    start = lo if lo is not None else hi - 10.0
+    stop = hi if hi is not None else lo + 10.0
+    scale = math.sqrt(1 - rho * rho)
+    steps = 200
+    width = (stop - start) / steps
+    total = 0.0
+    for index in range(steps + 1):
+        x = start + index * width
+        weight = 0.5 if index in (0, steps) else 1.0
+        total += weight * math.exp(-0.5 * x * x) * _ND.cdf((rho * x - threshold) / scale)
+    return total * width / math.sqrt(2 * math.pi)
+
+
+def _combo_baseline(rows: list[Fixture], reference: date, sport: str) -> dict[str, float]:
+    line = SPORTS[sport].total_line
+    assert line is not None
+    suffix = f"{line:g}"
+    sides = ("home", "away", "draw") if sport == "nfl" else ("home", "away")
+    counts = {f"{side} & {kind} {suffix}": 1.0 for side in sides for kind in ("Over", "Under")}
+    for row in rows:
+        assert row.score is not None
+        side = "home" if row.score[0] > row.score[1] else "away" if row.score[1] > row.score[0] else "draw"
+        kind = "Over" if row.score[0] + row.score[1] > line else "Under"
+        counts[f"{side} & {kind} {suffix}"] += _weight(row.day, reference)
+    total = sum(counts.values())
+    return {key: value / total for key, value in counts.items()}
+
+
+def _combo_probabilities(rows: list[Fixture], reference: date, sport: str, probabilities: dict[str, float], expected_total: float) -> dict[str, dict[str, float]]:
+    config = SPORTS[sport]
+    line = config.total_line
+    assert line is not None
+    _, sd_total, rho = _total_stats(rows, reference)
+    sd_total = max(sd_total, config.total_sd_floor)
+    p_over = _ND.cdf((expected_total - line) / sd_total)
+    p_home = probabilities["home"]
+    p_away = probabilities["away"]
+    clamped_home = min(max(p_home, 1e-9), 1 - 1e-9)
+    clamped_over = min(max(p_over, 1e-9), 1 - 1e-9)
+    home_threshold = _ND.inv_cdf(1 - clamped_home)
+    away_threshold = _ND.inv_cdf(clamped_home)
+    over_threshold = _ND.inv_cdf(1 - clamped_over)
+    home_over = min(max(_copula_probability(home_threshold, None, rho, over_threshold), 0.0), p_home)
+    away_over = min(max(_copula_probability(None, away_threshold, rho, over_threshold), 0.0), p_away)
+    suffix = f"{line:g}"
+    selections = {
+        f"home & Over {suffix}": home_over,
+        f"away & Over {suffix}": away_over,
+        f"home & Under {suffix}": p_home - home_over,
+        f"away & Under {suffix}": p_away - away_over,
+    }
+    if "draw" in probabilities:
+        p_draw = probabilities["draw"]
+        draw_over = min(max(_copula_probability(away_threshold, home_threshold, rho, over_threshold), 0.0), p_draw)
+        selections[f"draw & Over {suffix}"] = draw_over
+        selections[f"draw & Under {suffix}"] = p_draw - draw_over
+    return {"winner_total": selections}
+
+
+def _combo_threshold(sport: str, market: str, calibration: Calibration | None) -> float:
+    """Nominal combo probability gate, relaxed only on active calibration evidence (mirrors soccer)."""
+    if calibration is None:
+        return COMBO_MIN_PROBABILITY
+    curve = calibration.curve(sport, market)
+    if curve is None or not curve.active:
+        return COMBO_MIN_PROBABILITY
+    mapped = calibration.probability(sport, market, COMBO_MIN_PROBABILITY)
+    return max(COMBO_ADAPTIVE_FLOOR, min(COMBO_MIN_PROBABILITY, mapped))
+
+
 def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None) -> Forecast | None:
     sport = league_sport(fixture.league)
     if sport not in SPORTS:
@@ -111,9 +240,15 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
         probabilities = {"home": home_probability * (1 - draw), "away": (1 - home_probability) * (1 - draw), "draw": draw}
     home_venue = sum(_team(row, "home") == home for row in rows)
     away_venue = sum(_team(row, "away") == away for row in rows)
+    expected_home = _points(rows, home, reference)
+    expected_away = _points(rows, away, reference)
     raw = {"winner": probabilities}
+    baselines = {"winner": baseline}
+    if SPORTS[sport].total_line is not None:
+        raw.update(_combo_probabilities(rows, reference, sport, probabilities, expected_home + expected_away))
+        baselines["winner_total"] = _combo_baseline(rows, reference, sport)
     adjusted = calibration.transform(sport, raw) if calibration else raw
-    return Forecast(adjusted, {"winner": baseline}, _points(rows, home, reference), _points(rows, away, reference), 0.0, len(rows), home_venue, away_venue, games[home], games[away], raw, calibration)
+    return Forecast(adjusted, baselines, expected_home, expected_away, 0.0, len(rows), home_venue, away_venue, games[home], games[away], raw, calibration)
 
 
 def calibrated_forecast(value: Forecast, sport: str, calibration: Calibration | None) -> Forecast:
@@ -130,26 +265,43 @@ def pick(value: Forecast | None, calibration: Calibration | None = None, sport: 
     if calibration is not None:
         value = calibrated_forecast(value, sport, calibration)
     calibration = value.calibration
-    probabilities, baseline = value.probabilities["winner"], value.baseline["winner"]
-    choices = [(probability - baseline[selection], probability, selection) for selection, probability in probabilities.items() if probability >= MIN_PROBABILITY and probability - baseline[selection] >= MIN_EDGE]
+    choices = []
+    gates = (("winner", MIN_PROBABILITY, MIN_EDGE), ("winner_total", None, COMBO_MIN_EDGE))
+    for market, nominal, gate_edge in gates:
+        market_probabilities = value.probabilities.get(market)
+        market_baseline = value.baseline.get(market)
+        if not market_probabilities or market_baseline is None:
+            continue
+        threshold = nominal if nominal is not None else _combo_threshold(sport, market, calibration)
+        for selection, probability in market_probabilities.items():
+            if selection not in market_baseline:
+                continue
+            edge = probability - market_baseline[selection]
+            if probability >= threshold and edge >= gate_edge:
+                choices.append((edge, probability, market, selection, threshold))
     if not choices:
         return None
-    edge, probability, selection = max(choices)
-    raw = (value.raw_probabilities or value.probabilities)["winner"][selection]
-    info = calibration.selection_info(sport, "winner", raw, probability) if calibration else None
+    edge, probability, market, selection, threshold = max(choices, key=lambda item: (item[0], item[1]))
+    baseline = value.baseline[market]
+    raw = (value.raw_probabilities or value.probabilities)[market][selection]
+    info = calibration.selection_info(sport, market, raw, probability) if calibration else None
     adjusted = bool(info and info["applied"])
     reasons = [
         f"{value.league_games} prior league results; team samples {value.home_total_games} and {value.away_total_games}",
         f"120-day weighted Elo; home advantage and score margin; expected points {value.expected_home:.1f} / {value.expected_away:.1f}",
         f"Model {probability:.1%} versus {baseline[selection]:.1%} prior league baseline; edge {edge:.1%} ({'calibrated from historical outcomes; experimental' if adjusted else 'not calibrated'})",
     ]
+    if market in WINNER_COMBO_MARKETS:
+        reasons.append(f"Winner combined with total points: expected total {value.expected_home + value.expected_away:.1f} versus line {SPORTS[sport].total_line:g}; joint probability from a Gaussian copula fitted to league history.")
+    if market in WINNER_COMBO_MARKETS and threshold < COMBO_MIN_PROBABILITY:
+        reasons.append(f"Calibration-adaptive probability gate: effective {threshold:.1%} versus nominal {COMBO_MIN_PROBABILITY:.1%} for {market}; the calibrated baseline-edge gate is unchanged.")
     if adjusted:
         reasons.append(f"Raw model {raw:.1%}; reliability adjustment {info['adjustment_pp']:+.1f} pp")
-    return Pick("winner", selection, probability, baseline[selection], edge, reasons, raw, info)
+    return Pick(market, selection, probability, baseline[selection], edge, reasons, raw, info)
 
 
 def calibration_observations(fixtures: Iterable[Fixture], sport: str, as_of_day: date | None = None, *, include_as_of: bool = False) -> list[Observation]:
-    return historical_observations(fixtures, sport, forecast, lambda market, selection, score: winner_outcome(selection, score), as_of_day, include_as_of=include_as_of)
+    return historical_observations(fixtures, sport, forecast, _outcome, as_of_day, include_as_of=include_as_of)
 
 
 def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observations: list[Observation] | None = None, calibration_cache: dict | None = None) -> dict:
@@ -175,7 +327,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
         totals["n"] += 1
         for choice, record in ((pick(calibrated, sport=sport), selected), (pick(value, sport=sport), raw_selected)):
             if choice:
-                actual = int(winner_outcome(choice.selection, fixture.score))
+                actual = int(_outcome(choice.market, choice.selection, fixture.score))
                 record["model"] += (choice.probability - actual) ** 2
                 record["raw"] += (choice.raw_probability - actual) ** 2
                 record["baseline"] += (choice.baseline - actual) ** 2
