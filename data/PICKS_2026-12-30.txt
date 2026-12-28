@@ -20,6 +20,7 @@ NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; n
 03:00 SAST | NBA | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | Model 60.4% | Baseline 49.6% | Edge +10.8 pp | provisional — freeze opens 2026-12-29 15:00 SAST
 03:00 SAST | NBA | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder | Model 75.5% | Baseline 49.6% | Edge +25.9 pp | provisional — freeze opens 2026-12-29 15:00 SAST
 05:00 SAST | NBA | Portland Trail Blazers vs Brooklyn Nets | Match winner: Portland Trail Blazers | Model 62.3% | Baseline 49.6% | Edge +12.7 pp | provisional — freeze opens 2026-12-29 17:00 SAST
+05:00 SAST | NHL | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 61.5% | Baseline 52.7% | Edge +8.8 pp | provisional — freeze opens 2026-12-29 17:00 SAST
 05:30 SAST | NBA | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | Model 61.7% | Baseline 49.6% | Edge +12.0 pp | provisional — freeze opens 2026-12-29 17:30 SAST
 07:50 SAST | A-League Women | Brisbane Roar vs Perth Glory | Perth Glory or draw | Model 76.2% | Baseline 61.4% | Edge +14.8 pp | provisional — freeze opens 2026-12-29 19:50 SAST
 10:40 SAST | A-League Men | Brisbane Roar FC vs Perth Glory FC | Under 2.5 goals (0–2) | Model 57.4% | Baseline 41.4% | Edge +16.0 pp | provisional — freeze opens 2026-12-29 22:40 SAST

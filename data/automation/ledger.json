@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-28T20:21:46Z",
+    "as_of": "2026-12-28T20:35:09Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -911,7 +911,7 @@
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 0,
             "mean_probability": null,
             "n": 0,
@@ -930,7 +930,7 @@
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 10,
             "mean_probability": null,
             "n": 0,
@@ -948,141 +948,141 @@
             "adjustment_pp": null,
             "calibrated": null,
             "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "effective_observations": 2.0,
+            "evidence": "raw",
             "label": 20,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
+            "mean_probability": 0.247283,
+            "n": 2,
+            "observed_error_pp": -24.728325,
             "observed_rank": null,
-            "probability_sum": 0.0,
+            "probability_sum": 0.49456650996,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": null,
+            "win_rate": 0.0,
             "wins": 0
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": 7.333333,
+            "calibrated": 0.373333,
+            "calibrated_rank": 5,
+            "effective_observations": 65.0,
+            "evidence": "direct",
             "label": 30,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.320315,
+            "n": 65,
+            "observed_error_pp": 6.430045,
+            "observed_rank": 5,
+            "probability_sum": 20.820470691431,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.384615,
+            "wins": 25
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": 1.750842,
+            "calibrated": 0.417508,
+            "calibrated_rank": 4,
+            "effective_observations": 287.0,
+            "evidence": "direct",
             "label": 40,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.409555,
+            "n": 287,
+            "observed_error_pp": 0.856328,
+            "observed_rank": 4,
+            "probability_sum": 117.542339919678,
             "range": [
               0.35,
               0.45
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.418118,
+            "wins": 120
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": 0.0,
+            "calibrated": 0.5,
+            "calibrated_rank": 3,
+            "effective_observations": 346.0,
+            "evidence": "direct",
             "label": 50,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.5,
+            "n": 346,
+            "observed_error_pp": 0.0,
+            "observed_rank": 3,
+            "probability_sum": 173.0,
             "range": [
               0.45,
               0.55
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.5,
+            "wins": 173
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": -1.750842,
+            "calibrated": 0.582492,
+            "calibrated_rank": 2,
+            "effective_observations": 287.0,
+            "evidence": "direct",
             "label": 60,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.590445,
+            "n": 287,
+            "observed_error_pp": -0.856328,
+            "observed_rank": 2,
+            "probability_sum": 169.457660080322,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.581882,
+            "wins": 167
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": -7.333333,
+            "calibrated": 0.626667,
+            "calibrated_rank": 1,
+            "effective_observations": 65.0,
+            "evidence": "direct",
             "label": 70,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.679685,
+            "n": 65,
+            "observed_error_pp": -6.430045,
+            "observed_rank": 1,
+            "probability_sum": 44.179529308569,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.615385,
+            "wins": 40
           },
           {
             "adjustment_pp": null,
             "calibrated": null,
             "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "effective_observations": 2.0,
+            "evidence": "raw",
             "label": 80,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
+            "mean_probability": 0.752717,
+            "n": 2,
+            "observed_error_pp": 24.728325,
             "observed_rank": null,
-            "probability_sum": 0.0,
+            "probability_sum": 1.50543349004,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 1.0,
+            "wins": 2
           },
           {
             "adjustment_pp": null,
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 90,
             "mean_probability": null,
             "n": 0,
@@ -1101,7 +1101,7 @@
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 100,
             "mean_probability": null,
             "n": 0,
@@ -1116,156 +1116,160 @@
             "wins": 0
           }
         ],
-        "fixtures": 0,
+        "fixtures": 527,
         "market": "winner",
-        "market_counts": {},
-        "observations": 0,
+        "market_counts": {
+          "winner": 1054
+        },
+        "observations": 1054,
         "restored": false,
-        "sources": {},
+        "sources": {
+          "walk_forward": 1054
+        },
         "sport": "nhl",
-        "status": "insufficient_sample"
+        "status": "active"
       },
       "nhl:winner_total": {
         "bins": [
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": 16.818182,
+            "calibrated": 0.168182,
+            "calibrated_rank": 6,
+            "effective_observations": 210.0,
+            "evidence": "direct",
             "label": 0,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.008181,
+            "n": 210,
+            "observed_error_pp": 16.800989,
+            "observed_rank": 6,
+            "probability_sum": 1.717922783871,
             "range": [
               0.0,
               0.05
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.17619,
+            "wins": 37
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": 9.62963,
+            "calibrated": 0.196296,
+            "calibrated_rank": 5,
+            "effective_observations": 260.0,
+            "evidence": "direct",
             "label": 10,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.107245,
+            "n": 260,
+            "observed_error_pp": 9.275538,
+            "observed_rank": 5,
+            "probability_sum": 27.883601013016,
             "range": [
               0.05,
               0.15
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.2,
+            "wins": 52
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": 1.355236,
+            "calibrated": 0.213552,
+            "calibrated_rank": 4,
+            "effective_observations": 477.0,
+            "evidence": "direct",
             "label": 20,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.200494,
+            "n": 477,
+            "observed_error_pp": 1.334201,
+            "observed_rank": 4,
+            "probability_sum": 95.635859245649,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.213836,
+            "wins": 102
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": -2.629969,
+            "calibrated": 0.2737,
+            "calibrated_rank": 3,
+            "effective_observations": 644.0,
+            "evidence": "direct",
             "label": 30,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.304243,
+            "n": 644,
+            "observed_error_pp": -3.095126,
+            "observed_rank": 3,
+            "probability_sum": 195.932612533527,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.273292,
+            "wins": 176
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": -9.296375,
+            "calibrated": 0.307036,
+            "calibrated_rank": 2,
+            "effective_observations": 459.0,
+            "evidence": "direct",
             "label": 40,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.386971,
+            "n": 459,
+            "observed_error_pp": -8.196013,
+            "observed_rank": 2,
+            "probability_sum": 177.619697870016,
             "range": [
               0.35,
               0.45
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.305011,
+            "wins": 140
           },
           {
-            "adjustment_pp": null,
-            "calibrated": null,
-            "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "adjustment_pp": -13.636364,
+            "calibrated": 0.363636,
+            "calibrated_rank": 1,
+            "effective_observations": 56.0,
+            "evidence": "direct",
             "label": 50,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
-            "observed_rank": null,
-            "probability_sum": 0.0,
+            "mean_probability": 0.483921,
+            "n": 56,
+            "observed_error_pp": -14.463546,
+            "observed_rank": 1,
+            "probability_sum": 27.099585694359,
             "range": [
               0.45,
               0.55
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.339286,
+            "wins": 19
           },
           {
             "adjustment_pp": null,
             "calibrated": null,
             "calibrated_rank": null,
-            "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "effective_observations": 2.0,
+            "evidence": "raw",
             "label": 60,
-            "mean_probability": null,
-            "n": 0,
-            "observed_error_pp": null,
+            "mean_probability": 0.55536,
+            "n": 2,
+            "observed_error_pp": -5.536043,
             "observed_rank": null,
-            "probability_sum": 0.0,
+            "probability_sum": 1.110720859561,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": null,
-            "wins": 0
+            "win_rate": 0.5,
+            "wins": 1
           },
           {
             "adjustment_pp": null,
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 70,
             "mean_probability": null,
             "n": 0,
@@ -1284,7 +1288,7 @@
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 80,
             "mean_probability": null,
             "n": 0,
@@ -1303,7 +1307,7 @@
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 90,
             "mean_probability": null,
             "n": 0,
@@ -1322,7 +1326,7 @@
             "calibrated": null,
             "calibrated_rank": null,
             "effective_observations": 0.0,
-            "evidence": "insufficient_sample",
+            "evidence": "raw",
             "label": 100,
             "mean_probability": null,
             "n": 0,
@@ -1337,14 +1341,18 @@
             "wins": 0
           }
         ],
-        "fixtures": 0,
+        "fixtures": 527,
         "market": "winner_total",
-        "market_counts": {},
-        "observations": 0,
+        "market_counts": {
+          "winner_total": 2108
+        },
+        "observations": 2108,
         "restored": false,
-        "sources": {},
+        "sources": {
+          "walk_forward": 2108
+        },
         "sport": "nhl",
-        "status": "insufficient_sample"
+        "status": "active"
       },
       "soccer:1x2": {
         "bins": [
@@ -1622,7 +1630,7 @@
             "n": 1903,
             "observed_error_pp": 1.637534,
             "observed_rank": 3,
-            "probability_sum": 361.837723987496,
+            "probability_sum": 361.837723987497,
             "range": [
               0.15,
               0.25
@@ -2127,7 +2135,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1436,
-            "observed_error_pp": -0.0,
+            "observed_error_pp": 0.0,
             "observed_rank": 5,
             "probability_sum": 718.0,
             "range": [
@@ -27695,6 +27703,222 @@
       "source_observed_at": "2026-12-27T11:31:47Z",
       "source_url": "https://www.espn.com/nfl/game/_/gameId/401873155",
       "sport": "nfl"
+    },
+    "espn:nhl:401893013": {
+      "away": "Detroit Red Wings",
+      "base_probabilities": null,
+      "baseline": 0.527022,
+      "calibration": {
+        "adjustment_pp": -5.729852,
+        "adjustment_source": "direct",
+        "applied": true,
+        "bin": 70,
+        "bin_observations": 65,
+        "bin_range": [
+          0.65,
+          0.75
+        ],
+        "calibrated_probability": 0.6139780790820677,
+        "calibrated_rank": 1,
+        "direct_calibrated_probability": 0.6139780790820677,
+        "effective_bin_observations": 65.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 527,
+        "linked_adjustment_pp": 0.0,
+        "linked_scopes": [],
+        "observations": 1054,
+        "observed_rank": 1,
+        "raw_probability": 0.6712765967025465,
+        "restored": false,
+        "scope": "nhl:winner",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "edge": 0.086956,
+      "feature_cutoff": "2026-12-28T20:35:09Z",
+      "fixture_id": "401893013",
+      "form": {
+        "away_recent_games": 15,
+        "blend_weight": 0.3,
+        "half_life_days": 18.0,
+        "home_recent_games": 15,
+        "rest_elo": 0.0,
+        "window_days": 35
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-29 01:00 SAST",
+      "freeze_deadline_utc": "2026-12-28T23:00:00Z",
+      "history": {
+        "away_venue": 17,
+        "home_venue": 18,
+        "league": 612
+      },
+      "home": "Buffalo Sabres",
+      "issued_at": "2026-12-28T20:35:09Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 02:00 SAST",
+      "kickoff_utc": "2026-12-29T00:00:00Z",
+      "league": "espn:nhl",
+      "league_name": "NHL",
+      "league_path": "espn/hockey/nhl",
+      "market": "winner",
+      "model_status": "experimental_unvalidated",
+      "model_version": "espn-winner-v2",
+      "neutral_site": false,
+      "original_kickoff_utc": "2026-12-29T00:00:00Z",
+      "probabilities": {
+        "winner": {
+          "away": 0.3860219209179323,
+          "home": 0.6139780790820677
+        },
+        "winner_total": {
+          "away & Over 5.5": 0.283275522737442,
+          "away & Under 5.5": 0.16478485389985997,
+          "home & Over 5.5": 0.3030607305944849,
+          "home & Under 5.5": 0.24887889276821323
+        }
+      },
+      "probability": 0.613978,
+      "raw_probabilities": {
+        "winner": {
+          "away": 0.32872340329745353,
+          "home": 0.6712765967025465
+        },
+        "winner_total": {
+          "away & Over 5.5": 0.32872340329745353,
+          "away & Under 5.5": 0.0,
+          "home & Over 5.5": 0.40401402249622576,
+          "home & Under 5.5": 0.2672625742063207
+        }
+      },
+      "raw_probability": 0.671277,
+      "reasons": [
+        "612 prior league results; team samples 38 and 38",
+        "150-day weighted NHL Elo brain; home advantage and score margin; expected points 3.3 / 2.7",
+        "Model 61.4% versus 52.7% prior league baseline; edge 8.7% (calibrated from historical outcomes; experimental)",
+        "Dynamic recent-form blend 30.0% (35-day window, 18-day decay; recent games 15 / 15); rest adjustment +0.0 Elo.",
+        "Raw model 67.1%; reliability adjustment -5.7 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "home",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b1a850f63fae8edc62914a57f05bae8f927f8f0b8434d82aa624c8baa45a48bf",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard#league=nhl",
+      "source_observed_at": "2026-12-28T20:35:09Z",
+      "source_url": "https://www.espn.com/nhl/game/_/gameId/401893013",
+      "sport": "nhl"
+    },
+    "espn:nhl:401893016": {
+      "away": "Tampa Bay Lightning",
+      "base_probabilities": null,
+      "baseline": 0.527022,
+      "calibration": {
+        "adjustment_pp": -8.40397,
+        "adjustment_source": "direct",
+        "applied": true,
+        "bin": 70,
+        "bin_observations": 65,
+        "bin_range": [
+          0.65,
+          0.75
+        ],
+        "calibrated_probability": 0.6269550295760843,
+        "calibrated_rank": 1,
+        "direct_calibrated_probability": 0.6269550295760843,
+        "effective_bin_observations": 65.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 527,
+        "linked_adjustment_pp": 0.0,
+        "linked_scopes": [],
+        "observations": 1054,
+        "observed_rank": 1,
+        "raw_probability": 0.7109947342506301,
+        "restored": false,
+        "scope": "nhl:winner",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "edge": 0.099933,
+      "feature_cutoff": "2026-12-28T20:35:09Z",
+      "fixture_id": "401893016",
+      "form": {
+        "away_recent_games": 16,
+        "blend_weight": 0.3,
+        "half_life_days": 18.0,
+        "home_recent_games": 13,
+        "rest_elo": 0.0,
+        "window_days": 35
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-29 01:00 SAST",
+      "freeze_deadline_utc": "2026-12-28T23:00:00Z",
+      "history": {
+        "away_venue": 19,
+        "home_venue": 18,
+        "league": 612
+      },
+      "home": "Carolina Hurricanes",
+      "issued_at": "2026-12-28T20:35:09Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 02:00 SAST",
+      "kickoff_utc": "2026-12-29T00:00:00Z",
+      "league": "espn:nhl",
+      "league_name": "NHL",
+      "league_path": "espn/hockey/nhl",
+      "market": "winner",
+      "model_status": "experimental_unvalidated",
+      "model_version": "espn-winner-v2",
+      "neutral_site": false,
+      "original_kickoff_utc": "2026-12-29T00:00:00Z",
+      "probabilities": {
+        "winner": {
+          "away": 0.3730449704239157,
+          "home": 0.6269550295760843
+        },
+        "winner_total": {
+          "away & Over 5.5": 0.2670871991648513,
+          "away & Under 5.5": 0.16308054911089961,
+          "home & Over 5.5": 0.36521770829470496,
+          "home & Under 5.5": 0.20461454342954413
+        }
+      },
+      "probability": 0.626955,
+      "raw_probabilities": {
+        "winner": {
+          "away": 0.2890052657493699,
+          "home": 0.7109947342506301
+        },
+        "winner_total": {
+          "away & Over 5.5": 0.2890052657493699,
+          "away & Under 5.5": 0.0,
+          "home & Over 5.5": 0.5256987681789987,
+          "home & Under 5.5": 0.18529596607163135
+        }
+      },
+      "raw_probability": 0.710995,
+      "reasons": [
+        "612 prior league results; team samples 37 and 38",
+        "150-day weighted NHL Elo brain; home advantage and score margin; expected points 4.0 / 3.0",
+        "Model 62.7% versus 52.7% prior league baseline; edge 10.0% (calibrated from historical outcomes; experimental)",
+        "Dynamic recent-form blend 30.0% (35-day window, 18-day decay; recent games 13 / 16); rest adjustment +0.0 Elo.",
+        "Raw model 71.1%; reliability adjustment -8.4 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "home",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "b1a850f63fae8edc62914a57f05bae8f927f8f0b8434d82aa624c8baa45a48bf",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard#league=nhl",
+      "source_observed_at": "2026-12-28T20:35:09Z",
+      "source_url": "https://www.espn.com/nhl/game/_/gameId/401893016",
+      "sport": "nhl"
     }
   },
   "schema_version": 1,
