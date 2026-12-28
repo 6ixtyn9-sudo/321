@@ -129,20 +129,20 @@
       "won": 1
     },
     "espn:715": {
-      "baseline_brier": 0.1489,
-      "calibrated_model_brier": 0.05436,
-      "current_model_settled": 0,
+      "baseline_brier": 0.22914,
+      "calibrated_model_brier": 0.12017,
+      "current_model_settled": 1,
       "evidence": "settled_frozen_picks_only",
       "hit_rate": 1.0,
       "issued": 5,
       "lost": 0,
-      "model_brier": 0.05436,
-      "pending": 4,
-      "raw_model_brier": 0.0342,
-      "settled": 1,
+      "model_brier": 0.12017,
+      "pending": 3,
+      "raw_model_brier": 0.07597,
+      "settled": 2,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 1
+      "won": 2
     },
     "espn:nba": {
       "baseline_brier": 0.25082,
@@ -243,20 +243,20 @@
       "won": 8
     },
     "over25": {
-      "baseline_brier": 0.12008,
-      "calibrated_model_brier": 0.06973,
-      "current_model_settled": 1,
+      "baseline_brier": 0.21473,
+      "calibrated_model_brier": 0.12785,
+      "current_model_settled": 2,
       "evidence": "settled_frozen_picks_only",
       "hit_rate": 1.0,
       "issued": 5,
       "lost": 0,
-      "model_brier": 0.06973,
-      "pending": 4,
-      "raw_model_brier": 0.06302,
-      "settled": 1,
+      "model_brier": 0.12785,
+      "pending": 3,
+      "raw_model_brier": 0.09038,
+      "settled": 2,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 1
+      "won": 2
     },
     "winner": {
       "baseline_brier": 0.25082,
@@ -325,36 +325,36 @@
       "won": 0
     },
     "soccer": {
-      "baseline_brier": 0.17973,
-      "calibrated_model_brier": 0.13949,
-      "current_model_settled": 1,
+      "baseline_brier": 0.19053,
+      "calibrated_model_brier": 0.14336,
+      "current_model_settled": 2,
       "evidence": "settled_frozen_picks_only",
-      "hit_rate": 0.8182,
+      "hit_rate": 0.8333,
       "issued": 44,
       "lost": 2,
-      "model_brier": 0.13949,
-      "pending": 33,
-      "raw_model_brier": 0.14199,
-      "settled": 11,
+      "model_brier": 0.14336,
+      "pending": 32,
+      "raw_model_brier": 0.13997,
+      "settled": 12,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 9
+      "won": 10
     }
   },
   "overall": {
-    "baseline_brier": 0.21172,
-    "calibrated_model_brier": 0.16135,
-    "current_model_settled": 1,
+    "baseline_brier": 0.21637,
+    "calibrated_model_brier": 0.16252,
+    "current_model_settled": 2,
     "evidence": "settled_frozen_picks_only",
-    "hit_rate": 0.8,
+    "hit_rate": 0.8095,
     "issued": 60,
     "lost": 4,
-    "model_brier": 0.16135,
-    "pending": 40,
-    "raw_model_brier": 0.16693,
-    "settled": 20,
+    "model_brier": 0.16252,
+    "pending": 39,
+    "raw_model_brier": 0.16459,
+    "settled": 21,
     "verdict": "insufficient_sample",
     "void": 0,
-    "won": 16
+    "won": 17
   }
 }

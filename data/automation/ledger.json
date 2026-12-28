@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-28T20:35:09Z",
+    "as_of": "2026-12-28T21:11:58Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -1630,7 +1630,7 @@
             "n": 1903,
             "observed_error_pp": 1.637534,
             "observed_rank": 3,
-            "probability_sum": 361.837723987497,
+            "probability_sum": 361.837723987496,
             "range": [
               0.15,
               0.25
@@ -2165,23 +2165,23 @@
             "wins": 760
           },
           {
-            "adjustment_pp": -2.34127,
-            "calibrated": 0.676587,
+            "adjustment_pp": -2.309217,
+            "calibrated": 0.676908,
             "calibrated_rank": 3,
-            "effective_observations": 998.0,
+            "effective_observations": 999.0,
             "evidence": "direct",
             "label": 70,
-            "mean_probability": 0.697363,
-            "n": 998,
-            "observed_error_pp": -2.10107,
+            "mean_probability": 0.697323,
+            "n": 999,
+            "observed_error_pp": -2.064621,
             "observed_rank": 3,
-            "probability_sum": 695.968683107448,
+            "probability_sum": 696.625562934655,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": 0.676353,
-            "wins": 675
+            "win_rate": 0.676677,
+            "wins": 676
           },
           {
             "adjustment_pp": -2.682927,
@@ -2241,18 +2241,18 @@
             "wins": 0
           }
         ],
-        "fixtures": 786,
+        "fixtures": 787,
         "market": "all",
         "market_counts": {
           "1x2": 2355,
           "btts": 1570,
           "double_chance": 2355,
-          "over25": 1571
+          "over25": 1572
         },
-        "observations": 7851,
+        "observations": 7852,
         "restored": false,
         "sources": {
-          "frozen": 1,
+          "frozen": 2,
           "walk_forward": 7850
         },
         "sport": "soccer",
@@ -2844,23 +2844,23 @@
             "wins": 212
           },
           {
-            "adjustment_pp": -8.80597,
-            "calibrated": 0.61194,
+            "adjustment_pp": -8.613861,
+            "calibrated": 0.613861,
             "calibrated_rank": 1,
-            "effective_observations": 191.0,
+            "effective_observations": 192.0,
             "evidence": "direct",
             "label": 70,
-            "mean_probability": 0.682282,
-            "n": 191,
-            "observed_error_pp": -7.495214,
+            "mean_probability": 0.68215,
+            "n": 192,
+            "observed_error_pp": -7.277468,
             "observed_rank": 1,
-            "probability_sum": 130.315858936427,
+            "probability_sum": 130.972738763634,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": 0.60733,
-            "wins": 116
+            "win_rate": 0.609375,
+            "wins": 117
           },
           {
             "adjustment_pp": null,
@@ -2920,15 +2920,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 786,
+        "fixtures": 787,
         "market": "over25",
         "market_counts": {
-          "over25": 1571
+          "over25": 1572
         },
-        "observations": 1571,
+        "observations": 1572,
         "restored": false,
         "sources": {
-          "frozen": 1,
+          "frozen": 2,
           "walk_forward": 1570
         },
         "sport": "soccer",
@@ -24767,6 +24767,7 @@
         "home_venue": 5,
         "league": 109
       },
+      "hold_reason": "ESPN has no full-time result yet",
       "home": "FC Porto",
       "issued_at": "2026-12-27T16:19:45Z",
       "kickoff_confidence": "explicit_utc",
@@ -25521,6 +25522,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.124985,
+      "espn_event_id": "401885355",
+      "espn_league_id": "715",
       "feature_cutoff": "2026-12-27T19:30:08Z",
       "fixture_id": "401885355",
       "form": {
@@ -25816,7 +25819,6 @@
         "home_venue": 6,
         "league": 109
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Gil Vicente",
       "issued_at": "2026-12-27T19:30:08Z",
       "kickoff_confidence": "explicit_utc",
@@ -25913,8 +25915,11 @@
         "Raw model 65.7%; reliability adjustment -8.8 pp",
         "Calibration-adaptive probability gate: effective 56.3% versus nominal 62.0% for over25; the calibrated baseline-edge gate is unchanged."
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        1,
+        1
+      ],
       "selection": "Under 2.5",
       "selection_evidence": {
         "combo_candidates": [],
@@ -25974,8 +25979,9 @@
         ],
         "rule": "highest evidence-adjusted edge"
       },
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-28T21:11:58Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261228&limit=1000",
       "snapshot_sha256": "b4d9e99ef165265f837f2b21d9724d158d6808d35a4212bb4d96e8968c173f00",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=715",
@@ -27765,6 +27771,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T00:00:00Z",
       "probabilities": {
@@ -27873,6 +27880,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "original_kickoff_utc": "2026-12-29T00:00:00Z",
       "probabilities": {
