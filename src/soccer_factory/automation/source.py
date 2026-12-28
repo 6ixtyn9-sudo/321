@@ -24,7 +24,8 @@ DEFAULT_LEAGUES = "all"
 # ESPN uid sport marker for soccer (`s:600~l:<league>~e:<event>` on every
 # soccer scoreboard event). The soccer board is the global ESPN scoreboard,
 # which aggregates all sports, so the soccer parse path admits only events
-# ESPN itself marks as soccer.
+# ESPN itself marks as soccer. This is ESPN's own id, not a product name:
+# never rename it (the 321 branding lives in presentation only).
 SOCCER_ESPN_SPORT_ID = "600"
 # Generic non-league competition label ESPN uses for exhibition matches.
 _GENERIC_FRIENDLY = re.compile(r"(?:club\s+)?friendl(?:y|ies)", re.IGNORECASE)
@@ -215,7 +216,7 @@ def _score_value(value: object, sport: str = "soccer") -> int | None:
     return int(text)
 
 
-def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer") -> list[Final]:
+def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer", stats: dict | None = None) -> list[Final]:
     if sport != "soccer" and sport not in SPORTS:
         raise ValueError(f"unsupported ESPN sport: {sport}")
     if not isinstance(payload, dict) or not isinstance(payload.get("events"), list):
@@ -235,16 +236,31 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer")
             # Events without a sport marker pass through for compatibility
             # with payloads whose uids omit the marker.
             if sport_marker and sport_marker.group(1) != SOCCER_ESPN_SPORT_ID:
+                if stats is not None:
+                    stats["sport_marker_rejected"] = stats.get("sport_marker_rejected", 0) + 1
                 continue
         else:
             season = event.get("season") or {}
             if isinstance(season, dict):
-                season_type = season.get("type")
-                if isinstance(season_type, dict):
-                    season_type = season_type.get("type", season_type.get("id"))
-                if season_type is not None and str(season_type).lower() not in {"2", "3", "regular", "regular-season", "postseason", "post-season", "playoffs"}:
+                # ESPN shapes differ per sport: season.type may be an int, a
+                # slug, or a dict carrying id/type/slug (hockey uses e.g.
+                # {"id": "2", "type": "Regular Season", ...}). Accept the
+                # event if ANY representation names an allowed season type;
+                # reject only when every representation is non-playing
+                # (preseason/offseason). The previous code preferred the
+                # dict's "type" label, so "Regular Season" (with a space,
+                # absent from the allowed set) silently rejected every
+                # NHL event while NBA/NFL payloads happened to pass.
+                raw_type = season.get("type")
+                candidates = [raw_type.get(key) for key in ("slug", "id", "type")] if isinstance(raw_type, dict) else [raw_type, season.get("slug")]
+                normalized = {str(value).strip().lower().replace(" ", "-") for value in candidates if value is not None}
+                if normalized and not normalized & {"2", "3", "regular", "regular-season", "postseason", "post-season", "playoffs"}:
+                    if stats is not None:
+                        stats["season_rejected"] = stats.get("season_rejected", 0) + 1
                     continue
             if sport_marker and sport_marker.group(1) != SPORTS[sport].espn_id:
+                if stats is not None:
+                    stats["sport_marker_rejected"] = stats.get("sport_marker_rejected", 0) + 1
                 continue
         status = competition.get("status") or event.get("status") or {}
         if not isinstance(status, dict):

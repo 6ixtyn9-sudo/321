@@ -132,7 +132,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         lines.extend(_ticket_table(picks))
         lines.append("")
-    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "No bookmaker odds, staking or ROI. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -189,7 +189,7 @@ def _combo_note(rows: list[dict]) -> str | None:
     qualifying = sum(bool(item.get("qualifies")) for item in forecasts) if forecasts else len(candidates)
     if qualifying:
         return f"{prefix} {qualifying} qualifying combo candidate(s) were evaluated; the higher-ranked frozen selection is shown (one market per fixture)."
-    return f"{prefix} None met the gates for these soccer fixtures (calibration-adaptive probability gates, 8 pp edge, with component support)."
+    return f"{prefix} None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support)."
 
 
 def _ticket_stamp(value: str | None) -> str | None:
@@ -392,7 +392,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             if sport in SPORTS:
                 lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
             else:
-                lines.append("Soccer model: not proven optimal.")
+                lines.append("321 model: not proven optimal.")
                 note = _combo_note(picks)
                 if note:
                     lines.append(note)
@@ -413,7 +413,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "No bookmaker odds, staking or ROI. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -437,7 +437,7 @@ def _plain_latest(report: dict) -> str:
         lines.append("Benchmark mode does not issue picks or write picks files.")
     lines.extend(["", "MODEL STATUS"])
     if "soccer" in report.get("sports", ["soccer"]):
-        lines.append("Soccer: not proven optimal.")
+        lines.append("321: not proven optimal.")
     if any(sport in report.get("sports", []) for sport in SPORTS):
         winner_sports = [sport for sport in report.get("sports", []) if sport in SPORTS]
         active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(tuple(f"{sport}:" for sport in winner_sports)))
@@ -506,7 +506,7 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
 def _markdown(report: dict) -> str:
     status = []
     if "soccer" in report.get("sports", ["soccer"]):
-        status.append("soccer is not proven optimal")
+        status.append("321 is not proven optimal")
     if any(sport in report.get("sports", []) for sport in SPORTS):
         winner_sports = [sport for sport in report.get("sports", []) if sport in SPORTS]
         active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(tuple(f"{sport}:" for sport in winner_sports)))
@@ -541,7 +541,7 @@ def _markdown(report: dict) -> str:
     lines += ["", "## Coverage / no prediction", ""]
     discovery = report.get("discovery", {})
     if discovery:
-        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** ESPN leagues; selected **{discovery.get('selected_leagues', 0)}**; sports `{', '.join(report.get('sports', ['soccer']))}`; filter `{report.get('league_filter', 'all')}`.")
+        lines.append(f"Discovered **{discovery.get('directory_leagues', 0)}** ESPN leagues; selected **{discovery.get('selected_leagues', 0)}**; sports `{', '.join(sport_label(sport) for sport in report.get('sports', ['soccer']))}`; filter `{report.get('league_filter', 'all')}`.")
     if report["coverage"]:
         for row in report["coverage"]:
             if row.get("status") == "ok":

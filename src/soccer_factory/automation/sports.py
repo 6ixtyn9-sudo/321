@@ -27,7 +27,11 @@ SPORTS = {
     "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0, total_line=43.5, total_sd_floor=7.0),
     "nhl": Sport("nhl", "NHL", "hockey/nhl", "7", "7", 5, 45.0, total_line=5.5, total_sd_floor=1.0),
 }
-SPORT_LABELS = {"soccer": "Soccer", "nba": "Basketball · NBA", "nfl": "American football · NFL", "nhl": "Ice hockey · NHL"}
+# Presentation branding only (report/picks headings say 321). The identity
+# keys themselves ("soccer" in SUPPORTED_SPORTS/SPORT_ALIASES/league_sport,
+# espn:<id> league keys, soccer:* calibration scopes) are load-bearing for
+# frozen-pick provenance and must never be renamed.
+SPORT_LABELS = {"soccer": "321", "nba": "Basketball · NBA", "nfl": "American football · NFL", "nhl": "Ice hockey · NHL"}
 SPORT_ALIASES = {
     "soccer": "soccer", "football": "soccer", "basketball": "nba", "nba": "nba",
     "american-football": "nfl", "american football": "nfl", "nfl": "nfl",
