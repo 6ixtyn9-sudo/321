@@ -427,6 +427,20 @@ def test_nhl_parser_accepts_dict_shaped_season_type():
     assert stats["season_rejected"] == 1
 
 
+def test_winner_sport_parser_rejects_only_other_registered_sport_markers():
+    day = date(2026, 12, 27)
+    nhl = sport_event("nhl", "nhl-unknown-marker", day, "Boston Bruins", "Toronto Maple Leafs", (3, 2))
+    nhl["uid"] = nhl["uid"].replace("s:7~", "s:99~", 1)
+    nhl["competitions"][0]["uid"] = nhl["competitions"][0]["uid"].replace("s:7~", "s:99~", 1)
+    stats = {}
+    finals = parse_espn({"events": [nhl]}, day, "https://example.test", "nhl", stats=stats)
+    assert finals and finals[0].status == "finished" and "sport_marker_rejected" not in stats
+    nhl["uid"] = nhl["uid"].replace("s:99~", "s:40~", 1)
+    nhl["competitions"][0]["uid"] = nhl["competitions"][0]["uid"].replace("s:99~", "s:40~", 1)
+    assert parse_espn({"events": [nhl]}, day, "https://example.test", "nhl", stats=stats) == []
+    assert stats["sport_marker_rejected"] == 1
+
+
 def test_sport_discovery_warns_when_scoreboard_parses_to_zero_fixtures():
     target = date(2026, 12, 27)
     event = sport_event("nhl", "nhl-preseason-only", target, "Boston Bruins", "Toronto Maple Leafs")

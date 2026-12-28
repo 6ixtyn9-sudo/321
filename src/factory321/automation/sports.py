@@ -22,6 +22,12 @@ class Sport:
     total_sd_floor: float = 0.0
 
 
+# espn_id is the uid sport marker where verified (nba "40", nfl "20";
+# soccer "600" lives in source.py). The nhl value is NOT a verified marker:
+# live hockey boards carry a different numeric marker on every event
+# (observed 2026-12-28). parse_espn's winner-sport check only uses these
+# ids to detect cross-sport leakage, never as an exact-match allowlist,
+# so the unverified nhl value is harmless.
 SPORTS = {
     "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0, total_line=226.5, total_sd_floor=12.0),
     "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0, total_line=43.5, total_sd_floor=7.0),

@@ -258,7 +258,16 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer",
                     if stats is not None:
                         stats["season_rejected"] = stats.get("season_rejected", 0) + 1
                     continue
-            if sport_marker and sport_marker.group(1) != SPORTS[sport].espn_id:
+            # Winner-sport boards are fetched from per-sport ESPN paths
+            # (basketball/nba, football/nfl, hockey/nhl), so events are
+            # sport-scoped by construction. Reject only when the uid marker
+            # positively identifies a DIFFERENT registered sport. An
+            # exact-match allowlist silently zeroed NHL coverage live
+            # (2026-12-28 run: 38/38 hockey events sport-marker-rejected
+            # because the real NHL marker is not the assumed id "7"), while
+            # the verified NBA/NFL boards were unaffected either way.
+            known_marker_ids = {SOCCER_ESPN_SPORT_ID, *(record.espn_id for record in SPORTS.values())}
+            if sport_marker and sport_marker.group(1) in known_marker_ids and sport_marker.group(1) != SPORTS[sport].espn_id:
                 if stats is not None:
                     stats["sport_marker_rejected"] = stats.get("sport_marker_rejected", 0) + 1
                 continue

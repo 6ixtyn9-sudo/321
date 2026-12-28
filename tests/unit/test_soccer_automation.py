@@ -393,14 +393,14 @@ def test_workflow_is_autonomous_global_and_durable():
     assert document["on"]["workflow_dispatch"]["inputs"]["days"]["options"] == [str(day) for day in range(1, 15)]
     assert document["on"]["workflow_dispatch"]["inputs"]["settlement_policy"]["type"] == "string"
     assert document["permissions"]["contents"] == "write"
-    steps = document["jobs"]["soccer"]["steps"]
+    steps = document["jobs"]["automation"]["steps"]
     run_step = next(step for step in steps if step.get("id") == "run")
     assert run_step["env"]["ACTION"] == "${{ inputs.action || 'auto' }}"
     assert run_step["env"]["MODE"] == "${{ inputs.mode || 'live' }}"
     assert run_step["env"]["DAYS"] == "${{ inputs.days || '3' }}"
     assert run_step["env"]["LEAGUES"] == "${{ inputs.leagues || 'all' }}"
     assert run_step["env"]["POLICY"] == "${{ inputs.settlement_policy || 'crosscheck' }}"
-    assert '--output "$RUNNER_TEMP/soccer-fixture-reports"' in run_step["run"]
+    assert '--output "$RUNNER_TEMP/321-fixture-reports"' in run_step["run"]
     assert any("test_soccer_autonomy.py" in step.get("run", "") for step in steps)
     assert any(step.get("uses") == "actions/upload-artifact@v4" for step in steps)
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
@@ -413,11 +413,11 @@ def test_workflow_is_autonomous_global_and_durable():
 
 def test_active_workflow_persists_single_picks_file_and_summary():
     document = workflow_document()
-    steps = document["jobs"]["soccer"]["steps"]
+    steps = document["jobs"]["automation"]["steps"]
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
     assert "data/PICKS*.txt" in persist["run"] and "latest.txt" in persist["run"]
     assert "auto_tickets_*.txt" not in persist["run"] and "picks_*.txt" not in persist["run"]
     summary = next(step for step in steps if step.get("name") == "Publish job summary")
-    assert "latest.md" in summary["run"] and "$RUNNER_TEMP/soccer-fixture-reports" in summary["run"]
+    assert "latest.md" in summary["run"] and "$RUNNER_TEMP/321-fixture-reports" in summary["run"]
     fixture_artifact = next(step for step in steps if step.get("name") == "Upload fixture reports")
-    assert fixture_artifact["with"]["path"] == "${{ runner.temp }}/soccer-fixture-reports/**"
+    assert fixture_artifact["with"]["path"] == "${{ runner.temp }}/321-fixture-reports/**"
