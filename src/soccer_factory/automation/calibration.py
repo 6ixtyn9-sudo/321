@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
 from .source import SAST, Fixture, normalise_team, team_matches
-from .sports import league_sport
+from .sports import SPORTS, league_sport
 
 VERSION = "reliability-full-band"
 
@@ -64,6 +64,7 @@ MARKETS = {
     "soccer": ("1x2", "double_chance", "over25", "btts", *COMBO_MARKETS),
     "nba": ("winner",),
     "nfl": ("winner",),
+    "nhl": ("winner",),
 }
 SELECTIONS = {
     "1x2": {"1", "X", "2"}, "double_chance": {"1X", "X2", "12"},
@@ -155,7 +156,7 @@ def _timestamp(value: object) -> datetime | None:
 
 
 def _valid_selection(sport: str, market: str, selection: str) -> bool:
-    return isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ()) and selection in SELECTIONS.get(market, set()) and not (sport == "nba" and market == "winner" and selection == "draw")
+    return isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ()) and selection in SELECTIONS.get(market, set()) and not (sport in {"nba", "nhl"} and market == "winner" and selection == "draw")
 
 
 def _ranks(values: dict[int, float]) -> dict[int, int]:
@@ -742,7 +743,7 @@ class Calibration:
                 if "1x2" in result and binary_market in result and set(values) == set(COMBO_SELECTIONS[market]):
                     values = joint_distribution(market, values, result["1x2"], result[binary_market])
                 result[market] = values
-        if sport in {"nba", "nfl"} and "winner" in probabilities:
+        if sport in SPORTS and "winner" in probabilities:
             values = probabilities["winner"]
             if len(values) == 2:
                 result["winner"] = self._binary(sport, "winner", values)

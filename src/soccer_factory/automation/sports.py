@@ -19,20 +19,22 @@ class Sport:
 SPORTS = {
     "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0),
     "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0),
+    "nhl": Sport("nhl", "NHL", "hockey/nhl", "7", "7", 5, 45.0),
 }
-SPORT_LABELS = {"soccer": "Soccer", "nba": "Basketball · NBA", "nfl": "American football · NFL"}
+SPORT_LABELS = {"soccer": "Soccer", "nba": "Basketball · NBA", "nfl": "American football · NFL", "nhl": "Ice hockey · NHL"}
 SPORT_ALIASES = {
     "soccer": "soccer", "football": "soccer", "basketball": "nba", "nba": "nba",
     "american-football": "nfl", "american football": "nfl", "nfl": "nfl",
+    "hockey": "nhl", "ice-hockey": "nhl", "ice hockey": "nhl", "nhl": "nhl",
 }
-SUPPORTED_SPORTS = ("soccer", "nba", "nfl")
+SUPPORTED_SPORTS = ("soccer", "nba", "nfl", "nhl")
 
 
 def requested_sports(value: str | list[str] | tuple[str, ...] = "all") -> tuple[str, ...]:
     """Resolve a sports filter.
 
-    The default is all sports (soccer, NBA and NFL). The NBA/NFL winner
-    models remain experimental and unvalidated on live outcomes, so their
+    The default is all sports (soccer, NBA, NFL and NHL). The NBA/NFL/NHL
+    winner models remain experimental and unvalidated on live outcomes, so their
     picks are labelled as such; pass an explicit sports list (for example
     ``"soccer"``) to narrow a run.
     """
@@ -46,7 +48,7 @@ def requested_sports(value: str | list[str] | tuple[str, ...] = "all") -> tuple[
         raise ValueError("sports filter 'all' cannot be combined with other sports")
     unknown = [token for token in tokens if token not in SPORT_ALIASES]
     if unknown:
-        raise ValueError(f"unknown sport(s): {', '.join(unknown)}; choose soccer, nba or nfl")
+        raise ValueError(f"unknown sport(s): {', '.join(unknown)}; choose {', '.join(SUPPORTED_SPORTS)}")
     selected = {SPORT_ALIASES[token] for token in tokens}
     return tuple(sport for sport in SUPPORTED_SPORTS if sport in selected)
 

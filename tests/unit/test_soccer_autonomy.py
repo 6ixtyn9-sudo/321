@@ -46,7 +46,7 @@ class FakeClient:
         self.calls.append(url)
         assert urlparse(url).hostname in {"site.api.espn.com", "site.web.api.espn.com"}
         path = urlparse(url).path
-        sport = next((key for key in ("nba", "nfl") if f"/{key}/" in path), "soccer")
+        sport = next((key for key in ("nba", "nfl", "nhl") if f"/{key}/" in path), "soccer")
         source = self.events if sport == "soccer" else self.sport_events.get(sport, [])
         value = parse_qs(urlparse(url).query).get("dates", [""])[0]
         if len(value) == 8:
@@ -170,7 +170,7 @@ def test_espn_monthly_cap_splits_into_daily_history(monkeypatch):
 
 def sport_event(sport, event_id, day, home, away, score=None, *, season_type=2, neutral=False):
     kickoff = datetime.combine(day, time(15), UTC)
-    config = {"nba": ("40", "46"), "nfl": ("20", "28")}[sport]
+    config = {"nba": ("40", "46"), "nfl": ("20", "28"), "nhl": ("7", "7")}[sport]
     return {
         "id": str(event_id), "uid": f"s:{config[0]}~l:{config[1]}~e:{event_id}", "date": kickoff.isoformat().replace("+00:00", "Z"),
         "season": {"type": season_type, "slug": "regular-season" if season_type == 2 else "preseason"},
@@ -188,17 +188,18 @@ def sports_history(sport, target):
     for index in range(2, 42):
         day = target - timedelta(days=index)
         home, away = ("Strong", "Weak") if index % 2 else ("Weak", "Strong")
-        score = (118, 91) if sport == "nba" else (30, 10)
-        if home == "Weak":
-            score = (91, 118) if sport == "nba" else (10, 30)
+        scores = {"nba": (118, 91), "nfl": (30, 10), "nhl": (4, 2)}[sport]
+        score = scores if home == "Strong" else scores[::-1]
         events.append(sport_event(sport, f"{sport}-{index}", day, home, away, score))
     events.append(sport_event(sport, f"{sport}-future", target, "Strong", "Weak"))
     return events
 
 
 def test_sports_aliases_and_validation():
-    assert requested_sports() == ("soccer", "nba", "nfl")
+    assert requested_sports() == ("soccer", "nba", "nfl", "nhl")
     assert requested_sports("basketball,american-football") == ("nba", "nfl")
+    assert requested_sports("hockey") == ("nhl",)
+    assert requested_sports("soccer,nhl") == ("soccer", "nhl")
     assert requested_sports("football") == ("soccer",)
     with pytest.raises(ValueError, match="unknown sport"):
         requested_sports("rugby")
@@ -216,9 +217,14 @@ def test_nba_nfl_parser_handles_points_overtime_ties_and_preseason():
     assert (final.status, final.score, final.neutral_site) == ("finished", (20, 20), True)
     preseason = sport_event("nfl", "nfl-preseason", day, "Atlanta Falcons", "Tampa Bay Buccaneers", (20, 10), season_type=1)
     assert not parse_espn({"events": [preseason]}, day, "https://example.test", "nfl")
+    nhl = sport_event("nhl", "nhl-final", day, "Boston Bruins", "Toronto Maple Leafs", (3, 2))
+    nhl_final = parse_espn({"events": [nhl]}, day, "https://example.test", "nhl")[0]
+    assert (nhl_final.score, nhl_final.league_id, nhl_final.status) == ((3, 2), "nhl", "finished")
+    nhl_tie = sport_event("nhl", "nhl-tie", day, "Boston Bruins", "Toronto Maple Leafs", (2, 2))
+    assert parse_espn({"events": [nhl_tie]}, day, "https://example.test", "nhl")[0].status == "unknown"
 
 
-@pytest.mark.parametrize("sport", ["nba", "nfl"])
+@pytest.mark.parametrize("sport", ["nba", "nfl", "nhl"])
 def test_sports_model_is_point_in_time_and_benchmarks_winners(sport):
     target = date(2026, 12, 27)
     history = []
@@ -230,7 +236,7 @@ def test_sports_model_is_point_in_time_and_benchmarks_winners(sport):
     value = sports_model.forecast(fixture, history, as_of_day=target - timedelta(days=1))
     assert value is not None and value.league_games == 40
     assert abs(sum(value.probabilities["winner"].values()) - 1) < 1e-9
-    assert sports_model.pick(value).selection == "home"
+    assert sports_model.pick(value, sport=sport).selection == "home"
     assert sports_model.winner_outcome("home", (110, 90))
     assert not sports_model.winner_outcome("away", (110, 90))
     assert sports_model.benchmark(history, as_of_day=target)["winner"]["n"] > 0
@@ -240,32 +246,68 @@ def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path, monkeypa
     monkeypatch.setattr(runner, "datetime", _FixedDateTime)
     now = FIXED_NOW
     target = date(2026, 12, 27)
-    client = FakeClient(generic_events(target), now, {sport: sports_history(sport, target) for sport in ("nba", "nfl")})
+    client = FakeClient(generic_events(target), now, {sport: sports_history(sport, target) for sport in ("nba", "nfl", "nhl")})
     args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 2, "sports": "all"}
     report, ok = run(**args)
     assert ok, report["errors"]
-    assert report["sports"] == ["soccer", "nba", "nfl"]
-    assert report["model_status"] == {"soccer": "not_proven_optimal", "nba": "experimental_unvalidated", "nfl": "experimental_unvalidated"}
-    assert report["discovery"]["directory_leagues"] == 3
-    assert {row["sport"] for row in report["predictions"]} == {"soccer", "nba", "nfl"}
-    assert len(report["predictions"]) == 4
+    assert report["sports"] == ["soccer", "nba", "nfl", "nhl"]
+    assert report["model_status"] == {"soccer": "not_proven_optimal", "nba": "experimental_unvalidated", "nfl": "experimental_unvalidated", "nhl": "experimental_unvalidated"}
+    assert report["discovery"]["directory_leagues"] == 4
+    assert {row["sport"] for row in report["predictions"]} == {"soccer", "nba", "nfl", "nhl"}
+    assert len(report["predictions"]) == 5
     assert all(row["model_version"] == sports_model.MODEL_VERSION for row in report["predictions"] if row["sport"] != "soccer")
     assert not any("403" in warning for warning in report["warnings"])
     markdown = (tmp_path / "reports" / "latest.md").read_text()
-    assert "Basketball · NBA" in markdown and "American football · NFL" in markdown
+    assert "Basketball · NBA" in markdown and "American football · NFL" in markdown and "Ice hockey · NHL" in markdown
     assert "experimental" in markdown and "not calibrated or validated" in markdown
     picks_name = f"PICKS_{target}.txt"
     assert picks_name in markdown and "Edge" in markdown and "Match winner: Strong" in markdown
     picks = (tmp_path / "reports" / picks_name).read_text()
     assert "321 SPORTS PICKS" in picks and "Model" in picks and "pp" in picks and "EXPERIMENTAL" in picks
-    assert "BASKETBALL · NBA" in picks and "AMERICAN FOOTBALL · NFL" in picks
+    assert "BASKETBALL · NBA" in picks and "AMERICAN FOOTBALL · NFL" in picks and "ICE HOCKEY · NHL" in picks
     assert "Match winner: Strong" in picks and "No bookmaker odds, staking or ROI" in picks
     assert picks_name in (tmp_path / "reports" / "latest.txt").read_text()
     assert not list((tmp_path / "reports").glob("auto_tickets_????-??-??.txt"))
     second, ok = run(**args)
-    assert ok and len(second["predictions"]) == 4
+    assert ok and len(second["predictions"]) == 5
     assert all(row.get("already_frozen") for row in second["predictions"])
-    assert len(load_state(tmp_path / "ledger.json")["fixtures"]) == 4
+    assert len(load_state(tmp_path / "ledger.json")["fixtures"]) == 5
+
+
+def test_soccer_parser_rejects_non_soccer_events_on_global_board():
+    day = date(2026, 12, 27)
+    soccer = generic_events(day)[0]
+    nba = sport_event("nba", "nba-board", day, "Houston Rockets", "Oklahoma City Thunder")
+    nhl = sport_event("nhl", "nhl-board", day, "Boston Bruins", "Toronto Maple Leafs")
+    finals = parse_espn({"events": [nba, soccer, nhl]}, day, "https://example.test")
+    assert [final.event_id for final in finals] == [str(soccer["id"])] and finals[0].league_id == "999"
+    # Markerless soccer payloads keep working for backwards compatibility.
+    markerless = copy.deepcopy(soccer)
+    markerless["uid"] = ""
+    markerless["competitions"][0]["uid"] = ""
+    assert len(parse_espn({"events": [markerless]}, day, "https://example.test")) == 1
+
+
+def test_soccer_parser_drops_generic_club_friendly_label():
+    day = date(2026, 12, 27)
+    friendly = copy.deepcopy(generic_events(day)[0])
+    friendly["competitions"][0]["altGameNote"] = "Club Friendly"
+    assert parse_espn({"events": [friendly]}, day, "https://example.test") == []
+    assert len(parse_espn({"events": [generic_events(day)[0]]}, day, "https://example.test")) == 1
+
+
+def test_top_european_league_slug_boards_are_discovered_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    now = FIXED_NOW
+    target = date(2026, 12, 27)
+    client = FakeClient(generic_events(target), now)
+    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1, "sports": "soccer"}
+    report, ok = run(**args)
+    assert ok, report["errors"]
+    for slug in ("esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions"):
+        assert any(f"/soccer/{slug}/scoreboard" in url for url in client.calls), slug
+    assert report["discovery"]["directory_leagues"] == 1
+    assert len(report["predictions"]) == 2
 
 
 def test_unsupported_settlement_policy_is_rejected(tmp_path):
