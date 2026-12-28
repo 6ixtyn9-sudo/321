@@ -206,7 +206,7 @@ def test_kickoff_date_file_uses_existing_ledger_and_refreshes_settlement(tmp_pat
     assert "Kickoff (SAST)" in settled and "League" in settled
     pick_lines = [line for line in settled.splitlines() if " vs " in line and "Model " in line]
     assert pick_lines and len({line.index("Model") for line in pick_lines}) == 1
-    assert "─┼─" in settled and "SOCCER\n──────" in settled
+    assert "─┼─" in settled and "321\n───" in settled
     assert "**🟢 WON**" in (tmp_path / "reports" / "latest.md").read_text()
     assert "Decision frozen at: 2026-12-27 08:00 SAST" in settled
     assert load_state(tmp_path / "ledger.json")["fixtures"][f"{NORTH}:2001"]["issued_at"] == frozen

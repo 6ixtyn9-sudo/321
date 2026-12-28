@@ -240,7 +240,8 @@ def test_old_soccer_receipts_are_removed_without_touching_nba(tmp_path):
     path.write_text(json.dumps(state))
     loaded = runner.load_state(path)
     assert list(loaded["fixtures"]) == ["espn:nba:nba-1"]
-    assert loaded["fixtures"]["espn:nba:nba-1"] == nba
+    # The NBA decision is untouched; only its provenance stamp is recorded.
+    assert loaded["fixtures"]["espn:nba:nba-1"] == {**nba, "model_version_at_issuance": sports_model.MODEL_VERSION}
     assert loaded["calibration"]["scopes"] == {"nba:winner": {}}
     assert loaded["calibration"]["restored_scopes"] == ["nba:winner"]
 

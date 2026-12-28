@@ -31,7 +31,8 @@ ESPN_LIMIT = 1000
 # scoreboards, not only from the global soccer board: depending solely on
 # the curated global board made membership of these leagues implicit and
 # unverifiable. Events merge by league id and fixture id, so a league
-# present on both boards is still discovered exactly once.
+# present on both boards is still discovered exactly once. These slugs are
+# ESPN endpoint identifiers, not branding: never rename them.
 SOCCER_LEAGUE_SLUGS = ("esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions")
 
 
@@ -216,18 +217,27 @@ def _discover_sport(data: EspnData, sport: str, client: Client, target: date, da
     def fetch(day: date):
         try:
             snapshot, payload = _read(client, espn_url(day, sport))
-            return day, snapshot, parse_espn(payload, day, snapshot.url, sport), None
+            day_stats: dict = {}
+            finals = parse_espn(payload, day, snapshot.url, sport, stats=day_stats)
+            return day, snapshot, finals, None, day_stats, len(payload["events"])
         except SourceError as exc:
-            return day, None, [], str(exc)
+            return day, None, [], str(exc), {}, 0
 
     fetched = _parallel(dates, fetch, workers)
     successful = []
     rows = {}
-    for day, snapshot, finals, error in fetched:
+    stats: dict = {}
+    raw_events = 0
+    parsed = 0
+    for day, snapshot, finals, error, day_stats, event_count in fetched:
         if error:
             data.warnings.append(f"{config.label}: {error}")
             continue
         successful.append((snapshot, finals))
+        raw_events += event_count
+        parsed += len(finals)
+        for key, value in day_stats.items():
+            stats[key] = stats.get(key, 0) + value
         if len(_payload(snapshot)["events"]) >= ESPN_LIMIT:
             data.warnings.append(f"{config.label}: scoreboard reached {ESPN_LIMIT} events on {day}; coverage may be truncated")
         _merge(rows, [_fixture(final) for final in finals if _valid(final) and target <= final.day < target + timedelta(days=days)])
@@ -237,6 +247,10 @@ def _discover_sport(data: EspnData, sport: str, client: Client, target: date, da
         return
     if len(successful) < len(dates):
         data.warnings.append(f"{config.label}: {len(successful)}/{len(dates)} date scoreboards available")
+    if not rows and raw_events:
+        # The board answered but nothing survived parsing/windowing: say so
+        # loudly instead of publishing a silent zero-fixture coverage line.
+        data.warnings.append(f"{config.label}: scoreboard returned {raw_events} events but no fixtures parsed for the scan window (season-rejected {stats.get('season_rejected', 0)}, sport-marker-rejected {stats.get('sport_marker_rejected', 0)}, parsed {parsed}); coverage for this sport is likely wrong")
     data.directory.append(League(f"espn:{sport}", config.label, f"espn/{config.path}", "espn"))
     data.rows[f"espn:{sport}"] = list(rows.values())
     _sport_evidence(data, sport, successful, now)

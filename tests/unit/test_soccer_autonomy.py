@@ -11,7 +11,13 @@ import requests
 from soccer_factory.automation import espn, runner, sports_model
 from soccer_factory.automation.calibration import Calibration, Observation
 from soccer_factory.automation.model import Forecast
-from soccer_factory.automation.runner import _same_event_match, _ticket_unique, load_state, run
+from soccer_factory.automation.runner import (
+    _is_current_model,
+    _same_event_match,
+    _ticket_unique,
+    load_state,
+    run,
+)
 from soccer_factory.automation.source import (
     ESPN_API_ROOT,
     ESPN_BASE,
@@ -285,7 +291,9 @@ def test_soccer_parser_rejects_non_soccer_events_on_global_board():
     soccer = generic_events(day)[0]
     nba = sport_event("nba", "nba-board", day, "Houston Rockets", "Oklahoma City Thunder")
     nhl = sport_event("nhl", "nhl-board", day, "Boston Bruins", "Toronto Maple Leafs")
-    finals = parse_espn({"events": [nba, soccer, nhl]}, day, "https://example.test")
+    stats = {}
+    finals = parse_espn({"events": [nba, soccer, nhl]}, day, "https://example.test", stats=stats)
+    assert stats["sport_marker_rejected"] == 2
     assert [final.event_id for final in finals] == [str(soccer["id"])] and finals[0].league_id == "999"
     # Markerless soccer payloads keep working for backwards compatibility.
     markerless = copy.deepcopy(soccer)
@@ -405,6 +413,48 @@ def test_rest_elo_rewards_the_rested_team():
     rows = [game(reference - timedelta(days=1), "Alpha", "Gamma"), game(reference - timedelta(days=4), "Beta", "Gamma")]
     assert sports_model._rest_elo(rows, reference, "alpha", "beta", sports_model.SPECS["nba"]) == -8.0
     assert sports_model._rest_elo(rows, reference, "alpha", "beta", sports_model.SPECS["nfl"]) == 0.0
+
+
+def test_nhl_parser_accepts_dict_shaped_season_type():
+    day = date(2026, 12, 27)
+    event = sport_event("nhl", "nhl-dict-season", day, "Boston Bruins", "Toronto Maple Leafs", (3, 2))
+    event["season"] = {"year": 2026, "type": {"id": "2", "type": "Regular Season", "slug": "regular-season"}}
+    stats = {}
+    finals = parse_espn({"events": [event]}, day, "https://example.test", "nhl", stats=stats)
+    assert finals and finals[0].status == "finished" and "season_rejected" not in stats
+    event["season"] = {"year": 2026, "type": {"id": "1", "type": "Preseason", "slug": "preseason"}}
+    assert parse_espn({"events": [event]}, day, "https://example.test", "nhl", stats=stats) == []
+    assert stats["season_rejected"] == 1
+
+
+def test_sport_discovery_warns_when_scoreboard_parses_to_zero_fixtures():
+    target = date(2026, 12, 27)
+    event = sport_event("nhl", "nhl-preseason-only", target, "Boston Bruins", "Toronto Maple Leafs")
+    event["season"] = {"year": 2026, "type": {"id": "1", "type": "Preseason", "slug": "preseason"}}
+    client = FakeClient([], FIXED_NOW, {"nhl": [event]})
+    data, _ = espn.discover(client, target, 1, FIXED_NOW, 1, ("nhl",))
+    assert [league.key for league in data.directory] == ["espn:nhl"]
+    assert any("no fixtures parsed" in warning and "season-rejected 1" in warning for warning in data.warnings)
+
+
+def test_v1_winner_record_keeps_issuance_version_after_model_bump(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    now = FIXED_NOW
+    target = date(2026, 12, 27)
+    client = FakeClient(generic_events(target), now, {"nba": sports_history("nba", target)})
+    args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1, "sports": "nba"}
+    report, ok = run(**args)
+    assert ok and len(report["predictions"]) == 1
+    path = tmp_path / "ledger.json"
+    data = json.loads(path.read_text())
+    key, record = next(iter(data["fixtures"].items()))
+    record["model_version"] = "espn-winner"
+    record.pop("model_version_at_issuance", None)
+    path.write_text(json.dumps(data))
+    migrated = load_state(path)["fixtures"][key]
+    assert migrated["model_version"] == sports_model.MODEL_VERSION
+    assert migrated["model_version_at_issuance"] == "espn-winner"
+    assert not _is_current_model(migrated)
 
 
 def test_unsupported_settlement_policy_is_rejected(tmp_path):

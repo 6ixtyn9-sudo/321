@@ -16,6 +16,10 @@ from .calibration import (
 )
 from .source import SAST, Fixture, normalise_team
 
+# Identity string: frozen ledger records carry this exact value and
+# _is_current_model compares against it, so it must never be renamed
+# for branding (presentation says 321). Version bumps stamp
+# model_version_at_issuance in runner.load_state instead.
 MODEL_VERSION = "soccer-dynamic-v2"
 MODEL_STATUS = "not_proven_optimal"
 # Walk-forward replay showed the raw model was overconfident only in the top

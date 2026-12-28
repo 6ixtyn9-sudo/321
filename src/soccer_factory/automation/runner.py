@@ -190,7 +190,13 @@ def load_state(path: Path) -> dict:
                 continue
             record.setdefault("model_version_at_issuance", record.get("model_version"))
             record["model_version"] = MODEL_VERSION
-        if sport in SPORTS and str(record.get("model_version", "")).startswith("espn-winner-"):
+        # Winner-model migration, mirroring the soccer path above: stamp the
+        # issuing version BEFORE rewriting model_version, so _is_current_model
+        # never re-attributes picks from an older winner model to the current
+        # one. (v1 records carry "espn-winner" with no trailing hyphen; the
+        # previous startswith("espn-winner-") test never fired at all.)
+        if sport in SPORTS and str(record.get("model_version", "")).startswith("espn-winner"):
+            record.setdefault("model_version_at_issuance", record.get("model_version"))
             record["model_version"] = sports_model.MODEL_VERSION
         calibration = record.get("calibration")
         if isinstance(calibration, dict) and compatible_version(calibration.get("version")):
