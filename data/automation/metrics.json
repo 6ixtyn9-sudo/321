@@ -147,7 +147,7 @@
     "espn:nba": {
       "baseline_brier": 0.25082,
       "calibrated_model_brier": 0.18807,
-      "current_model_settled": 9,
+      "current_model_settled": 0,
       "evidence": "settled_frozen_picks_only",
       "hit_rate": 0.7778,
       "issued": 13,
@@ -245,7 +245,7 @@
     "winner": {
       "baseline_brier": 0.25082,
       "calibrated_model_brier": 0.18807,
-      "current_model_settled": 9,
+      "current_model_settled": 0,
       "evidence": "settled_frozen_picks_only",
       "hit_rate": 0.7778,
       "issued": 14,
@@ -263,7 +263,7 @@
     "nba": {
       "baseline_brier": 0.25082,
       "calibrated_model_brier": 0.18807,
-      "current_model_settled": 9,
+      "current_model_settled": 0,
       "evidence": "settled_frozen_picks_only",
       "hit_rate": 0.7778,
       "issued": 13,
@@ -312,7 +312,7 @@
   "overall": {
     "baseline_brier": 0.21503,
     "calibrated_model_brier": 0.16698,
-    "current_model_settled": 10,
+    "current_model_settled": 1,
     "evidence": "settled_frozen_picks_only",
     "hit_rate": 0.7895,
     "issued": 58,

@@ -44,7 +44,7 @@ Kickoff (SAST) | League          | Match                                | Select
 17:00 SAST     | National League | Woking vs Yeovil Town                | Over 2.5 goals (3 or more) | Model 73.6% | Baseline 65.3% | Edge +8.2 pp  | 🟢 WON     | score 2–1 | espn | ID espn:3917:401889115 | raw 74.9%; calibration -1.3 pp
 17:00 SAST     | National League | Worthing vs Aldershot Town           | Worthing or draw           | Model 76.1% | Baseline 65.5% | Edge +10.5 pp | 🟢 WON     | score 3–1 | espn | ID espn:3917:401889114 | raw 76.4%; calibration -0.3 pp
 20:00 SAST     | Liga Portugal   | Maritimo vs Braga                    | Braga or draw              | Model 76.7% | Baseline 61.4% | Edge +15.3 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:715:401885354 | raw 81.5%; calibration -4.8 pp
-20:45 SAST     | Liga Portugal   | Gil Vicente vs Arouca                | Under 2.5 goals (0–2)      | Model 56.9% | Baseline 44.4% | Edge +12.5 pp | ⚪ PENDING | ID espn:715:401885355 | raw 65.7%; calibration -8.8 pp
+20:45 SAST     | Liga Portugal   | Gil Vicente vs Arouca                | Under 2.5 goals (0–2)      | Model 56.9% | Baseline 44.4% | Edge +12.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:715:401885355 | raw 65.7%; calibration -8.8 pp
 22:45 SAST     | Liga Portugal   | FC Porto vs C.D. Nacional            | FC Porto to win            | Model 65.3% | Baseline 38.6% | Edge +26.7 pp | ⚪ PENDING | ID espn:715:401885352 | raw 75.2%; calibration -9.9 pp
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
