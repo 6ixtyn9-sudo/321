@@ -503,9 +503,9 @@ def test_defaults_are_all_sports_everywhere(monkeypatch):
     assert cli.parse_args().sports == "all"
     from soccer_factory.automation.sports import requested_sports
 
-    assert requested_sports() == ("soccer", "nba", "nfl")
-    assert requested_sports("") == ("soccer", "nba", "nfl")
-    assert requested_sports("all") == ("soccer", "nba", "nfl")
+    assert requested_sports() == ("soccer", "nba", "nfl", "nhl")
+    assert requested_sports("") == ("soccer", "nba", "nfl", "nhl")
+    assert requested_sports("all") == ("soccer", "nba", "nfl", "nhl")
     assert requested_sports("soccer") == ("soccer",)
 
 
@@ -521,7 +521,7 @@ def test_discovery_scope_matches_requested_sports(tmp_path, monkeypatch):
               "now": datetime.now(UTC), "client": object(), "workers": 1}
     run(state_path=tmp_path / "a" / "ledger.json", output=tmp_path / "a" / "reports", **kwargs)
     run(state_path=tmp_path / "b" / "ledger.json", output=tmp_path / "b" / "reports", sports="soccer", **kwargs)
-    assert seen == [("soccer", "nba", "nfl"), ("soccer",)]
+    assert seen == [("soccer", "nba", "nfl", "nhl"), ("soccer",)]
 
 
 def test_previously_frozen_experimental_pick_still_settles_on_soccer_only_run(tmp_path):

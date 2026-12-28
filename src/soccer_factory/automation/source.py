@@ -21,6 +21,13 @@ ESPN_WEB_ROOT = "https://site.web.api.espn.com/apis/site/v2/sports"
 ESPN_BASE = f"{ESPN_API_ROOT}/soccer"
 ESPN_WEB_BASE = f"{ESPN_WEB_ROOT}/soccer"
 DEFAULT_LEAGUES = "all"
+# ESPN uid sport marker for soccer (`s:600~l:<league>~e:<event>` on every
+# soccer scoreboard event). The soccer board is the global ESPN scoreboard,
+# which aggregates all sports, so the soccer parse path admits only events
+# ESPN itself marks as soccer.
+SOCCER_ESPN_SPORT_ID = "600"
+# Generic non-league competition label ESPN uses for exhibition matches.
+_GENERIC_FRIENDLY = re.compile(r"(?:club\s+)?friendl(?:y|ies)", re.IGNORECASE)
 _NON_REG = re.compile(r"\b(?:AET|ET|PEN|PENS|PENALTIES|SHOOT[ -]?OUT|EXTRA[ -]?TIME|AFTER[ -]?PENALTIES)\b", re.IGNORECASE)
 
 
@@ -221,7 +228,15 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer")
         if not competitions or not isinstance(competitions[0], dict):
             continue
         competition = competitions[0]
-        if sport != "soccer":
+        uid = str(competition.get("uid") or event.get("uid") or "")
+        sport_marker = re.search(r"(?:^|~)s:(\d+)", uid)
+        if sport == "soccer":
+            # Allowlist, not denylist: keyed on "is this a soccer event".
+            # Events without a sport marker pass through for compatibility
+            # with payloads whose uids omit the marker.
+            if sport_marker and sport_marker.group(1) != SOCCER_ESPN_SPORT_ID:
+                continue
+        else:
             season = event.get("season") or {}
             if isinstance(season, dict):
                 season_type = season.get("type")
@@ -229,8 +244,6 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer")
                     season_type = season_type.get("type", season_type.get("id"))
                 if season_type is not None and str(season_type).lower() not in {"2", "3", "regular", "regular-season", "postseason", "post-season", "playoffs"}:
                     continue
-            uid = str(competition.get("uid") or event.get("uid") or "")
-            sport_marker = re.search(r"(?:^|~)s:(\d+)", uid)
             if sport_marker and sport_marker.group(1) != SPORTS[sport].espn_id:
                 continue
         status = competition.get("status") or event.get("status") or {}
@@ -271,6 +284,13 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer")
         if not league_name:
             season = event.get("season") or {}
             league_name = str(season.get("slug") or "") if isinstance(season, dict) else ""
+        if sport == "soccer" and league_name and _GENERIC_FRIENDLY.fullmatch(league_name.strip()):
+            # Friendlies are exhibition matches ESPN aggregates under one
+            # generic label, not a league. Modelling them as a single
+            # competition would fit one rating table and baseline across
+            # every unrelated club friendly. Drop them at parse time so
+            # they never reach discovery, history or calibration pools.
+            continue
         kickoff = None
         raw_date = competition.get("date") or event.get("date")
         if isinstance(raw_date, str):
@@ -303,7 +323,7 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer")
             away_score = _score_value(away.get("score"), sport)
         explicit_final = kind.get("completed") is True or "final" in name or "full time" in name or "full time" in detail.lower()
         if state == "post" and explicit_final and kind.get("completed") is not False and home_score is not None and away_score is not None:
-            if sport == "nba" and home_score == away_score:
+            if sport in {"nba", "nhl"} and home_score == away_score:
                 finals.append(final("unknown"))
                 continue
             finals.append(final("finished", (home_score, away_score)))

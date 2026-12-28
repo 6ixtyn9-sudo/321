@@ -433,8 +433,10 @@ def _plain_latest(report: dict) -> str:
     if "soccer" in report.get("sports", ["soccer"]):
         lines.append("Soccer: not proven optimal.")
     if any(sport in report.get("sports", []) for sport in SPORTS):
-        active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(("nba:", "nfl:")))
-        lines.append("NBA/NFL: experimental; probability feedback active, not independently validated on live outcomes." if active else "NBA/NFL: experimental; not calibrated or validated on live outcomes.")
+        winner_sports = [sport for sport in report.get("sports", []) if sport in SPORTS]
+        active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(tuple(f"{sport}:" for sport in winner_sports)))
+        label = "/".join(SPORTS[sport].label for sport in winner_sports)
+        lines.append(f"{label}: experimental; probability feedback active, not independently validated on live outcomes." if active else f"{label}: experimental; not calibrated or validated on live outcomes.")
     lines.extend(["", "PROBABILITY CALIBRATION", *(_calibration_lines(report) or ["No reliability observations are available."]), "", "PREDICTIONS"])
     if report.get("predictions"):
         lines.append(f"{len(_ticket_unique(report['predictions']))} frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.")
@@ -500,8 +502,10 @@ def _markdown(report: dict) -> str:
     if "soccer" in report.get("sports", ["soccer"]):
         status.append("soccer is not proven optimal")
     if any(sport in report.get("sports", []) for sport in SPORTS):
-        active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(("nba:", "nfl:")))
-        status.append("NBA/NFL are experimental; probability feedback is active but not independently validated on live outcomes" if active else "NBA/NFL are experimental and not calibrated or validated on live outcomes")
+        winner_sports = [sport for sport in report.get("sports", []) if sport in SPORTS]
+        active = any(data.get("status") == "active" for scope, data in report.get("calibration", {}).get("scopes", {}).items() if scope.startswith(tuple(f"{sport}:" for sport in winner_sports)))
+        label = "/".join(SPORTS[sport].label for sport in winner_sports)
+        status.append(f"{label} are experimental; probability feedback is active but not independently validated on live outcomes" if active else f"{label} are experimental and not calibrated or validated on live outcomes")
     lines = ["# Sports automation report", "", f"Run: **{report['as_of_sast']}** · {report['action']} · {report['mode']} · horizon {report['days']} day(s)", ""]
     if status:
         lines.extend([f"Model status: {'; '.join(status)}.", ""])

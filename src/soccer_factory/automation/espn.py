@@ -1,4 +1,4 @@
-"""ESPN-only discovery and history for soccer, NBA and NFL automation."""
+"""ESPN-only discovery and history for soccer, NBA, NFL and NHL automation."""
 
 from __future__ import annotations
 
@@ -27,6 +27,12 @@ from .sports import SPORTS, league_sport
 
 HISTORY_DAYS = 120
 ESPN_LIMIT = 1000
+# Top European soccer competitions are also discovered from their own ESPN
+# scoreboards, not only from the global soccer board: depending solely on
+# the curated global board made membership of these leagues implicit and
+# unverifiable. Events merge by league id and fixture id, so a league
+# present on both boards is still discovered exactly once.
+SOCCER_LEAGUE_SLUGS = ("esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions")
 
 
 @dataclass
@@ -59,8 +65,8 @@ def _payload(snapshot: Snapshot) -> dict:
     return data
 
 
-def _month_url(day: date) -> str:
-    return f"{ESPN_BASE}/all/scoreboard?dates={day:%Y%m}&limit={ESPN_LIMIT}"
+def _month_url(day: date, slug: str | None = None) -> str:
+    return f"{ESPN_BASE}/{slug or 'all'}/scoreboard?dates={day:%Y%m}&limit={ESPN_LIMIT}"
 
 
 def _snapshot(url: str, data: dict, now: datetime) -> Snapshot:
@@ -133,27 +139,33 @@ def _read(client: Client, url: str) -> tuple[Snapshot, dict]:
 
 def _discover_soccer(data: EspnData, client: Client, target: date, days: int, now: datetime, workers: int) -> list[tuple[Snapshot, list[Final]]]:
     dates = [target - timedelta(days=1) + timedelta(days=offset) for offset in range(days + 2)]
+    jobs = [(day, None) for day in dates] + [(day, slug) for day in dates for slug in SOCCER_LEAGUE_SLUGS]
 
-    def fetch(day: date):
+    def fetch(job):
+        day, slug = job
+        url = espn_url(day) if slug is None else f"{ESPN_BASE}/{slug}/scoreboard?dates={day:%Y%m%d}&limit={ESPN_LIMIT}"
         try:
-            snapshot, payload = _read(client, espn_url(day))
-            return day, snapshot, parse_espn(payload, day, snapshot.url), None
+            snapshot, payload = _read(client, url)
+            return day, slug, snapshot, parse_espn(payload, day, snapshot.url), None
         except SourceError as exc:
-            return day, None, [], str(exc)
+            return day, slug, None, [], str(exc)
 
-    fetched = _parallel(dates, fetch, workers)
+    fetched = _parallel(jobs, fetch, workers)
     successful = []
-    for day, snapshot, finals, error in fetched:
+    global_successful = 0
+    for day, slug, snapshot, finals, error in fetched:
         if error:
             data.warnings.append(error)
             continue
         successful.append((snapshot, finals))
-        if len(_payload(snapshot)["events"]) >= ESPN_LIMIT:
-            data.warnings.append(f"ESPN global scoreboard reached {ESPN_LIMIT} events on {day}; coverage may be truncated")
-    if not successful:
+        if slug is None:
+            global_successful += 1
+            if len(_payload(snapshot)["events"]) >= ESPN_LIMIT:
+                data.warnings.append(f"ESPN global scoreboard reached {ESPN_LIMIT} events on {day}; coverage may be truncated")
+    if not global_successful:
         raise SourceError("ESPN global scoreboard unavailable for the requested dates")
-    if len(successful) < len(dates):
-        data.warnings.append(f"ESPN global discovery: {len(successful)}/{len(dates)} date scoreboards available")
+    if global_successful < len(dates):
+        data.warnings.append(f"ESPN global discovery: {global_successful}/{len(dates)} date scoreboards available")
     leagues = {}
     rows = defaultdict(dict)
     for snapshot, finals in successful:
@@ -167,7 +179,7 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
             _merge(rows[league.key], [_fixture(final)])
     data.directory.extend(leagues.values())
     data.rows.update({key: list(value.values()) for key, value in rows.items()})
-    data.raw["espn-discovery.json"] = _snapshot(f"{ESPN_BASE}/all/scoreboard", {"dates": [day.isoformat() for day, snapshot, _, error in fetched if snapshot], "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
+    data.raw["espn-discovery.json"] = _snapshot(f"{ESPN_BASE}/all/scoreboard", {"dates": sorted({day.isoformat() for day, _, snapshot, _, error in fetched if snapshot and error is None}), "sources": {snapshot.url: snapshot.sha256 for snapshot, _ in successful}}, now)
     for league_id, evidence in _evidence(successful, {league.path.rsplit("/", 1)[-1] for league in leagues.values()}).items():
         data.snapshots[f"espn:{league_id}"] = evidence
     return successful
@@ -284,25 +296,29 @@ def add_history(data: EspnData, daily: list[tuple[Snapshot, list[Final]]], clien
     first = today - timedelta(days=HISTORY_DAYS)
     months = _months(first, today)
 
-    def fetch_month(month: date):
-        try:
-            snapshot, payload = _read(client, _month_url(month))
-            return month, snapshot, payload, None
-        except SourceError as exc:
-            return month, None, {}, str(exc)
+    month_jobs = [(month, None) for month in months] + [(month, slug) for month in months for slug in SOCCER_LEAGUE_SLUGS]
 
-    monthly = _parallel(months, fetch_month, workers)
+    def fetch_month(job):
+        month, slug = job
+        try:
+            snapshot, payload = _read(client, _month_url(month, slug))
+            return month, slug, snapshot, payload, None
+        except SourceError as exc:
+            return month, slug, None, {}, str(exc)
+
+    monthly = _parallel(month_jobs, fetch_month, workers)
     successful = []
     history_success = False
     split = set()
-    for month, snapshot, payload, error in monthly:
+    for month, slug, snapshot, payload, error in monthly:
         if error:
             data.warnings.append(error)
-            split.add(month)
+            if slug is None:
+                split.add(month)
             continue
         successful.append((snapshot, parse_espn(payload, month, snapshot.url)))
         history_success = True
-        if len(payload["events"]) >= ESPN_LIMIT:
+        if slug is None and len(payload["events"]) >= ESPN_LIMIT:
             split.add(month)
     if split:
         days = []
