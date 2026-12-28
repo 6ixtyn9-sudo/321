@@ -719,6 +719,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 if fixture.kickoff <= now:
                     report["no_predictions"].append(_no_prediction(league, fixture, "kickoff already passed; no retroactive pick"))
                     continue
+                sport = league_sport(league.key)
                 deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
                 if now > deadline:
                     row = _no_prediction(league, fixture, f"freeze cutoff passed ({_freeze_window(freeze_before_minutes)} before kickoff); no new pick")
@@ -728,10 +729,16 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 opens_at = fixture.kickoff - timedelta(hours=freeze_opens_before_hours)
                 if now < opens_at:
                     row = _no_prediction(league, fixture, f"freeze opens {_freeze_opens_window(freeze_opens_before_hours)} before kickoff ({local_text(opens_at)}); not frozen yet")
-                    row.update({"freeze_opens_before_hours": freeze_opens_before_hours, "freeze_opens_utc": utc_text(opens_at), "freeze_opens_sast": local_text(opens_at)})
+                    row.update({"fixture_id": fixture.fixture_id, "kickoff_utc": utc_text(fixture.kickoff), "freeze_opens_before_hours": freeze_opens_before_hours, "freeze_opens_utc": utc_text(opens_at), "freeze_opens_sast": local_text(opens_at)})
+                    # Provisional preview only: show what the model would pick right now
+                    # without freezing it. The decision is re-made when the window opens.
+                    provisional_value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration)
+                    if provisional_value is not None:
+                        provisional_selection = sports_model.pick(provisional_value, sport=sport) if sport in SPORTS else pick(provisional_value)
+                        if provisional_selection:
+                            row.update({"provisional": True, "market": provisional_selection.market, "selection": provisional_selection.selection, "probability": provisional_selection.probability, "baseline": provisional_selection.baseline, "edge": provisional_selection.edge})
                     report["no_predictions"].append(row)
                     continue
-                sport = league_sport(league.key)
                 value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration)
                 if value is None:
                     reason = f"insufficient prior league or team samples (30 league, {SPORTS[sport].min_team_games} per team)" if sport in SPORTS else "insufficient prior league or venue samples (30 league, 3 per venue)"
