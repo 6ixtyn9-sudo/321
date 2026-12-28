@@ -1,4 +1,4 @@
-name:  321
+name: "321 predictions and settlement"
 
 on:
   schedule:
@@ -42,7 +42,7 @@ on:
         type: string
         default: all
       sports:
-        description: all sports by default (soccer, NBA, NFL); pass soccer, nba or nfl to narrow the run. NBA/NFL models are experimental
+        description: all sports by default (321 soccer, NBA, NFL, NHL); pass soccer, nba, nfl or nhl to narrow the run. NBA/NFL/NHL models are experimental
         type: string
         default: all
       mode:
@@ -91,7 +91,7 @@ jobs:
       - name: Test global automation and ESPN contracts
         run: python -m pytest -q tests/unit/test_soccer_automation.py tests/unit/test_soccer_autonomy.py tests/unit/test_soccer_calibration.py tests/unit/test_soccer_combos.py tests/unit/test_redteam_hardening.py tests/contract
 
-      - name: Run soccer automation
+      - name: Run 321 automation
         id: run
         continue-on-error: true
         env:
@@ -117,7 +117,7 @@ jobs:
             if [ -z "$DATE" ]; then args+=(--date 2026-12-27); fi
             if [ -n "$AS_OF" ]; then args+=(--as-of "$AS_OF"); else args+=(--as-of 2026-12-26T10:00:00Z); fi
           fi
-          python -m soccer_factory.cli "${args[@]}"
+          python -m factory321.cli "${args[@]}"
 
       - name: Publish job summary
         if: always()
