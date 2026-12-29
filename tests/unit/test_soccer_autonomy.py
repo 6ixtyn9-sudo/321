@@ -455,7 +455,7 @@ def test_frozen_winner_pick_stamps_freeze_time_odds(tmp_path, monkeypatch):
     assert record["odds"]["selection"] == "home"
     assert record["odds"]["decimal"] == pytest.approx(1.5)
     assert record["odds"]["captured_at"]
-    picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
+    picks = next((tmp_path / "reports").glob("PICKS_????-??-??.txt")).read_text()
     assert "@1.500 DraftKings" in picks and "Combined odds: 1.500" in picks
 
 
@@ -595,8 +595,30 @@ def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     stamp = record["ticket"]
     assert stamp["rule"] == "ticket-v1" and stamp["effective_from"] == "2026-12-29"
     assert stamp["ev"] > 0.05 and stamp["decimal"] == pytest.approx(1.5)
-    picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
+    picks = next((tmp_path / "reports").glob("PICKS_????-??-??.txt")).read_text()
     assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-v1): 1 leg" in picks
+    assert (tmp_path / "reports" / "PICKS_2026-12-29_TICKET.txt").exists()
+
+
+def test_ticket_document_renders_legs_result_and_gate_variants():
+    from factory321.automation.presentation import ticket_document
+
+    def row(fixture_id, home, away, ev, decimal, result, kickoff):
+        return {"league": "espn:nba", "league_name": "NBA", "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": home, "away": away, "probability": 0.6, "baseline": 0.5, "result": result, "kickoff_utc": kickoff, "issued_at": "2026-12-29T06:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}}
+
+    day = date(2026, 12, 29)
+    rows = [row("a", "Alpha", "Beta", 0.30, 2.0, "win", "2026-12-29T20:00:00+00:00"), row("b", "Gamma", "Delta", 0.10, 1.5, "pending", "2026-12-29T22:00:00+00:00")]
+    document = ticket_document(rows, day)
+    assert "321 AUTO TICKET" in document and "TICKET (ticket-v1): 2 legs" in document
+    assert "@2.000 (DraftKings)" in document and "Alpha vs Beta" in document
+    assert "Result: OPEN" in document
+    assert "2 priced · 0 unpriced · 2 eligible · 2 qualified" in document
+    won_rows = [row("b", "Gamma", "Delta", 0.10, 1.5, "win", "2026-12-29T22:00:00+00:00") if item["fixture_id"] == "b" else item for item in rows]
+    assert "Result: WON · +2.000u" in ticket_document(won_rows, day)
+    unpriced = [dict(item, ticket={**item["ticket"], "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False}) for item in rows]
+    assert "no price captured" in ticket_document(unpriced, day)
+    unstamped = [{key: value for key, value in item.items() if key != "ticket"} for item in rows]
+    assert "no ticket stamps" in ticket_document(unstamped, day)
 
 
 def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
@@ -615,8 +637,10 @@ def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
     assert ok and len(report["predictions"]) == 1
     record = next(iter(json.loads((tmp_path / "ledger.json").read_text())["fixtures"].values()))
     assert record["ticket"]["priced"] is False and record["ticket"]["decimal"] is None and record["ticket"]["ev"] is None
-    picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
+    picks = next((tmp_path / "reports").glob("PICKS_????-??-??.txt")).read_text()
     assert "no price captured" in picks
+    ticket_file = tmp_path / "reports" / "PICKS_2026-12-29_TICKET.txt"
+    assert ticket_file.exists() and "no price captured" in ticket_file.read_text()
 
 
 def test_slug_board_accounting_printed_in_coverage(tmp_path, monkeypatch):
