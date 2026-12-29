@@ -858,7 +858,7 @@ def _plain_latest(report: dict) -> str:
     factor_lines = _factor_lines(report["metrics"])
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)", *factor_lines])
-        lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow.")
+        lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.")
     lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
@@ -907,6 +907,7 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
     factor_lines = _factor_lines(metrics)
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED PICKS)", *factor_lines])
+        lines.append("Window positions are from fetched history before kickoff, not official tables; † buckets are small-n noise until they grow.")
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
     lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])

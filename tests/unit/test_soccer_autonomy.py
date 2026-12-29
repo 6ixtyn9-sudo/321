@@ -634,6 +634,23 @@ def test_context_stamp_table_form_rest_and_h2h():
     us = runner._context_stamp(us_rows, target, "nba")
     assert us["home"]["points"] == 1.0 and us["home"]["last5"]["results"] == "WL"
 
+    # Red-team hardening: duplicate identities, naive kickoffs, and rows
+    # that cannot be proven pre-kickoff must never corrupt or crash the stamp.
+    dup_rows = [_factor_fx("m1", "Alpha", "Beta", date(2026, 12, 18), (2, 0)), _factor_fx("m1-alt", "Alpha", "Beta", date(2026, 12, 18), (2, 0)), _factor_fx("", "Alpha", "Beta", date(2026, 12, 18), (2, 0))]
+    dup_stamp = runner._context_stamp(dup_rows, target, "soccer")
+    assert dup_stamp["home"]["played"] == 1 and dup_stamp["history_finished_games"] == 1
+    naive_row = Fixture(league="espn:999", fixture_id="nv", home="Gamma", away="Delta", day=date(2026, 12, 20),
+                        kickoff=datetime(2026, 12, 20, 18, 0), status="finished", score=(1, 0))
+    naive_stamp = runner._context_stamp(dup_rows + [naive_row], target, "soccer")
+    assert naive_stamp["league_teams"] == 4  # Gamma/Delta counted, no naive/aware crash
+    leak_row = Fixture(league="espn:999", fixture_id="leak", home="Gamma", away="Delta", day=date(2026, 12, 29),
+                       kickoff=None, status="finished", score=(3, 0))
+    leak_stamp = runner._context_stamp(dup_rows + [leak_row], target, "soccer")
+    assert leak_stamp["league_teams"] == 2 and leak_stamp["history_finished_games"] == 1
+    # Shared ranks: Gamma ties Alpha on PPG (2.0) and points (4) in the window.
+    gamma_stamp = runner._context_stamp(_factor_history(), _factor_fx("target2", "Gamma", "Delta", date(2026, 12, 29), None, status="scheduled"), "soccer")
+    assert gamma_stamp["home"]["ppg_position"] == 2 and gamma_stamp["home"]["position"] == 3
+
 
 def test_record_stamps_context_and_metrics_factor_buckets():
     fixture = _factor_fx("target", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")
@@ -702,6 +719,12 @@ def test_record_stamps_context_and_metrics_factor_buckets():
     assert bucket("Last head-to-head meeting", "opponent won last meeting")["picks"] == 1
     assert bucket("Last head-to-head meeting", "never met in window")["picks"] == 1
     assert runner._metrics({"fixtures": {}})["factors"]["settled"] == 0
+    # A head-to-head record missing team names cannot be oriented safely.
+    partial = settled("win", context={"league_teams": 4, "home": {"position": 1}, "away": {"position": 4},
+                                      "h2h": {"meetings": 1, "last": {"score": [2, 0]}}})
+    partial_factors = runner._factor_buckets([partial])
+    h2h_section = next(x for x in partial_factors["sections"] if x["title"] == "Last head-to-head meeting")
+    assert [b["label"] for b in h2h_section["buckets"]] == ["no context stamp"]
 
 
 def test_ticket_eligibility_counts_unpriced_attempts():

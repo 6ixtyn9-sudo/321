@@ -393,7 +393,10 @@ _FACTOR_UNKNOWN = "unknown/no context stamp"
 def _history_when(row) -> datetime | None:
     kickoff = getattr(row, "kickoff", None)
     if kickoff is not None:
-        return kickoff
+        # A naive kickoff must never crash an aware/naive comparison (or
+        # silently sort wrong): parsers emit aware UTC, so naive means a
+        # malformed row — assume UTC rather than fail the whole run.
+        return kickoff if kickoff.tzinfo is not None else kickoff.replace(tzinfo=UTC)
     day = getattr(row, "day", None)
     return datetime.combine(day, time.min, tzinfo=SAST) if day is not None else None
 
@@ -457,8 +460,13 @@ def _context_stamp(rows, fixture, sport: str) -> dict:
     if kickoff is None:
         return stamp
     finished = []
-    seen_ids = set()
+    seen_matches = set()
     for row in rows or []:
+        # Only rows with a real kickoff can be proven to be before kickoff:
+        # a scoreless-timestamp row dated today must never fall back to
+        # midnight and sneak into the stamp (the stamp's no-leakage promise).
+        if getattr(row, "kickoff", None) is None:
+            continue
         when = _history_when(row)
         if when is None or when >= kickoff or getattr(row, "fixture_id", None) == fixture.fixture_id:
             continue
@@ -466,10 +474,13 @@ def _context_stamp(rows, fixture, sport: str) -> dict:
         status = getattr(row, "status", None)
         if score is None or (status is not None and status != "finished"):
             continue
-        fixture_id = getattr(row, "fixture_id", "")
-        if fixture_id and fixture_id in seen_ids:
+        # Dedupe by match identity, not only fixture_id: the same match
+        # returned under a second event identity (or none) must count once
+        # in the window table, exactly as settlement learned in PR #38.
+        match_key = (normalise_team(row.home), normalise_team(row.away), when)
+        if match_key in seen_matches:
             continue
-        seen_ids.add(fixture_id)
+        seen_matches.add(match_key)
         finished.append({
             "when": when,
             "day": getattr(row, "day", None).isoformat() if getattr(row, "day", None) is not None else when.astimezone(SAST).date().isoformat(),
@@ -499,8 +510,18 @@ def _context_stamp(rows, fixture, sport: str) -> dict:
             matches_by_team[key].append({"when": match["when"], "role": role, "own": own, "opponent": opponent, "letter": letter})
 
     def _ranked(keyfn):
+        # Shared ranks on exact key ties: tied teams must not be split
+        # across a quartile boundary by alphabetical order alone.
         ordered = sorted(table.items(), key=lambda item: (*keyfn(item[1]), item[1]["name"]))
-        return {key: index + 1 for index, (key, _) in enumerate(ordered)}
+        ranks = {}
+        previous_key = None
+        previous_rank = 0
+        for index, (key, entry) in enumerate(ordered):
+            rank_key = keyfn(entry)
+            previous_rank = previous_rank if rank_key == previous_key else index + 1
+            previous_key = rank_key
+            ranks[key] = previous_rank
+        return ranks
 
     positions = _ranked(lambda e: (-e["points"], -(e["goals_for"] - e["goals_against"]), -e["goals_for"]))
     ppg_positions = _ranked(lambda e: (-(e["points"] / e["played"]) if e["played"] else 0.0, -e["points"]))
@@ -732,6 +753,8 @@ def _factor_h2h_band(record: dict) -> str:
     last = h2h.get("last")
     if not isinstance(last, dict) or not last.get("score"):
         return "never met in window" if h2h.get("meetings") == 0 else _FACTOR_NO_STAMP
+    if not last.get("home") or not last.get("away"):
+        return _FACTOR_NO_STAMP
     score = last["score"]
     if score[0] == score[1]:
         return "last meeting drawn"
