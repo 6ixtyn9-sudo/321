@@ -440,7 +440,11 @@ def _ticket_headline(rows: list[dict]) -> tuple[str, dict | None]:
         if priced_rows:
             eligible_rows = sum(1 for row in priced_rows if (row.get("ticket") or {}).get("eligible"))
             return f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze).", None
-        return "TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures.", None
+        stamped_rows = [row for row in rows if row.get("ticket")]
+        if any(row.get("market") in ("winner", "1x2") for row in stamped_rows):
+            return "TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures.", None
+        markets = ", ".join(sorted({str(row.get("market")) for row in stamped_rows}))
+        return f"TICKET: none today — no priced picks today; all of today's assessed picks are in markets with no moneyline price ({markets}), so no leg could be assessed.", None
     return "", None
 
 
