@@ -425,7 +425,11 @@ def test_benchmark_is_walk_forward_and_reports_insufficient_sample(tmp_path):
 def test_workflow_is_autonomous_global_and_durable():
     document = workflow_document()
     assert list(document["on"]) == ["schedule", "workflow_dispatch"]
-    assert document["on"]["schedule"] == [{"cron": "17 */3 * * *"}]
+    # Hourly primary (:17) plus a staggered backup (:47 every 3h): GitHub
+    # scheduled runs are best-effort and were observed missing for 16h, so
+    # the schedule itself carries redundancy (see runner SCAN_GAP_THRESHOLD
+    # for the code-side catch-up when scans still gap).
+    assert document["on"]["schedule"] == [{"cron": "17 * * * *"}, {"cron": "47 */3 * * *"}]
     assert document["on"]["workflow_dispatch"]["inputs"]["leagues"]["default"] == "all"
     # Experimental NBA/NFL models are opt-in via the CLI/runner defaults
     # (soccer); the scheduled job passes no --sports, so it inherits them.
