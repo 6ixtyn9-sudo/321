@@ -10,7 +10,7 @@ import requests
 
 from factory321.automation import espn, runner, sports_model
 from factory321.automation.calibration import Calibration, Observation
-from factory321.automation.model import Forecast
+from factory321.automation.model import Forecast, Pick
 from factory321.automation.runner import (
     _is_current_model,
     _same_event_match,
@@ -586,6 +586,122 @@ def test_select_final_prefers_exact_event_id_over_duplicate_team_matches():
     assert _select_final(record, [final("1", score=(1, 0)), final("2", score=(0, 1))]) is None
     assert _select_final(record, [exact]) is exact
     assert _select_final(record, []) is None
+
+
+def _factor_fx(fixture_id, home, away, day, score=None, status="finished"):
+    return Fixture(league="espn:999", fixture_id=fixture_id, home=home, away=away, day=day,
+                   kickoff=datetime(day.year, day.month, day.day, 18, tzinfo=UTC), status=status, score=score)
+
+
+def _factor_history():
+    return [
+        _factor_fx("m1", "Alpha", "Beta", date(2026, 12, 18), (2, 0)),
+        _factor_fx("m2", "Gamma", "Delta", date(2026, 12, 20), (1, 0)),
+        _factor_fx("m3", "Alpha", "Gamma", date(2026, 12, 22), (1, 1)),
+        _factor_fx("m4", "Beta", "Delta", date(2026, 12, 24), (3, 0)),
+        _factor_fx("m5", "Delta", "Beta", date(2026, 12, 26), (0, 1)),
+        _factor_fx("m1", "Alpha", "Beta", date(2026, 12, 18), (9, 9)),  # duplicate id: first wins
+        _factor_fx("future", "Alpha", "Beta", date(2026, 12, 30), (5, 0)),  # after kickoff: excluded
+        _factor_fx("postponed", "Alpha", "Gamma", date(2026, 12, 27), None, status="postponed"),
+    ]
+
+
+def test_context_stamp_table_form_rest_and_h2h():
+    target = _factor_fx("target", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")
+    stamp = runner._context_stamp(_factor_history(), target, "soccer")
+    assert stamp["version"] == 1
+    assert stamp["history_finished_games"] == 5 and stamp["league_teams"] == 4 and stamp["max_played"] == 3
+    alpha, beta = stamp["home"], stamp["away"]
+    # Beta 6pts, Alpha 4pts GD+2, Gamma 4pts GD+1, Delta 0pts.
+    assert (alpha["played"], alpha["points"], alpha["position"]) == (2, 4, 2)
+    assert (beta["played"], beta["points"], beta["position"]) == (3, 6, 1)
+    assert alpha["ppg"] == 2.0 and alpha["ppg_position"] == 2
+    assert alpha["season_progress"] == 0.667 and beta["season_progress"] == 1.0
+    assert alpha["last5"] == {"games": 2, "points": 4, "won": 1, "drawn": 1, "lost": 0, "goals_for": 3, "goals_against": 1, "results": "WD"}
+    assert beta["last5"]["results"] == "LWW" and beta["last5"]["points"] == 6
+    assert alpha["streak"] == {"result": "D", "count": 1} and beta["streak"] == {"result": "W", "count": 2}
+    assert alpha["venue"] == {"played": 2, "points": 4, "goals_for": 3, "goals_against": 1}
+    assert beta["venue"] == {"played": 2, "points": 3, "goals_for": 1, "goals_against": 2}
+    # Rest since last played match: the postponed 27th does not shorten it.
+    assert alpha["rest_days"] == 7.0 and beta["rest_days"] == 3.0
+    assert stamp["h2h"]["meetings"] == 1
+    assert stamp["h2h"]["last"] == {"day": "2026-12-18", "home": "Alpha", "away": "Beta", "score": [2, 0]}
+
+    empty = runner._context_stamp([], target, "soccer")
+    assert empty["league_teams"] == 0 and empty["home"]["position"] is None and empty["home"]["rest_days"] is None
+    assert empty["h2h"]["last"] is None
+    us_rows = [_factor_fx("n1", "Alpha", "Beta", date(2026, 12, 20), (110, 100)), _factor_fx("n2", "Beta", "Alpha", date(2026, 12, 26), (105, 90))]
+    us = runner._context_stamp(us_rows, target, "nba")
+    assert us["home"]["points"] == 1.0 and us["home"]["last5"]["results"] == "WL"
+
+
+def test_record_stamps_context_and_metrics_factor_buckets():
+    fixture = _factor_fx("target", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")
+    value = Forecast(probabilities={"1x2": {"1": 0.7, "X": 0.2, "2": 0.1}}, baseline={"1x2": {"1": 0.5, "X": 0.25, "2": 0.25}},
+                     expected_home=1.6, expected_away=0.9, rho=0.0, league_games=10, home_venue_games=3, away_venue_games=3, home_total_games=5, away_total_games=5)
+    selection = Pick(market="1x2", selection="1", probability=0.7, baseline=0.5, edge=0.2, reasons=["test"], raw_probability=0.68)
+    league = League("espn:999", "Test League", "espn/eng.2")
+    now = datetime(2026, 12, 29, 10, 0, tzinfo=UTC)
+    snapshot = Snapshot("https://site.api.espn.com/test", now, b"{}", "abc123")
+    stamped = runner._context_stamp(_factor_history(), fixture, "soccer")
+    record = runner._record(fixture, league, selection, value, snapshot, now, context=stamped)
+    assert record["context"]["home"]["position"] == 2
+    assert runner._record(fixture, league, selection, value, snapshot, now)["context"] == {}
+
+    def manual(home_pos, away_pos, teams, home_rest, away_rest, home_l5, away_l5, progress, h2h):
+        def team(pos, rest, l5):
+            return {"position": pos, "rest_days": rest, "season_progress": progress, "last5": {"points": l5}}
+        return {"league_teams": teams, "home": team(home_pos, home_rest, home_l5), "away": team(away_pos, away_rest, away_l5), "h2h": h2h}
+
+    def settled(result, **overrides):
+        row = {"result": result, "league": "espn:999", "sport": "soccer", "market": "1x2", "selection": "1",
+               "probability": 0.7, "raw_probability": 0.7, "baseline": 0.5, "edge": 0.15, "home": "Alpha", "away": "Beta",
+               "kickoff_utc": "2026-12-29T18:00:00+00:00"}
+        row.update(overrides)
+        return row
+
+    records = [
+        settled("win", odds={"decimal": 1.50}, raw_probability=0.66, context=stamped),
+        settled("loss", probability=0.62, raw_probability=0.63, edge=0.08, odds={"decimal": 1.90},
+                context=manual(1, 4, 4, 2, 6, 3, 12, 0.9, {"meetings": 1, "last": {"home": "Beta", "away": "Alpha", "score": [2, 0]}})),
+        settled("win", sport="nba", market="winner", selection="away", probability=0.85, raw_probability=0.80, edge=0.25, odds={"decimal": 1.10}),
+        settled("loss", market="over25", selection="over", probability=0.55, raw_probability=None, edge=0.05),
+        settled("win", market="double_chance", selection="X2", probability=0.75, raw_probability=0.75, edge=0.12, odds={"decimal": 2.00},
+                context=manual(2, 7, 8, 5, 5, 3, 9, 0.9, {"meetings": 0, "last": None})),
+        settled("pending", probability=0.99),
+    ]
+    metrics = runner._metrics({"fixtures": {f"espn:999:r{i}": row for i, row in enumerate(records)}})
+    factors = metrics["factors"]
+    assert factors["settled"] == 5
+
+    def bucket(title, label):
+        section = next(s for s in factors["sections"] if s["title"] == title)
+        return next(b for b in section["buckets"] if b["label"] == label)
+
+    assert bucket("Sport", "soccer")["picks"] == 4 and bucket("Sport", "soccer")["wins"] == 2
+    below = bucket("Price vs model", "model below price")
+    assert below["picks"] == 1 and below["delta_pp"] == round((1.0 - 0.85) * 100, 1)
+    assert bucket("Price vs model", "unpriced")["picks"] == 1
+    assert bucket("Calibration adjustment", "calibration >+2pp")["picks"] == 2
+    assert bucket("Calibration adjustment", "unknown")["picks"] == 1
+    assert bucket("Backed side", "no single backed team")["picks"] == 1
+    # The bottom-of-table theory buckets, both directions plus accumulation:
+    assert bucket("Motivation mismatch (window quartile)", "opponent in bottom quartile, backed not")["losses"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "backed in bottom quartile, opponent not")["wins"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "neither in bottom quartile")["picks"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "no context stamp")["picks"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "no single backed team")["picks"] == 1
+    assert bucket("Opponent table position (window)", "bottom quartile")["picks"] == 1
+    assert bucket("Table-position gap", "opponent 5+ places higher")["picks"] == 1
+    assert bucket("Table-position gap", "within 4 places")["picks"] == 2
+    assert bucket("Rest advantage (backed minus opponent)", "over 2")["picks"] == 1
+    assert bucket("Rest advantage (backed minus opponent)", "under -2")["picks"] == 1
+    assert bucket("Last-5 points advantage (backed minus opponent)", "over 3")["picks"] == 1
+    assert bucket("Season progress at freeze (backed)", "late window (0.8+)")["picks"] == 2
+    assert bucket("Last head-to-head meeting", "backed won last meeting")["picks"] == 1
+    assert bucket("Last head-to-head meeting", "opponent won last meeting")["picks"] == 1
+    assert bucket("Last head-to-head meeting", "never met in window")["picks"] == 1
+    assert runner._metrics({"fixtures": {}})["factors"]["settled"] == 0
 
 
 def test_ticket_eligibility_counts_unpriced_attempts():

@@ -855,14 +855,30 @@ def _plain_latest(report: dict) -> str:
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
             lines.append(f"{league} | {market} | model Brier (calibrated) {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | raw model Brier {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
-    factor = report.get("factor_report") or {}
-    if factor.get("lines"):
-        lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)"])
-        lines.extend(factor["lines"])
-        lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Full census: factor_census.txt.")
+    factor_lines = _factor_lines(report["metrics"])
+    if factor_lines:
+        lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)", *factor_lines])
+        lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow.")
     lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
+
+
+def _factor_lines(metrics: dict) -> list[str]:
+    """Render the factor buckets _metrics() computed over settled picks."""
+    sections = ((metrics or {}).get("factors") or {}).get("sections") or []
+    lines: list[str] = []
+    for section in sections:
+        lines.append(f"{section['title']}:")
+        for bucket in section["buckets"]:
+            marker = " †" if bucket["picks"] < 10 else ""
+            lines.append(
+                f"  {bucket['label']}: n={bucket['picks']} W{bucket['wins']}/L{bucket['losses']} "
+                f"win {bucket['win_rate']:.1%} vs model {bucket['mean_probability']:.1%} (delta {bucket['delta_pp']:+.1f}pp){marker}"
+            )
+        if not section["buckets"]:
+            lines.append("  no settled picks yet")
+    return lines
 
 def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
     overall = metrics["overall"]
@@ -888,6 +904,9 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
         lines.append(f"Ticket eligibility {scope}: priced {row.get('priced', 0)} · unpriced {row.get('unpriced', 0)} · eligible {row.get('eligible', 0)} · qualified {row.get('qualified', 0)}")
     for sport, row in metrics.get("by_sport", {}).items():
         lines.append(f"{sport_label(sport)}: {row['issued']} frozen | won {row['won']} | lost {row['lost']} | pending/held {row['pending']} | void {row['void']}")
+    factor_lines = _factor_lines(metrics)
+    if factor_lines:
+        lines.extend(["", "FACTOR CENSUS (SETTLED PICKS)", *factor_lines])
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
     lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])
@@ -929,9 +948,9 @@ def _markdown(report: dict) -> str:
             lines.append(f"| {row['home']} – {row['away']} | **{_status_text(row)}** | {score} | {row.get('settlement_source') or row.get('hold_reason') or 'pending'} |")
     else:
         lines.append("No frozen picks were due for settlement.")
-    factor = report.get("factor_report") or {}
-    if factor.get("lines"):
-        lines += ["", "## Factor census (settled picks)", "", "```", *factor["lines"], "```", ""]
+    factor_lines = _factor_lines(report["metrics"])
+    if factor_lines:
+        lines += ["", "## Factor census (settled picks)", "", "```", *factor_lines, "```", ""]
     lines += ["", "## Coverage / no prediction", ""]
     discovery = report.get("discovery", {})
     if discovery:

@@ -9,12 +9,11 @@ import os
 import re
 import tempfile
 from collections import Counter, defaultdict
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import sports_model
-from .analysis import context_stamp, factor_census_text, factor_report
 from .calibration import (
     MARKETS,
     SELECTIONS,
@@ -73,6 +72,7 @@ from .source import (
     espn_url,
     filter_leagues,
     league_from_path,
+    normalise_team,
     parse_espn,
     team_matches,
 )
@@ -380,6 +380,419 @@ def _selection_odds(fixture: Fixture, selection) -> dict | None:
     return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline}
 
 
+# Freeze-time context stamps and settled-pick factor buckets: evidence
+# only (no probability ever reads the stamp). The stamp is derived from
+# the fetched history window before kickoff; _metrics() carries the
+# buckets and presentation renders them in the existing reports.
+
+_CONTEXT_VERSION = 1
+_FACTOR_NO_STAMP = "no context stamp"
+_FACTOR_UNKNOWN = "unknown/no context stamp"
+
+
+def _history_when(row) -> datetime | None:
+    kickoff = getattr(row, "kickoff", None)
+    if kickoff is not None:
+        return kickoff
+    day = getattr(row, "day", None)
+    return datetime.combine(day, time.min, tzinfo=SAST) if day is not None else None
+
+
+def _context_points(own: int, opponent: int, sport: str) -> float:
+    if sport == "soccer":
+        return 3 if own > opponent else 1 if own == opponent else 0
+    return 1.0 if own > opponent else 0.5 if own == opponent else 0.0
+
+
+def _context_letter(own: int, opponent: int) -> str:
+    return "W" if own > opponent else "D" if own == opponent else "L"
+
+
+def _context_empty_team(name: str) -> dict:
+    return {
+        "name": name,
+        "played": 0,
+        "won": 0,
+        "drawn": 0,
+        "lost": 0,
+        "goals_for": 0,
+        "goals_against": 0,
+        "goal_difference": 0,
+        "points": 0,
+        "ppg": None,
+        "position": None,
+        "ppg_position": None,
+        "season_progress": None,
+        "last5": {"games": 0, "points": 0, "won": 0, "drawn": 0, "lost": 0, "goals_for": 0, "goals_against": 0, "results": ""},
+        "venue": {"played": 0, "points": 0, "goals_for": 0, "goals_against": 0},
+        "rest_days": None,
+        "streak": None,
+    }
+
+
+def _context_stamp(rows, fixture, sport: str) -> dict:
+    """Table/form/rest context for one fixture, from finished history only.
+
+    ``rows`` is the league's fetched fixture list (the same list the model
+    forecasts from). Only matches strictly before this kickoff count, so
+    the stamp is honest freeze-time evidence and can never leak the
+    result being predicted. Positions are positions *within the fetched
+    history window*, labelled as such — with a 120-day window they track
+    recent league standing rather than reproducing the official table
+    from round one.
+    """
+    kickoff = _history_when(fixture)
+    home_key = normalise_team(fixture.home)
+    away_key = normalise_team(fixture.away)
+    stamp = {
+        "version": _CONTEXT_VERSION,
+        "basis": "fetched_history_window_before_kickoff",
+        "history_finished_games": 0,
+        "league_teams": 0,
+        "max_played": 0,
+        "home": _context_empty_team(fixture.home),
+        "away": _context_empty_team(fixture.away),
+        "h2h": {"meetings": 0, "home_wins": 0, "draws": 0, "away_wins": 0, "last": None},
+    }
+    if kickoff is None:
+        return stamp
+    finished = []
+    seen_ids = set()
+    for row in rows or []:
+        when = _history_when(row)
+        if when is None or when >= kickoff or getattr(row, "fixture_id", None) == fixture.fixture_id:
+            continue
+        score = getattr(row, "score", None)
+        status = getattr(row, "status", None)
+        if score is None or (status is not None and status != "finished"):
+            continue
+        fixture_id = getattr(row, "fixture_id", "")
+        if fixture_id and fixture_id in seen_ids:
+            continue
+        seen_ids.add(fixture_id)
+        finished.append({
+            "when": when,
+            "day": getattr(row, "day", None).isoformat() if getattr(row, "day", None) is not None else when.astimezone(SAST).date().isoformat(),
+            "home": row.home,
+            "away": row.away,
+            "home_key": normalise_team(row.home),
+            "away_key": normalise_team(row.away),
+            "home_goals": score[0],
+            "away_goals": score[1],
+        })
+    finished.sort(key=lambda item: item["when"])
+
+    table: dict[str, dict] = {}
+    matches_by_team: dict[str, list[dict]] = defaultdict(list)
+    for match in finished:
+        for key, name, own, opponent, role in (
+            (match["home_key"], match["home"], match["home_goals"], match["away_goals"], "home"),
+            (match["away_key"], match["away"], match["away_goals"], match["home_goals"], "away"),
+        ):
+            entry = table.setdefault(key, {"name": name, "played": 0, "won": 0, "drawn": 0, "lost": 0, "goals_for": 0, "goals_against": 0, "points": 0.0})
+            entry["played"] += 1
+            entry["goals_for"] += own
+            entry["goals_against"] += opponent
+            entry["points"] += _context_points(own, opponent, sport)
+            letter = _context_letter(own, opponent)
+            entry[{"W": "won", "D": "drawn", "L": "lost"}[letter]] += 1
+            matches_by_team[key].append({"when": match["when"], "role": role, "own": own, "opponent": opponent, "letter": letter})
+
+    def _ranked(keyfn):
+        ordered = sorted(table.items(), key=lambda item: (*keyfn(item[1]), item[1]["name"]))
+        return {key: index + 1 for index, (key, _) in enumerate(ordered)}
+
+    positions = _ranked(lambda e: (-e["points"], -(e["goals_for"] - e["goals_against"]), -e["goals_for"]))
+    ppg_positions = _ranked(lambda e: (-(e["points"] / e["played"]) if e["played"] else 0.0, -e["points"]))
+
+    def team_context(key: str, fallback_name: str, venue_role: str) -> dict:
+        entry = table.get(key)
+        team = _context_empty_team(entry["name"] if entry else fallback_name)
+        if entry:
+            team.update({
+                "played": entry["played"],
+                "won": entry["won"],
+                "drawn": entry["drawn"],
+                "lost": entry["lost"],
+                "goals_for": entry["goals_for"],
+                "goals_against": entry["goals_against"],
+                "goal_difference": entry["goals_for"] - entry["goals_against"],
+                "points": entry["points"],
+                "ppg": round(entry["points"] / entry["played"], 3) if entry["played"] else None,
+                "position": positions.get(key),
+                "ppg_position": ppg_positions.get(key),
+            })
+        own_matches = matches_by_team.get(key, [])
+        last5 = own_matches[-5:]
+        team["last5"] = {
+            "games": len(last5),
+            "points": sum(_context_points(m["own"], m["opponent"], sport) for m in last5),
+            "won": sum(m["letter"] == "W" for m in last5),
+            "drawn": sum(m["letter"] == "D" for m in last5),
+            "lost": sum(m["letter"] == "L" for m in last5),
+            "goals_for": sum(m["own"] for m in last5),
+            "goals_against": sum(m["opponent"] for m in last5),
+            "results": "".join(m["letter"] for m in last5),
+        }
+        venue = [m for m in own_matches if m["role"] == venue_role]
+        team["venue"] = {
+            "played": len(venue),
+            "points": sum(_context_points(m["own"], m["opponent"], sport) for m in venue),
+            "goals_for": sum(m["own"] for m in venue),
+            "goals_against": sum(m["opponent"] for m in venue),
+        }
+        if own_matches and own_matches[-1]["letter"]:
+            streak_letter = own_matches[-1]["letter"]
+            streak_count = 0
+            for match in reversed(own_matches):
+                if match["letter"] != streak_letter:
+                    break
+                streak_count += 1
+            team["streak"] = {"result": streak_letter, "count": streak_count}
+        if own_matches:
+            # Rest since the last *played* match: a postponed fixture that
+            # never happened exerts no effort and must not shorten it.
+            team["rest_days"] = round((kickoff - own_matches[-1]["when"]).total_seconds() / 86400, 2)
+        return team
+
+    max_played = max((entry["played"] for entry in table.values()), default=0)
+    home_ctx = team_context(home_key, fixture.home, "home")
+    away_ctx = team_context(away_key, fixture.away, "away")
+    for team in (home_ctx, away_ctx):
+        if max_played and team["played"]:
+            team["season_progress"] = round(team["played"] / max_played, 3)
+
+    h2h_matches = [m for m in finished if {m["home_key"], m["away_key"]} == {home_key, away_key}]
+    h2h = {"meetings": len(h2h_matches), "home_wins": 0, "draws": 0, "away_wins": 0, "last": None}
+    for match in h2h_matches:
+        home_goals, away_goals = (match["home_goals"], match["away_goals"]) if match["home_key"] == home_key else (match["away_goals"], match["home_goals"])
+        if home_goals > away_goals:
+            h2h["home_wins"] += 1
+        elif home_goals < away_goals:
+            h2h["away_wins"] += 1
+        else:
+            h2h["draws"] += 1
+    if h2h_matches:
+        last = h2h_matches[-1]
+        h2h["last"] = {"day": last["day"], "home": last["home"], "away": last["away"], "score": [last["home_goals"], last["away_goals"]]}
+
+    stamp.update({
+        "history_finished_games": len(finished),
+        "league_teams": len(table),
+        "max_played": max_played,
+        "home": home_ctx,
+        "away": away_ctx,
+        "h2h": h2h,
+    })
+    return stamp
+
+
+def _factor_backed_side(record: dict) -> str | None:
+    selection = str(record.get("selection", ""))
+    if record.get("market") == "winner":
+        return selection if selection in ("home", "away") else None
+    return {"1": "home", "1X": "home", "2": "away", "X2": "away"}.get(selection)
+
+
+def _factor_context_side(record: dict, side: str | None) -> dict | None:
+    if side is None:
+        return None
+    context = record.get("context") or {}
+    value = context.get(side)
+    return value if isinstance(value, dict) and value else None
+
+
+def _factor_position_band(record: dict, side: str | None) -> str:
+    team = _factor_context_side(record, side)
+    context = record.get("context") or {}
+    position = team.get("position") if team else None
+    league_teams = context.get("league_teams")
+    if not isinstance(position, int) or not isinstance(league_teams, int) or not league_teams:
+        return _FACTOR_NO_STAMP
+    share = position / league_teams
+    return "top quartile" if share <= 0.25 else "bottom quartile" if share >= 0.75 else "middle half"
+
+
+def _factor_prob_band(record: dict) -> str:
+    probability = record.get("probability") or 0.0
+    if probability < 0.60:
+        return "model <60%"
+    if probability < 0.70:
+        return "model 60-70%"
+    if probability < 0.80:
+        return "model 70-80%"
+    return "model 80%+"
+
+
+def _factor_edge_band(record: dict) -> str:
+    edge = record.get("edge")
+    if not isinstance(edge, (int, float)):
+        return "unknown"
+    pp = edge * 100
+    return "edge <10pp" if pp < 10 else "edge 10-20pp" if pp < 20 else "edge 20pp+"
+
+
+def _factor_calibration_band(record: dict) -> str:
+    raw = record.get("raw_probability")
+    probability = record.get("probability")
+    if not isinstance(raw, (int, float)) or not isinstance(probability, (int, float)):
+        return "unknown"
+    adjustment = (probability - raw) * 100
+    return "calibration <-2pp" if adjustment < -2 else "calibration -2..+2pp" if adjustment <= 2 else "calibration >+2pp"
+
+
+def _factor_price_band(record: dict) -> str:
+    decimal = (record.get("odds") or {}).get("decimal")
+    probability = record.get("probability")
+    if not isinstance(decimal, (int, float)) or decimal <= 1 or not isinstance(probability, (int, float)):
+        return "unpriced"
+    diff = (probability - 1.0 / decimal) * 100
+    return "model below price" if diff < 0 else "model 0-10pp above price" if diff <= 10 else "model >10pp above price"
+
+
+def _factor_backed_opponent(record: dict) -> tuple[str | None, str | None]:
+    backed = _factor_backed_side(record)
+    opponent = {"home": "away", "away": "home"}.get(backed or "")
+    return backed, opponent
+
+
+def _factor_position_gap(record: dict) -> str:
+    backed, opponent = _factor_backed_opponent(record)
+    if backed is None:
+        return "no single backed team"
+    backed_ctx, opponent_ctx = _factor_context_side(record, backed), _factor_context_side(record, opponent)
+    backed_pos = backed_ctx.get("position") if backed_ctx else None
+    opponent_pos = opponent_ctx.get("position") if opponent_ctx else None
+    if not isinstance(backed_pos, int) or not isinstance(opponent_pos, int):
+        return _FACTOR_NO_STAMP
+    gap = opponent_pos - backed_pos
+    return "backed 5+ places higher" if gap >= 5 else "opponent 5+ places higher" if gap <= -5 else "within 4 places"
+
+
+def _factor_motivation(record: dict) -> str:
+    backed, opponent = _factor_backed_opponent(record)
+    if backed is None:
+        return "no single backed team"
+    backed_band = _factor_position_band(record, backed)
+    opponent_band = _factor_position_band(record, opponent)
+    if backed_band == _FACTOR_NO_STAMP or opponent_band == _FACTOR_NO_STAMP:
+        return _FACTOR_NO_STAMP
+    backed_bottom = backed_band == "bottom quartile"
+    opponent_bottom = opponent_band == "bottom quartile"
+    if backed_bottom and opponent_bottom:
+        return "both in bottom quartile"
+    if opponent_bottom:
+        return "opponent in bottom quartile, backed not"
+    if backed_bottom:
+        return "backed in bottom quartile, opponent not"
+    return "neither in bottom quartile"
+
+
+def _factor_diff_band(backed_value, opponent_value, low: float, high: float) -> str:
+    if not isinstance(backed_value, (int, float)) or not isinstance(opponent_value, (int, float)):
+        return _FACTOR_UNKNOWN
+    diff = backed_value - opponent_value
+    return f"under {low:g}" if diff < low else f"over {high:g}" if diff > high else f"{low:g}..{high:g}"
+
+
+def _factor_rest_band(record: dict) -> str:
+    backed, opponent = _factor_backed_opponent(record)
+    if backed is None:
+        return "no single backed team"
+    backed_ctx, opponent_ctx = _factor_context_side(record, backed), _factor_context_side(record, opponent)
+    return _factor_diff_band(backed_ctx.get("rest_days") if backed_ctx else None, opponent_ctx.get("rest_days") if opponent_ctx else None, -2, 2)
+
+
+def _factor_last5_band(record: dict) -> str:
+    backed, opponent = _factor_backed_opponent(record)
+    if backed is None:
+        return "no single backed team"
+    backed_ctx, opponent_ctx = _factor_context_side(record, backed), _factor_context_side(record, opponent)
+    backed_points = (backed_ctx.get("last5") or {}).get("points") if backed_ctx else None
+    opponent_points = (opponent_ctx.get("last5") or {}).get("points") if opponent_ctx else None
+    return _factor_diff_band(backed_points, opponent_points, -3, 3)
+
+
+def _factor_progress_band(record: dict) -> str:
+    backed, _ = _factor_backed_opponent(record)
+    if backed is None:
+        return "no single backed team"
+    team = _factor_context_side(record, backed)
+    progress = team.get("season_progress") if team else None
+    if not isinstance(progress, (int, float)):
+        return _FACTOR_UNKNOWN
+    return "first half of window" if progress < 0.5 else "late window (0.8+)" if progress >= 0.8 else "middle of window"
+
+
+def _factor_h2h_band(record: dict) -> str:
+    backed, _ = _factor_backed_opponent(record)
+    if backed is None:
+        return "no single backed team"
+    h2h = (record.get("context") or {}).get("h2h") or {}
+    last = h2h.get("last")
+    if not isinstance(last, dict) or not last.get("score"):
+        return "never met in window" if h2h.get("meetings") == 0 else _FACTOR_NO_STAMP
+    score = last["score"]
+    if score[0] == score[1]:
+        return "last meeting drawn"
+    last_home_is_record_home = normalise_team(str(last.get("home", ""))) == normalise_team(str(record.get("home", "")))
+    winner_side = "home" if (score[0] > score[1]) == last_home_is_record_home else "away"
+    return "backed won last meeting" if winner_side == backed else "opponent won last meeting"
+
+
+_FACTOR_SECTIONS = (
+    ("Sport", lambda r: str(r.get("sport") or "soccer"), ("soccer", "nba", "nfl", "nhl")),
+    ("Market", lambda r: str(r.get("market") or "unknown"), ()),
+    ("Model probability", _factor_prob_band, ("model <60%", "model 60-70%", "model 70-80%", "model 80%+")),
+    ("Backed side", lambda r: _factor_backed_side(r) or "no single backed team", ("home", "away", "no single backed team")),
+    ("Edge over baseline", _factor_edge_band, ("edge <10pp", "edge 10-20pp", "edge 20pp+", "unknown")),
+    ("Calibration adjustment", _factor_calibration_band, ("calibration <-2pp", "calibration -2..+2pp", "calibration >+2pp", "unknown")),
+    ("Price vs model", _factor_price_band, ("model below price", "model 0-10pp above price", "model >10pp above price", "unpriced")),
+    ("Opponent table position (window)", lambda r: _factor_position_band(r, _factor_backed_opponent(r)[1]), ("top quartile", "middle half", "bottom quartile", _FACTOR_NO_STAMP)),
+    ("Backed table position (window)", lambda r: _factor_position_band(r, _factor_backed_side(r)), ("top quartile", "middle half", "bottom quartile", _FACTOR_NO_STAMP)),
+    ("Table-position gap", _factor_position_gap, ("backed 5+ places higher", "within 4 places", "opponent 5+ places higher", _FACTOR_NO_STAMP, "no single backed team")),
+    ("Motivation mismatch (window quartile)", _factor_motivation, ("opponent in bottom quartile, backed not", "backed in bottom quartile, opponent not", "both in bottom quartile", "neither in bottom quartile", _FACTOR_NO_STAMP, "no single backed team")),
+    ("Rest advantage (backed minus opponent)", _factor_rest_band, ("under -2", "-2..2", "over 2", _FACTOR_UNKNOWN, "no single backed team")),
+    ("Last-5 points advantage (backed minus opponent)", _factor_last5_band, ("under -3", "-3..3", "over 3", _FACTOR_UNKNOWN, "no single backed team")),
+    ("Season progress at freeze (backed)", _factor_progress_band, ("first half of window", "middle of window", "late window (0.8+)", _FACTOR_UNKNOWN, "no single backed team")),
+    ("Last head-to-head meeting", _factor_h2h_band, ("backed won last meeting", "opponent won last meeting", "last meeting drawn", "never met in window", _FACTOR_NO_STAMP, "no single backed team")),
+)
+
+
+def _factor_buckets(records) -> dict:
+    """Bucket settled picks by stamped context + record-derived factors.
+
+    Each bucket reports picks/W/L, win rate, mean model probability and
+    delta (actual win rate minus mean probability, pp). Presentation
+    renders these; nothing here adjusts a probability. A persistent
+    non-zero delta is where a genuine common win/loss factor would show.
+    """
+    settled = [r for r in records or [] if isinstance(r, dict) and r.get("result") in ("win", "loss")]
+    sections = []
+    for title, keyfn, order in _FACTOR_SECTIONS:
+        buckets: dict[str, list[dict]] = defaultdict(list)
+        for record in settled:
+            buckets[keyfn(record)].append(record)
+        rank = {label: index for index, label in enumerate(order)}
+        section_buckets = []
+        for label in sorted(buckets, key=lambda value: (rank.get(value, len(order)), value)):
+            rows = buckets[label]
+            wins = sum(row["result"] == "win" for row in rows)
+            mean_probability = sum(float(row.get("probability") or 0.0) for row in rows) / len(rows)
+            win_rate = wins / len(rows)
+            section_buckets.append({
+                "label": label,
+                "picks": len(rows),
+                "wins": wins,
+                "losses": len(rows) - wins,
+                "win_rate": round(win_rate, 4),
+                "mean_probability": round(mean_probability, 4),
+                "delta_pp": round((win_rate - mean_probability) * 100, 1),
+            })
+        sections.append({"title": title, "buckets": section_buckets})
+    return {"settled": len(settled), "sections": sections}
+
+
 def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False, context: dict | None = None) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
@@ -595,7 +1008,7 @@ def _metrics(state: dict) -> dict:
         by_league[row["league"]].append(row)
         by_market[row["market"]].append(row)
         by_sport[row.get("sport") or league_sport(row["league"])].append(row)
-    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records)}
+    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records), "factors": _factor_buckets(records)}
 
 
 
@@ -710,15 +1123,14 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
     report["picks_files"] = [_picks_label(_picks_path(output, day)) for day in sorted(dates)]
     report["ticket_files"] = [_picks_label(_ticket_file_path(output, day)) for day in sorted(dates)]
     _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
-    _write_ticket(output / "factor_census.txt", factor_census_text(state["fixtures"].values()))
     return tickets
 
 
 
 
 def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, freeze_opens_before_hours: int = DEFAULT_FREEZE_OPENS_BEFORE_HOURS) -> tuple[dict, bool]:
-    if action not in {"auto", "predict", "settle", "benchmark", "factors"}:
-        raise ValueError("action must be auto, predict, settle, benchmark or factors")
+    if action not in {"auto", "predict", "settle", "benchmark"}:
+        raise ValueError("action must be auto, predict, settle or benchmark")
     if mode not in {"live", "fixture"}:
         raise ValueError("mode must be live or fixture")
     if not 1 <= days <= 14:
@@ -743,14 +1155,6 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     if now.tzinfo is None:
         raise ValueError("as-of must include a timezone")
     now = now.astimezone(UTC)
-    if action == "factors":
-        # Read-only census over the existing ledger: no scan, no network, no
-        # freshness or fixture-mode guards (it writes nothing but the census
-        # file and never touches a frozen decision).
-        state = load_state(state_path)
-        report = {"action": "factors", "as_of": utc_text(now), "as_of_sast": local_text(now), "factor_report": factor_report(state["fixtures"].values())}
-        _write_ticket(output / "factor_census.txt", factor_census_text(state["fixtures"].values()))
-        return report, True
     if mode == "live" and action != "benchmark" and abs((datetime.now(UTC) - now).total_seconds()) > 300:
         raise ValueError("live predictions and settlement refuse a backdated or future --as-of")
     if mode == "fixture" and action != "benchmark" and state_path.resolve() == DEFAULT_STATE.resolve():
@@ -966,7 +1370,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_candidate"] = candidate
                     report["no_predictions"].append(row)
                     continue
-                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze, context=context_stamp(fixtures, fixture, sport))
+                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze, context=_context_stamp(fixtures, fixture, sport))
                 state["fixtures"][fixture.key] = record
                 report["predictions"].append(record)
     if action in {"auto", "settle"}:
@@ -1090,7 +1494,6 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             if not any(item["league"] == row["league"] and item["fixture_id"] == row["fixture_id"] for item in report["predictions"]):
                 report["predictions"].append({**row, "already_frozen": True})
     report["metrics"] = _metrics(state)
-    report["factor_report"] = factor_report(state["fixtures"].values())
     # Fail-loud source status: an ESPN outage degrades the run and is
     # reported as such, while previously frozen picks are preserved. It is
     # never silently presented as a successful no-pick scan.
