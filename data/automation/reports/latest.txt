@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-29 07:44 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-29 08:59 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -86,13 +86,13 @@ soccer:all: active | 872 fixtures, 8720 selection-outcome observations | frozen 
   Adjacent ranks: 70% < 80% observed (-9.5 pp); < adjusted (-9.5 pp); 80% < 90% observed (-12.1 pp); < adjusted (-12.0 pp)
   Pairwise comparisons: 36/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
-nba:winner: active | 403 fixtures, 803 selection-outcome observations | frozen 12, walk-forward 791
+nba:winner: active | 404 fixtures, 804 selection-outcome observations | frozen 13, walk-forward 791
   Bands: 0% n=0; raw; 10% n=0; raw; 20% 1/10 (10.0% observed), mean raw 23.1%, gap -13.1 pp → 15.0% (-5.0 pp; obs rank 7, adj rank 7); 30% 29/87 (33.3% observed), mean raw 30.9%, gap +2.4 pp → 33.0% (+3.0 pp; obs rank 6, adj rank 6)
-  Bands: 40% 68/182 (37.4% observed), mean raw 40.3%, gap -3.0 pp → 37.5% (-2.5 pp; obs rank 5, adj rank 5); 50% 121/242 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 115/182 (63.2% observed), mean raw 59.7%, gap +3.5 pp → 63.0% (+3.0 pp; obs rank 3, adj rank 3); 70% 58/88 (65.9% observed), mean raw 69.0%, gap -3.1 pp → 66.3% (-3.7 pp; obs rank 2, adj rank 2)
+  Bands: 40% 68/182 (37.4% observed), mean raw 40.3%, gap -3.0 pp → 37.5% (-2.5 pp; obs rank 5, adj rank 5); 50% 121/242 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 115/183 (62.8% observed), mean raw 59.7%, gap +3.2 pp → 62.7% (+2.7 pp; obs rank 3, adj rank 3); 70% 58/88 (65.9% observed), mean raw 69.0%, gap -3.1 pp → 66.3% (-3.7 pp; obs rank 2, adj rank 2)
   Bands: 80% 11/12 (91.7% observed), mean raw 76.9%, gap +14.8 pp → 86.4% (+6.4 pp; obs rank 1, adj rank 1); 90% n=0; raw; 100% n=0; raw
-  Full-band ECE (descriptive): 2.5 pp | max direct-band gap: 14.8 pp | supported bands: 7/11.
+  Full-band ECE (descriptive): 2.4 pp | max direct-band gap: 14.8 pp | supported bands: 7/11.
   Adjacent ranks: 20% < 30% observed (-23.3 pp); < adjusted (-18.0 pp); 30% < 40% observed (-4.0 pp); < adjusted (-4.5 pp); 40% < 50% observed (-12.6 pp); < adjusted (-12.5 pp)
-  Adjacent ranks: 50% < 60% observed (-13.2 pp); < adjusted (-13.0 pp); 60% < 70% observed (-2.7 pp); < adjusted (-3.3 pp); 70% < 80% observed (-25.8 pp); < adjusted (-20.0 pp)
+  Adjacent ranks: 50% < 60% observed (-12.8 pp); < adjusted (-12.7 pp); 60% < 70% observed (-3.1 pp); < adjusted (-3.6 pp); 70% < 80% observed (-25.8 pp); < adjusted (-20.0 pp)
   Pairwise comparisons: 21/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
 nba:winner_total: active | 400 fixtures, 1600 selection-outcome observations | frozen 0, walk-forward 1600 | live frozen evidence: none (replay only; not live accuracy)
@@ -145,7 +145,7 @@ PREDICTIONS
 31 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Denver Nuggets vs Minnesota Timberwolves | pending | score — | ESPN has no full-time result yet
+Denver Nuggets vs Minnesota Timberwolves | loss | score 101–113 | espn
 
 COVERAGE / NO PREDICTION
 Discovered 15 leagues; selected 15; source espn.
@@ -162,7 +162,7 @@ SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
 Liga FPD: 67 fixtures; 66 finished; 1 scheduled.
 Saudi Pro League: 112 fixtures; 109 finished; 3 scheduled.
 Taca de Portugal: 79 fixtures; 78 finished; 1 scheduled.
-NBA: 502 fixtures; 481 finished; 20 scheduled.
+NBA: 502 fixtures; 482 finished; 20 scheduled.
 NFL: 1 fixtures; 1 finished; 0 scheduled.
 NHL: 646 fixtures; 625 finished; 21 scheduled.
 Coventry City vs Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
@@ -218,9 +218,9 @@ Chicago Bulls vs Boston Celtics (NBA): freeze opens 12 hours before kickoff (202
 33 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 60 | won 23 | lost 5 | pending/held 32 | void 0.
-Hit rate: 0.8214 | model Brier: 0.16029 | raw model Brier: 0.15968 | baseline Brier: 0.22937 | insufficient_sample.
-Basis: 28 settled frozen pick(s) (4 from the current model version); status unproven_insufficient_settled_frozen_picks.
+Frozen picks: 60 | won 23 | lost 6 | pending/held 31 | void 0.
+Hit rate: 0.7931 | model Brier: 0.16724 | raw model Brier: 0.16612 | baseline Brier: 0.22995 | insufficient_sample.
+Basis: 29 settled frozen pick(s) (4 from the current model version); status unproven_insufficient_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
 
 Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal.

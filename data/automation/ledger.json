@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T05:44:32Z",
+    "as_of": "2026-12-29T06:59:21Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -123,22 +123,22 @@
             "wins": 121
           },
           {
-            "adjustment_pp": 3.020833,
-            "calibrated": 0.630208,
+            "adjustment_pp": 2.694301,
+            "calibrated": 0.626943,
             "calibrated_rank": 3,
-            "effective_observations": 182.0,
+            "effective_observations": 183.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.596952,
-            "n": 182,
-            "observed_error_pp": 3.491636,
+            "mean_probability": 0.596907,
+            "n": 183,
+            "observed_error_pp": 3.150824,
             "observed_rank": 3,
-            "probability_sum": 108.645222944974,
+            "probability_sum": 109.233992505685,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.631868,
+            "win_rate": 0.628415,
             "wins": 115
           },
           {
@@ -218,15 +218,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 403,
+        "fixtures": 404,
         "market": "winner",
         "market_counts": {
-          "winner": 803
+          "winner": 804
         },
-        "observations": 803,
+        "observations": 804,
         "restored": false,
         "sources": {
-          "frozen": 12,
+          "frozen": 13,
           "walk_forward": 791
         },
         "sport": "nba",
@@ -2122,7 +2122,7 @@
             "n": 1513,
             "observed_error_pp": 3.040774,
             "observed_rank": 6,
-            "probability_sum": 604.993093527029,
+            "probability_sum": 604.993093527028,
             "range": [
               0.35,
               0.45
@@ -2633,7 +2633,7 @@
             "n": 711,
             "observed_error_pp": 1.532266,
             "observed_rank": 3,
-            "probability_sum": 503.105585487139,
+            "probability_sum": 503.10558548714,
             "range": [
               0.65,
               0.75
@@ -27597,6 +27597,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.105173,
+      "espn_event_id": "401910210",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-28T17:34:31Z",
       "fixture_id": "401910210",
       "freeze_before_minutes": 60,
@@ -27607,7 +27609,6 @@
         "home_venue": 11,
         "league": 467
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Denver Nuggets",
       "issued_at": "2026-12-28T17:34:31Z",
       "kickoff_confidence": "explicit_utc",
@@ -27642,11 +27643,15 @@
         "Model 60.1% versus 49.6% prior league baseline; edge 10.5% (calibrated from historical outcomes; experimental)",
         "Raw model 58.9%; reliability adjustment +1.3 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "loss",
+      "score": [
+        101,
+        113
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-29T06:59:21Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=1000",
       "snapshot_sha256": "7b2f12595506a4668e2bbabd5a56f354517e1e63066b9e1d7b670fdbaca0293d",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",

@@ -16,8 +16,8 @@ NO PICK DETAILS
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 02:00 SAST | NBA | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons | Model 74.4% | Baseline 50.3% | Edge +24.2 pp | provisional — freeze opens 2026-12-30 14:00 SAST
-02:30 SAST | NBA | Toronto Raptors vs Washington Wizards | Match winner: Toronto Raptors | Model 61.4% | Baseline 50.3% | Edge +11.2 pp | provisional — freeze opens 2026-12-30 14:30 SAST
-03:00 SAST | NBA | Chicago Bulls vs Boston Celtics | Match winner: Boston Celtics | Model 61.2% | Baseline 49.7% | Edge +11.5 pp | provisional — freeze opens 2026-12-30 15:00 SAST
+02:30 SAST | NBA | Toronto Raptors vs Washington Wizards | Match winner: Toronto Raptors | Model 61.3% | Baseline 50.3% | Edge +11.0 pp | provisional — freeze opens 2026-12-30 14:30 SAST
+03:00 SAST | NBA | Chicago Bulls vs Boston Celtics | Match winner: Boston Celtics | Model 61.1% | Baseline 49.7% | Edge +11.4 pp | provisional — freeze opens 2026-12-30 15:00 SAST
 04:00 SAST | Liga FPD | Cartaginés vs Saprissa | Cartaginés or draw | Model 77.3% | Baseline 68.6% | Edge +8.7 pp | provisional — freeze opens 2026-12-30 16:00 SAST
 05:00 SAST | NHL | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 61.0% | Baseline 52.8% | Edge +8.2 pp | provisional — freeze opens 2026-12-30 17:00 SAST
 10:00 SAST | A-League Men | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 77.0% | Baseline 59.6% | Edge +17.4 pp | provisional — freeze opens 2026-12-30 22:00 SAST

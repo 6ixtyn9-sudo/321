@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 38 | pending 32 | held 0 | won 5 | lost 1 | void 0
+Frozen picks: 38 | pending 31 | held 0 | won 5 | lost 2 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-28 22:35 SAST
 
@@ -18,12 +18,12 @@ FROZEN PICKS
 BASKETBALL · NBA
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                    | Selection                     | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼──────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:30 SAST     | NBA    | Toronto Raptors vs New Orleans Pelicans  | Match winner: Toronto Raptors | Model 61.8% | Baseline 49.8% | Edge +12.1 pp | 🟢 WON     | score 108–95 | espn | ID espn:nba:401910207 | raw 68.9%; calibration -7.1 pp
-03:00 SAST     | NBA    | Boston Celtics vs Cleveland Cavaliers    | Match winner: Boston Celtics  | Model 79.7% | Baseline 49.8% | Edge +29.9 pp | 🟢 WON     | score 134–120 | espn | ID espn:nba:401910208 | raw 76.5%; calibration +3.2 pp
-04:00 SAST     | NBA    | Phoenix Suns vs Golden State Warriors    | Match winner: Phoenix Suns    | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | 🟢 WON     | score 110–107 | espn | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
-05:30 SAST     | NBA    | Denver Nuggets vs Minnesota Timberwolves | Match winner: Denver Nuggets  | Model 60.1% | Baseline 49.6% | Edge +10.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910210 | raw 58.9%; calibration +1.3 pp
+Kickoff (SAST) | League | Match                                    | Selection                     | Model       | Baseline       | Edge          | Status
+───────────────┼────────┼──────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
+02:30 SAST     | NBA    | Toronto Raptors vs New Orleans Pelicans  | Match winner: Toronto Raptors | Model 61.8% | Baseline 49.8% | Edge +12.1 pp | 🟢 WON  | score 108–95 | espn | ID espn:nba:401910207 | raw 68.9%; calibration -7.1 pp
+03:00 SAST     | NBA    | Boston Celtics vs Cleveland Cavaliers    | Match winner: Boston Celtics  | Model 79.7% | Baseline 49.8% | Edge +29.9 pp | 🟢 WON  | score 134–120 | espn | ID espn:nba:401910208 | raw 76.5%; calibration +3.2 pp
+04:00 SAST     | NBA    | Phoenix Suns vs Golden State Warriors    | Match winner: Phoenix Suns    | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | 🟢 WON  | score 110–107 | espn | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
+05:30 SAST     | NBA    | Denver Nuggets vs Minnesota Timberwolves | Match winner: Denver Nuggets  | Model 60.1% | Baseline 49.6% | Edge +10.5 pp | 🔴 LOST | score 101–113 | espn | ID espn:nba:401910210 | raw 58.9%; calibration +1.3 pp
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────
