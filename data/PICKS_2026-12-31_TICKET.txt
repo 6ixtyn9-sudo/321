@@ -2,6 +2,6 @@
 ===============
 Ticket date: 2026-12-31 (SAST kickoff date)
 
-TICKET (DRAFT): none yet — 9 provisional pick(s) assessed · 0 priced · 0 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
+TICKET (DRAFT): none yet — 9 provisional pick(s) assessed · 1 priced · 1 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 
 Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.

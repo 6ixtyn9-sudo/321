@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 39 | pending 31 | held 1 | won 5 | lost 2 | void 0
+Frozen picks: 39 | pending 31 | held 0 | won 6 | lost 2 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-29 10:08 SAST
 TICKET: none today — no priced picks today; all of today's assessed picks are in markets with no moneyline price (double_chance), so no leg could be assessed.
@@ -47,7 +47,7 @@ Kickoff (SAST) | League | Match                                      | Selection
 Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League                 | Match                                       | Selection                                   | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────────────────────┼─────────────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-10:45 SAST     | A-League Men           | Melbourne Victory vs Wellington Phoenix     | Wellington Phoenix or draw                  | Model 75.6% | Baseline 61.5% | Edge +14.1 pp | 🟡 HELD    | ESPN returned duplicate matching fixtures | ID espn:3906:401892112 | raw 79.5%; calibration -3.9 pp
+10:45 SAST     | A-League Men           | Melbourne Victory vs Wellington Phoenix     | Wellington Phoenix or draw                  | Model 75.6% | Baseline 61.5% | Edge +14.1 pp | 🟢 WON     | score 1–2 | espn | ID espn:3906:401892112 | raw 79.5%; calibration -3.9 pp
 20:00 SAST     | EFL Championship       | Wrexham vs Blackburn Rovers                 | Wrexham to win                              | Model 56.9% | Baseline 43.4% | Edge +13.6 pp | ⚪ PENDING | ID espn:3914:401879666 | raw 64.4%; calibration -7.5 pp
 20:45 SAST     | Liga Portugal          | Casa Pia vs FC Famalicao                    | FC Famalicao or draw                        | Model 74.5% | Baseline 61.4% | Edge +13.1 pp | ⚪ PENDING | ID espn:715:401885357 | raw 77.1%; calibration -2.6 pp
 21:00 SAST     | National League        | Forest Green Rovers vs Solihull Moors       | Forest Green Rovers or draw                 | Model 73.8% | Baseline 65.5% | Edge +8.3 pp  | ⚪ PENDING | ID espn:3917:401889119 | raw 72.4%; calibration +1.5 pp

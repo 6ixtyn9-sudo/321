@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T16:17:49Z",
+    "as_of": "2026-12-29T17:17:57Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -2139,7 +2139,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1570,
-            "observed_error_pp": -0.0,
+            "observed_error_pp": 0.0,
             "observed_rank": 5,
             "probability_sum": 785.0,
             "range": [
@@ -4012,6 +4012,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.14091,
+      "espn_event_id": "401892112",
+      "espn_league_id": "3906",
       "feature_cutoff": "2026-12-27T16:19:45Z",
       "fixture_id": "401892112",
       "form": {
@@ -4295,7 +4297,6 @@
         "home_venue": 3,
         "league": 47
       },
-      "hold_reason": "ESPN returned duplicate matching fixtures",
       "home": "Melbourne Victory",
       "issued_at": "2026-12-27T16:19:45Z",
       "kickoff_confidence": "explicit_utc",
@@ -4392,8 +4393,11 @@
         "Model 75.6% versus 61.5% prior league baseline; edge 14.1% (calibrated from historical outcomes; not proven optimal)",
         "Raw model 79.5%; reliability adjustment -3.9 pp"
       ],
-      "result": "hold",
-      "score": null,
+      "result": "win",
+      "score": [
+        1,
+        2
+      ],
       "selection": "X2",
       "selection_evidence": {
         "combo_candidates": [],
@@ -4447,8 +4451,9 @@
         ],
         "rule": "draw protection for a modest favorite"
       },
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-29T17:17:57Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261229&limit=1000",
       "snapshot_sha256": "f78d81f04ca92e35ed4302515bca26d7800037541f1b48908db9a5ab84a953f0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3906",
@@ -29072,6 +29077,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "odds": {
         "book": "DraftKings",
@@ -29603,7 +29609,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-29T16:17:49Z",
+  "last_scan_at": "2026-12-29T17:17:57Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
