@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T13:17:49Z",
+    "as_of": "2026-12-29T14:17:40Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -1615,7 +1615,7 @@
             "n": 1934,
             "observed_error_pp": -0.137757,
             "observed_rank": 4,
-            "probability_sum": 196.664229204491,
+            "probability_sum": 196.664229204492,
             "range": [
               0.05,
               0.15
@@ -2139,7 +2139,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1570,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 785.0,
             "range": [
@@ -28528,6 +28528,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "odds": {
         "book": "DraftKings",
@@ -28663,6 +28664,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "odds": {
         "book": "DraftKings",
@@ -29058,7 +29060,7 @@
       "sport": "nhl"
     }
   },
-  "last_scan_at": "2026-12-29T13:17:49Z",
+  "last_scan_at": "2026-12-29T14:17:40Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
