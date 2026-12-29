@@ -855,6 +855,11 @@ def _plain_latest(report: dict) -> str:
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
             lines.append(f"{league} | {market} | model Brier (calibrated) {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | raw model Brier {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
+    factor = report.get("factor_report") or {}
+    if factor.get("lines"):
+        lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)"])
+        lines.extend(factor["lines"])
+        lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Full census: factor_census.txt.")
     lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
@@ -924,6 +929,9 @@ def _markdown(report: dict) -> str:
             lines.append(f"| {row['home']} – {row['away']} | **{_status_text(row)}** | {score} | {row.get('settlement_source') or row.get('hold_reason') or 'pending'} |")
     else:
         lines.append("No frozen picks were due for settlement.")
+    factor = report.get("factor_report") or {}
+    if factor.get("lines"):
+        lines += ["", "## Factor census (settled picks)", "", "```", *factor["lines"], "```", ""]
     lines += ["", "## Coverage / no prediction", ""]
     discovery = report.get("discovery", {})
     if discovery:

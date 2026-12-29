@@ -19,7 +19,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="321 ESPN sports analytics")
     commands = parser.add_subparsers(dest="command", required=True)
     automation = commands.add_parser("automation", help="ESPN predictions, settlement and walk-forward diagnostics")
-    automation.add_argument("--action", choices=["auto", "predict", "settle", "benchmark"], default="auto")
+    automation.add_argument("--action", choices=["auto", "predict", "settle", "benchmark", "factors"], default="auto")
     automation.add_argument("--date", help="First SAST date (YYYY-MM-DD); defaults to today in South Africa")
     automation.add_argument("--as-of", help="Timezone-aware ISO timestamp (fixture/benchmark only for live mode)")
     automation.add_argument("--days", type=int, default=3, help="Prediction horizon (1–14 SAST dates)")
@@ -39,6 +39,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def check_mode(args: argparse.Namespace) -> None:
+    if args.action == "factors":
+        return
     if args.mode == "live" and not args.confirm_live:
         print("Error: --mode live requires --confirm-live flag to prevent accidental live runs.", file=sys.stderr)
         raise SystemExit(1)
@@ -51,7 +53,7 @@ def get_as_of(args: argparse.Namespace) -> datetime:
 
 
 def do_automation(args: argparse.Namespace) -> None:
-    if args.mode == "fixture" and args.action != "benchmark" and args.state.resolve() == DEFAULT_STATE.resolve():
+    if args.mode == "fixture" and args.action not in {"benchmark", "factors"} and args.state.resolve() == DEFAULT_STATE.resolve():
         raise SystemExit("Error: fixture mode cannot write the canonical ledger; pass --state outside data/automation/ledger.json.")
     try:
         now = get_as_of(args)
@@ -61,7 +63,8 @@ def do_automation(args: argparse.Namespace) -> None:
         _, ok = run(action=args.action, target=target, days=args.days, leagues=args.leagues, mode=args.mode, state_path=args.state, output=args.output, fixture_dir=args.fixture_dir, settlement_policy=args.settlement_policy, now=now, workers=args.workers, max_leagues=args.max_leagues, sports=args.sports, freeze_before_minutes=args.freeze_before_minutes, freeze_opens_before_hours=args.freeze_opens_before_hours)
     except ValueError as exc:
         raise SystemExit(f"Error: {exc}") from None
-    print((args.output / "latest.txt").read_text(encoding="utf-8"))
+    target_file = args.output / "factor_census.txt" if args.action == "factors" else args.output / "latest.txt"
+    print(target_file.read_text(encoding="utf-8"))
     if not ok:
         raise SystemExit(1)
 

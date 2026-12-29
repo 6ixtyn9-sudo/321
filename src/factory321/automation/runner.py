@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import sports_model
+from .analysis import context_stamp, factor_census_text, factor_report
 from .calibration import (
     MARKETS,
     SELECTIONS,
@@ -379,7 +380,7 @@ def _selection_odds(fixture: Fixture, selection) -> dict | None:
     return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline}
 
 
-def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False) -> dict:
+def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False, context: dict | None = None) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
     deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
@@ -436,6 +437,10 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         odds_snapshot["captured_at"] = utc_text(now)
         record["odds"] = odds_snapshot
     record["ticket"] = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended)
+    # Freeze-time table/form/rest context (evidence only; never feeds the
+    # probability that was just frozen). Always stamped, like the ticket
+    # attempt, so absence is a fact about the record's age, not its review.
+    record["context"] = context if isinstance(context, dict) else {}
     return record
 
 
@@ -705,14 +710,15 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
     report["picks_files"] = [_picks_label(_picks_path(output, day)) for day in sorted(dates)]
     report["ticket_files"] = [_picks_label(_ticket_file_path(output, day)) for day in sorted(dates)]
     _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
+    _write_ticket(output / "factor_census.txt", factor_census_text(state["fixtures"].values()))
     return tickets
 
 
 
 
 def run(*, action: str, target: date, days: int, leagues: str | list[League] = DEFAULT_LEAGUES, mode: str, state_path: Path, output: Path, fixture_dir: Path | None = None, settlement_policy: str = "crosscheck", now: datetime | None = None, client: Client | None = None, workers: int = 6, max_leagues: int = 0, sports: str | list[str] | tuple[str, ...] = "all", freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, freeze_opens_before_hours: int = DEFAULT_FREEZE_OPENS_BEFORE_HOURS) -> tuple[dict, bool]:
-    if action not in {"auto", "predict", "settle", "benchmark"}:
-        raise ValueError("action must be auto, predict, settle or benchmark")
+    if action not in {"auto", "predict", "settle", "benchmark", "factors"}:
+        raise ValueError("action must be auto, predict, settle, benchmark or factors")
     if mode not in {"live", "fixture"}:
         raise ValueError("mode must be live or fixture")
     if not 1 <= days <= 14:
@@ -737,6 +743,14 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     if now.tzinfo is None:
         raise ValueError("as-of must include a timezone")
     now = now.astimezone(UTC)
+    if action == "factors":
+        # Read-only census over the existing ledger: no scan, no network, no
+        # freshness or fixture-mode guards (it writes nothing but the census
+        # file and never touches a frozen decision).
+        state = load_state(state_path)
+        report = {"action": "factors", "as_of": utc_text(now), "as_of_sast": local_text(now), "factor_report": factor_report(state["fixtures"].values())}
+        _write_ticket(output / "factor_census.txt", factor_census_text(state["fixtures"].values()))
+        return report, True
     if mode == "live" and action != "benchmark" and abs((datetime.now(UTC) - now).total_seconds()) > 300:
         raise ValueError("live predictions and settlement refuse a backdated or future --as-of")
     if mode == "fixture" and action != "benchmark" and state_path.resolve() == DEFAULT_STATE.resolve():
@@ -952,7 +966,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_candidate"] = candidate
                     report["no_predictions"].append(row)
                     continue
-                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze)
+                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze, context=context_stamp(fixtures, fixture, sport))
                 state["fixtures"][fixture.key] = record
                 report["predictions"].append(record)
     if action in {"auto", "settle"}:
@@ -1076,6 +1090,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             if not any(item["league"] == row["league"] and item["fixture_id"] == row["fixture_id"] for item in report["predictions"]):
                 report["predictions"].append({**row, "already_frozen": True})
     report["metrics"] = _metrics(state)
+    report["factor_report"] = factor_report(state["fixtures"].values())
     # Fail-loud source status: an ESPN outage degrades the run and is
     # reported as such, while previously frozen picks are preserved. It is
     # never silently presented as a successful no-pick scan.
