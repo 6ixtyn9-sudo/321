@@ -451,6 +451,26 @@ def _same_final(record: dict, final: Final) -> bool:
     return team_matches(record["home"], final.home, final.home_aliases) and team_matches(record["away"], final.away, final.away_aliases)
 
 
+def _select_final(record: dict, matches: list) -> Final | None:
+    """Pick the settlement final from team-name matches, or None if ambiguous.
+
+    ESPN sometimes returns the same match twice across neighbouring date
+    boards (and occasionally under a second event identity), so
+    team-name matching alone can yield duplicates for an unambiguous final. An exact
+    event-ID match with the frozen record wins outright; duplicates that
+    agree on status and score collapse to one. Genuinely disagreeing
+    duplicates return None and the record holds rather than grading blind.
+    """
+    if not matches:
+        return None
+    exact_ids = {record.get("espn_event_id"), record.get("fixture_id")} - {None, ""}
+    exact = [final for final in matches if getattr(final, "event_id", None) in exact_ids]
+    candidates = exact or matches
+    if len(candidates) > 1 and len({(c.status, c.score) for c in candidates}) == 1:
+        candidates = candidates[:1]
+    return candidates[0] if len(candidates) == 1 else None
+
+
 
 
 def _same_event_match(record: dict, fixture: Fixture) -> bool:
@@ -957,7 +977,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         espn_cache[cache_key] = []
                 for final in espn_cache[cache_key]:
                     if final.day == day:
-                        combined[(final.event_id or final.source_url, final.home, final.away, final.kickoff)] = final
+                        combined[(final.event_id or final.source_url, final.home, final.away)] = final
             return list(combined.values())
         selected_keys = {league.key for league in selected}
         for key, record in state["fixtures"].items():
@@ -986,11 +1006,11 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 if kickoff > now:
                     continue
             day = kickoff.astimezone(SAST).date()
-            finals = [row for row in global_finals(day, league_sport(record["league"])) if _same_final(record, row)]
-            if len(finals) > 1:
+            matches = [row for row in global_finals(day, league_sport(record["league"])) if _same_final(record, row)]
+            final = _select_final(record, matches)
+            if matches and final is None:
                 _hold(record, "ESPN returned duplicate matching fixtures")
-            elif finals:
-                final = finals[0]
+            elif final is not None:
                 if final.status == "finished" and final.score is not None:
                     _grade(record, final.score, "espn", now)
                     record["settlement_url"] = final.source_url
