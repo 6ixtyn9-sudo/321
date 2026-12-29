@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-29 14:33 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-29 15:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -22,7 +22,7 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**33 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**35 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
@@ -59,6 +59,8 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | 2026-12-29 22:45 | Liga Portugal | Benfica – Sporting CP | Benfica or draw | 73.1% | 62.5% | +10.6 pp | **⚪ PENDING** |
 | 2026-12-30 02:00 | NBA | Atlanta Hawks – Chicago Bulls | Match winner: Atlanta Hawks | 62.8% | 50.3% | +12.5 pp | **⚪ PENDING** |
 | 2026-12-30 02:00 | NBA | Indiana Pacers – LA Clippers | Match winner: Indiana Pacers | 71.2% | 50.3% | +21.0 pp | **⚪ PENDING** |
+| 2026-12-30 03:00 | NBA | Dallas Mavericks – Miami Heat | Match winner: Dallas Mavericks | 63.4% | 50.3% | +13.2 pp | **⚪ PENDING** |
+| 2026-12-30 03:00 | NBA | Oklahoma City Thunder – Milwaukee Bucks | Match winner: Oklahoma City Thunder | 79.3% | 50.3% | +29.0 pp | **⚪ PENDING** |
 
 
 ## Settlement
@@ -70,21 +72,21 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 ## Coverage / no prediction
 
 Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 151 finished; 10 scheduled; snapshot `166eec3dfc2f`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `44e687a65501`
-- **A-League Men**: 53 fixtures parsed; 51 finished; 2 scheduled; snapshot `3488bfab65a8`
-- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `e68903aeae42`
-- **Liga Portugal**: 110 fixtures parsed; 107 finished; 3 scheduled; snapshot `659d85425fba`
-- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `2bc31873960d`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `b7f382d0932a`
-- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `a18c0b8fc5bc`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `47d2b052488c`
-- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `a1c775c1373c`
-- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `1ccc5fdac017`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `f2ef1d50083c`
-- **NBA**: 502 fixtures parsed; 482 finished; 20 scheduled; snapshot `684ddaa9c827`
-- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `30e85cc16729`
-- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `b6b1cc1bc555`
+- **English Premier League**: 161 fixtures parsed; 151 finished; 10 scheduled; snapshot `fef9c43df082`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `8735554d440e`
+- **A-League Men**: 53 fixtures parsed; 51 finished; 2 scheduled; snapshot `e921a9532791`
+- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `44bf80b258bb`
+- **Liga Portugal**: 110 fixtures parsed; 107 finished; 3 scheduled; snapshot `41f3062dc3c8`
+- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `5dd33d0fce5d`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `965f99b1f7c7`
+- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `0eb1c371b95c`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `8eb81a2e06fb`
+- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `514609031009`
+- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `1ec6fb172279`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `2e8473eda82e`
+- **NBA**: 502 fixtures parsed; 482 finished; 20 scheduled; snapshot `c962fec94780`
+- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `3cf0ec3f4578`
+- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `c1b9078c424d`
 - Coventry City – Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Newcastle United – Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Manchester United – Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
@@ -123,9 +125,7 @@ Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA,
 - Al Ittihad – Al Taawoun (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 07:00 SAST); not frozen yet
 - Felgueiras 1932 – Estrela (Taca de Portugal): freeze opens 12 hours before kickoff (2026-12-31 01:00 SAST); not frozen yet
 - Charlotte Hornets – Orlando Magic (NBA): no market clears its probability, baseline-edge and evidence gates; best winner_total home & Under 226.5 at 29.2% (gate 40.0%), edge 1.2% vs 8.0% required
-- Dallas Mavericks – Miami Heat (NBA): freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet
-- Memphis Grizzlies – San Antonio Spurs (NBA): freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet
-- Oklahoma City Thunder – Milwaukee Bucks (NBA): freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet
+- Memphis Grizzlies – San Antonio Spurs (NBA): no market clears its probability, baseline-edge and evidence gates; best winner_total home & Over 226.5 at 24.7% (gate 40.0%), edge 2.5% vs 8.0% required
 - Portland Trail Blazers – Brooklyn Nets (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet
 - Sacramento Kings – Philadelphia 76ers (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet
 - Los Angeles Lakers – Houston Rockets (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet
@@ -135,13 +135,15 @@ Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA,
 - Phoenix Suns – Philadelphia 76ers (NBA): freeze opens 12 hours before kickoff (2026-12-30 16:00 SAST); not frozen yet
 - Utah Jazz – New York Knicks (NBA): freeze opens 12 hours before kickoff (2026-12-30 16:00 SAST); not frozen yet
 - Golden State Warriors – Houston Rockets (NBA): freeze opens 12 hours before kickoff (2026-12-30 17:00 SAST); not frozen yet
-- … 30 additional no-prediction entries are omitted from this text report.
+- Charlotte Hornets – San Antonio Spurs (NBA): freeze opens 12 hours before kickoff (2026-12-31 08:00 SAST); not frozen yet
+- Atlanta Hawks – Milwaukee Bucks (NBA): freeze opens 12 hours before kickoff (2026-12-31 10:00 SAST); not frozen yet
+- … 28 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 63 · won 23 · lost 6 · pending/held 34 · void 0.
+Frozen picks: 65 · won 23 · lost 6 · pending/held 36 · void 0.
 Live accuracy basis: settled frozen picks only (29 settled, 4 from the current model version); status `unproven_insufficient_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration

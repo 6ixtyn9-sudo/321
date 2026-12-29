@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T12:33:35Z",
+    "as_of": "2026-12-29T13:17:49Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -1634,7 +1634,7 @@
             "n": 2090,
             "observed_error_pp": 1.468664,
             "observed_rank": 3,
-            "probability_sum": 397.30492619802,
+            "probability_sum": 397.304926198019,
             "range": [
               0.15,
               0.25
@@ -28467,6 +28467,276 @@
         "suspended": false
       }
     },
+    "espn:nba:401910214": {
+      "away": "Miami Heat",
+      "base_probabilities": null,
+      "baseline": 0.502728,
+      "calibration": {
+        "adjustment_pp": 1.375326,
+        "adjustment_source": "direct_and_linked",
+        "applied": true,
+        "bin": 60,
+        "bin_observations": 183,
+        "bin_range": [
+          0.55,
+          0.65
+        ],
+        "calibrated_probability": 0.6343620994881572,
+        "calibrated_rank": 3,
+        "direct_calibrated_probability": 0.6344286097284935,
+        "effective_bin_observations": 183.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 404,
+        "linked_adjustment_pp": -0.006651,
+        "linked_scopes": [],
+        "observations": 804,
+        "observed_rank": 3,
+        "raw_probability": 0.6206088390691014,
+        "restored": false,
+        "scope": "nba:winner",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "edge": 0.131634,
+      "feature_cutoff": "2026-12-29T13:17:49Z",
+      "fixture_id": "401910214",
+      "form": {
+        "away_recent_games": 13,
+        "blend_weight": 0.35,
+        "half_life_days": 14.0,
+        "home_recent_games": 11,
+        "rest_elo": 4.0,
+        "window_days": 28
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-30 02:00 SAST",
+      "freeze_deadline_utc": "2026-12-30T00:00:00Z",
+      "history": {
+        "away_venue": 14,
+        "home_venue": 16,
+        "league": 478
+      },
+      "home": "Dallas Mavericks",
+      "issued_at": "2026-12-29T13:17:49Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-30 03:00 SAST",
+      "kickoff_utc": "2026-12-30T01:00:00Z",
+      "league": "espn:nba",
+      "league_name": "NBA",
+      "league_path": "espn/basketball/nba",
+      "market": "winner",
+      "model_status": "experimental_unvalidated",
+      "model_version": "espn-winner-v2",
+      "neutral_site": false,
+      "odds": {
+        "book": "DraftKings",
+        "captured_at": "2026-12-29T13:17:49Z",
+        "decimal": 1.9901,
+        "moneyline": {
+          "away": 1.8547,
+          "home": 1.9901
+        },
+        "selection": "home"
+      },
+      "original_kickoff_utc": "2026-12-30T01:00:00Z",
+      "probabilities": {
+        "winner": {
+          "away": 0.36563790051184275,
+          "home": 0.6343620994881572
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.2939709869525778,
+          "away & Under 226.5": 0.16318207051441994,
+          "home & Over 226.5": 0.2931948051425085,
+          "home & Under 226.5": 0.24965213739049374
+        }
+      },
+      "probability": 0.634362,
+      "raw_probabilities": {
+        "winner": {
+          "away": 0.37939116093089864,
+          "home": 0.6206088390691014
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.37205339918437413,
+          "away & Under 226.5": 0.007337761746524507,
+          "home & Over 226.5": 0.37105232996509385,
+          "home & Under 226.5": 0.2495565091040075
+        }
+      },
+      "raw_probability": 0.620609,
+      "reasons": [
+        "478 prior league results; team samples 30 and 32",
+        "120-day weighted NBA Elo brain; home advantage and score margin; expected points 114.4 / 116.7",
+        "Model 63.4% versus 50.3% prior league baseline; edge 13.2% (calibrated from historical outcomes; experimental)",
+        "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 11 / 13); rest adjustment +4.0 Elo.",
+        "Raw model 62.1%; reliability adjustment +1.4 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "home",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "c962fec9478042ea588ea85600f776dfb19b4d89d3cadeb72116c0a93d1e0920",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
+      "source_observed_at": "2026-12-29T13:17:49Z",
+      "source_url": "https://www.espn.com/nba/game/_/gameId/401910214",
+      "sport": "nba",
+      "ticket": {
+        "book": "DraftKings",
+        "calibration_active": true,
+        "decimal": 1.9901,
+        "ece_pp": 2.378,
+        "effective_from": "2026-12-29",
+        "eligible": true,
+        "ev": 0.262444,
+        "max_legs": 4,
+        "max_per_league": 2,
+        "max_tickets": 4,
+        "min_ev": 0.05,
+        "priced": true,
+        "qualifies": true,
+        "rule": "ticket-v1",
+        "suspended": false
+      }
+    },
+    "espn:nba:401910216": {
+      "away": "Milwaukee Bucks",
+      "base_probabilities": null,
+      "baseline": 0.502728,
+      "calibration": {
+        "adjustment_pp": 2.681057,
+        "adjustment_source": "direct_and_linked",
+        "applied": true,
+        "bin": 80,
+        "bin_observations": 12,
+        "bin_range": [
+          0.75,
+          0.85
+        ],
+        "calibrated_probability": 0.7931779168113394,
+        "calibrated_rank": 1,
+        "direct_calibrated_probability": 0.7962462640897449,
+        "effective_bin_observations": 12.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 404,
+        "linked_adjustment_pp": -0.306835,
+        "linked_scopes": [],
+        "observations": 804,
+        "observed_rank": 1,
+        "raw_probability": 0.7663673484670116,
+        "restored": false,
+        "scope": "nba:winner",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "edge": 0.29045,
+      "feature_cutoff": "2026-12-29T13:17:49Z",
+      "fixture_id": "401910216",
+      "form": {
+        "away_recent_games": 12,
+        "blend_weight": 0.35,
+        "half_life_days": 14.0,
+        "home_recent_games": 12,
+        "rest_elo": 4.0,
+        "window_days": 28
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-30 02:00 SAST",
+      "freeze_deadline_utc": "2026-12-30T00:00:00Z",
+      "history": {
+        "away_venue": 16,
+        "home_venue": 13,
+        "league": 478
+      },
+      "home": "Oklahoma City Thunder",
+      "issued_at": "2026-12-29T13:17:49Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-30 03:00 SAST",
+      "kickoff_utc": "2026-12-30T01:00:00Z",
+      "league": "espn:nba",
+      "league_name": "NBA",
+      "league_path": "espn/basketball/nba",
+      "market": "winner",
+      "model_status": "experimental_unvalidated",
+      "model_version": "espn-winner-v2",
+      "neutral_site": false,
+      "odds": {
+        "book": "DraftKings",
+        "captured_at": "2026-12-29T13:17:49Z",
+        "decimal": 1.1562,
+        "moneyline": {
+          "away": 5.66,
+          "home": 1.1562
+        },
+        "selection": "home"
+      },
+      "original_kickoff_utc": "2026-12-30T01:00:00Z",
+      "probabilities": {
+        "winner": {
+          "away": 0.20682208318866058,
+          "home": 0.7931779168113394
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.2589986040641916,
+          "away & Under 226.5": 0.1655215985673279,
+          "home & Over 226.5": 0.25368354929642556,
+          "home & Under 226.5": 0.321796248072055
+        }
+      },
+      "probability": 0.793178,
+      "raw_probabilities": {
+        "winner": {
+          "away": 0.2336326515329884,
+          "home": 0.7663673484670116
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.2336326515329884,
+          "away & Under 226.5": 0.0,
+          "home & Over 226.5": 0.3161377699575224,
+          "home & Under 226.5": 0.4502295785094892
+        }
+      },
+      "raw_probability": 0.766367,
+      "reasons": [
+        "478 prior league results; team samples 32 and 33",
+        "120-day weighted NBA Elo brain; home advantage and score margin; expected points 113.4 / 109.0",
+        "Model 79.3% versus 50.3% prior league baseline; edge 29.0% (calibrated from historical outcomes; experimental)",
+        "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 12); rest adjustment +4.0 Elo.",
+        "Raw model 76.6%; reliability adjustment +2.7 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "home",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "c962fec9478042ea588ea85600f776dfb19b4d89d3cadeb72116c0a93d1e0920",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
+      "source_observed_at": "2026-12-29T13:17:49Z",
+      "source_url": "https://www.espn.com/nba/game/_/gameId/401910216",
+      "sport": "nba",
+      "ticket": {
+        "book": "DraftKings",
+        "calibration_active": true,
+        "decimal": 1.1562,
+        "ece_pp": 2.378,
+        "effective_from": "2026-12-29",
+        "eligible": true,
+        "ev": -0.082928,
+        "max_legs": 4,
+        "max_per_league": 2,
+        "max_tickets": 4,
+        "min_ev": 0.05,
+        "priced": true,
+        "qualifies": false,
+        "rule": "ticket-v1",
+        "suspended": false
+      }
+    },
     "espn:nfl:401873155": {
       "away": "New York Giants",
       "baseline": 0.507426,
@@ -28788,7 +29058,7 @@
       "sport": "nhl"
     }
   },
-  "last_scan_at": "2026-12-29T12:33:35Z",
+  "last_scan_at": "2026-12-29T13:17:49Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

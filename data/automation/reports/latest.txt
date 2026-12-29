@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-29 14:33 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-29 15:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -18,7 +18,7 @@ data/PICKS_2026-12-29_TICKET.txt
 data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 2026-12-29 | frozen | 39 frozen pick(s) | data/PICKS_2026-12-29.txt
-2026-12-30 | frozen | 2 frozen pick(s) | data/PICKS_2026-12-30.txt
+2026-12-30 | frozen | 4 frozen pick(s) | data/PICKS_2026-12-30.txt
 2026-12-31 | no_picks | 0 frozen pick(s) | data/PICKS_2026-12-31.txt
 
 MODEL STATUS
@@ -147,7 +147,7 @@ nhl:winner_total: active | 534 fixtures, 2136 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-33 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+35 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Melbourne Victory vs Wellington Phoenix | hold | score — | ESPN returned duplicate matching fixtures
@@ -208,9 +208,7 @@ Al Kholood vs Al Hazem (Saudi Pro League): freeze opens 12 hours before kickoff 
 Al Ittihad vs Al Taawoun (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 07:00 SAST); not frozen yet
 Felgueiras 1932 vs Estrela (Taca de Portugal): freeze opens 12 hours before kickoff (2026-12-31 01:00 SAST); not frozen yet
 Charlotte Hornets vs Orlando Magic (NBA): no market clears its probability, baseline-edge and evidence gates; best winner_total home & Under 226.5 at 29.2% (gate 40.0%), edge 1.2% vs 8.0% required
-Dallas Mavericks vs Miami Heat (NBA): freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet
-Memphis Grizzlies vs San Antonio Spurs (NBA): freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet
-Oklahoma City Thunder vs Milwaukee Bucks (NBA): freeze opens 12 hours before kickoff (2026-12-29 15:00 SAST); not frozen yet
+Memphis Grizzlies vs San Antonio Spurs (NBA): no market clears its probability, baseline-edge and evidence gates; best winner_total home & Over 226.5 at 24.7% (gate 40.0%), edge 2.5% vs 8.0% required
 Portland Trail Blazers vs Brooklyn Nets (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet
 Sacramento Kings vs Philadelphia 76ers (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:00 SAST); not frozen yet
 Los Angeles Lakers vs Houston Rockets (NBA): freeze opens 12 hours before kickoff (2026-12-29 17:30 SAST); not frozen yet
@@ -220,10 +218,12 @@ Chicago Bulls vs Boston Celtics (NBA): freeze opens 12 hours before kickoff (202
 Phoenix Suns vs Philadelphia 76ers (NBA): freeze opens 12 hours before kickoff (2026-12-30 16:00 SAST); not frozen yet
 Utah Jazz vs New York Knicks (NBA): freeze opens 12 hours before kickoff (2026-12-30 16:00 SAST); not frozen yet
 Golden State Warriors vs Houston Rockets (NBA): freeze opens 12 hours before kickoff (2026-12-30 17:00 SAST); not frozen yet
-30 additional no-prediction entries are omitted from this text report.
+Charlotte Hornets vs San Antonio Spurs (NBA): freeze opens 12 hours before kickoff (2026-12-31 08:00 SAST); not frozen yet
+Atlanta Hawks vs Milwaukee Bucks (NBA): freeze opens 12 hours before kickoff (2026-12-31 10:00 SAST); not frozen yet
+28 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 63 | won 23 | lost 6 | pending/held 34 | void 0.
+Frozen picks: 65 | won 23 | lost 6 | pending/held 36 | void 0.
 Hit rate: 0.7931 | model Brier: 0.16724 | raw model Brier: 0.16612 | baseline Brier: 0.22995 | insufficient_sample.
 Basis: 29 settled frozen pick(s) (4 from the current model version); status unproven_insufficient_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.

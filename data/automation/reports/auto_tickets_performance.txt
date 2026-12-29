@@ -1,11 +1,12 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 63 | won 23 | lost 6 | pending/held 34 | void 0
+Frozen picks: 65 | won 23 | lost 6 | pending/held 36 | void 0
 Hit rate: 0.7931 | model Brier: 0.16724 | raw model Brier: 0.16612 | baseline Brier: 0.22995
 Verdict: insufficient_sample. Fewer than 30 comparable observations is insufficient sample.
-Ticket eligibility nba:winner: priced 2 · unpriced 0 · eligible 2 · qualified 0
+Tickets: 0 settled of 1 issued (won 0 / lost 0 / open 1 / void 0) · flat ROI +0.00u on 0u (not measured) · verdict insufficient_sample
+Ticket eligibility nba:winner: priced 4 · unpriced 0 · eligible 4 · qualified 1
 Ticket eligibility soccer:double_chance: priced 0 · unpriced 1 · eligible 0 · qualified 0
-Basketball · NBA: 15 frozen | won 10 | lost 3 | pending/held 2 | void 0
+Basketball · NBA: 17 frozen | won 10 | lost 3 | pending/held 4 | void 0
 American football · NFL: 1 frozen | won 1 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 2 frozen | won 1 | lost 1 | pending/held 0 | void 0
 321: 45 frozen | won 11 | lost 2 | pending/held 32 | void 0
