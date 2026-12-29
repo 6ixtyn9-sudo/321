@@ -1,0 +1,69 @@
+321 SPORTS PICKS
+================
+One file per SAST kickoff date; this file contains only the date below.
+File date: 2027-01-01 (SAST kickoff date)
+Frozen picks for this date: 0
+Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
+
+=== 2027-01-01 ===
+Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
+Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
+Status: NO FROZEN PICKS YET — 29 provisional pick(s) in this scan; each is re-decided when its freeze window opens
+Provisional scan recorded at: 2026-12-30 00:17 SAST
+
+PROVISIONAL PICKS
+
+NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
+BASKETBALL · NBA
+────────────────
+Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
+───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
+03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 65.9% | Baseline 49.5% | Edge +16.4 pp | —          | 2026-12-31 15:00 SAST
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 61.6% | Baseline 50.5% | Edge +11.1 pp | —          | 2026-12-31 15:00 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 62.8% | Baseline 50.5% | Edge +12.3 pp | —          | 2026-12-31 16:00 SAST
+
+AMERICAN FOOTBALL · NFL
+───────────────────────
+Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
+───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.187 (DraftKings) · EV -27.0% | 2026-12-31 15:15 SAST
+
+321
+───
+Kickoff (SAST) | League                 | Match                                       | Selection                                             | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
+───────────────┼────────────────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
+10:00 SAST     | A-League Men           | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.3% | Baseline 69.7% | Edge +7.6 pp  | —                               | 2026-12-31 22:00 SAST
+14:50 SAST     | Saudi Pro League       | Abha vs Al Fateh                            | Under 2.5 goals (0–2)                                 | Model 58.7% | Baseline 39.9% | Edge +18.8 pp | —                               | 2027-01-01 02:50 SAST
+16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                          | Al Ahli or draw                                       | Model 74.3% | Baseline 54.2% | Edge +20.1 pp | —                               | 2027-01-01 04:00 SAST
+17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth               | Birmingham City to win                                | Model 57.5% | Baseline 42.4% | Edge +15.1 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Bristol City vs West Ham United             | West Ham United to win                                | Model 58.5% | Baseline 28.7% | Edge +29.8 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Middlesbrough vs Preston North End          | Middlesbrough or Preston North End (no draw)          | Model 76.7% | Baseline 71.2% | Edge +5.5 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Norwich City vs Lincoln City                | Norwich City or draw                                  | Model 85.0% | Baseline 71.3% | Edge +13.8 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Southampton vs Cardiff City                 | Over 2.5 goals (3 or more)                            | Model 61.5% | Baseline 51.9% | Edge +9.6 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Swansea City vs Charlton Athletic           | Swansea City or draw                                  | Model 81.3% | Baseline 71.3% | Edge +10.1 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | West Bromwich Albion vs Stoke City          | Under 2.5 goals (0–2)                                 | Model 56.6% | Baseline 48.1% | Edge +8.5 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Wrexham vs Bolton Wanderers                 | Wrexham or Bolton Wanderers (no draw)                 | Model 79.2% | Baseline 71.2% | Edge +8.0 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | AFC Wimbledon vs Peterborough United        | Peterborough United or draw                           | Model 77.3% | Baseline 60.1% | Edge +17.1 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Barnsley vs Notts County                    | Notts County or draw                                  | Model 75.3% | Baseline 60.1% | Edge +15.2 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Blackpool vs Doncaster Rovers               | Doncaster Rovers or draw                              | Model 77.4% | Baseline 60.1% | Edge +17.2 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Bromley vs Stevenage                        | Under 2.5 goals (0–2)                                 | Model 59.0% | Baseline 50.4% | Edge +8.6 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Wigan Athletic vs Bradford City             | Bradford City or draw                                 | Model 75.5% | Baseline 60.1% | Edge +15.4 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Wycombe Wanderers vs Leicester City         | Over 2.5 goals (3 or more)                            | Model 58.7% | Baseline 49.6% | Edge +9.0 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Accrington Stanley vs Shrewsbury Town       | Over 2.5 goals (3 or more)                            | Model 58.0% | Baseline 49.5% | Edge +8.6 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Colchester United vs Rotherham United       | Colchester United or Rotherham United (no draw)       | Model 76.0% | Baseline 69.8% | Edge +6.2 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Crewe Alexandra vs Oldham Athletic          | Crewe Alexandra to win                                | Model 55.7% | Baseline 47.1% | Edge +8.6 pp  | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Walsall vs Cheltenham Town                  | Walsall to win                                        | Model 59.3% | Baseline 47.1% | Edge +12.2 pp | —                               | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | York City vs Salford City                   | Over 2.5 goals (3 or more)                            | Model 57.9% | Baseline 49.5% | Edge +8.4 pp  | —                               | 2027-01-01 05:00 SAST
+18:30 SAST     | Saudi Pro League       | Al Nassr vs Al Hilal                        | Al Hilal or draw                                      | Model 74.1% | Baseline 54.2% | Edge +19.9 pp | —                               | 2027-01-01 06:30 SAST
+19:30 SAST     | EFL Championship       | Burnley vs Sheffield United                 | Sheffield United or draw                              | Model 72.9% | Baseline 57.6% | Edge +15.4 pp | —                               | 2027-01-01 07:30 SAST
+22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United to win                                   | Model 62.0% | Baseline 40.8% | Edge +21.2 pp | @1.870 (DraftKings) · EV +16.0% | 2027-01-01 10:00 SAST
+
+DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
+TICKET (DRAFT ticket-v1): 1 leg · combined odds 1.870 · model 62.0% · EV not shown (draft) · flat 1u (paper)
+
+Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
+Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
+Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.
+Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
+Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.
+Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime.
