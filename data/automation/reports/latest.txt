@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-29 21:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-29 22:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -147,24 +147,51 @@ nhl:winner_total: active | 534 fixtures, 2136 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-37 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+10 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Wrexham vs Blackburn Rovers | pending | score — | ESPN has no full-time result yet
+Wrexham vs Blackburn Rovers | loss | score 0–1 | espn
+West Bromwich Albion vs Preston North End | pending | score — | ESPN has no full-time result yet
+Watford vs Wolverhampton Wanderers | pending | score — | ESPN has no full-time result yet
+Norwich City vs Charlton Athletic | pending | score — | ESPN has no full-time result yet
+Millwall vs Portsmouth | pending | score — | ESPN has no full-time result yet
+Middlesbrough vs Bolton Wanderers | pending | score — | ESPN has no full-time result yet
+Derby County vs Sheffield United | pending | score — | ESPN has no full-time result yet
+Bristol City vs Stoke City | pending | score — | ESPN has no full-time result yet
+Birmingham City vs Cardiff City | pending | score — | ESPN has no full-time result yet
+Reading vs Peterborough United | pending | score — | ESPN has no full-time result yet
+Wigan Athletic vs Notts County | pending | score — | ESPN has no full-time result yet
+Sheffield Wednesday vs Mansfield Town | pending | score — | ESPN has no full-time result yet
+Bromley vs Oxford United | pending | score — | ESPN has no full-time result yet
+Blackpool vs Bradford City | pending | score — | ESPN has no full-time result yet
+Barnsley vs Burton Albion | pending | score — | ESPN has no full-time result yet
+AFC Wimbledon vs Luton Town | pending | score — | ESPN has no full-time result yet
+York City vs Fleetwood Town | pending | score — | ESPN has no full-time result yet
+Swindon Town vs Exeter City | pending | score — | ESPN has no full-time result yet
+Rochdale vs Salford City | pending | score — | ESPN has no full-time result yet
+Port Vale vs Bristol Rovers | pending | score — | ESPN has no full-time result yet
+Newport County vs Shrewsbury Town | pending | score — | ESPN has no full-time result yet
+Grimsby Town vs Oldham Athletic | pending | score — | ESPN has no full-time result yet
+Accrington Stanley vs Rotherham United | pending | score — | ESPN has no full-time result yet
+Wealdstone vs Eastleigh | pending | score — | ESPN has no full-time result yet
 Forest Green Rovers vs Solihull Moors | pending | score — | ESPN has no full-time result yet
+Boston United vs Harrogate Town | pending | score — | ESPN has no full-time result yet
+Tottenham Hotspur vs Brighton & Hove Albion | pending | score — | ESPN has no full-time result yet
+Hull City vs Leeds United | pending | score — | ESPN has no full-time result yet
+Everton vs Manchester City | pending | score — | ESPN has no full-time result yet
 Casa Pia vs FC Famalicao | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 15 leagues; selected 15; source espn.
 Slug boards: esp.1 0 events/0 parsed; fra.1 0 events/0 parsed; ger.1 0 events/0 parsed; ita.1 0 events/0 parsed; uefa.champions 0 events/0 parsed.
-English Premier League: 161 fixtures; 151 finished; 10 scheduled.
-EFL Championship: 252 fixtures; 240 finished; 11 scheduled.
+English Premier League: 161 fixtures; 151 finished; 7 scheduled.
+EFL Championship: 252 fixtures; 241 finished; 0 scheduled.
 A-League Men: 53 fixtures; 51 finished; 2 scheduled.
 A-League Women: 44 fixtures; 41 finished; 2 scheduled.
 Liga Portugal: 110 fixtures; 107 finished; 2 scheduled.
-EFL League One: 221 fixtures; 209 finished; 12 scheduled.
-EFL League Two: 226 fixtures; 214 finished; 12 scheduled.
-National League: 242 fixtures; 239 finished; 2 scheduled.
+EFL League One: 221 fixtures; 209 finished; 0 scheduled.
+EFL League Two: 226 fixtures; 214 finished; 0 scheduled.
+National League: 242 fixtures; 239 finished; 0 scheduled.
 SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
 Liga FPD: 67 fixtures; 66 finished; 1 scheduled.
 Saudi Pro League: 112 fixtures; 109 finished; 3 scheduled.
@@ -179,24 +206,24 @@ Fulham vs Arsenal (English Premier League): freeze opens 12 hours before kickoff
 Crystal Palace vs AFC Bournemouth (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 Ipswich Town vs Chelsea (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
 Aston Villa vs Liverpool (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Swansea City vs Queens Park Rangers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
-Burnley vs Lincoln City (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
-Southampton vs West Ham United (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+Swansea City vs Queens Park Rangers (EFL Championship): not scheduled: live
+Burnley vs Lincoln City (EFL Championship): not scheduled: live
+Southampton vs West Ham United (EFL Championship): not scheduled: live
 Brisbane Roar FC vs Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 Central Coast Mariners FC vs Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
 Melbourne Victory  vs Wellington Phoenix (A-League Women): not scheduled: postponed
 Central Coast Mariners vs Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
 Estoril vs Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Wycombe Wanderers vs Stevenage (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
-Stockport County vs Huddersfield Town (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
-Plymouth Argyle vs Milton Keynes Dons (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
-Leyton Orient vs Leicester City (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
-Cambridge United vs Doncaster Rovers (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
-Walsall vs Chesterfield (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
-Northampton Town vs Cheltenham Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
-Gillingham vs Barnet (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
-Crewe Alexandra vs Tranmere Rovers (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
-Colchester United vs Crawley Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+Wycombe Wanderers vs Stevenage (EFL League One): not scheduled: live
+Stockport County vs Huddersfield Town (EFL League One): not scheduled: live
+Plymouth Argyle vs Milton Keynes Dons (EFL League One): not scheduled: live
+Leyton Orient vs Leicester City (EFL League One): not scheduled: live
+Cambridge United vs Doncaster Rovers (EFL League One): not scheduled: live
+Walsall vs Chesterfield (EFL League Two): not scheduled: live
+Northampton Town vs Cheltenham Town (EFL League Two): not scheduled: live
+Gillingham vs Barnet (EFL League Two): not scheduled: live
+Crewe Alexandra vs Tranmere Rovers (EFL League Two): not scheduled: live
+Colchester United vs Crawley Town (EFL League Two): not scheduled: live
 St Johnstone vs Heart of Midlothian (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 Rangers vs Dundee (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 Kilmarnock vs Falkirk (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
@@ -225,9 +252,9 @@ Florida Panthers vs Nashville Predators (NHL): not scheduled: finished
 23 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 70 | won 24 | lost 6 | pending/held 40 | void 0.
-Hit rate: 0.8 | model Brier: 0.16365 | raw model Brier: 0.16198 | baseline Brier: 0.22723 | model_better.
-Basis: 30 settled frozen pick(s) (4 from the current model version); status measured_on_settled_frozen_picks.
+Frozen picks: 70 | won 24 | lost 7 | pending/held 39 | void 0.
+Hit rate: 0.7742 | model Brier: 0.16883 | raw model Brier: 0.17016 | baseline Brier: 0.22597 | model_better.
+Basis: 31 settled frozen pick(s) (4 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
 
 Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal.
