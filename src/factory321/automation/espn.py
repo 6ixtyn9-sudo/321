@@ -47,6 +47,7 @@ class EspnData:
     sport_daily: dict[str, list[tuple[Snapshot, list[Final]]]] = field(default_factory=dict)
     sport_coverage: dict[str, bool] = field(default_factory=dict)
     sport_history: dict[str, bool] = field(default_factory=dict)
+    slug_boards: dict[str, dict[str, int]] = field(default_factory=dict)
 
 
 def _parallel(items, fetch, workers: int):
@@ -182,6 +183,9 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
     for slug, (raw_events, parsed, marker_rejected) in sorted(slug_totals.items()):
         if raw_events and not parsed:
             data.warnings.append(f"{slug} scoreboard returned {raw_events} events but no fixtures parsed for the scan window (sport-marker-rejected {marker_rejected}, parsed 0); coverage for this league is likely wrong")
+    # Always accounted, even when silent: a zero-event slug board must show
+    # in coverage as accounted-for, never as an unexamined absence (issue #28 Q5).
+    data.slug_boards = {slug: {"raw_events": totals[0], "parsed": totals[1]} for slug, totals in sorted(slug_totals.items())}
     leagues = {}
     rows = defaultdict(dict)
     for snapshot, finals in successful:

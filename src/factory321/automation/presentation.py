@@ -133,7 +133,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         lines.extend(_ticket_table(picks))
         lines.append("")
-    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -227,6 +227,8 @@ def _ticket_fields(row: dict) -> tuple[list[str], list[str]]:
     odds = row.get("odds") or {}
     if isinstance(odds.get("decimal"), (int, float)):
         extras.append(f"@{float(odds['decimal']):.3f} {odds.get('book') or 'ESPN book'}")
+    if row.get("_ticket_leg"):
+        extras.append("ticket leg")
     if row.get("hold_reason"):
         extras.append(str(row["hold_reason"]))
     if moved:
@@ -358,6 +360,42 @@ def _provisional_line(row: dict) -> str:
     return f"{kickoff} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {_edge(row) * 100:+.1f} pp | provisional — freeze opens {opens}"
 
 
+def derive_ticket(rows: list[dict]) -> dict | None:
+    """Assemble the day ticket purely from freeze-time stamps (design issue #28).
+
+    Derivation never consults live rules or calibration: stamps recorded at
+    freeze carry the rule version, EV, decimals and qualification, so a past
+    ticket reproduces identically after any later rule change. Void legs are
+    excluded from combined odds and the win requirement; all-void is void.
+    """
+    legs = [row for row in rows if (row.get("ticket") or {}).get("qualifies")]
+    if not legs:
+        return None
+    legs.sort(key=lambda row: -float(row["ticket"]["ev"]))
+    max_legs = int(legs[0]["ticket"].get("max_legs") or len(legs))
+    legs = legs[:max_legs]
+    live = [row for row in legs if row.get("result") != "void"]
+    combined = prod(float(row["ticket"]["decimal"]) for row in live) if live else None
+    if not live:
+        status, units = "void", 0.0
+    elif any(row.get("result") == "loss" for row in live):
+        status, units = "lost", -1.0
+    elif any(row.get("result") in ("pending", "hold") for row in live):
+        status, units = "open", 0.0
+    else:
+        status, units = "won", (combined or 0.0) - 1
+    model_probability = prod(float(row["probability"]) for row in live) if live else 0.0
+    return {
+        "rule": legs[0]["ticket"].get("rule"),
+        "legs": [{"league": row.get("league", ""), "fixture_id": row.get("fixture_id", ""), "selection": row.get("selection", ""), "decimal": row["ticket"]["decimal"], "ev": row["ticket"]["ev"], "result": row.get("result")} for row in legs],
+        "combined_odds": round(combined, 4) if combined is not None else None,
+        "model_probability": round(model_probability, 6),
+        "ev": round(model_probability * combined - 1, 6) if combined is not None else None,
+        "status": status,
+        "units": round(units, 4),
+    }
+
+
 def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None = None, provenance: str | None = None, *, footer: bool = True) -> str:
     rows = _ticket_unique(rows)
     provisional = _provisional_picks(report, day)
@@ -379,6 +417,18 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
         if prices:
             legs = f"{len(prices)}/{len(rows)} legs priced" if len(prices) < len(rows) else f"{len(prices)} legs priced"
             lines.append(f"Combined odds: {prod(prices):.3f} ({legs})")
+        ticket = derive_ticket(rows)
+        if ticket:
+            leg_keys = {(leg["league"], leg["fixture_id"]) for leg in ticket["legs"]}
+            rows = [{**row, "_ticket_leg": True} if (row["league"], row["fixture_id"]) in leg_keys else row for row in rows]
+            leg_word = "leg" if len(ticket["legs"]) == 1 else "legs"
+            combined_text = f"{ticket['combined_odds']:.3f}" if ticket["combined_odds"] is not None else "—"
+            ev_text = f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
+            lines.append(f"TICKET ({ticket['rule']}): {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)")
+        elif any((row.get("ticket") or {}).get("suspended") for row in rows):
+            lines.append("TICKET: SUSPENDED — loss limit reached under the stamped rule; no new legs qualify.")
+        elif any(row.get("ticket") for row in rows):
+            lines.append("TICKET: none today — no priced pick cleared its ticket gate (EV, calibration-active market, ECE bound).")
     elif empty:
         lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
@@ -421,7 +471,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -469,6 +519,9 @@ def _plain_latest(report: dict) -> str:
     discovery = report.get("discovery", {})
     if discovery:
         lines.append(f"Discovered {discovery.get('directory_leagues', 0)} leagues; selected {discovery.get('selected_leagues', 0)}; source {discovery.get('source', 'unknown')}.")
+    slug_boards = discovery.get("slug_boards") or {}
+    if slug_boards:
+        lines.append("Slug boards: " + "; ".join(f"{slug} {info['raw_events']} events/{info['parsed']} parsed" for slug, info in sorted(slug_boards.items())) + ".")
     for row in report.get("coverage", []):
         if row.get("status") == "ok":
             lines.append(f"{row.get('league_name', row['league'])}: {row['fixtures']} fixtures; {row['finished']} finished; {row['scheduled']} scheduled.")
@@ -496,7 +549,7 @@ def _plain_latest(report: dict) -> str:
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
             lines.append(f"{league} | {market} | model Brier (calibrated) {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | raw model Brier {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
-    lines.extend(["", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
+    lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -506,11 +559,27 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
     if overall.get("priced_settled"):
         roi_text = f"{overall['flat_roi']:+.1%}" if overall.get("flat_roi") is not None else "not measured"
         lines.append(f"Flat-stake ROI (priced picks only): {overall.get('flat_roi_units', 0):+.2f}u on {overall.get('flat_roi_staked', 0)}u staked ({roi_text}) · {overall['priced_settled']} priced settled of {overall['settled']}")
+    tickets = metrics.get("tickets") or {}
+    if tickets.get("issued"):
+        ticket_roi = f"{tickets['flat_roi']:+.1%}" if tickets.get("flat_roi") is not None else "not measured"
+        lines.append(f"Tickets: {tickets.get('settled', 0)} settled of {tickets.get('issued', 0)} issued (won {tickets.get('won', 0)} / lost {tickets.get('lost', 0)} / open {tickets.get('open', 0)} / void {tickets.get('void', 0)}) · flat ROI {tickets.get('flat_roi_units', 0):+.2f}u on {tickets.get('flat_roi_staked', 0)}u ({ticket_roi}) · verdict {tickets.get('verdict', 'insufficient_sample')}")
+    if tickets.get("suspended"):
+        lines.append("TICKET STAKING SUSPENDED — cumulative ticket ROI breached the loss limit; new legs do not qualify under the current rule version.")
+    for sport, row in metrics.get("by_sport", {}).items():
+        if row.get("priced_settled"):
+            sport_roi = f"{row['flat_roi']:+.1%}" if row.get("flat_roi") is not None else "not measured"
+            lines.append(f"{sport_label(sport)} priced ROI: {row.get('flat_roi_units', 0):+.2f}u on {row.get('flat_roi_staked', 0)}u ({sport_roi}) · {row['priced_settled']} priced settled")
+    for market, row in sorted(metrics.get("by_market", {}).items()):
+        if row.get("priced_settled"):
+            market_roi = f"{row['flat_roi']:+.1%}" if row.get("flat_roi") is not None else "not measured"
+            lines.append(f"Market {market} priced ROI: {row.get('flat_roi_units', 0):+.2f}u on {row.get('flat_roi_staked', 0)}u ({market_roi}) · {row['priced_settled']} priced settled")
+    for scope, row in sorted(metrics.get("ticket_eligibility", {}).items()):
+        lines.append(f"Ticket eligibility {scope}: priced {row['priced']} · eligible {row['eligible']} · qualified {row['qualified']}")
     for sport, row in metrics.get("by_sport", {}).items():
         lines.append(f"{sport_label(sport)}: {row['issued']} frozen | won {row['won']} | lost {row['lost']} | pending/held {row['pending']} | void {row['void']}")
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
-    lines.extend(["", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. This is an analytical record, not a betting or profit claim."])
+    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])
     return "\n".join(lines) + "\n"
 
 

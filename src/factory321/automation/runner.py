@@ -54,6 +54,7 @@ from .presentation import (
     _ticket_reasons,
     _ticket_sports,
     _ticket_unique,
+    derive_ticket,
     local_text,
 )
 from .source import (
@@ -292,6 +293,52 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
     return parse_espn(payload, day, snapshot.url, sport)
 
 
+# Ticket stakes layer (design issue #28): one family, paper only, refusal is
+# the feature. Rules are forward-only — a rule applies only to picks frozen
+# on/after its effective_from date, and the freeze-time stamp records the rule
+# version, so later changes can never rewrite a past ticket.
+TICKET_RULES = (
+    {"version": "ticket-v1", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
+)
+TICKET_SUSPENSION_MIN_SETTLED = 20
+TICKET_SUSPENSION_MAX_UNITS = -20.0
+TICKET_VERDICT_MIN_SETTLED = 30
+
+
+def _ticket_rule(day: date) -> dict | None:
+    active = None
+    for rule in TICKET_RULES:
+        if rule["effective_from"] <= day.isoformat():
+            active = rule
+    return active
+
+
+def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool) -> dict | None:
+    """Gate evidence stamped at freeze; ticket derivation reads only this."""
+    odds = _selection_odds(fixture, selection)
+    if odds is None:
+        return None
+    rule = _ticket_rule(now.astimezone(SAST).date())
+    curve = calibration.curve(sport, selection.market) if calibration is not None else None
+    ece = curve.expected_calibration_error if curve is not None else None
+    ev = selection.probability * odds["decimal"] - 1
+    eligible = bool(rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
+    return {
+        "rule": rule["version"] if rule else None,
+        "effective_from": rule["effective_from"] if rule else None,
+        "min_ev": rule["min_ev"] if rule else None,
+        "max_legs": rule["max_legs"] if rule else None,
+        "book": odds["book"],
+        "decimal": odds["decimal"],
+        "ev": round(ev, 6),
+        "ece_pp": round(ece * 100, 3) if ece is not None else None,
+        "calibration_active": bool(curve is not None and curve.active),
+        "eligible": eligible,
+        "qualifies": bool(eligible and ev >= rule["min_ev"] and not suspended),
+        "suspended": suspended,
+    }
+
+
 def _selection_odds(fixture: Fixture, selection) -> dict | None:
     """Freeze-time book price snapshot for moneyline-equivalent selections.
 
@@ -309,7 +356,7 @@ def _selection_odds(fixture: Fixture, selection) -> dict | None:
     return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline}
 
 
-def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> dict:
+def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
     deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
@@ -363,6 +410,9 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
     if odds_snapshot is not None:
         odds_snapshot["captured_at"] = utc_text(now)
         record["odds"] = odds_snapshot
+    ticket_stamp = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended)
+    if ticket_stamp is not None:
+        record["ticket"] = ticket_stamp
     return record
 
 
@@ -432,6 +482,42 @@ def _is_current_model(row: dict) -> bool:
     return issued is None or issued == current
 
 
+def _ticket_aggregate(records: list[dict]) -> dict:
+    """Ticket-unit verdict: flat 1u per derived ticket, never per leg (issue #28 Q2)."""
+    days: dict[str, list[dict]] = defaultdict(list)
+    for row in records:
+        kickoff = row.get("kickoff_utc")
+        if not kickoff:
+            continue
+        try:
+            day = datetime.fromisoformat(kickoff).astimezone(SAST).date().isoformat()
+        except ValueError:
+            continue
+        days[day].append(row)
+    tickets = [ticket for rows in days.values() if (ticket := derive_ticket(rows)) is not None]
+    settled = [ticket for ticket in tickets if ticket["status"] in ("won", "lost")]
+    units = sum(ticket["units"] for ticket in settled)
+    return {"issued": len(tickets), "settled": len(settled), "won": sum(ticket["status"] == "won" for ticket in tickets), "lost": sum(ticket["status"] == "lost" for ticket in tickets), "open": sum(ticket["status"] == "open" for ticket in tickets), "void": sum(ticket["status"] == "void" for ticket in tickets), "flat_roi_units": round(units, 4), "flat_roi_staked": len(settled), "flat_roi": round(units / len(settled), 4) if settled else None, "suspended": len(settled) >= TICKET_SUSPENSION_MIN_SETTLED and units <= TICKET_SUSPENSION_MAX_UNITS, "verdict": "insufficient_sample" if len(settled) < TICKET_VERDICT_MIN_SETTLED else ("positive" if units > 0 else "negative" if units < 0 else "tie")}
+
+
+def _ticket_eligibility(records: list[dict]) -> dict:
+    scopes: dict[str, dict] = {}
+    for row in records:
+        stamp = row.get("ticket") or {}
+        if not stamp:
+            continue
+        scope = f"{row.get('sport') or league_sport(row['league'])}:{row['market']}"
+        bucket = scopes.setdefault(scope, {"priced": 0, "eligible": 0, "qualified": 0})
+        bucket["priced"] += 1
+        bucket["eligible"] += bool(stamp.get("eligible"))
+        bucket["qualified"] += bool(stamp.get("qualifies"))
+    return scopes
+
+
+def _ticket_suspended(state: dict) -> bool:
+    return bool(_metrics(state).get("tickets", {}).get("suspended"))
+
+
 def _metrics(state: dict) -> dict:
     """Live accuracy over settled frozen picks only.
 
@@ -459,7 +545,7 @@ def _metrics(state: dict) -> dict:
         by_league[row["league"]].append(row)
         by_market[row["market"]].append(row)
         by_sport[row.get("sport") or league_sport(row["league"])].append(row)
-    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}}
+    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records)}
 
 
 
@@ -511,7 +597,7 @@ def _picks_document(section: str, day: date, count: int, ledger_total: int, free
     lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks open {_freeze_opens_window(freeze_opens_before_hours)} before kickoff and close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
     if not ledger_total:
         lines.append(PICKS_RESET_NOTE)
-    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -679,7 +765,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         add_history(espn_data, espn_daily, client, selected, now, workers, include_sports_history=False)
         report["warnings"].extend(warning for warning in espn_data.warnings if warning not in report["warnings"])
         raw_paths(output, espn_data)
-    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else ESPN_API_ROOT, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_transport": directory_snapshot.transport if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues}
+    report["discovery"] = {"source": directory_source, "directory_url": directory_snapshot.url if directory_snapshot else ESPN_API_ROOT, "directory_sha256": directory_snapshot.sha256 if directory_snapshot else None, "directory_transport": directory_snapshot.transport if directory_snapshot else None, "directory_leagues": len(directory), "selected_leagues": len(selected), "workers": workers, "max_leagues": max_leagues, "slug_boards": getattr(espn_data, "slug_boards", {})}
     if espn_data is not None:
         report["discovery"]["provider"] = "espn"
         report["discovery"]["fallback_active"] = False
@@ -713,6 +799,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         report["coverage"].append({"league": league.key, "league_name": league.name, "source": league.source, "status": "ok", "fixtures": len(fixtures), "finished": sum(row.status == "finished" for row in fixtures), "scheduled": sum(row.status == "scheduled" for row in fixtures), "url": snapshot.url, "sha256": snapshot.sha256, "transport": snapshot.transport, "fetched_at": utc_text(snapshot.fetched_at)})
     if selected and not fixtures_by_league and action != "settle":
         report["errors"].append("No selected ESPN league data could be fetched or parsed")
+    ticket_suspended = _ticket_suspended(state)
+
     def predict() -> None:
         for league in selected:
             if league_sport(league.key) not in sports:
@@ -786,7 +874,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_candidate"] = candidate
                     report["no_predictions"].append(row)
                     continue
-                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes)
+                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended)
                 state["fixtures"][fixture.key] = record
                 report["predictions"].append(record)
     if action in {"auto", "settle"}:

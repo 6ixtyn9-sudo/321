@@ -385,6 +385,13 @@ class Curve:
     def active(self) -> bool:
         return self.fixtures >= MIN_FIXTURES and any(item.eligible for item in self.bins)
 
+    @property
+    def expected_calibration_error(self) -> float | None:
+        """Weighted mean |observed − mean raw| over populated bins (same formula as summary())."""
+        if not self.n:
+            return None
+        return sum(abs(item.rate - item.probability_sum / item.n) * item.n for item in self.bins if item.n) / self.n
+
     def ranks(self) -> tuple[dict[int, int], dict[int, int]]:
         if not self.active:
             return {}, {}
