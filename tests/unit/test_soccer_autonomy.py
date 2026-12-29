@@ -619,6 +619,10 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     assert "no price captured" in ticket_document(unpriced, day)
     unstamped = [{key: value for key, value in item.items() if key != "ticket"} for item in rows]
     assert "no ticket stamps" in ticket_document(unstamped, day)
+    non_moneyline = [dict(item, market="double_chance", ticket={**item["ticket"], "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False}) for item in rows]
+    document = ticket_document(non_moneyline, day)
+    assert "markets with no moneyline price (double_chance)" in document
+    assert "odds feed returned no moneyline" not in document
 
 
 def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
