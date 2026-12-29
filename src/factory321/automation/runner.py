@@ -879,6 +879,13 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         provisional_selection = sports_model.pick(provisional_value, sport=sport) if sport in SPORTS else pick(provisional_value)
                         if provisional_selection:
                             row.update({"provisional": True, "market": provisional_selection.market, "selection": provisional_selection.selection, "probability": provisional_selection.probability, "baseline": provisional_selection.baseline, "edge": provisional_selection.edge})
+                            # Draft-ticket assessment: stamp the provisional pick with the
+                            # same gate evidence a freeze would record (scan-time odds +
+                            # calibration), so the day ticket is known before freeze.
+                            # Presentation-only: never persisted to the ledger and never
+                            # settled; the pick is re-decided and re-stamped at freeze.
+                            row["ticket"] = _ticket_stamp(fixture, provisional_selection, sport, now, calibration, ticket_suspended)
+                            row["result"] = "pending"
                     report["no_predictions"].append(row)
                     continue
                 value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration)

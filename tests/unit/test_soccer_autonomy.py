@@ -625,6 +625,33 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     assert "odds feed returned no moneyline" not in document
 
 
+def test_ticket_document_shows_draft_ticket_before_freeze():
+    from factory321.automation.presentation import ticket_document
+
+    def stamp(ev, decimal, qualifies):
+        return {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": qualifies, "max_legs": 4, "max_per_league": 2, "suspended": False}
+
+    def provisional(fixture_id, home, away, kickoff, ev=0.30, decimal=2.0, qualifies=True):
+        return {"league": "espn:nba", "league_name": "NBA", "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": home, "away": away, "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": kickoff, "day": "2026-12-29", "provisional": True, "ticket": stamp(ev, decimal, qualifies)}
+
+    day = date(2026, 12, 29)
+    report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("a", "Alpha", "Beta", "2026-12-29T20:00:00+00:00")]}
+    document = ticket_document([], day, {"status": "no_picks"}, report)
+    assert "DRAFT TICKET (ticket-v1)" in document
+    assert "TICKET (DRAFT ticket-v1): 1 leg" in document
+    assert "PROVISIONAL (not frozen)" in document and "@2.000 (DraftKings)" in document
+    assert "Only frozen stamps settle; a draft never settles" in document
+    assert "no frozen picks for this date (no qualifying" not in document
+    assert "unavailable — no frozen picks recorded" not in document
+    frozen = {**provisional("b", "Gamma", "Delta", "2026-12-29T18:00:00+00:00"), "issued_at": "2026-12-29T04:00:00+00:00"}
+    del frozen["provisional"]
+    mixed = ticket_document([frozen], day, None, report)
+    assert "TICKET (ticket-v1): 1 leg" in mixed and "TICKET (DRAFT ticket-v1): 2 legs" in mixed
+    none_report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("c", "Epsilon", "Zeta", "2026-12-29T22:00:00+00:00", ev=0.01, decimal=1.5, qualifies=False)]}
+    document = ticket_document([], day, {"status": "no_picks"}, none_report)
+    assert "TICKET (DRAFT): none yet" in document and "LEGS (draft" not in document
+
+
 def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
     class _Dec29DateTime(datetime):
         @classmethod
