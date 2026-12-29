@@ -567,6 +567,27 @@ def test_ticket_suspension_uses_per_ticket_average():
     assert runner._metrics({"fixtures": short_run})["tickets"]["suspended"] is False
 
 
+def test_select_final_prefers_exact_event_id_over_duplicate_team_matches():
+    from types import SimpleNamespace
+
+    from factory321.automation.runner import _select_final
+
+    def final(event_id, status="finished", score=(1, 2)):
+        return SimpleNamespace(event_id=event_id, status=status, score=score)
+
+    record = {"fixture_id": "401892112", "espn_event_id": None}
+    exact = final("401892112")
+    duplicate = final("999999999", score=(0, 0))
+    # Exact event-ID match wins even when a duplicate team match disagrees.
+    assert _select_final(record, [duplicate, exact]) is exact
+    # Duplicates agreeing on status/score collapse to one.
+    assert _select_final(record, [final("1"), final("2")]) is not None
+    # Genuinely disagreeing duplicates with no exact match stay ambiguous.
+    assert _select_final(record, [final("1", score=(1, 0)), final("2", score=(0, 1))]) is None
+    assert _select_final(record, [exact]) is exact
+    assert _select_final(record, []) is None
+
+
 def test_ticket_eligibility_counts_unpriced_attempts():
     def row(index):
         return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False, "max_legs": 4}}
