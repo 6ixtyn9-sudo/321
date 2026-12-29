@@ -277,7 +277,7 @@ def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path, monkeypa
     picks = (tmp_path / "reports" / picks_name).read_text()
     assert "321 SPORTS PICKS" in picks and "Model" in picks and "pp" in picks and "EXPERIMENTAL" in picks
     assert "BASKETBALL · NBA" in picks and "AMERICAN FOOTBALL · NFL" in picks and "ICE HOCKEY · NHL" in picks
-    assert "Match winner: Strong" in picks and "Odds are ESPN-published bookmaker prices captured at freeze" in picks
+    assert "Match winner: Strong" in picks and "single book's ESPN-published prices captured at freeze" in picks
     assert picks_name in (tmp_path / "reports" / "latest.txt").read_text()
     assert not list((tmp_path / "reports").glob("auto_tickets_????-??-??.txt"))
     second, ok = run(**args)
@@ -472,6 +472,110 @@ def test_metrics_flat_roi_counts_priced_settled_only():
     assert overall["flat_roi"] == pytest.approx(0.0)
 
 
+def test_ticket_stamp_gates_ev_ece_market_and_suspension():
+    from types import SimpleNamespace
+
+    class _Curve:
+        def __init__(self, active, ece):
+            self.active = active
+            self.expected_calibration_error = ece
+
+    class _Calibration:
+        def __init__(self, curve):
+            self._curve = curve
+
+        def curve(self, sport, market):
+            return self._curve
+
+    fixture = Fixture("espn:nba", "f1", "Strong", "Weak", date(2026, 12, 29), None, "scheduled", None, odds={"book": "DraftKings", "home": 2.0, "away": 1.8})
+    selection = SimpleNamespace(market="winner", selection="home", probability=0.7)
+    moment = datetime(2026, 12, 29, 6, tzinfo=UTC)
+    good = _Calibration(_Curve(True, 0.02))
+    stamp = runner._ticket_stamp(fixture, selection, "nba", moment, good, False)
+    assert stamp["qualifies"] and stamp["rule"] == "ticket-v1" and stamp["ev"] == pytest.approx(0.4) and stamp["ece_pp"] == pytest.approx(2.0)
+    assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(True, 0.07)), False)["eligible"]
+    assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(False, 0.02)), False)["qualifies"]
+    suspended = runner._ticket_stamp(fixture, selection, "nba", moment, good, True)
+    assert not suspended["qualifies"] and suspended["suspended"]
+    early = runner._ticket_stamp(fixture, selection, "nba", datetime(2026, 12, 27, 6, tzinfo=UTC), good, False)
+    assert early["rule"] is None and not early["qualifies"]
+    combo = SimpleNamespace(market="winner_total", selection="home & Over 226.5", probability=0.7)
+    assert runner._ticket_stamp(fixture, combo, "nba", moment, good, False) is None
+
+
+def test_derive_ticket_ranks_by_ev_caps_and_settles(monkeypatch):
+    from factory321.automation.presentation import derive_ticket
+
+    def row(fixture_id, ev, decimal, result):
+        return {"league": "espn:nba", "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "ticket": {"rule": "ticket-v1", "ev": ev, "decimal": decimal, "qualifies": True, "eligible": True, "max_legs": 4}}
+
+    rows = [row("a", 0.10, 2.0, "win"), row("b", 0.30, 1.5, "win"), row("c", 0.20, 2.0, "loss"), row("d", 0.05, 3.0, "win"), row("e", 0.40, 1.4, "win")]
+    ticket = derive_ticket(rows)
+    assert [leg["fixture_id"] for leg in ticket["legs"]] == ["e", "b", "c", "a"]
+    assert ticket["status"] == "lost" and ticket["units"] == -1.0
+    won_rows = [row("c", 0.20, 2.0, "win") if item["fixture_id"] == "c" else item for item in rows]
+    won = derive_ticket(won_rows)
+    assert won["status"] == "won" and won["combined_odds"] == pytest.approx(8.4) and won["units"] == pytest.approx(7.4)
+    void_rows = [row("e", 0.40, 1.4, "void") if item["fixture_id"] == "e" else item for item in won_rows]
+    voided = derive_ticket(void_rows)
+    assert voided["status"] == "won" and voided["combined_odds"] == pytest.approx(6.0)
+    assert derive_ticket([row("x", 0.5, 2.0, "win") | {"ticket": {"qualifies": False}}]) is None
+    monkeypatch.setattr(runner, "TICKET_RULES", ({"version": "ticket-v2", "effective_from": "2026-12-30", "min_ev": 0.99, "max_legs": 1, "max_ece_pp": 0.1, "markets": ()},))
+    assert derive_ticket(rows) == ticket
+
+
+def test_metrics_tickets_suspension_and_eligibility_counts():
+    def row(index):
+        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "loss", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "ev": 0.2, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4}}
+    metrics = runner._metrics({"fixtures": {f"f{index}": row(index) for index in range(20)}})
+    assert metrics["tickets"]["settled"] == 20
+    assert metrics["tickets"]["flat_roi_units"] == pytest.approx(-20.0)
+    assert metrics["tickets"]["suspended"] is True
+    assert metrics["tickets"]["verdict"] == "insufficient_sample"
+    assert metrics["ticket_eligibility"]["nba:winner"] == {"priced": 20, "eligible": 20, "qualified": 20}
+
+
+def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
+    class _Dec29DateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            moment = datetime(2026, 12, 29, 6, tzinfo=UTC)
+            return moment.astimezone(tz) if tz else moment.replace(tzinfo=None)
+
+    monkeypatch.setattr(runner, "datetime", _Dec29DateTime)
+    target = date(2026, 12, 29)
+    now29 = datetime(2026, 12, 29, 6, tzinfo=UTC)
+    history = sports_history("nba", target)
+    event = next(item for item in history if item["id"] == "nba-future")
+    event["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -200}}, "away": {"close": {"odds": 170}}}}]
+    client = FakeClient(generic_events(target), now29, {"nba": history})
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now29, client=client, workers=1, sports="nba")
+    assert ok and len(report["predictions"]) == 1
+    record = next(iter(json.loads((tmp_path / "ledger.json").read_text())["fixtures"].values()))
+    stamp = record["ticket"]
+    assert stamp["rule"] == "ticket-v1" and stamp["effective_from"] == "2026-12-29"
+    assert stamp["ev"] > 0.05 and stamp["decimal"] == pytest.approx(1.5)
+    picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
+    assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-v1): 1 leg" in picks
+
+
+def test_slug_board_accounting_printed_in_coverage(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    target = date(2026, 12, 27)
+    intruder = sport_event("nba", "esp1-intruder", target, "Houston Rockets", "Oklahoma City Thunder")
+
+    class SlugSaboteur(FakeClient):
+        def get(self, url):
+            if "/esp.1/" in urlparse(url).path:
+                content = json.dumps({"events": [intruder]}).encode()
+                return Snapshot(url, self.now, content, hashlib.sha256(content).hexdigest())
+            return super().get(url)
+
+    report, _ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=FIXED_NOW, client=SlugSaboteur(generic_events(target), FIXED_NOW), workers=1, sports="soccer")
+    assert report["discovery"]["slug_boards"]["esp.1"]["parsed"] == 0
+    assert "Slug boards:" in (tmp_path / "reports" / "latest.txt").read_text()
+
+
 def test_winner_sport_parser_rejects_only_other_registered_sport_markers():
     day = date(2026, 12, 27)
     nhl = sport_event("nhl", "nhl-unknown-marker", day, "Boston Bruins", "Toronto Maple Leafs", (3, 2))
@@ -499,6 +603,8 @@ def test_soccer_slug_board_with_unparseable_events_warns_loudly():
 
     data, _ = espn.discover(SlugSaboteur(generic_events(target), FIXED_NOW), target, 1, FIXED_NOW, 1, ("soccer",))
     assert any("esp.1 scoreboard returned" in warning and "sport-marker-rejected" in warning and "parsed 0" in warning for warning in data.warnings)
+    assert data.slug_boards["esp.1"]["raw_events"] >= 1 and data.slug_boards["esp.1"]["parsed"] == 0
+    assert "ita.1" in data.slug_boards
 
 
 def test_winner_no_pick_reason_reports_best_combo_candidate(tmp_path, monkeypatch):
