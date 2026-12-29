@@ -359,13 +359,50 @@ def _provisional_picks(report: dict, day: date) -> list[dict]:
     return sorted(rows, key=lambda row: (row.get("kickoff_utc") or "", row.get("league_name", row.get("league", "")), row.get("home", "")))
 
 
-def _provisional_line(row: dict) -> str:
-    kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
-    opens = row.get("freeze_opens_sast") or "freeze open"
-    stamp = row.get("ticket") or {}
-    price = f" | @{stamp['decimal']:.3f} ({stamp.get('book') or 'book'}) | EV {stamp['ev']:+.1%}" if isinstance(stamp.get("decimal"), (int, float)) and isinstance(stamp.get("ev"), (int, float)) else ""
-    return f"{kickoff} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {_edge(row) * 100:+.1f} pp{price} | provisional — freeze opens {opens}"
+_PROVISIONAL_COLUMNS = ("Kickoff (SAST)", "League", "Match", "Selection", "Model", "Baseline", "Edge", "Price / EV", "Freeze opens")
 
+
+def _provisional_fields(row: dict) -> list[str]:
+    kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
+    stamp = row.get("ticket") or {}
+    if isinstance(stamp.get("decimal"), (int, float)) and isinstance(stamp.get("ev"), (int, float)):
+        price_ev = f"@{stamp['decimal']:.3f} ({stamp.get('book') or 'book'}) · EV {stamp['ev']:+.1%}"
+    else:
+        price_ev = "—"
+    label = row.get("selection_label") or _pick_label(row)
+    return [f"{kickoff} SAST", row.get("league_name", row.get("league", "")), f"{row['home']} vs {row['away']}", label, f"Model {row['probability']:.1%}", f"Baseline {row['baseline']:.1%}", f"Edge {_edge(row) * 100:+.1f} pp", price_ev, row.get("freeze_opens_sast") or "freeze open"]
+
+
+def _provisional_table(picks: list[dict]) -> list[str]:
+    """Aligned provisional-picks table, formatted like the frozen tables."""
+    rows = [_provisional_fields(row) for row in picks]
+    widths = [len(column) for column in _PROVISIONAL_COLUMNS]
+    for fields in rows:
+        widths = [max(width, len(value)) for width, value in zip(widths, fields)]
+
+    def render(values: list[str]) -> str:
+        return " | ".join(value.ljust(width) for value, width in zip(values, widths))
+
+    separator = "─┼─".join("─" * width for width in widths)
+    return [render(list(_PROVISIONAL_COLUMNS)), separator, *[render(fields) for fields in rows]]
+
+
+def _provisional_sections(provisional: list[dict]) -> list[str]:
+    """Sport-grouped provisional tables, mirroring the frozen-picks layout."""
+    lines: list[str] = []
+    for sport, picks in _ticket_sports(provisional).items():
+        label = sport_label(sport).upper()
+        lines.extend([label, "─" * len(label), *_provisional_table(picks), ""])
+    return lines
+
+
+def _draft_block_lines(rows: list[dict], provisional: list[dict]) -> list[str]:
+    """Draft-ticket block rendered after the provisional tables."""
+    headlines, tickets, _combined = _draft_headline(rows, provisional)
+    if tickets:
+        return ["DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.", *headlines, ""]
+    draft_none = _draft_none_line(provisional)
+    return [draft_none, ""] if draft_none else []
 
 def _build_ticket(legs: list[dict], index: int) -> dict:
     """One ticket dict from its selected (EV-ranked) leg rows."""
@@ -565,13 +602,14 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
         if tickets:
             rows = [{**row, "_ticket_leg": True} if (row["league"], row["fixture_id"]) in leg_keys else row for row in rows]
         lines.extend(headlines)
-        draft_headlines, draft_tickets, _combined = _draft_headline(rows, provisional)
-        draft_leg_keys = {(leg["league"], leg["fixture_id"]) for one_ticket in draft_tickets for leg in one_ticket["legs"]}
-        if draft_tickets and draft_leg_keys != leg_keys:
-            for draft_headline in draft_headlines:
-                lines.append(f"{draft_headline} — includes provisional legs not yet frozen; only frozen stamps settle, drafts never do.")
     elif empty:
-        lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
+        if provisional:
+            lines.append(f"Status: NO FROZEN PICKS YET — {len(provisional)} provisional pick(s) in this scan; each is re-decided when its freeze window opens")
+            scanned = _ticket_stamp(report.get("as_of")) or report.get("as_of")
+            if scanned:
+                lines.append(f"Provisional scan recorded at: {scanned}")
+        else:
+            lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
         lines.append("Status: UNAVAILABLE — source coverage failed; this is not a no-pick decision.")
     elif report.get("action") == "settle":
@@ -584,7 +622,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
         lines.append(f"Evidence: {provenance}")
     if issues:
         lines.append("Coverage: " + "; ".join(issues))
-    lines.extend(["", "FROZEN PICKS" if rows else "NO PICK DETAILS", ""])
+    lines.extend(["", "FROZEN PICKS" if rows else "PROVISIONAL PICKS" if provisional else "NO PICK DETAILS", ""])
     if rows:
         for sport, picks in _ticket_sports(rows).items():
             lines.extend([sport_label(sport).upper(), "─" * len(sport_label(sport))])
@@ -598,19 +636,17 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.extend(_ticket_table(picks))
             lines.append("")
         if provisional:
-            lines.extend(["NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)", *(_provisional_line(row) for row in provisional), ""])
+            lines.append("NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)")
+            lines.extend(_provisional_sections(provisional))
+            lines.extend(_draft_block_lines(rows, provisional))
     else:
         reasons = dict((empty or {}).get("reasons") or _ticket_reasons(report, day))
         if provisional:
             for reason in [key for key in reasons if key.startswith("freeze opens")]:
                 del reasons[reason]
-            lines.extend(["NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)", *(_provisional_line(row) for row in provisional), ""])
-            draft_headlines, draft_tickets, _combined = _draft_headline(rows, provisional)
-            if draft_tickets:
-                for draft_headline in draft_headlines:
-                    lines.append(f"{draft_headline} — provisional legs are not frozen; only the frozen ticket settles.")
-            elif (draft_none := _draft_none_line(provisional)):
-                lines.append(draft_none)
+            lines.append("NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)")
+            lines.extend(_provisional_sections(provisional))
+            lines.extend(_draft_block_lines(rows, provisional))
         if reasons:
             for reason, count in reasons.items():
                 lines.append(f"- {reason} ({count})")

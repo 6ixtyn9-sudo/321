@@ -8,22 +8,35 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 === 2026-12-31 ===
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
-Status: NO PICKS — no qualifying pre-match picks in the recorded scan
-No-pick scan recorded at: 2026-12-29 05:44 SAST
-Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan.
+Status: NO FROZEN PICKS YET — 9 provisional pick(s) in this scan; each is re-decided when its freeze window opens
+Provisional scan recorded at: 2026-12-29 14:33 SAST
 
-NO PICK DETAILS
+PROVISIONAL PICKS
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-02:00 SAST | NBA | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons | Model 74.4% | Baseline 50.3% | Edge +24.2 pp | provisional — freeze opens 2026-12-30 14:00 SAST
-02:30 SAST | NBA | Toronto Raptors vs Washington Wizards | Match winner: Toronto Raptors | Model 61.3% | Baseline 50.3% | Edge +11.0 pp | provisional — freeze opens 2026-12-30 14:30 SAST
-03:00 SAST | NBA | Chicago Bulls vs Boston Celtics | Match winner: Boston Celtics | Model 61.1% | Baseline 49.7% | Edge +11.4 pp | provisional — freeze opens 2026-12-30 15:00 SAST
-04:00 SAST | Liga FPD | Cartaginés vs Saprissa | Cartaginés or draw | Model 77.3% | Baseline 68.6% | Edge +8.7 pp | provisional — freeze opens 2026-12-30 16:00 SAST
-05:00 SAST | NHL | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 61.0% | Baseline 52.8% | Edge +8.2 pp | provisional — freeze opens 2026-12-30 17:00 SAST
-10:00 SAST | A-League Men | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 77.0% | Baseline 59.6% | Edge +17.4 pp | provisional — freeze opens 2026-12-30 22:00 SAST
-19:00 SAST | Saudi Pro League | Al Ittihad vs Al Taawoun | Al Ittihad or draw | Model 85.6% | Baseline 69.5% | Edge +16.1 pp | provisional — freeze opens 2026-12-31 07:00 SAST
-22:00 SAST | NBA | Atlanta Hawks vs Milwaukee Bucks | Match winner: Atlanta Hawks | Model 74.8% | Baseline 50.3% | Edge +24.6 pp | provisional — freeze opens 2026-12-31 10:00 SAST
-22:00 SAST | NBA | Cleveland Cavaliers vs LA Clippers | Match winner: Cleveland Cavaliers | Model 68.4% | Baseline 50.3% | Edge +18.1 pp | provisional — freeze opens 2026-12-31 10:00 SAST
+BASKETBALL · NBA
+────────────────
+Kickoff (SAST) | League | Match                                   | Selection                         | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
+───────────────┼────────┼─────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
+02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons     | Model 74.4% | Baseline 50.3% | Edge +24.2 pp | —          | 2026-12-30 14:00 SAST
+02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors     | Model 61.3% | Baseline 50.3% | Edge +11.0 pp | —          | 2026-12-30 14:30 SAST
+03:00 SAST     | NBA    | Chicago Bulls vs Boston Celtics         | Match winner: Boston Celtics      | Model 61.1% | Baseline 49.7% | Edge +11.4 pp | —          | 2026-12-30 15:00 SAST
+22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks        | Match winner: Atlanta Hawks       | Model 74.8% | Baseline 50.3% | Edge +24.6 pp | —          | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers      | Match winner: Cleveland Cavaliers | Model 68.4% | Baseline 50.3% | Edge +18.1 pp | —          | 2026-12-31 10:00 SAST
+
+ICE HOCKEY · NHL
+────────────────
+Kickoff (SAST) | League | Match                                    | Selection                       | Model       | Baseline       | Edge         | Price / EV | Freeze opens         
+───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────┼─────────────┼────────────────┼──────────────┼────────────┼──────────────────────
+05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 61.0% | Baseline 52.8% | Edge +8.2 pp | —          | 2026-12-30 17:00 SAST
+
+321
+───
+Kickoff (SAST) | League           | Match                                          | Selection                 | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
+───────────────┼──────────────────┼────────────────────────────────────────────────┼───────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
+04:00 SAST     | Liga FPD         | Cartaginés vs Saprissa                         | Cartaginés or draw        | Model 77.3% | Baseline 68.6% | Edge +8.7 pp  | —          | 2026-12-30 16:00 SAST
+10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 77.0% | Baseline 59.6% | Edge +17.4 pp | —          | 2026-12-30 22:00 SAST
+19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw        | Model 85.6% | Baseline 69.5% | Edge +16.1 pp | —          | 2026-12-31 07:00 SAST
 
 TICKET (DRAFT): none yet — 9 provisional pick(s) assessed · 0 priced · 0 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 

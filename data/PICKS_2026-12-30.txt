@@ -13,7 +13,6 @@ Frozen picks: 2 | pending 2 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-29 14:18 SAST
 Combined odds: 2.028 (2 legs priced)
 TICKET: none today — 2 priced, 2 eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze).
-TICKET (DRAFT ticket-v1): 3 legs · combined odds 8.236 · model 24.1% · EV +98.4% · flat 1u (paper) · concentration: 2× NBA — includes provisional legs not yet frozen; only frozen stamps settle, drafts never do.
 
 FROZEN PICKS
 
@@ -26,23 +25,40 @@ Kickoff (SAST) | League | Match                          | Selection            
 02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers  | Match winner: Indiana Pacers | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | ⚪ PENDING | @1.361 DraftKings | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-03:00 SAST | NBA | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | @1.990 (DraftKings) | EV +26.2% | provisional — freeze opens 2026-12-29 15:00 SAST
-03:00 SAST | NBA | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | @1.156 (DraftKings) | EV -8.3% | provisional — freeze opens 2026-12-29 15:00 SAST
-05:00 SAST | NBA | Portland Trail Blazers vs Brooklyn Nets | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | @1.398 (DraftKings) | EV -12.5% | provisional — freeze opens 2026-12-29 17:00 SAST
-05:00 SAST | NBA | Sacramento Kings vs Philadelphia 76ers | Match winner: Philadelphia 76ers | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | @1.292 (DraftKings) | EV -18.3% | provisional — freeze opens 2026-12-29 17:00 SAST
-05:00 SAST | NHL | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | @1.847 (DraftKings) | EV +12.6% | provisional — freeze opens 2026-12-29 17:00 SAST
-05:30 SAST | NBA | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | @2.240 (DraftKings) | EV +39.6% | provisional — freeze opens 2026-12-29 17:30 SAST
-07:50 SAST | A-League Women | Brisbane Roar vs Perth Glory | Perth Glory or draw | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | provisional — freeze opens 2026-12-29 19:50 SAST
-10:40 SAST | A-League Men | Brisbane Roar FC vs Perth Glory FC | Both teams to score: no | Model 58.3% | Baseline 39.9% | Edge +18.4 pp | provisional — freeze opens 2026-12-29 22:40 SAST
-21:30 SAST | English Premier League | Coventry City vs Brentford | Brentford to win | Model 57.3% | Baseline 28.0% | Edge +29.3 pp | @1.769 (DraftKings) | EV +1.4% | provisional — freeze opens 2026-12-30 09:30 SAST
-21:30 SAST | English Premier League | Crystal Palace vs AFC Bournemouth | Both teams to score: yes | Model 60.0% | Baseline 52.1% | Edge +7.9 pp | provisional — freeze opens 2026-12-30 09:30 SAST
-21:30 SAST | English Premier League | Fulham vs Arsenal | Arsenal or draw | Model 83.5% | Baseline 58.3% | Edge +25.3 pp | provisional — freeze opens 2026-12-30 09:30 SAST
-21:45 SAST | SPFL Premiership | Dundee United vs Celtic | Celtic or draw | Model 78.6% | Baseline 57.2% | Edge +21.5 pp | provisional — freeze opens 2026-12-30 09:45 SAST
-21:45 SAST | SPFL Premiership | Kilmarnock vs Falkirk | Falkirk or draw | Model 73.6% | Baseline 57.2% | Edge +16.4 pp | provisional — freeze opens 2026-12-30 09:45 SAST
-21:45 SAST | SPFL Premiership | Rangers vs Dundee | Rangers to win + Over 2.5 goals | Model 48.9% | Baseline 31.0% | Edge +17.9 pp | provisional — freeze opens 2026-12-30 09:45 SAST
-21:45 SAST | SPFL Premiership | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 54.7% | Baseline 26.2% | Edge +28.4 pp | provisional — freeze opens 2026-12-30 09:45 SAST
-22:15 SAST | English Premier League | Ipswich Town vs Chelsea | Chelsea or draw | Model 78.3% | Baseline 58.3% | Edge +20.0 pp | provisional — freeze opens 2026-12-30 10:15 SAST
-22:15 SAST | Liga Portugal | Estoril vs Alverca | Alverca or draw | Model 78.1% | Baseline 60.0% | Edge +18.0 pp | provisional — freeze opens 2026-12-30 10:15 SAST
+BASKETBALL · NBA
+────────────────
+Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
+───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
+03:00 SAST     | NBA    | Dallas Mavericks vs Miami Heat           | Match winner: Dallas Mavericks       | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | @1.990 (DraftKings) · EV +26.2% | 2026-12-29 15:00 SAST
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder  | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | @1.156 (DraftKings) · EV -8.3%  | 2026-12-29 15:00 SAST
+05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | @1.398 (DraftKings) · EV -12.5% | 2026-12-29 17:00 SAST
+05:00 SAST     | NBA    | Sacramento Kings vs Philadelphia 76ers   | Match winner: Philadelphia 76ers     | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | @1.292 (DraftKings) · EV -18.3% | 2026-12-29 17:00 SAST
+05:30 SAST     | NBA    | Los Angeles Lakers vs Houston Rockets    | Match winner: Los Angeles Lakers     | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | @2.240 (DraftKings) · EV +39.6% | 2026-12-29 17:30 SAST
+
+ICE HOCKEY · NHL
+────────────────
+Kickoff (SAST) | League | Match                                | Selection                   | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
+───────────────┼────────┼──────────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
+05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | @1.847 (DraftKings) · EV +12.6% | 2026-12-29 17:00 SAST
+
+321
+───
+Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV                     | Freeze opens         
+───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────┼──────────────────────
+07:50 SAST     | A-League Women         | Brisbane Roar vs Perth Glory        | Perth Glory or draw                         | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | —                              | 2026-12-29 19:50 SAST
+10:40 SAST     | A-League Men           | Brisbane Roar FC vs Perth Glory FC  | Both teams to score: no                     | Model 58.3% | Baseline 39.9% | Edge +18.4 pp | —                              | 2026-12-29 22:40 SAST
+21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford to win                            | Model 57.3% | Baseline 28.0% | Edge +29.3 pp | @1.769 (DraftKings) · EV +1.4% | 2026-12-30 09:30 SAST
+21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 60.0% | Baseline 52.1% | Edge +7.9 pp  | —                              | 2026-12-30 09:30 SAST
+21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 83.5% | Baseline 58.3% | Edge +25.3 pp | —                              | 2026-12-30 09:30 SAST
+21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.6% | Baseline 57.2% | Edge +21.5 pp | —                              | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.6% | Baseline 57.2% | Edge +16.4 pp | —                              | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 48.9% | Baseline 31.0% | Edge +17.9 pp | —                              | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 54.7% | Baseline 26.2% | Edge +28.4 pp | —                              | 2026-12-30 09:45 SAST
+22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 78.3% | Baseline 58.3% | Edge +20.0 pp | —                              | 2026-12-30 10:15 SAST
+22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 78.1% | Baseline 60.0% | Edge +18.0 pp | —                              | 2026-12-30 10:15 SAST
+
+DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
+TICKET (DRAFT ticket-v1): 3 legs · combined odds 8.233 · model 24.1% · EV +98.0% · flat 1u (paper) · concentration: 2× NBA
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

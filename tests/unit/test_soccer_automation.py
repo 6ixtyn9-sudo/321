@@ -265,9 +265,9 @@ def test_auto_ticket_shows_provisional_picks_alongside_frozen():
     frozen = {"league": "espn:999", "league_name": "Northland First Division", "fixture_id": "2001", "home": "Alpha", "away": "Beta", "kickoff_utc": "2026-12-27T15:00:00Z", "issued_at": "2026-12-27T06:00:00Z", "market": "1x2", "selection": "1", "probability": 0.6, "baseline": 0.4, "edge": 0.2, "result": "pending", "sport": "soccer"}
     text = _auto_ticket([frozen], date(2026, 12, 27), report)
     assert "NOT FROZEN YET" in text and "Third vs Fourth" in text
-    assert "provisional — freeze opens 2026-12-27 08:00 SAST" in text
+    assert "Freeze opens" in text and "2026-12-27 08:00 SAST" in text
     empty_text = _auto_ticket([], date(2026, 12, 27), report)
-    assert "Third vs Fourth" in empty_text and "freeze opens 12 hours" not in empty_text.split("NO PICK DETAILS")[1]
+    assert "Third vs Fourth" in empty_text and "freeze opens 12 hours" not in empty_text.split("PROVISIONAL PICKS")[1]
 
 
 def test_auto_ticket_shows_draft_ticket_headline_before_freeze():
@@ -283,7 +283,7 @@ def test_auto_ticket_shows_draft_ticket_headline_before_freeze():
     text = _auto_ticket([], date(2026, 12, 27), report)
     assert "TICKET (DRAFT ticket-v1): 1 leg" in text
     assert "@2.000 (DraftKings)" in text and "EV +20.0%" in text
-    assert "provisional legs are not frozen; only the frozen ticket settles" in text
+    assert "provisional legs are not frozen; only frozen stamps settle" in text
 
 
 def test_no_pick_ticket_records_empty_scan_without_replacing_it_on_failure(tmp_path, monkeypatch):
