@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-29 22:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-29 23:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -26,7 +26,6 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-29 22:45 | Liga Portugal | Benfica – Sporting CP | Benfica or draw | 73.1% | 62.5% | +10.6 pp | **⚪ PENDING** |
 | 2026-12-30 02:00 | NBA | Atlanta Hawks – Chicago Bulls | Match winner: Atlanta Hawks | 62.8% | 50.3% | +12.5 pp | **⚪ PENDING** |
 | 2026-12-30 02:00 | NBA | Indiana Pacers – LA Clippers | Match winner: Indiana Pacers | 71.2% | 50.3% | +21.0 pp | **⚪ PENDING** |
 | 2026-12-30 03:00 | NBA | Dallas Mavericks – Miami Heat | Match winner: Dallas Mavericks | 63.4% | 50.3% | +13.2 pp | **⚪ PENDING** |
@@ -36,13 +35,13 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | 2026-12-30 05:00 | NHL | Anaheim Ducks – Toronto Maple Leafs | Match winner: Anaheim Ducks | 60.9% | 52.8% | +8.2 pp | **⚪ PENDING** |
 | 2026-12-30 05:30 | NBA | Los Angeles Lakers – Houston Rockets | Match winner: Los Angeles Lakers | 62.3% | 50.3% | +12.0 pp | **⚪ PENDING** |
 | 2026-12-30 07:50 | A-League Women | Brisbane Roar – Perth Glory | Perth Glory or draw | 77.0% | 62.5% | +14.5 pp | **⚪ PENDING** |
+| 2026-12-30 10:40 | A-League Men | Brisbane Roar FC – Perth Glory FC | Both teams to score: no | 58.3% | 39.9% | +18.4 pp | **⚪ PENDING** |
 
 
 ## Settlement
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Wrexham – Blackburn Rovers | **🔴 LOST** | 0–1 | espn |
 | West Bromwich Albion – Preston North End | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Watford – Wolverhampton Wanderers | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Norwich City – Charlton Athletic | **⚪ PENDING** | — | ESPN has no full-time result yet |
@@ -66,31 +65,89 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | Grimsby Town – Oldham Athletic | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Accrington Stanley – Rotherham United | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Wealdstone – Eastleigh | **⚪ PENDING** | — | ESPN has no full-time result yet |
-| Forest Green Rovers – Solihull Moors | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Forest Green Rovers – Solihull Moors | **🟢 WON** | 6–0 | espn |
 | Boston United – Harrogate Town | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Tottenham Hotspur – Brighton & Hove Albion | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Hull City – Leeds United | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Everton – Manchester City | **⚪ PENDING** | — | ESPN has no full-time result yet |
-| Casa Pia – FC Famalicao | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Benfica – Sporting CP | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Casa Pia – FC Famalicao | **🟢 WON** | 2–2 | espn |
+
+## Factor census (settled picks)
+
+```
+Sport:
+  soccer: n=17 W14/L3 win 82.3% vs model 72.4% (delta +9.9pp)
+  nba: n=13 W10/L3 win 76.9% vs model 64.3% (delta +12.6pp)
+  nfl: n=1 W1/L0 win 100.0% vs model 68.1% (delta +31.9pp) †
+  nhl: n=2 W1/L1 win 50.0% vs model 62.1% (delta -12.0pp) †
+Market:
+  1x2: n=3 W1/L2 win 33.3% vs model 63.4% (delta -30.1pp) †
+  double_chance: n=12 W11/L1 win 91.7% vs model 75.8% (delta +15.8pp)
+  over25: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+  winner: n=16 W12/L4 win 75.0% vs model 64.3% (delta +10.7pp)
+Model probability:
+  model <60%: n=2 W1/L1 win 50.0% vs model 56.9% (delta -6.9pp) †
+  model 60-70%: n=16 W11/L5 win 68.8% vs model 62.5% (delta +6.3pp)
+  model 70-80%: n=14 W13/L1 win 92.9% vs model 76.0% (delta +16.9pp)
+  model 80%+: n=1 W1/L0 win 100.0% vs model 82.7% (delta +17.4pp) †
+Backed side:
+  home: n=23 W16/L7 win 69.6% vs model 66.8% (delta +2.7pp)
+  away: n=8 W8/L0 win 100.0% vs model 74.0% (delta +26.0pp) †
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+Edge over baseline:
+  edge <10pp: n=7 W5/L2 win 71.4% vs model 71.2% (delta +0.3pp) †
+  edge 10-20pp: n=20 W16/L4 win 80.0% vs model 65.6% (delta +14.4pp)
+  edge 20pp+: n=6 W5/L1 win 83.3% vs model 74.8% (delta +8.5pp) †
+Calibration adjustment:
+  calibration <-2pp: n=21 W16/L5 win 76.2% vs model 67.2% (delta +9.0pp)
+  calibration -2..+2pp: n=9 W7/L2 win 77.8% vs model 68.7% (delta +9.1pp) †
+  calibration >+2pp: n=3 W3/L0 win 100.0% vs model 76.8% (delta +23.2pp) †
+Price vs model:
+  unpriced: n=33 W26/L7 win 78.8% vs model 68.5% (delta +10.3pp)
+Opponent table position (window):
+  no context stamp: n=33 W26/L7 win 78.8% vs model 68.5% (delta +10.3pp)
+Backed table position (window):
+  no context stamp: n=33 W26/L7 win 78.8% vs model 68.5% (delta +10.3pp)
+Table-position gap:
+  no context stamp: n=31 W24/L7 win 77.4% vs model 68.7% (delta +8.7pp)
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+Motivation mismatch (window quartile):
+  no context stamp: n=31 W24/L7 win 77.4% vs model 68.7% (delta +8.7pp)
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+Rest advantage (backed minus opponent):
+  unknown/no context stamp: n=31 W24/L7 win 77.4% vs model 68.7% (delta +8.7pp)
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+Last-5 points advantage (backed minus opponent):
+  unknown/no context stamp: n=31 W24/L7 win 77.4% vs model 68.7% (delta +8.7pp)
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+Season progress at freeze (backed):
+  unknown/no context stamp: n=31 W24/L7 win 77.4% vs model 68.7% (delta +8.7pp)
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+Last head-to-head meeting:
+  no context stamp: n=31 W24/L7 win 77.4% vs model 68.7% (delta +8.7pp)
+  no single backed team: n=2 W2/L0 win 100.0% vs model 65.2% (delta +34.8pp) †
+```
+
 
 ## Coverage / no prediction
 
 Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 151 finished; 7 scheduled; snapshot `c62d748e0370`
-- **EFL Championship**: 252 fixtures parsed; 241 finished; 0 scheduled; snapshot `650027516bae`
-- **A-League Men**: 53 fixtures parsed; 51 finished; 2 scheduled; snapshot `c5ebf12b34b9`
-- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `529e46af2af0`
-- **Liga Portugal**: 110 fixtures parsed; 107 finished; 2 scheduled; snapshot `752105c98044`
-- **EFL League One**: 221 fixtures parsed; 209 finished; 0 scheduled; snapshot `8aca3df929b6`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 0 scheduled; snapshot `42237c35c468`
-- **National League**: 242 fixtures parsed; 239 finished; 0 scheduled; snapshot `dc83bedcfa18`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `dcfb0208e8ed`
-- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `66182ca0054d`
-- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `3db375c57fec`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `aaa2633cf96a`
-- **NBA**: 502 fixtures parsed; 482 finished; 20 scheduled; snapshot `d794988efe86`
-- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `f9253be0bfcb`
-- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `1695cbf34d0c`
+- **English Premier League**: 161 fixtures parsed; 151 finished; 7 scheduled; snapshot `4e128c2142d7`
+- **EFL Championship**: 252 fixtures parsed; 241 finished; 0 scheduled; snapshot `07a63b3c735b`
+- **A-League Men**: 53 fixtures parsed; 51 finished; 2 scheduled; snapshot `d61425bb40ce`
+- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `d1a5e58edc87`
+- **Liga Portugal**: 110 fixtures parsed; 108 finished; 1 scheduled; snapshot `661de36c77ed`
+- **EFL League One**: 221 fixtures parsed; 209 finished; 0 scheduled; snapshot `97fac1d7e433`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 0 scheduled; snapshot `2dfd5c225b0c`
+- **National League**: 242 fixtures parsed; 240 finished; 0 scheduled; snapshot `d47f96549226`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `eb1119680615`
+- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `066b5ea586d2`
+- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `fc1f9bf52715`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `86f07b1f93d9`
+- **NBA**: 502 fixtures parsed; 482 finished; 20 scheduled; snapshot `29642c653936`
+- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `961ac2e68e24`
+- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `14a25418d4c5`
 - Coventry City – Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Newcastle United – Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Manchester United – Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
@@ -101,7 +158,6 @@ Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA,
 - Swansea City – Queens Park Rangers (EFL Championship): not scheduled: live
 - Burnley – Lincoln City (EFL Championship): not scheduled: live
 - Southampton – West Ham United (EFL Championship): not scheduled: live
-- Brisbane Roar FC – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 - Central Coast Mariners FC – Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
 - Central Coast Mariners – Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
@@ -141,14 +197,15 @@ Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA,
 - Indiana Pacers – Orlando Magic (NBA): freeze opens 12 hours before kickoff (2026-12-31 10:00 SAST); not frozen yet
 - Minnesota Timberwolves – Denver Nuggets (NBA): freeze opens 12 hours before kickoff (2026-12-31 11:00 SAST); not frozen yet
 - Florida Panthers – Nashville Predators (NHL): not scheduled: finished
-- … 23 additional no-prediction entries are omitted from this text report.
+- Washington Capitals – Edmonton Oilers (NHL): not scheduled: finished
+- … 22 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 70 · won 24 · lost 7 · pending/held 39 · void 0.
-Live accuracy basis: settled frozen picks only (31 settled, 4 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
+Frozen picks: 71 · won 26 · lost 7 · pending/held 38 · void 0.
+Live accuracy basis: settled frozen picks only (33 settled, 4 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration
 
@@ -209,7 +266,7 @@ Live accuracy basis: settled frozen picks only (31 settled, 4 from the current m
 -   Observed rank inversions (all pairs): none among eligible bands.
 - soccer:all: active | 872 fixtures, 8720 selection-outcome observations | frozen 2, walk-forward 8718 | markets: 1x2 2616, over25 1744, btts 1744, double_chance 2616
 -   Bands: 0% n=0; raw; 10% 4/41 (9.8% observed), mean raw 13.7%, gap -4.0 pp → 9.8% (-0.2 pp; obs rank 9, adj rank 9); 20% 200/915 (21.9% observed), mean raw 20.6%, gap +1.3 pp → 21.8% (+1.8 pp; obs rank 8, adj rank 8); 30% 347/1106 (31.4% observed), mean raw 30.3%, gap +1.1 pp → 31.4% (+1.4 pp; obs rank 7, adj rank 7)
--   Bands: 40% 651/1513 (43.0% observed), mean raw 40.0%, gap +3.0 pp → 43.0% (+3.0 pp; obs rank 6, adj rank 6); 50% 785/1570 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 862/1513 (57.0% observed), mean raw 60.0%, gap -3.0 pp → 57.0% (-3.0 pp; obs rank 4, adj rank 4); 70% 759/1106 (68.6% observed), mean raw 69.7%, gap -1.1 pp → 68.6% (-1.4 pp; obs rank 3, adj rank 3)
+-   Bands: 40% 651/1513 (43.0% observed), mean raw 40.0%, gap +3.0 pp → 43.0% (+3.0 pp; obs rank 6, adj rank 6); 50% 785/1570 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 862/1513 (57.0% observed), mean raw 60.0%, gap -3.0 pp → 57.0% (-3.0 pp; obs rank 4, adj rank 4); 70% 759/1106 (68.6% observed), mean raw 69.7%, gap -1.1 pp → 68.6% (-1.4 pp; obs rank 3, adj rank 3)
 -   Bands: 80% 715/915 (78.1% observed), mean raw 79.4%, gap -1.3 pp → 78.2% (-1.8 pp; obs rank 2, adj rank 2); 90% 37/41 (90.2% observed), mean raw 86.3%, gap +4.0 pp → 90.2% (+0.2 pp; obs rank 1, adj rank 1); 100% n=0; raw
 -   Full-band ECE (descriptive): 1.6 pp | max direct-band gap: 4.0 pp | supported bands: 9/11.
 -   Adjacent ranks: 10% < 20% observed (-12.1 pp); < adjusted (-12.0 pp); 20% < 30% observed (-9.5 pp); < adjusted (-9.5 pp); 30% < 40% observed (-11.7 pp); < adjusted (-11.6 pp)

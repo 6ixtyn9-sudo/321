@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 39 | pending 30 | held 0 | won 6 | lost 3 | void 0
+Frozen picks: 39 | pending 28 | held 0 | won 8 | lost 3 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-29 10:08 SAST
 TICKET: none today — no priced picks today; all of today's assessed picks are in markets with no moneyline price (double_chance), so no leg could be assessed.
@@ -49,8 +49,8 @@ Kickoff (SAST) | League                 | Match                                 
 ───────────────┼────────────────────────┼─────────────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 10:45 SAST     | A-League Men           | Melbourne Victory vs Wellington Phoenix     | Wellington Phoenix or draw                  | Model 75.6% | Baseline 61.5% | Edge +14.1 pp | 🟢 WON     | score 1–2 | espn | ID espn:3906:401892112 | raw 79.5%; calibration -3.9 pp
 20:00 SAST     | EFL Championship       | Wrexham vs Blackburn Rovers                 | Wrexham to win                              | Model 56.9% | Baseline 43.4% | Edge +13.6 pp | 🔴 LOST    | score 0–1 | espn | ID espn:3914:401879666 | raw 64.4%; calibration -7.5 pp
-20:45 SAST     | Liga Portugal          | Casa Pia vs FC Famalicao                    | FC Famalicao or draw                        | Model 74.5% | Baseline 61.4% | Edge +13.1 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:715:401885357 | raw 77.1%; calibration -2.6 pp
-21:00 SAST     | National League        | Forest Green Rovers vs Solihull Moors       | Forest Green Rovers or draw                 | Model 73.8% | Baseline 65.5% | Edge +8.3 pp  | ⚪ PENDING | ESPN has no full-time result yet | ID espn:3917:401889119 | raw 72.4%; calibration +1.5 pp
+20:45 SAST     | Liga Portugal          | Casa Pia vs FC Famalicao                    | FC Famalicao or draw                        | Model 74.5% | Baseline 61.4% | Edge +13.1 pp | 🟢 WON     | score 2–2 | espn | ID espn:715:401885357 | raw 77.1%; calibration -2.6 pp
+21:00 SAST     | National League        | Forest Green Rovers vs Solihull Moors       | Forest Green Rovers or draw                 | Model 73.8% | Baseline 65.5% | Edge +8.3 pp  | 🟢 WON     | score 6–0 | espn | ID espn:3917:401889119 | raw 72.4%; calibration +1.5 pp
 21:30 SAST     | English Premier League | Hull City vs Leeds United                   | Under 2.5 goals (0–2)                       | Model 57.0% | Baseline 49.7% | Edge +7.3 pp  | ⚪ PENDING | ESPN has no full-time result yet | ID espn:700:401879190 | raw 66.6%; calibration -9.6 pp
 21:30 SAST     | English Premier League | Tottenham Hotspur vs Brighton & Hove Albion | Brighton & Hove Albion or draw              | Model 74.4% | Baseline 58.2% | Edge +16.2 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:700:401879186 | raw 76.8%; calibration -2.3 pp
 21:45 SAST     | EFL Championship       | Bristol City vs Stoke City                  | Stoke City or draw                          | Model 76.2% | Baseline 56.6% | Edge +19.6 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:3914:401879676 | raw 80.7%; calibration -4.5 pp
@@ -78,7 +78,7 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | EFL Championship       | Birmingham City vs Cardiff City             | Birmingham City to win                      | Model 56.3% | Baseline 43.4% | Edge +12.9 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:3914:401879677 | raw 63.4%; calibration -7.1 pp
 22:00 SAST     | EFL League One         | Reading vs Peterborough United              | Reading or draw                             | Model 77.2% | Baseline 69.5% | Edge +7.8 pp  | ⚪ PENDING | ESPN has no full-time result yet | ID espn:3915:401880026 | raw 82.4%; calibration -5.1 pp
 22:15 SAST     | English Premier League | Everton vs Manchester City                  | Manchester City or draw                     | Model 75.6% | Baseline 58.2% | Edge +17.4 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:700:401879192 | raw 80.4%; calibration -4.8 pp
-22:45 SAST     | Liga Portugal          | Benfica vs Sporting CP                      | Benfica or draw                             | Model 73.1% | Baseline 62.5% | Edge +10.6 pp | ⚪ PENDING | ID espn:715:401885350 | raw 70.9%; calibration +2.2 pp
+22:45 SAST     | Liga Portugal          | Benfica vs Sporting CP                      | Benfica or draw                             | Model 73.1% | Baseline 62.5% | Edge +10.6 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:715:401885350 | raw 70.9%; calibration +2.2 pp
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
