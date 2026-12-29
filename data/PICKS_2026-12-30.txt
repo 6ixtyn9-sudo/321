@@ -2,23 +2,32 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-30 (SAST kickoff date)
-Frozen picks for this date: 0
+Frozen picks for this date: 2
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-30 ===
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
-Scope: 321, Basketball · NBA, American football · NFL | leagues: all
-Status: NO PICKS — no qualifying pre-match picks in the recorded scan
-No-pick scan recorded at: 2026-12-28 03:05 SAST
-Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan.
+Scope: Basketball · NBA | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 2 | pending 2 | held 0 | won 0 | lost 0 | void 0
+Decision frozen at: 2026-12-29 14:18 SAST
+Combined odds: 2.028 (2 legs priced)
+TICKET: none today — 2 priced, 2 eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze).
+TICKET (DRAFT ticket-v1): 3 legs · combined odds 8.236 · model 24.1% · EV +98.4% · flat 1u (paper) · concentration: 2× NBA — includes provisional legs not yet frozen; only frozen stamps settle, drafts never do.
 
-NO PICK DETAILS
+FROZEN PICKS
+
+BASKETBALL · NBA
+────────────────
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+Kickoff (SAST) | League | Match                          | Selection                    | Model       | Baseline       | Edge          | Status   
+───────────────┼────────┼────────────────────────────────┼──────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls | Match winner: Atlanta Hawks  | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | ⚪ PENDING | @1.490 DraftKings | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
+02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers  | Match winner: Indiana Pacers | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | ⚪ PENDING | @1.361 DraftKings | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-02:00 SAST | NBA | Atlanta Hawks vs Chicago Bulls | Match winner: Atlanta Hawks | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | @1.490 (DraftKings) | EV -6.4% | provisional — freeze opens 2026-12-29 14:00 SAST
-02:00 SAST | NBA | Indiana Pacers vs LA Clippers | Match winner: Indiana Pacers | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | @1.361 (DraftKings) | EV -3.0% | provisional — freeze opens 2026-12-29 14:00 SAST
 03:00 SAST | NBA | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | @1.990 (DraftKings) | EV +26.2% | provisional — freeze opens 2026-12-29 15:00 SAST
-03:00 SAST | NBA | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | @1.164 (DraftKings) | EV -7.7% | provisional — freeze opens 2026-12-29 15:00 SAST
+03:00 SAST | NBA | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | @1.156 (DraftKings) | EV -8.3% | provisional — freeze opens 2026-12-29 15:00 SAST
 05:00 SAST | NBA | Portland Trail Blazers vs Brooklyn Nets | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | @1.398 (DraftKings) | EV -12.5% | provisional — freeze opens 2026-12-29 17:00 SAST
 05:00 SAST | NBA | Sacramento Kings vs Philadelphia 76ers | Match winner: Philadelphia 76ers | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | @1.292 (DraftKings) | EV -18.3% | provisional — freeze opens 2026-12-29 17:00 SAST
 05:00 SAST | NHL | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | @1.847 (DraftKings) | EV +12.6% | provisional — freeze opens 2026-12-29 17:00 SAST
@@ -34,8 +43,6 @@ NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; n
 21:45 SAST | SPFL Premiership | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 54.7% | Baseline 26.2% | Edge +28.4 pp | provisional — freeze opens 2026-12-30 09:45 SAST
 22:15 SAST | English Premier League | Ipswich Town vs Chelsea | Chelsea or draw | Model 78.3% | Baseline 58.3% | Edge +20.0 pp | provisional — freeze opens 2026-12-30 10:15 SAST
 22:15 SAST | Liga Portugal | Estoril vs Alverca | Alverca or draw | Model 78.1% | Baseline 60.0% | Edge +18.0 pp | provisional — freeze opens 2026-12-30 10:15 SAST
-
-TICKET (DRAFT ticket-v1): 3 legs · combined odds 8.236 · model 24.1% · EV +98.4% · flat 1u (paper) · concentration: 2× NBA — provisional legs are not frozen; only the frozen ticket settles.
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
