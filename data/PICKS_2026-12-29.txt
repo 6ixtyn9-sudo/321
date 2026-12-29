@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 38 | pending 34 | held 0 | won 3 | lost 1 | void 0
+Frozen picks: 38 | pending 32 | held 0 | won 5 | lost 1 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-28 22:35 SAST
 
@@ -22,15 +22,15 @@ Kickoff (SAST) | League | Match                                    | Selection  
 ───────────────┼────────┼──────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 02:30 SAST     | NBA    | Toronto Raptors vs New Orleans Pelicans  | Match winner: Toronto Raptors | Model 61.8% | Baseline 49.8% | Edge +12.1 pp | 🟢 WON     | score 108–95 | espn | ID espn:nba:401910207 | raw 68.9%; calibration -7.1 pp
 03:00 SAST     | NBA    | Boston Celtics vs Cleveland Cavaliers    | Match winner: Boston Celtics  | Model 79.7% | Baseline 49.8% | Edge +29.9 pp | 🟢 WON     | score 134–120 | espn | ID espn:nba:401910208 | raw 76.5%; calibration +3.2 pp
-04:00 SAST     | NBA    | Phoenix Suns vs Golden State Warriors    | Match winner: Phoenix Suns    | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
+04:00 SAST     | NBA    | Phoenix Suns vs Golden State Warriors    | Match winner: Phoenix Suns    | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | 🟢 WON     | score 110–107 | espn | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
 05:30 SAST     | NBA    | Denver Nuggets vs Minnesota Timberwolves | Match winner: Denver Nuggets  | Model 60.1% | Baseline 49.6% | Edge +10.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910210 | raw 58.9%; calibration +1.3 pp
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                            | Selection                   | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼──────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-03:15 SAST     | NFL    | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
+Kickoff (SAST) | League | Match                            | Selection                   | Model       | Baseline       | Edge          | Status
+───────────────┼────────┼──────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
+03:15 SAST     | NFL    | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | 🟢 WON  | score 17–10 | espn | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
 
 ICE HOCKEY · NHL
 ────────────────
@@ -86,4 +86,4 @@ Frozen selections never rotate; empty or failed scans do not cancel current pick
 Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.
 Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
 Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.
-No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime.
+Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime.

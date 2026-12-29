@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T03:44:40Z",
+    "as_of": "2026-12-29T05:23:53Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -123,23 +123,23 @@
             "wins": 121
           },
           {
-            "adjustment_pp": 2.827225,
-            "calibrated": 0.628272,
+            "adjustment_pp": 3.020833,
+            "calibrated": 0.630208,
             "calibrated_rank": 3,
-            "effective_observations": 181.0,
+            "effective_observations": 182.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.596749,
-            "n": 181,
-            "observed_error_pp": 3.308566,
+            "mean_probability": 0.596952,
+            "n": 182,
+            "observed_error_pp": 3.491636,
             "observed_rank": 3,
-            "probability_sum": 108.011495579726,
+            "probability_sum": 108.645222944974,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.629834,
-            "wins": 114
+            "win_rate": 0.631868,
+            "wins": 115
           },
           {
             "adjustment_pp": -3.673469,
@@ -218,15 +218,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 402,
+        "fixtures": 403,
         "market": "winner",
         "market_counts": {
-          "winner": 802
+          "winner": 803
         },
-        "observations": 802,
+        "observations": 803,
         "restored": false,
         "sources": {
-          "frozen": 11,
+          "frozen": 12,
           "walk_forward": 791
         },
         "sport": "nba",
@@ -2122,7 +2122,7 @@
             "n": 1513,
             "observed_error_pp": 3.040774,
             "observed_rank": 6,
-            "probability_sum": 604.993093527028,
+            "probability_sum": 604.993093527029,
             "range": [
               0.35,
               0.45
@@ -27507,6 +27507,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.115601,
+      "espn_event_id": "401910209",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401910209",
       "history": {
@@ -27514,7 +27516,6 @@
         "home_venue": 16,
         "league": 460
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Phoenix Suns",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -27549,11 +27550,15 @@
         "Model 61.3% versus 49.8% prior league baseline; edge 11.6% (calibrated from historical outcomes; experimental)",
         "Raw model 63.4%; reliability adjustment -2.1 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        110,
+        107
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-29T05:23:53Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=1000",
       "snapshot_sha256": "db6a9468c66955da8cf9b9756f7aac709205e1441fb56ab1fcf55fc1878b0ee0",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -27678,6 +27683,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.173489,
+      "espn_event_id": "401873155",
+      "espn_league_id": "28",
       "feature_cutoff": "2026-12-27T11:31:47Z",
       "fixture_id": "401873155",
       "history": {
@@ -27685,7 +27692,6 @@
         "home_venue": 8,
         "league": 229
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Detroit Lions",
       "issued_at": "2026-12-27T11:31:47Z",
       "kickoff_confidence": "explicit_utc",
@@ -27722,11 +27728,15 @@
         "Model 68.1% versus 50.7% prior league baseline; edge 17.3% (calibrated from historical outcomes; experimental)",
         "Raw model 63.6%; reliability adjustment +4.5 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        17,
+        10
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-29T05:23:53Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261228&limit=1000",
       "snapshot_sha256": "019386df2fee14df7e9eb23a7724c1c2ec34a61ad51b62e9caaf6ae7761e06fc",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard#league=nfl",
