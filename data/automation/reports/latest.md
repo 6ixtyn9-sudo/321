@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-29 07:23 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-29 07:44 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -58,28 +58,26 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Phoenix Suns – Golden State Warriors | **🟢 WON** | 110–107 | espn |
 | Denver Nuggets – Minnesota Timberwolves | **⚪ PENDING** | — | ESPN has no full-time result yet |
-| Detroit Lions – New York Giants | **🟢 WON** | 17–10 | espn |
 
 ## Coverage / no prediction
 
 Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 151 finished; 10 scheduled; snapshot `a4fc8dcdfa86`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `5676403cb956`
-- **A-League Men**: 53 fixtures parsed; 50 finished; 3 scheduled; snapshot `b21e60f228f3`
-- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `a89dd0dc2eb6`
-- **Liga Portugal**: 110 fixtures parsed; 107 finished; 3 scheduled; snapshot `1cd3689a35b9`
-- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `d71f36744660`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `f25fb9ae3581`
-- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `57464a98fa18`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `b3effd7b494f`
-- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `a9d7b5b158e6`
-- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `069dbbf1c565`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `77af2196f59e`
-- **NBA**: 502 fixtures parsed; 481 finished; 20 scheduled; snapshot `8e73217edee6`
-- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `456b20e80918`
-- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `b21217deeb70`
+- **English Premier League**: 161 fixtures parsed; 151 finished; 10 scheduled; snapshot `ea92dc4ad2af`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `7fc2c04a740e`
+- **A-League Men**: 53 fixtures parsed; 50 finished; 3 scheduled; snapshot `58a20dd21414`
+- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `e7e1c74255c5`
+- **Liga Portugal**: 110 fixtures parsed; 107 finished; 3 scheduled; snapshot `e2e7fe8fbf75`
+- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `4122b70627db`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `8bd28b007005`
+- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `818574db0e49`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `23ba33fe2a57`
+- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `98b3b402dcb9`
+- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `deb89aac9a53`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `3b7209dd6671`
+- **NBA**: 502 fixtures parsed; 481 finished; 20 scheduled; snapshot `784819ccb76b`
+- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `c2d504e2bc83`
+- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `dbbe52b11d4f`
 - Coventry City – Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Newcastle United – Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Manchester United – Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet

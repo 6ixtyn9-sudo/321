@@ -455,6 +455,7 @@
     "open": 0,
     "settled": 0,
     "suspended": false,
+    "units_per_settled": null,
     "verdict": "insufficient_sample",
     "void": 0,
     "won": 0

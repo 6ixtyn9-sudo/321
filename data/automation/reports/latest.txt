@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-29 07:23 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-29 07:44 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -145,9 +145,7 @@ PREDICTIONS
 31 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Phoenix Suns vs Golden State Warriors | win | score 110–107 | espn
 Denver Nuggets vs Minnesota Timberwolves | pending | score — | ESPN has no full-time result yet
-Detroit Lions vs New York Giants | win | score 17–10 | espn
 
 COVERAGE / NO PREDICTION
 Discovered 15 leagues; selected 15; source espn.
