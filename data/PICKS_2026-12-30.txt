@@ -49,17 +49,17 @@ Kickoff (SAST) | League         | Match                              | Selection
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 321
 ───
-Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV                     | Freeze opens         
-───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────┼──────────────────────
-21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford to win                            | Model 56.4% | Baseline 27.8% | Edge +28.6 pp | @1.741 (DraftKings) · EV -1.8% | 2026-12-30 09:30 SAST
-21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 59.9% | Baseline 51.8% | Edge +8.1 pp  | —                              | 2026-12-30 09:30 SAST
-21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 82.7% | Baseline 59.2% | Edge +23.6 pp | —                              | 2026-12-30 09:30 SAST
-21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.7% | Baseline 57.2% | Edge +21.5 pp | —                              | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.7% | Baseline 57.2% | Edge +16.5 pp | —                              | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 49.9% | Baseline 31.0% | Edge +18.9 pp | —                              | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 54.3% | Baseline 26.2% | Edge +28.1 pp | —                              | 2026-12-30 09:45 SAST
-22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 78.6% | Baseline 59.2% | Edge +19.4 pp | —                              | 2026-12-30 10:15 SAST
-22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 78.0% | Baseline 61.3% | Edge +16.7 pp | —                              | 2026-12-30 10:15 SAST
+Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
+───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
+21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford or draw                           | Model 77.6% | Baseline 59.2% | Edge +18.5 pp | —          | 2026-12-30 09:30 SAST
+21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 58.9% | Baseline 51.8% | Edge +7.0 pp  | —          | 2026-12-30 09:30 SAST
+21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 82.1% | Baseline 59.2% | Edge +23.0 pp | —          | 2026-12-30 09:30 SAST
+21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.3% | Baseline 57.2% | Edge +21.1 pp | —          | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.8% | Baseline 57.2% | Edge +16.6 pp | —          | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.1% | Baseline 31.0% | Edge +16.2 pp | —          | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.5% | Baseline 26.2% | Edge +27.2 pp | —          | 2026-12-30 09:45 SAST
+22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 77.4% | Baseline 59.2% | Edge +18.3 pp | —          | 2026-12-30 10:15 SAST
+22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 76.9% | Baseline 60.5% | Edge +16.4 pp | —          | 2026-12-30 10:15 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV not shown (draft) · flat 1u (paper) · concentration: 2× NBA

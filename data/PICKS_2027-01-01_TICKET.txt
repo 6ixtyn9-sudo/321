@@ -2,15 +2,6 @@
 ===============
 Ticket date: 2027-01-01 (SAST kickoff date)
 
+TICKET (DRAFT): none yet — 26 provisional pick(s) assessed · 2 priced · 2 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 
-DRAFT TICKET (ticket-v1) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2026-12-30 00:17 SAST (this scan)
-TICKET (DRAFT ticket-v1): 1 leg · combined odds 1.870 · model 62.0% · EV not shown (draft) · flat 1u (paper)
-Combined odds: 1.870 · Model probability: 62.0% · Ticket EV: +16.0%
-
-LEGS (draft: frozen legs as marked; provisional legs not frozen)
-Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-22:00 | Leeds United vs Everton | Leeds United to win | 62.0% | @1.870 (DraftKings) | +16.0% | PROVISIONAL (not frozen)
-
-
-Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets. The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles.
+Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.
