@@ -298,10 +298,14 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
 # on/after its effective_from date, and the freeze-time stamp records the rule
 # version, so later changes can never rewrite a past ticket.
 TICKET_RULES = (
-    {"version": "ticket-v1", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
+    {"version": "ticket-v1", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
-TICKET_SUSPENSION_MAX_UNITS = -20.0
+# The loss limit is an average per settled ticket, not an absolute total:
+# flat 1u tickets lose at most 1.0u each, so an absolute -20u bound at 20
+# settled could only trigger on a 20/20 wipeout. -0.30u per settled ticket
+# (i.e. <= -6.0u over the first 20) triggers on a genuinely bad run instead.
+TICKET_SUSPENSION_MAX_UNITS_PER_SETTLED = -0.30
 TICKET_VERDICT_MIN_SETTLED = 30
 
 
@@ -313,28 +317,34 @@ def _ticket_rule(day: date) -> dict | None:
     return active
 
 
-def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool) -> dict | None:
-    """Gate evidence stamped at freeze; ticket derivation reads only this."""
+def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool) -> dict:
+    """Gate evidence stamped at freeze for every pick; derivation reads only this.
+
+    The attempt is stamped even when no price was captured (priced=False,
+    decimal/ev None): an absent stamp must never leave "the odds feed gave
+    nothing" indistinguishable from "the pick was never assessed".
+    """
     odds = _selection_odds(fixture, selection)
-    if odds is None:
-        return None
+    priced = odds is not None
     rule = _ticket_rule(now.astimezone(SAST).date())
     curve = calibration.curve(sport, selection.market) if calibration is not None else None
     ece = curve.expected_calibration_error if curve is not None else None
-    ev = selection.probability * odds["decimal"] - 1
-    eligible = bool(rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
+    ev = selection.probability * odds["decimal"] - 1 if priced else None
+    eligible = bool(priced and rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
     return {
         "rule": rule["version"] if rule else None,
         "effective_from": rule["effective_from"] if rule else None,
         "min_ev": rule["min_ev"] if rule else None,
         "max_legs": rule["max_legs"] if rule else None,
-        "book": odds["book"],
-        "decimal": odds["decimal"],
-        "ev": round(ev, 6),
+        "max_per_league": rule.get("max_per_league") if rule else None,
+        "priced": priced,
+        "book": odds["book"] if priced else None,
+        "decimal": odds["decimal"] if priced else None,
+        "ev": round(ev, 6) if ev is not None else None,
         "ece_pp": round(ece * 100, 3) if ece is not None else None,
         "calibration_active": bool(curve is not None and curve.active),
         "eligible": eligible,
-        "qualifies": bool(eligible and ev >= rule["min_ev"] and not suspended),
+        "qualifies": bool(priced and eligible and ev >= rule["min_ev"] and not suspended),
         "suspended": suspended,
     }
 
@@ -410,9 +420,7 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
     if odds_snapshot is not None:
         odds_snapshot["captured_at"] = utc_text(now)
         record["odds"] = odds_snapshot
-    ticket_stamp = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended)
-    if ticket_stamp is not None:
-        record["ticket"] = ticket_stamp
+    record["ticket"] = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended)
     return record
 
 
@@ -497,7 +505,7 @@ def _ticket_aggregate(records: list[dict]) -> dict:
     tickets = [ticket for rows in days.values() if (ticket := derive_ticket(rows)) is not None]
     settled = [ticket for ticket in tickets if ticket["status"] in ("won", "lost")]
     units = sum(ticket["units"] for ticket in settled)
-    return {"issued": len(tickets), "settled": len(settled), "won": sum(ticket["status"] == "won" for ticket in tickets), "lost": sum(ticket["status"] == "lost" for ticket in tickets), "open": sum(ticket["status"] == "open" for ticket in tickets), "void": sum(ticket["status"] == "void" for ticket in tickets), "flat_roi_units": round(units, 4), "flat_roi_staked": len(settled), "flat_roi": round(units / len(settled), 4) if settled else None, "suspended": len(settled) >= TICKET_SUSPENSION_MIN_SETTLED and units <= TICKET_SUSPENSION_MAX_UNITS, "verdict": "insufficient_sample" if len(settled) < TICKET_VERDICT_MIN_SETTLED else ("positive" if units > 0 else "negative" if units < 0 else "tie")}
+    return {"issued": len(tickets), "settled": len(settled), "won": sum(ticket["status"] == "won" for ticket in tickets), "lost": sum(ticket["status"] == "lost" for ticket in tickets), "open": sum(ticket["status"] == "open" for ticket in tickets), "void": sum(ticket["status"] == "void" for ticket in tickets), "flat_roi_units": round(units, 4), "flat_roi_staked": len(settled), "flat_roi": round(units / len(settled), 4) if settled else None, "units_per_settled": round(units / len(settled), 4) if settled else None, "suspended": len(settled) >= TICKET_SUSPENSION_MIN_SETTLED and units <= TICKET_SUSPENSION_MAX_UNITS_PER_SETTLED * len(settled), "verdict": "insufficient_sample" if len(settled) < TICKET_VERDICT_MIN_SETTLED else ("positive" if units > 0 else "negative" if units < 0 else "tie")}
 
 
 def _ticket_eligibility(records: list[dict]) -> dict:
@@ -507,8 +515,8 @@ def _ticket_eligibility(records: list[dict]) -> dict:
         if not stamp:
             continue
         scope = f"{row.get('sport') or league_sport(row['league'])}:{row['market']}"
-        bucket = scopes.setdefault(scope, {"priced": 0, "eligible": 0, "qualified": 0})
-        bucket["priced"] += 1
+        bucket = scopes.setdefault(scope, {"priced": 0, "unpriced": 0, "eligible": 0, "qualified": 0})
+        bucket["priced" if stamp.get("priced", stamp.get("decimal") is not None) else "unpriced"] += 1
         bucket["eligible"] += bool(stamp.get("eligible"))
         bucket["qualified"] += bool(stamp.get("qualifies"))
     return scopes
