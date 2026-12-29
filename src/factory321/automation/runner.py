@@ -55,7 +55,7 @@ from .presentation import (
     _ticket_reasons,
     _ticket_sports,
     _ticket_unique,
-    derive_ticket,
+    derive_tickets,
     local_text,
     ticket_document,
 )
@@ -300,7 +300,7 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
 # on/after its effective_from date, and the freeze-time stamp records the rule
 # version, so later changes can never rewrite a past ticket.
 TICKET_RULES = (
-    {"version": "ticket-v1", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
+    {"version": "ticket-v1", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
@@ -349,6 +349,7 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "min_ev": rule["min_ev"] if rule else None,
         "max_legs": rule["max_legs"] if rule else None,
         "max_per_league": rule.get("max_per_league") if rule else None,
+        "max_tickets": rule.get("max_tickets") if rule else None,
         "priced": priced,
         "book": odds["book"] if priced else None,
         "decimal": odds["decimal"] if priced else None,
@@ -516,7 +517,9 @@ def _ticket_aggregate(records: list[dict]) -> dict:
         except ValueError:
             continue
         days[day].append(row)
-    tickets = [ticket for rows in days.values() if (ticket := derive_ticket(rows)) is not None]
+    # Overflow tickets each count as an issued 1u ticket; stamps frozen
+    # before overflow existed derive exactly one ticket per day (above).
+    tickets = [ticket for rows in days.values() for ticket in derive_tickets(rows)]
     settled = [ticket for ticket in tickets if ticket["status"] in ("won", "lost")]
     units = sum(ticket["units"] for ticket in settled)
     return {"issued": len(tickets), "settled": len(settled), "won": sum(ticket["status"] == "won" for ticket in tickets), "lost": sum(ticket["status"] == "lost" for ticket in tickets), "open": sum(ticket["status"] == "open" for ticket in tickets), "void": sum(ticket["status"] == "void" for ticket in tickets), "flat_roi_units": round(units, 4), "flat_roi_staked": len(settled), "flat_roi": round(units / len(settled), 4) if settled else None, "units_per_settled": round(units / len(settled), 4) if settled else None, "suspended": len(settled) >= TICKET_SUSPENSION_MIN_SETTLED and units <= TICKET_SUSPENSION_MAX_UNITS_PER_SETTLED * len(settled), "verdict": "insufficient_sample" if len(settled) < TICKET_VERDICT_MIN_SETTLED else ("positive" if units > 0 else "negative" if units < 0 else "tie")}
