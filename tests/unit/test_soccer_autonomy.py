@@ -10,7 +10,7 @@ import requests
 
 from factory321.automation import espn, runner, sports_model
 from factory321.automation.calibration import Calibration, Observation
-from factory321.automation.model import Forecast
+from factory321.automation.model import Forecast, Pick
 from factory321.automation.runner import (
     _is_current_model,
     _same_event_match,
@@ -152,7 +152,10 @@ def test_duplicate_espn_fixture_is_not_frozen_twice():
     record = {"league": "espn:999", "fixture_id": "9001", "home": "Alpha FC", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
     fixture = Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff, "scheduled")
     assert _same_event_match(record, fixture)
-    assert not _same_event_match(record, Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(hours=1), "scheduled"))
+    # Same league + teams + SAST day is the same match however far kickoff
+    # moved; the next SAST day is a different match (F-3 hardening).
+    assert _same_event_match(record, Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(hours=1), "scheduled"))
+    assert not _same_event_match(record, Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(days=1), "scheduled"))
     duplicate = {"league": "espn:999", "fixture_id": "9002", "home": "Alpha", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
     assert _ticket_unique([duplicate, record]) == [record]
 
@@ -572,8 +575,8 @@ def test_select_final_prefers_exact_event_id_over_duplicate_team_matches():
 
     from factory321.automation.runner import _select_final
 
-    def final(event_id, status="finished", score=(1, 2)):
-        return SimpleNamespace(event_id=event_id, status=status, score=score)
+    def final(event_id, status="finished", score=(1, 2), kickoff=None):
+        return SimpleNamespace(event_id=event_id, status=status, score=score, kickoff=kickoff)
 
     record = {"fixture_id": "401892112", "espn_event_id": None}
     exact = final("401892112")
@@ -586,6 +589,206 @@ def test_select_final_prefers_exact_event_id_over_duplicate_team_matches():
     assert _select_final(record, [final("1", score=(1, 0)), final("2", score=(0, 1))]) is None
     assert _select_final(record, [exact]) is exact
     assert _select_final(record, []) is None
+    # Agreeing duplicates collapse only when they also agree on kickoff —
+    # the same match returned twice carries one kickoff (F-10).
+    t1 = datetime(2026, 12, 29, 18, 0, tzinfo=UTC)
+    t2 = datetime(2026, 12, 29, 21, 0, tzinfo=UTC)
+    assert _select_final(record, [final("1", kickoff=t1), final("2", kickoff=t2)]) is None
+    assert _select_final(record, [final("1", kickoff=t1), final("2", kickoff=t1)]) is not None
+
+
+def _factor_fx(fixture_id, home, away, day, score=None, status="finished"):
+    return Fixture(league="espn:999", fixture_id=fixture_id, home=home, away=away, day=day,
+                   kickoff=datetime(day.year, day.month, day.day, 18, tzinfo=UTC), status=status, score=score)
+
+
+def _factor_history():
+    return [
+        _factor_fx("m1", "Alpha", "Beta", date(2026, 12, 18), (2, 0)),
+        _factor_fx("m2", "Gamma", "Delta", date(2026, 12, 20), (1, 0)),
+        _factor_fx("m3", "Alpha", "Gamma", date(2026, 12, 22), (1, 1)),
+        _factor_fx("m4", "Beta", "Delta", date(2026, 12, 24), (3, 0)),
+        _factor_fx("m5", "Delta", "Beta", date(2026, 12, 26), (0, 1)),
+        _factor_fx("m1", "Alpha", "Beta", date(2026, 12, 18), (9, 9)),  # duplicate id: first wins
+        _factor_fx("future", "Alpha", "Beta", date(2026, 12, 30), (5, 0)),  # after kickoff: excluded
+        _factor_fx("postponed", "Alpha", "Gamma", date(2026, 12, 27), None, status="postponed"),
+    ]
+
+
+def test_context_stamp_table_form_rest_and_h2h():
+    target = _factor_fx("target", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")
+    stamp = runner._context_stamp(_factor_history(), target, "soccer")
+    assert stamp["version"] == 1
+    assert stamp["history_finished_games"] == 5 and stamp["league_teams"] == 4 and stamp["max_played"] == 3
+    alpha, beta = stamp["home"], stamp["away"]
+    # Beta 6pts, Alpha 4pts GD+2, Gamma 4pts GD+1, Delta 0pts.
+    assert (alpha["played"], alpha["points"], alpha["position"]) == (2, 4, 2)
+    assert (beta["played"], beta["points"], beta["position"]) == (3, 6, 1)
+    assert alpha["ppg"] == 2.0 and alpha["ppg_position"] == 2
+    assert alpha["season_progress"] == 0.667 and beta["season_progress"] == 1.0
+    assert alpha["last5"] == {"games": 2, "points": 4, "won": 1, "drawn": 1, "lost": 0, "goals_for": 3, "goals_against": 1, "results": "WD"}
+    assert beta["last5"]["results"] == "LWW" and beta["last5"]["points"] == 6
+    assert alpha["streak"] == {"result": "D", "count": 1} and beta["streak"] == {"result": "W", "count": 2}
+    assert alpha["venue"] == {"played": 2, "points": 4, "goals_for": 3, "goals_against": 1}
+    assert beta["venue"] == {"played": 2, "points": 3, "goals_for": 1, "goals_against": 2}
+    # Rest since last played match: the postponed 27th does not shorten it.
+    assert alpha["rest_days"] == 7.0 and beta["rest_days"] == 3.0
+    assert stamp["h2h"]["meetings"] == 1
+    assert stamp["h2h"]["last"] == {"day": "2026-12-18", "home": "Alpha", "away": "Beta", "score": [2, 0]}
+
+    empty = runner._context_stamp([], target, "soccer")
+    assert empty["league_teams"] == 0 and empty["home"]["position"] is None and empty["home"]["rest_days"] is None
+    assert empty["h2h"]["last"] is None
+    us_rows = [_factor_fx("n1", "Alpha", "Beta", date(2026, 12, 20), (110, 100)), _factor_fx("n2", "Beta", "Alpha", date(2026, 12, 26), (105, 90))]
+    us = runner._context_stamp(us_rows, target, "nba")
+    assert us["home"]["points"] == 1.0 and us["home"]["last5"]["results"] == "WL"
+
+    # Red-team hardening: duplicate identities, naive kickoffs, and rows
+    # that cannot be proven pre-kickoff must never corrupt or crash the stamp.
+    dup_rows = [_factor_fx("m1", "Alpha", "Beta", date(2026, 12, 18), (2, 0)), _factor_fx("m1-alt", "Alpha", "Beta", date(2026, 12, 18), (2, 0)), _factor_fx("", "Alpha", "Beta", date(2026, 12, 18), (2, 0))]
+    dup_stamp = runner._context_stamp(dup_rows, target, "soccer")
+    assert dup_stamp["home"]["played"] == 1 and dup_stamp["history_finished_games"] == 1
+    naive_row = Fixture(league="espn:999", fixture_id="nv", home="Gamma", away="Delta", day=date(2026, 12, 20),
+                        kickoff=datetime(2026, 12, 20, 18, 0), status="finished", score=(1, 0))
+    naive_stamp = runner._context_stamp(dup_rows + [naive_row], target, "soccer")
+    assert naive_stamp["league_teams"] == 4  # Gamma/Delta counted, no naive/aware crash
+    leak_row = Fixture(league="espn:999", fixture_id="leak", home="Gamma", away="Delta", day=date(2026, 12, 29),
+                       kickoff=None, status="finished", score=(3, 0))
+    leak_stamp = runner._context_stamp(dup_rows + [leak_row], target, "soccer")
+    assert leak_stamp["league_teams"] == 2 and leak_stamp["history_finished_games"] == 1
+    # Shared ranks: Gamma ties Alpha on PPG (2.0) and points (4) in the window.
+    gamma_stamp = runner._context_stamp(_factor_history(), _factor_fx("target2", "Gamma", "Delta", date(2026, 12, 29), None, status="scheduled"), "soccer")
+    assert gamma_stamp["home"]["ppg_position"] == 2 and gamma_stamp["home"]["position"] == 3
+
+
+def test_record_stamps_context_and_metrics_factor_buckets():
+    fixture = _factor_fx("target", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")
+    value = Forecast(probabilities={"1x2": {"1": 0.7, "X": 0.2, "2": 0.1}}, baseline={"1x2": {"1": 0.5, "X": 0.25, "2": 0.25}},
+                     expected_home=1.6, expected_away=0.9, rho=0.0, league_games=10, home_venue_games=3, away_venue_games=3, home_total_games=5, away_total_games=5)
+    selection = Pick(market="1x2", selection="1", probability=0.7, baseline=0.5, edge=0.2, reasons=["test"], raw_probability=0.68)
+    league = League("espn:999", "Test League", "espn/eng.2")
+    now = datetime(2026, 12, 29, 10, 0, tzinfo=UTC)
+    snapshot = Snapshot("https://site.api.espn.com/test", now, b"{}", "abc123")
+    stamped = runner._context_stamp(_factor_history(), fixture, "soccer")
+    record = runner._record(fixture, league, selection, value, snapshot, now, context=stamped)
+    assert record["context"]["home"]["position"] == 2
+    assert runner._record(fixture, league, selection, value, snapshot, now)["context"] == {}
+
+    def manual(home_pos, away_pos, teams, home_rest, away_rest, home_l5, away_l5, progress, h2h):
+        def team(pos, rest, l5):
+            return {"position": pos, "rest_days": rest, "season_progress": progress, "last5": {"points": l5}}
+        return {"league_teams": teams, "home": team(home_pos, home_rest, home_l5), "away": team(away_pos, away_rest, away_l5), "h2h": h2h}
+
+    def settled(result, **overrides):
+        row = {"result": result, "league": "espn:999", "sport": "soccer", "market": "1x2", "selection": "1",
+               "probability": 0.7, "raw_probability": 0.7, "baseline": 0.5, "edge": 0.15, "home": "Alpha", "away": "Beta",
+               "kickoff_utc": "2026-12-29T18:00:00+00:00"}
+        row.update(overrides)
+        return row
+
+    records = [
+        settled("win", odds={"decimal": 1.50}, raw_probability=0.66, context=stamped),
+        settled("loss", probability=0.62, raw_probability=0.63, edge=0.08, odds={"decimal": 1.90},
+                context=manual(1, 4, 4, 2, 6, 3, 12, 0.9, {"meetings": 1, "last": {"home": "Beta", "away": "Alpha", "score": [2, 0]}})),
+        settled("win", sport="nba", market="winner", selection="away", probability=0.85, raw_probability=0.80, edge=0.25, odds={"decimal": 1.10}),
+        settled("loss", market="over25", selection="over", probability=0.55, raw_probability=None, edge=0.05),
+        settled("win", market="double_chance", selection="X2", probability=0.75, raw_probability=0.75, edge=0.12, odds={"decimal": 2.00},
+                context=manual(2, 7, 8, 5, 5, 3, 9, 0.9, {"meetings": 0, "last": None})),
+        settled("pending", probability=0.99),
+    ]
+    metrics = runner._metrics({"fixtures": {f"espn:999:r{i}": row for i, row in enumerate(records)}})
+    factors = metrics["factors"]
+    assert factors["settled"] == 5
+
+    def bucket(title, label):
+        section = next(s for s in factors["sections"] if s["title"] == title)
+        return next(b for b in section["buckets"] if b["label"] == label)
+
+    assert bucket("Sport", "soccer")["picks"] == 4 and bucket("Sport", "soccer")["wins"] == 2
+    below = bucket("Price vs model", "model below price")
+    assert below["picks"] == 1 and below["delta_pp"] == round((1.0 - 0.85) * 100, 1)
+    assert bucket("Price vs model", "unpriced")["picks"] == 1
+    assert bucket("Calibration adjustment", "calibration >+2pp")["picks"] == 2
+    assert bucket("Calibration adjustment", "unknown")["picks"] == 1
+    assert bucket("Backed side", "no single backed team")["picks"] == 1
+    # The bottom-of-table theory buckets, both directions plus accumulation:
+    assert bucket("Motivation mismatch (window quartile)", "opponent in bottom quartile, backed not")["losses"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "backed in bottom quartile, opponent not")["wins"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "neither in bottom quartile")["picks"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "no context stamp")["picks"] == 1
+    assert bucket("Motivation mismatch (window quartile)", "no single backed team")["picks"] == 1
+    assert bucket("Opponent table position (window)", "bottom quartile")["picks"] == 1
+    assert bucket("Table-position gap", "opponent 5+ places higher")["picks"] == 1
+    assert bucket("Table-position gap", "within 4 places")["picks"] == 2
+    assert bucket("Rest advantage (backed minus opponent)", "over 2")["picks"] == 1
+    assert bucket("Rest advantage (backed minus opponent)", "under -2")["picks"] == 1
+    assert bucket("Last-5 points advantage (backed minus opponent)", "over 3")["picks"] == 1
+    assert bucket("Season progress at freeze (backed)", "late window (0.8+)")["picks"] == 2
+    assert bucket("Last head-to-head meeting", "backed won last meeting")["picks"] == 1
+    assert bucket("Last head-to-head meeting", "opponent won last meeting")["picks"] == 1
+    assert bucket("Last head-to-head meeting", "never met in window")["picks"] == 1
+    assert runner._metrics({"fixtures": {}})["factors"]["settled"] == 0
+    # A head-to-head record missing team names cannot be oriented safely.
+    partial = settled("win", context={"league_teams": 4, "home": {"position": 1}, "away": {"position": 4},
+                                      "h2h": {"meetings": 1, "last": {"score": [2, 0]}}})
+    partial_factors = runner._factor_buckets([partial])
+    h2h_section = next(x for x in partial_factors["sections"] if x["title"] == "Last head-to-head meeting")
+    assert [b["label"] for b in h2h_section["buckets"]] == ["no context stamp"]
+
+
+def test_global_soccer_board_zero_parse_warns_loudly_and_counts_as_coverage_failure():
+    target = date(2026, 12, 27)
+    intruder = sport_event("nba", "global-intruder", target, "Houston Rockets", "Oklahoma City Thunder")
+
+    class GlobalSaboteur(FakeClient):
+        def get(self, url):
+            if "/all/scoreboard" in urlparse(url).path:
+                content = json.dumps({"events": [intruder]}).encode()
+                return Snapshot(url, self.now, content, hashlib.sha256(content).hexdigest())
+            return super().get(url)
+
+    data, _ = espn.discover(GlobalSaboteur(generic_events(target), FIXED_NOW), target, 1, FIXED_NOW, 1, ("soccer",))
+    assert any("global soccer scoreboard returned" in warning and "no fixtures parsed" in warning for warning in data.warnings)
+    # Loud at the report layer too: a degraded scan must render UNAVAILABLE,
+    # never persist a decisive-looking no-pick scan (F-1/F-2).
+    assert runner._ticket_coverage({"errors": [], "warnings": data.warnings})
+
+    class EspBoom(FakeClient):
+        def get(self, url):
+            if "/esp.1/" in urlparse(url).path:
+                raise SourceError("esp boom")
+            return super().get(url)
+
+    data2, _ = espn.discover(EspBoom(generic_events(target), FIXED_NOW), target, 1, FIXED_NOW, 1, ("soccer",))
+    assert data2.warnings.count("esp boom") == 1
+
+
+def test_same_day_identity_survives_big_shift_and_reschedule_preserves_stamps():
+    record = {"league": "espn:999", "home": "Alpha", "away": "Beta", "kickoff_utc": "2026-12-29T15:00:00+00:00",
+              "result": "hold", "hold_reason": "duplicate matching fixtures", "freeze_before_minutes": 60,
+              "freeze_deadline_utc": "2026-12-29T14:00:00Z", "freeze_deadline_sast": "2026-12-29 16:00 SAST"}
+    moved = _factor_fx("9999", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")  # 18:00Z, new ID
+    assert runner._same_event_match(record, moved)
+    runner._schedule_update(record, moved, datetime(2026, 12, 29, 10, 0, tzinfo=UTC))
+    assert record["result"] == "pending" and "hold_reason" not in record
+    previous = record["schedule_changes"][0]["previous"]
+    assert previous["freeze_deadline_utc"] == "2026-12-29T14:00:00Z"
+    assert previous["result"] == "hold" and previous["hold_reason"] == "duplicate matching fixtures"
+
+
+def test_auto_ticket_combined_odds_without_tickets_is_labelled_not_a_ticket():
+    from factory321.automation.presentation import _auto_ticket
+
+    def row(fixture_id, decimal):
+        return {"league": "espn:999", "league_name": "Test", "fixture_id": fixture_id, "sport": "soccer", "market": "1x2", "selection": "1",
+                "home": f"{fixture_id} Home", "away": f"{fixture_id} Away", "probability": 0.6, "baseline": 0.5, "edge": 0.1,
+                "result": "pending", "kickoff_utc": "2026-12-29T18:00:00+00:00", "issued_at": "2026-12-29T08:00:00+00:00",
+                "odds": {"decimal": decimal, "book": "DraftKings"},
+                "ticket": {"rule": "ticket-v1", "priced": True, "decimal": decimal, "ev": -0.1, "eligible": False, "qualifies": False, "suspended": False, "max_legs": 4, "max_per_league": 2, "max_tickets": 4}}
+
+    report = {"action": "auto", "sports": ["soccer"], "league_filter": "all", "as_of": "2026-12-29T08:00:00+00:00", "no_predictions": [], "warnings": [], "errors": []}
+    text = _auto_ticket([row("a", 2.0), row("b", 3.0)], date(2026, 12, 29), report)
+    assert "Combined odds: 6.000" in text and "not a ticket" in text
 
 
 def test_ticket_eligibility_counts_unpriced_attempts():
@@ -668,6 +871,8 @@ def test_ticket_document_shows_draft_ticket_before_freeze():
     del frozen["provisional"]
     mixed = ticket_document([frozen], day, None, report)
     assert "TICKET (ticket-v1): 1 leg" in mixed and "TICKET (DRAFT ticket-v1): 2 legs" in mixed
+    draft_lines = [line for line in mixed.splitlines() if line.startswith("TICKET (DRAFT ticket-v1): 2 legs")]
+    assert draft_lines and "EV not shown (draft)" in draft_lines[0] and "EV +" not in draft_lines[0]
     none_report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("c", "Epsilon", "Zeta", "2026-12-29T22:00:00+00:00", ev=0.01, decimal=1.5, qualifies=False)]}
     document = ticket_document([], day, {"status": "no_picks"}, none_report)
     assert "TICKET (DRAFT): none yet" in document and "LEGS (draft" not in document
@@ -698,6 +903,13 @@ def test_derive_tickets_partitions_overflow_only():
     many = [row(index, f"espn:league{index}", 0.5) for index in range(20)]
     capped = derive_tickets(many)
     assert len(capped) == 4 and sum(len(ticket["legs"]) for ticket in capped) == 16
+    # Mixed-rule day: caps are the most restrictive stamped values across
+    # ALL legs, never the top-EV leg's alone (F-4).
+    mixed = [row(0, "espn:nba", 0.9), row(1, "espn:nhl", 0.8), row(2, "espn:nfl", 0.7)]
+    for item in mixed[1:]:
+        item["ticket"].update({"rule": "ticket-v2", "max_legs": 2, "max_per_league": 1, "max_tickets": 1})
+    mixed_tickets = derive_tickets(mixed)
+    assert len(mixed_tickets) == 1 and len(mixed_tickets[0]["legs"]) == 2
 
 
 def test_ticket_aggregate_counts_overflow_tickets():

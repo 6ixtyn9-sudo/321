@@ -157,6 +157,7 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
     fetched = _parallel(jobs, fetch, workers)
     successful = []
     global_successful = 0
+    global_totals = [0, 0, 0]
     slug_totals: dict[str, list[int]] = {}
     for day, slug, snapshot, finals, error, raw_events, stats in fetched:
         if slug is not None:
@@ -164,8 +165,17 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
             totals[0] += raw_events
             totals[1] += len(finals)
             totals[2] += int(stats.get("sport_marker_rejected") or 0)
+        else:
+            # The global board is where nearly every live soccer league is
+            # discovered, so it gets the same raw-vs-parsed health account
+            # as the curated slugs — a per-job loop must not be able to
+            # zero it silently while healthy slug boards keep the run green.
+            global_totals[0] += raw_events
+            global_totals[1] += len(finals)
+            global_totals[2] += int(stats.get("sport_marker_rejected") or 0)
         if error:
-            data.warnings.append(error)
+            if error not in data.warnings:
+                data.warnings.append(error)
             continue
         successful.append((snapshot, finals))
         if slug is None:
@@ -183,6 +193,8 @@ def _discover_soccer(data: EspnData, client: Client, target: date, days: int, no
     for slug, (raw_events, parsed, marker_rejected) in sorted(slug_totals.items()):
         if raw_events and not parsed:
             data.warnings.append(f"{slug} scoreboard returned {raw_events} events but no fixtures parsed for the scan window (sport-marker-rejected {marker_rejected}, parsed 0); coverage for this league is likely wrong")
+    if global_totals[0] and not global_totals[1]:
+        data.warnings.append(f"ESPN global soccer scoreboard returned {global_totals[0]} events but no fixtures parsed for the scan window (sport-marker-rejected {global_totals[2]}, parsed 0); coverage for soccer is likely wrong")
     # Always accounted, even when silent: a zero-event slug board must show
     # in coverage as accounted-for, never as an unexamined absence (issue #28 Q5).
     data.slug_boards = {slug: {"raw_events": totals[0], "parsed": totals[1]} for slug, totals in sorted(slug_totals.items())}
@@ -283,7 +295,7 @@ def discover(client: Client, target: date, days: int, now: datetime, workers: in
             daily = _discover_soccer(data, client, target, days, now, workers)
             data.sport_coverage["soccer"] = True
             if not data.directory:
-                data.warnings.append("ESPN global soccer scoreboards returned no competitions in the requested window")
+                data.warnings.append("ESPN global soccer scoreboards discovered no competitions in the requested window")
         except SourceError as exc:
             data.warnings.append(str(exc))
             data.sport_coverage["soccer"] = False

@@ -150,12 +150,13 @@ def test_rescheduled_pick_follows_current_kickoff_date_and_preserves_original(tm
     selection = row["selection"]
     new_kickoff = datetime(2026, 12, 28, 15, tzinfo=UTC)
     fixture = Fixture(NORTH, "2001", "Alpha", "Beta", new_kickoff.date(), new_kickoff, "scheduled")
+    previous = {"freeze_deadline_utc": row["freeze_deadline_utc"], "freeze_deadline_sast": row["freeze_deadline_sast"], "result": row["result"], "hold_reason": row.get("hold_reason")}
     _schedule_update(row, fixture, PRE)
     assert _ticket_day(row) == date(2026, 12, 28)
     assert row["original_kickoff_utc"] == original and row["selection"] == selection
     assert row["freeze_deadline_utc"] == "2026-12-28T14:00:00Z"
     assert row["freeze_deadline_sast"] == "2026-12-28 16:00 SAST"
-    assert row["schedule_changes"] == [{"from": original, "to": "2026-12-28T15:00:00Z", "observed_at": "2026-12-27T06:00:00Z"}]
+    assert row["schedule_changes"] == [{"from": original, "to": "2026-12-28T15:00:00Z", "observed_at": "2026-12-27T06:00:00Z", "previous": previous}]
 
 
 @pytest.mark.parametrize("minutes", [-1, 1441, True, 1.5])

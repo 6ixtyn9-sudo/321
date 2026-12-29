@@ -580,4 +580,6 @@ def test_legacy_soccer_picks_are_retained_tagged_not_deleted(tmp_path):
 def test_unknown_model_receipts_without_evidence_are_still_removed(tmp_path):
     record = valid_record(model_version="some-unknown-model")
     path = write_ledger(tmp_path, [record])
-    assert load_state(path)["fixtures"] == {}
+    state = load_state(path)
+    assert state["fixtures"] == {}
+    assert state["_dropped_records"] == [f"{record['league']}:{record['fixture_id']}"]
