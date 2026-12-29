@@ -424,12 +424,15 @@ def test_benchmark_is_walk_forward_and_reports_insufficient_sample(tmp_path):
 
 def test_workflow_is_autonomous_global_and_durable():
     document = workflow_document()
-    assert list(document["on"]) == ["schedule", "workflow_dispatch"]
-    # Hourly primary (:17) plus a staggered backup (:47 every 3h): GitHub
-    # scheduled runs are best-effort and were observed missing for 16h, so
-    # the schedule itself carries redundancy (see runner SCAN_GAP_THRESHOLD
-    # for the code-side catch-up when scans still gap).
-    assert document["on"]["schedule"] == [{"cron": "17 * * * *"}, {"cron": "47 */3 * * *"}]
+    assert "workflow_dispatch" in document["on"]
+    # The primary trigger is external (cron-job.org workflow_dispatch);
+    # GitHub's own schedule is redundant backup while present and is
+    # removed once the external trigger is proven. Accept either state
+    # during that transition, but any GitHub schedule that exists must
+    # be the redundant hourly+backup pair — never a sole infrequent
+    # cron (the old 3-hourly schedule silently dropped runs for 16h;
+    # see runner SCAN_GAP_THRESHOLD for the code-side catch-up).
+    assert document["on"].get("schedule", []) in ([], [{"cron": "17 * * * *"}, {"cron": "47 */3 * * *"}])
     assert document["on"]["workflow_dispatch"]["inputs"]["leagues"]["default"] == "all"
     # Experimental NBA/NFL models are opt-in via the CLI/runner defaults
     # (soccer); the scheduled job passes no --sports, so it inherits them.
