@@ -365,15 +365,34 @@ def derive_ticket(rows: list[dict]) -> dict | None:
 
     Derivation never consults live rules or calibration: stamps recorded at
     freeze carry the rule version, EV, decimals and qualification, so a past
-    ticket reproduces identically after any later rule change. Void legs are
-    excluded from combined odds and the win requirement; all-void is void.
+    ticket reproduces identically after any later rule change. The stamped
+    per-league cap, when present, bounds how many legs one league may supply.
+    Void legs are excluded from combined odds and the win requirement;
+    all-void is void.
     """
-    legs = [row for row in rows if (row.get("ticket") or {}).get("qualifies")]
+    legs = [row for row in rows if ((stamp := row.get("ticket") or {}).get("qualifies") and stamp.get("ev") is not None)]
     if not legs:
         return None
     legs.sort(key=lambda row: -float(row["ticket"]["ev"]))
     max_legs = int(legs[0]["ticket"].get("max_legs") or len(legs))
-    legs = legs[:max_legs]
+    max_per_league = legs[0]["ticket"].get("max_per_league")
+    if max_per_league:
+        selected = []
+        cap_counts: dict[str, int] = {}
+        for row in legs:
+            league = row.get("league", "")
+            if cap_counts.get(league, 0) >= int(max_per_league):
+                continue
+            cap_counts[league] = cap_counts.get(league, 0) + 1
+            selected.append(row)
+            if len(selected) >= max_legs:
+                break
+        legs = selected
+    else:
+        legs = legs[:max_legs]
+    league_counts: dict[str, int] = {}
+    for row in legs:
+        league_counts[row.get("league", "")] = league_counts.get(row.get("league", ""), 0) + 1
     live = [row for row in legs if row.get("result") != "void"]
     combined = prod(float(row["ticket"]["decimal"]) for row in live) if live else None
     if not live:
@@ -387,7 +406,8 @@ def derive_ticket(rows: list[dict]) -> dict | None:
     model_probability = prod(float(row["probability"]) for row in live) if live else 0.0
     return {
         "rule": legs[0]["ticket"].get("rule"),
-        "legs": [{"league": row.get("league", ""), "fixture_id": row.get("fixture_id", ""), "selection": row.get("selection", ""), "decimal": row["ticket"]["decimal"], "ev": row["ticket"]["ev"], "result": row.get("result")} for row in legs],
+        "league_counts": league_counts,
+        "legs": [{"league": row.get("league", ""), "league_name": row.get("league_name") or row.get("league", ""), "fixture_id": row.get("fixture_id", ""), "selection": row.get("selection", ""), "decimal": row["ticket"]["decimal"], "ev": row["ticket"]["ev"], "result": row.get("result")} for row in legs],
         "combined_odds": round(combined, 4) if combined is not None else None,
         "model_probability": round(model_probability, 6),
         "ev": round(model_probability * combined - 1, 6) if combined is not None else None,
@@ -424,11 +444,19 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             leg_word = "leg" if len(ticket["legs"]) == 1 else "legs"
             combined_text = f"{ticket['combined_odds']:.3f}" if ticket["combined_odds"] is not None else "—"
             ev_text = f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
-            lines.append(f"TICKET ({ticket['rule']}): {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)")
+            ticket_line = f"TICKET ({ticket['rule']}): {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)"
+            league_names = {leg["league"]: leg.get("league_name") or leg["league"] for leg in ticket["legs"]}
+            concentrated = ", ".join(f"{count}× {league_names.get(league, league)}" for league, count in sorted(ticket.get("league_counts", {}).items(), key=lambda item: -item[1]) if count > 1)
+            lines.append(f"{ticket_line} · concentration: {concentrated}" if concentrated else ticket_line)
         elif any((row.get("ticket") or {}).get("suspended") for row in rows):
             lines.append("TICKET: SUSPENDED — loss limit reached under the stamped rule; no new legs qualify.")
         elif any(row.get("ticket") for row in rows):
-            lines.append("TICKET: none today — no priced pick cleared its ticket gate (EV, calibration-active market, ECE bound).")
+            priced_rows = [row for row in rows if (row.get("ticket") or {}).get("priced", (row.get("ticket") or {}).get("decimal") is not None)]
+            if priced_rows:
+                eligible_rows = sum(1 for row in priced_rows if (row.get("ticket") or {}).get("eligible"))
+                lines.append(f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze).")
+            else:
+                lines.append("TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures.")
     elif empty:
         lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
@@ -574,7 +602,7 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
             market_roi = f"{row['flat_roi']:+.1%}" if row.get("flat_roi") is not None else "not measured"
             lines.append(f"Market {market} priced ROI: {row.get('flat_roi_units', 0):+.2f}u on {row.get('flat_roi_staked', 0)}u ({market_roi}) · {row['priced_settled']} priced settled")
     for scope, row in sorted(metrics.get("ticket_eligibility", {}).items()):
-        lines.append(f"Ticket eligibility {scope}: priced {row['priced']} · eligible {row['eligible']} · qualified {row['qualified']}")
+        lines.append(f"Ticket eligibility {scope}: priced {row.get('priced', 0)} · unpriced {row.get('unpriced', 0)} · eligible {row.get('eligible', 0)} · qualified {row.get('qualified', 0)}")
     for sport, row in metrics.get("by_sport", {}).items():
         lines.append(f"{sport_label(sport)}: {row['issued']} frozen | won {row['won']} | lost {row['lost']} | pending/held {row['pending']} | void {row['void']}")
     if calibration:

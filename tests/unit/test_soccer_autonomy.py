@@ -493,6 +493,7 @@ def test_ticket_stamp_gates_ev_ece_market_and_suspension():
     good = _Calibration(_Curve(True, 0.02))
     stamp = runner._ticket_stamp(fixture, selection, "nba", moment, good, False)
     assert stamp["qualifies"] and stamp["rule"] == "ticket-v1" and stamp["ev"] == pytest.approx(0.4) and stamp["ece_pp"] == pytest.approx(2.0)
+    assert stamp["priced"] is True and stamp["max_per_league"] == 2 and stamp["decimal"] == pytest.approx(2.0)
     assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(True, 0.07)), False)["eligible"]
     assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(False, 0.02)), False)["qualifies"]
     suspended = runner._ticket_stamp(fixture, selection, "nba", moment, good, True)
@@ -500,7 +501,11 @@ def test_ticket_stamp_gates_ev_ece_market_and_suspension():
     early = runner._ticket_stamp(fixture, selection, "nba", datetime(2026, 12, 27, 6, tzinfo=UTC), good, False)
     assert early["rule"] is None and not early["qualifies"]
     combo = SimpleNamespace(market="winner_total", selection="home & Over 226.5", probability=0.7)
-    assert runner._ticket_stamp(fixture, combo, "nba", moment, good, False) is None
+    combo_stamp = runner._ticket_stamp(fixture, combo, "nba", moment, good, False)
+    assert combo_stamp["priced"] is False and combo_stamp["decimal"] is None and combo_stamp["ev"] is None and not combo_stamp["qualifies"]
+    bare = Fixture("espn:nba", "f2", "Strong", "Weak", date(2026, 12, 29), None, "scheduled", None, odds=None)
+    unpriced_stamp = runner._ticket_stamp(bare, selection, "nba", moment, good, False)
+    assert unpriced_stamp["priced"] is False and unpriced_stamp["decimal"] is None and unpriced_stamp["ev"] is None and not unpriced_stamp["eligible"] and not unpriced_stamp["qualifies"]
 
 
 def test_derive_ticket_ranks_by_ev_caps_and_settles(monkeypatch):
@@ -532,7 +537,42 @@ def test_metrics_tickets_suspension_and_eligibility_counts():
     assert metrics["tickets"]["flat_roi_units"] == pytest.approx(-20.0)
     assert metrics["tickets"]["suspended"] is True
     assert metrics["tickets"]["verdict"] == "insufficient_sample"
-    assert metrics["ticket_eligibility"]["nba:winner"] == {"priced": 20, "eligible": 20, "qualified": 20}
+    assert metrics["ticket_eligibility"]["nba:winner"] == {"priced": 20, "unpriced": 0, "eligible": 20, "qualified": 20}
+
+
+def test_derive_ticket_applies_stamped_per_league_cap():
+    from factory321.automation.presentation import derive_ticket
+
+    def row(fixture_id, league, ev):
+        return {"league": league, "fixture_id": fixture_id, "market": "1x2", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "win", "ticket": {"rule": "ticket-v1", "ev": ev, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4, "max_per_league": 2}}
+
+    rows = [row("a", "soccer:eng.2", 0.40), row("b", "soccer:eng.2", 0.30), row("c", "soccer:eng.2", 0.20), row("d", "espn:nba", 0.10)]
+    ticket = derive_ticket(rows)
+    assert [leg["fixture_id"] for leg in ticket["legs"]] == ["a", "b", "d"]
+    assert ticket["league_counts"] == {"soccer:eng.2": 2, "espn:nba": 1}
+
+
+def test_ticket_suspension_uses_per_ticket_average():
+    def row(index, result):
+        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "ev": 0.2, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4}}
+
+    bad_run = {f"f{index}": row(index, "loss") for index in range(19)} | {"fw": row(19, "win")}
+    metrics = runner._metrics({"fixtures": bad_run})
+    assert metrics["tickets"]["flat_roi_units"] == pytest.approx(-18.0)
+    assert metrics["tickets"]["units_per_settled"] == pytest.approx(-0.9)
+    assert metrics["tickets"]["suspended"] is True
+    mixed = {f"f{index}": row(index, "loss") for index in range(12)} | {f"w{index}": row(20 + index, "win") for index in range(8)}
+    assert runner._metrics({"fixtures": mixed})["tickets"]["suspended"] is False
+    short_run = {f"f{index}": row(index, "loss") for index in range(19)}
+    assert runner._metrics({"fixtures": short_run})["tickets"]["suspended"] is False
+
+
+def test_ticket_eligibility_counts_unpriced_attempts():
+    def row(index):
+        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False, "max_legs": 4}}
+
+    metrics = runner._metrics({"fixtures": {f"f{index}": row(index) for index in range(3)}})
+    assert metrics["ticket_eligibility"]["nba:winner"] == {"priced": 0, "unpriced": 3, "eligible": 0, "qualified": 0}
 
 
 def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
@@ -557,6 +597,26 @@ def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     assert stamp["ev"] > 0.05 and stamp["decimal"] == pytest.approx(1.5)
     picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
     assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-v1): 1 leg" in picks
+
+
+def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
+    class _Dec29DateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            moment = datetime(2026, 12, 29, 6, tzinfo=UTC)
+            return moment.astimezone(tz) if tz else moment.replace(tzinfo=None)
+
+    monkeypatch.setattr(runner, "datetime", _Dec29DateTime)
+    target = date(2026, 12, 29)
+    now29 = datetime(2026, 12, 29, 6, tzinfo=UTC)
+    history = sports_history("nba", target)
+    client = FakeClient(generic_events(target), now29, {"nba": history})
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now29, client=client, workers=1, sports="nba")
+    assert ok and len(report["predictions"]) == 1
+    record = next(iter(json.loads((tmp_path / "ledger.json").read_text())["fixtures"].values()))
+    assert record["ticket"]["priced"] is False and record["ticket"]["decimal"] is None and record["ticket"]["ev"] is None
+    picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
+    assert "no price captured" in picks
 
 
 def test_slug_board_accounting_printed_in_coverage(tmp_path, monkeypatch):
