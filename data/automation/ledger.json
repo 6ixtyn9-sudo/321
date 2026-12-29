@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T07:24:31Z",
+    "as_of": "2026-12-29T08:08:50Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -2122,7 +2122,7 @@
             "n": 1513,
             "observed_error_pp": 3.040774,
             "observed_rank": 6,
-            "probability_sum": 604.993093527029,
+            "probability_sum": 604.993093527028,
             "range": [
               0.35,
               0.45
@@ -13171,6 +13171,541 @@
       "source_observed_at": "2026-12-27T16:19:52Z",
       "source_url": "https://www.espn.com/soccer/match/_/gameId/401880037",
       "sport": "soccer"
+    },
+    "espn:3916:401880677": {
+      "away": "Fleetwood Town",
+      "base_probabilities": {
+        "1x2": {
+          "1": 0.5113520230758046,
+          "2": 0.24465523511343698,
+          "X": 0.24399274181075872
+        },
+        "1x2_btts": {
+          "1 & No": 0.23743420410753327,
+          "1 & Yes": 0.2739178189682714,
+          "2 & No": 0.10218446630100199,
+          "2 & Yes": 0.14247076881243495,
+          "X & No": 0.0540786646363152,
+          "X & Yes": 0.1899140771744435
+        },
+        "1x2_over25": {
+          "1 & Over 2.5": 0.3568457534840967,
+          "1 & Under 2.5": 0.154506269591708,
+          "2 & Over 2.5": 0.16242149574726328,
+          "2 & Under 2.5": 0.08223373936617362,
+          "X & Over 2.5": 0.07715889558010329,
+          "X & Under 2.5": 0.16683384623065547
+        },
+        "btts": {
+          "No": 0.39369733504485027,
+          "Yes": 0.6063026649551497
+        },
+        "double_chance": {
+          "12": 0.7560072581892416,
+          "1X": 0.7553447648865633,
+          "X2": 0.4886479769241957
+        },
+        "over25": {
+          "Over 2.5": 0.5964261448114632,
+          "Under 2.5": 0.40357385518853683
+        }
+      },
+      "baseline": 0.700506,
+      "calibration": {
+        "adjustment_pp": -0.459727,
+        "adjustment_source": "direct",
+        "applied": true,
+        "bin": 80,
+        "bin_observations": 907,
+        "bin_range": [
+          0.75,
+          0.85
+        ],
+        "calibrated_probability": 0.7604850944709991,
+        "calibrated_rank": 2,
+        "direct_calibrated_probability": 0.7604850944709991,
+        "effective_bin_observations": 907.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 872,
+        "linked_adjustment_pp": 0.0,
+        "linked_scopes": [
+          "1x2"
+        ],
+        "observations": 2616,
+        "observed_rank": 2,
+        "raw_probability": 0.7650823659792676,
+        "restored": false,
+        "scope": "soccer:double_chance",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "edge": 0.059979,
+      "feature_cutoff": "2026-12-29T08:08:50Z",
+      "fixture_id": "401880677",
+      "form": {
+        "away": {
+          "recent": {
+            "btts": 0.4157858802582083,
+            "conceded": 0.4157858802582083,
+            "counts": {
+              "draws": 2,
+              "losses": 0,
+              "wins": 3
+            },
+            "draws": 0.4157858802582083,
+            "effective_games": 3.34940996646265,
+            "games": 5,
+            "goals_against": 0.4157858802582083,
+            "goals_for": 1.1960033436347979,
+            "losses": 0.0,
+            "matches": [
+              {
+                "away": 1,
+                "day": "2026-12-26",
+                "fixture_id": "401880694",
+                "home": 1,
+                "opponent": "Crewe Alexandra",
+                "role": "home",
+                "weight": 0.9284249141675258
+              },
+              {
+                "away": 1,
+                "day": "2026-12-20",
+                "fixture_id": "401881215",
+                "home": 0,
+                "opponent": "Colchester United",
+                "role": "away",
+                "weight": 0.8002770425809653
+              },
+              {
+                "away": 2,
+                "day": "2026-12-12",
+                "fixture_id": "401881222",
+                "home": 0,
+                "opponent": "Swindon Town",
+                "role": "home",
+                "weight": 0.6564955526303958
+              },
+              {
+                "away": 1,
+                "day": "2026-12-01",
+                "fixture_id": "401881232",
+                "home": 0,
+                "opponent": "Northampton Town",
+                "role": "away",
+                "weight": 0.5
+              },
+              {
+                "away": 1,
+                "day": "2026-11-28",
+                "fixture_id": "401881248",
+                "home": 1,
+                "opponent": "Accrington Stanley",
+                "role": "home",
+                "weight": 0.4642124570837629
+              }
+            ],
+            "over25": 0.0,
+            "scored": 1.0,
+            "wins": 0.5842141197417917
+          },
+          "venue": {
+            "btts": 0.23089275233367065,
+            "conceded": 0.23089275233367065,
+            "counts": {
+              "draws": 0,
+              "losses": 1,
+              "wins": 2
+            },
+            "draws": 0.0,
+            "effective_games": 1.6906316336588203,
+            "games": 3,
+            "goals_against": 0.4617855046673413,
+            "goals_for": 1.0,
+            "losses": 0.23089275233367065,
+            "matches": [
+              {
+                "away": 1,
+                "day": "2026-12-20",
+                "fixture_id": "401881215",
+                "home": 0,
+                "opponent": "Colchester United",
+                "role": "away",
+                "weight": 0.8002770425809653
+              },
+              {
+                "away": 1,
+                "day": "2026-12-01",
+                "fixture_id": "401881232",
+                "home": 0,
+                "opponent": "Northampton Town",
+                "role": "away",
+                "weight": 0.5
+              },
+              {
+                "away": 1,
+                "day": "2026-11-21",
+                "fixture_id": "401881260",
+                "home": 2,
+                "opponent": "Crawley Town",
+                "role": "away",
+                "weight": 0.39035459107785503
+              }
+            ],
+            "over25": 0.23089275233367065,
+            "scored": 1.0,
+            "wins": 0.7691072476663293
+          }
+        },
+        "blend_weight": 0.3,
+        "confidence": 1.0,
+        "goals": {
+          "away_goals_against": 1.0380211727592181,
+          "away_goals_for": 1.2664064132181048,
+          "expected_total": 2.7863846713193805,
+          "home_goals_against": 1.453348942664284,
+          "home_goals_for": 1.8149928139971543
+        },
+        "half_life_days": 28.0,
+        "home": {
+          "recent": {
+            "btts": 1.0,
+            "conceded": 1.0,
+            "counts": {
+              "draws": 0,
+              "losses": 3,
+              "wins": 2
+            },
+            "draws": 0.0,
+            "effective_games": 3.329842106037394,
+            "games": 5,
+            "goals_against": 2.6489980738302896,
+            "goals_for": 2.15384676633793,
+            "losses": 0.61538441122069,
+            "matches": [
+              {
+                "away": 5,
+                "day": "2026-12-26",
+                "fixture_id": "401880693",
+                "home": 1,
+                "opponent": "Oldham Athletic",
+                "role": "away",
+                "weight": 0.9284249141675258
+              },
+              {
+                "away": 1,
+                "day": "2026-12-19",
+                "fixture_id": "401880701",
+                "home": 4,
+                "opponent": "Crawley Town",
+                "role": "home",
+                "weight": 0.7807091821557101
+              },
+              {
+                "away": 3,
+                "day": "2026-12-12",
+                "fixture_id": "401881217",
+                "home": 1,
+                "opponent": "Tranmere Rovers",
+                "role": "away",
+                "weight": 0.6564955526303958
+              },
+              {
+                "away": 1,
+                "day": "2026-12-01",
+                "fixture_id": "401881229",
+                "home": 4,
+                "opponent": "Shrewsbury Town",
+                "role": "home",
+                "weight": 0.5
+              },
+              {
+                "away": 2,
+                "day": "2026-11-28",
+                "fixture_id": "401881251",
+                "home": 1,
+                "opponent": "Colchester United",
+                "role": "away",
+                "weight": 0.4642124570837629
+              }
+            ],
+            "over25": 1.0,
+            "scored": 1.0,
+            "wins": 0.38461558877931
+          },
+          "venue": {
+            "btts": 0.7664035344847997,
+            "conceded": 0.7664035344847997,
+            "counts": {
+              "draws": 1,
+              "losses": 0,
+              "wins": 2
+            },
+            "draws": 0.23359646551520036,
+            "effective_games": 1.671063773233565,
+            "games": 3,
+            "goals_against": 0.7664035344847997,
+            "goals_for": 3.065614137939199,
+            "losses": 0.0,
+            "matches": [
+              {
+                "away": 1,
+                "day": "2026-12-19",
+                "fixture_id": "401880701",
+                "home": 4,
+                "opponent": "Crawley Town",
+                "role": "home",
+                "weight": 0.7807091821557101
+              },
+              {
+                "away": 1,
+                "day": "2026-12-01",
+                "fixture_id": "401881229",
+                "home": 4,
+                "opponent": "Shrewsbury Town",
+                "role": "home",
+                "weight": 0.5
+              },
+              {
+                "away": 0,
+                "day": "2026-11-21",
+                "fixture_id": "401881253",
+                "home": 0,
+                "opponent": "Walsall",
+                "role": "home",
+                "weight": 0.39035459107785503
+              }
+            ],
+            "over25": 0.7664035344847997,
+            "scored": 0.7664035344847997,
+            "wins": 0.7664035344847997
+          }
+        },
+        "neutral_site": false,
+        "probabilities": {
+          "1x2": {
+            "1": 0.45783970318113926,
+            "2": 0.32841791430818923,
+            "X": 0.21374238251067118
+          },
+          "1x2_btts": {
+            "1 & No": 0.15395834097568345,
+            "1 & Yes": 0.30388136220545575,
+            "2 & No": 0.18711321166158834,
+            "2 & Yes": 0.14130470264660103,
+            "X & No": 0.05743659860740334,
+            "X & Yes": 0.15630578390326783
+          },
+          "1x2_over25": {
+            "1 & Over 2.5": 0.3576539316066792,
+            "1 & Under 2.5": 0.10018577157446007,
+            "2 & Over 2.5": 0.15424125840397604,
+            "2 & Under 2.5": 0.17417665590421336,
+            "X & Over 2.5": 0.05003177869709378,
+            "X & Under 2.5": 0.16371060381357738
+          },
+          "btts": {
+            "No": 0.39850815124467487,
+            "Yes": 0.6014918487553251
+          },
+          "double_chance": {
+            "12": 0.7862576174893285,
+            "1X": 0.6715820856918104,
+            "X2": 0.5421602968188604
+          },
+          "over25": {
+            "Over 2.5": 0.5619269687077494,
+            "Under 2.5": 0.4380730312922506
+          }
+        },
+        "scoring": {
+          "away_conceded": 0.5926679225168434,
+          "away_scored": 0.8343763628954664,
+          "home_conceded": 0.7891016871802339,
+          "home_scored": 0.7891016871802339
+        },
+        "window_days": 60,
+        "window_games": 5
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-29 20:45 SAST",
+      "freeze_deadline_utc": "2026-12-29T18:45:00Z",
+      "history": {
+        "away_venue": 8,
+        "home_venue": 8,
+        "league": 214
+      },
+      "home": "York City",
+      "issued_at": "2026-12-29T08:08:50Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-29 21:45 SAST",
+      "kickoff_utc": "2026-12-29T19:45:00Z",
+      "league": "espn:3916",
+      "league_name": "EFL League Two",
+      "league_path": "espn/3916",
+      "market": "double_chance",
+      "model_status": "not_proven_optimal",
+      "model_version": "soccer-dynamic-v2",
+      "neutral_site": false,
+      "original_kickoff_utc": "2026-12-29T19:45:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.4988381037043562,
+          "2": 0.26164699076664294,
+          "X": 0.2395149055290009
+        },
+        "1x2_btts": {
+          "1 & No": 0.24348865048207607,
+          "1 & Yes": 0.2553494532223121,
+          "2 & No": 0.13359744764674694,
+          "2 & Yes": 0.12804954311992267,
+          "X & No": 0.07283599223772251,
+          "X & Yes": 0.16667891329121973
+        },
+        "1x2_over25": {
+          "1 & Over 2.5": 0.3337826607719364,
+          "1 & Under 2.5": 0.16505544293222096,
+          "2 & Over 2.5": 0.13398513968393147,
+          "2 & Under 2.5": 0.1276618510827382,
+          "X & Over 2.5": 0.07634880135638407,
+          "X & Under 2.5": 0.16316610417278898
+        },
+        "btts": {
+          "No": 0.4499220903665455,
+          "Yes": 0.5500779096334545
+        },
+        "double_chance": {
+          "12": 0.7604850944709991,
+          "1X": 0.7383530092333571,
+          "X2": 0.5011618962956439
+        },
+        "over25": {
+          "Over 2.5": 0.5441166018122519,
+          "Under 2.5": 0.45588339818774815
+        }
+      },
+      "probability": 0.760485,
+      "raw_probabilities": {
+        "1x2": {
+          "1": 0.49529832710740496,
+          "2": 0.26978403887186264,
+          "X": 0.23491763402073246
+        },
+        "1x2_btts": {
+          "1 & No": 0.21247492875907695,
+          "1 & Yes": 0.282823398348347,
+          "2 & No": 0.1277093686339632,
+          "2 & Yes": 0.14207467023792347,
+          "X & No": 0.055115067505840845,
+          "X & Yes": 0.1798025665148486
+        },
+        "1x2_over25": {
+          "1 & Over 2.5": 0.3570882069208714,
+          "1 & Under 2.5": 0.1382101201865335,
+          "2 & Over 2.5": 0.15996742454427712,
+          "2 & Under 2.5": 0.10981661432758548,
+          "X & Over 2.5": 0.06902076051520045,
+          "X & Under 2.5": 0.16589687350553195
+        },
+        "btts": {
+          "No": 0.395299364898881,
+          "Yes": 0.604700635101119
+        },
+        "double_chance": {
+          "12": 0.7650823659792676,
+          "1X": 0.7302159611281374,
+          "X2": 0.504701672892595
+        },
+        "over25": {
+          "Over 2.5": 0.586076391980349,
+          "Under 2.5": 0.41392360801965095
+        }
+      },
+      "raw_probability": 0.765082,
+      "reasons": [
+        "214 prior league results; home venue 8, away venue 8",
+        "Expected goals: home 1.86, away 1.23; 120-day decay and venue shrinkage",
+        "Recent form: home 5/5, away 5/5; matching venue 3/5 and 3/5; dynamic blend 30.0% (28-day decay).",
+        "Selection: highest evidence-adjusted edge; form edge +8.6 pp.",
+        "Model 76.0% versus 70.1% prior league baseline; edge 6.0% (calibrated from historical outcomes; not proven optimal)",
+        "Raw model 76.5%; reliability adjustment -0.5 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "12",
+      "selection_evidence": {
+        "combo_candidates": [],
+        "combo_forecasts": [
+          {
+            "baseline": 0.2769383200783281,
+            "edge": 0.05684434069360833,
+            "form_edge": 0.0807156115283511,
+            "market": "1x2_over25",
+            "nominal_threshold": 0.45,
+            "probability": 0.3337826607719364,
+            "qualifies": false,
+            "rank_score": 0.09720214645778388,
+            "rule": "component markets do not both support this combo",
+            "selection": "1 & Over 2.5",
+            "threshold": 0.447704802259887
+          },
+          {
+            "baseline": 0.23061821163540852,
+            "edge": 0.024731241586903596,
+            "form_edge": 0.07326315057004723,
+            "market": "1x2_btts",
+            "nominal_threshold": 0.45,
+            "probability": 0.2553494532223121,
+            "qualifies": false,
+            "rank_score": 0.06136281687192721,
+            "rule": "component markets do not both support this combo",
+            "selection": "1 & Yes",
+            "threshold": 0.45
+          }
+        ],
+        "form_edge": 0.08575153405698066,
+        "market_bonus": 0.0,
+        "mode": "recent_venue",
+        "rank_score": 0.10285477806714155,
+        "ranked_markets": [
+          {
+            "baseline": 0.7005060834323479,
+            "edge": 0.05997901103865122,
+            "form_edge": 0.08575153405698066,
+            "market": "double_chance",
+            "probability": 0.7604850944709991,
+            "rank_score": 0.10285477806714155,
+            "selection": "12",
+            "threshold": 0.72
+          }
+        ],
+        "rule": "highest evidence-adjusted edge"
+      },
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "4aced70d16dda895e30dc31389caf4b89ca521fa371b92f66f3d7edf4bd28013",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3916",
+      "source_observed_at": "2026-12-29T08:08:57Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401880677",
+      "sport": "soccer",
+      "ticket": {
+        "book": null,
+        "calibration_active": true,
+        "decimal": null,
+        "ece_pp": 1.49,
+        "effective_from": "2026-12-29",
+        "eligible": false,
+        "ev": null,
+        "max_legs": 4,
+        "max_per_league": 2,
+        "min_ev": 0.05,
+        "priced": false,
+        "qualifies": false,
+        "rule": "ticket-v1",
+        "suspended": false
+      }
     },
     "espn:3916:401880679": {
       "away": "Exeter City",
@@ -27980,6 +28515,7 @@
       "sport": "nhl"
     }
   },
+  "last_scan_at": "2026-12-29T08:08:50Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

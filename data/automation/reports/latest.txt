@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-29 09:24 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-29 10:08 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -17,7 +17,7 @@ data/PICKS_2026-12-28_TICKET.txt
 data/PICKS_2026-12-29_TICKET.txt
 data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
-2026-12-29 | frozen | 38 frozen pick(s) | data/PICKS_2026-12-29.txt
+2026-12-29 | frozen | 39 frozen pick(s) | data/PICKS_2026-12-29.txt
 2026-12-30 | no_picks | 0 frozen pick(s) | data/PICKS_2026-12-30.txt
 2026-12-31 | no_picks | 0 frozen pick(s) | data/PICKS_2026-12-31.txt
 
@@ -147,7 +147,7 @@ nhl:winner_total: active | 534 fixtures, 2136 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-31 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+32 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 No frozen picks were due for settlement.
@@ -177,8 +177,8 @@ Fulham vs Arsenal (English Premier League): freeze opens 12 hours before kickoff
 Crystal Palace vs AFC Bournemouth (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 Ipswich Town vs Chelsea (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
 Aston Villa vs Liverpool (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Swansea City vs Queens Park Rangers (EFL Championship): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Burnley vs Lincoln City (EFL Championship): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+Swansea City vs Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
+Burnley vs Lincoln City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Southampton vs West Ham United (EFL Championship): freeze opens 12 hours before kickoff (2026-12-29 10:15 SAST); not frozen yet
 Brisbane Roar FC vs Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 Central Coast Mariners FC vs Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
@@ -186,17 +186,16 @@ Melbourne Victory  vs Wellington Phoenix (A-League Women): not scheduled: postpo
 Brisbane Roar vs Perth Glory (A-League Women): freeze opens 12 hours before kickoff (2026-12-29 19:50 SAST); not frozen yet
 Central Coast Mariners vs Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
 Estoril vs Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Wycombe Wanderers vs Stevenage (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Stockport County vs Huddersfield Town (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Plymouth Argyle vs Milton Keynes Dons (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Leyton Orient vs Leicester City (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Cambridge United vs Doncaster Rovers (EFL League One): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-York City vs Fleetwood Town (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Walsall vs Chesterfield (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Northampton Town vs Cheltenham Town (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Gillingham vs Barnet (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Crewe Alexandra vs Tranmere Rovers (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
-Colchester United vs Crawley Town (EFL League Two): freeze opens 12 hours before kickoff (2026-12-29 09:45 SAST); not frozen yet
+Wycombe Wanderers vs Stevenage (EFL League One): no market clears its probability, baseline-edge and evidence gates
+Stockport County vs Huddersfield Town (EFL League One): no market clears its probability, baseline-edge and evidence gates
+Plymouth Argyle vs Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
+Leyton Orient vs Leicester City (EFL League One): no market clears its probability, baseline-edge and evidence gates
+Cambridge United vs Doncaster Rovers (EFL League One): no market clears its probability, baseline-edge and evidence gates
+Walsall vs Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+Northampton Town vs Cheltenham Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+Gillingham vs Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+Crewe Alexandra vs Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+Colchester United vs Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
 St Johnstone vs Heart of Midlothian (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 Rangers vs Dundee (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 Kilmarnock vs Falkirk (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
@@ -220,10 +219,11 @@ Los Angeles Lakers vs Houston Rockets (NBA): freeze opens 12 hours before kickof
 Detroit Pistons vs New Orleans Pelicans (NBA): freeze opens 12 hours before kickoff (2026-12-30 14:00 SAST); not frozen yet
 Toronto Raptors vs Washington Wizards (NBA): freeze opens 12 hours before kickoff (2026-12-30 14:30 SAST); not frozen yet
 Chicago Bulls vs Boston Celtics (NBA): freeze opens 12 hours before kickoff (2026-12-30 15:00 SAST); not frozen yet
-33 additional no-prediction entries are omitted from this text report.
+Phoenix Suns vs Philadelphia 76ers (NBA): freeze opens 12 hours before kickoff (2026-12-30 16:00 SAST); not frozen yet
+32 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 60 | won 23 | lost 6 | pending/held 31 | void 0.
+Frozen picks: 61 | won 23 | lost 6 | pending/held 32 | void 0.
 Hit rate: 0.7931 | model Brier: 0.16724 | raw model Brier: 0.16612 | baseline Brier: 0.22995 | insufficient_sample.
 Basis: 29 settled frozen pick(s) (4 from the current model version); status unproven_insufficient_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.

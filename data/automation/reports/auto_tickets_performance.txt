@@ -1,12 +1,13 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 60 | won 23 | lost 6 | pending/held 31 | void 0
+Frozen picks: 61 | won 23 | lost 6 | pending/held 32 | void 0
 Hit rate: 0.7931 | model Brier: 0.16724 | raw model Brier: 0.16612 | baseline Brier: 0.22995
 Verdict: insufficient_sample. Fewer than 30 comparable observations is insufficient sample.
+Ticket eligibility soccer:double_chance: priced 0 · unpriced 1 · eligible 0 · qualified 0
 Basketball · NBA: 13 frozen | won 10 | lost 3 | pending/held 0 | void 0
 American football · NFL: 1 frozen | won 1 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 2 frozen | won 1 | lost 1 | pending/held 0 | void 0
-321: 44 frozen | won 11 | lost 2 | pending/held 31 | void 0
+321: 45 frozen | won 11 | lost 2 | pending/held 32 | void 0
 
 PROBABILITY CALIBRATION
 Full-band reliability: 0–100% in 10-point anchors; 20 distinct fixtures and 10 observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank.
