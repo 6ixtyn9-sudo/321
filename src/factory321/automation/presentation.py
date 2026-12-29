@@ -18,6 +18,7 @@ from .sports import SPORTS, league_sport, sport_label
 __all__ = [
     "DEFAULT_FREEZE_BEFORE_MINUTES",
     "DEFAULT_FREEZE_OPENS_BEFORE_HOURS",
+    "LATE_FREEZE_BEFORE_MINUTES",
     "_auto_ticket",
     "_calibration_lines",
     "_combo_note",
@@ -48,6 +49,9 @@ __all__ = [
 
 DEFAULT_FREEZE_BEFORE_MINUTES = 60
 DEFAULT_FREEZE_OPENS_BEFORE_HOURS = 12
+# Missed-scan catch-up cutoff: after a detected scan gap, a pick whose
+# freeze window was missed may freeze until this many minutes before kickoff.
+LATE_FREEZE_BEFORE_MINUTES = 15
 
 
 def local_text(value: datetime) -> str:
@@ -708,6 +712,9 @@ def _plain_latest(report: dict) -> str:
     if report.get("provenance"):
         lines.append(f"Evidence: {report['provenance']}")
     lines.append({"ok": "Source: ESPN available.", "degraded": "Source: ESPN degraded - partial failures are listed under WARNINGS/ERRORS; published frozen picks are preserved.", "unavailable": "Source: ESPN unavailable - see ERRORS; published frozen picks are preserved and this is not a no-pick result."}.get(report.get("source_status", "ok"), "Source: ESPN status unknown."))
+    scan_gap = report.get("scan_gap") or {}
+    if scan_gap.get("late_freeze_enabled"):
+        lines.append(f"Scan gap detected: previous scan at {scan_gap.get('previous_scan_at')} ({scan_gap.get('gap_hours')}h ago) — picks whose freeze window was missed may freeze late, until {LATE_FREEZE_BEFORE_MINUTES} minutes before kickoff; late freezes are flagged late_freeze_after_scan_gap in the ledger.")
     lines.extend(["", "PICKS FILES", "One human-readable file per SAST kickoff date.", f"New picks freeze between {_freeze_opens_window(report.get('freeze_opens_before_hours', DEFAULT_FREEZE_OPENS_BEFORE_HOURS))} and {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate."])
     lines.extend(_report_picks_files(report))
     for ticket in report.get("tickets", []):

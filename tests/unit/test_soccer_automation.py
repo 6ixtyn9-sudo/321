@@ -233,6 +233,27 @@ def test_freeze_window_opens_12_hours_before_kickoff(tmp_path):
     assert {row["fixture_id"] for row in later["predictions"]} == {"2001", "2002"}
 
 
+def test_late_freeze_after_scan_gap_but_not_without_gap(tmp_path):
+    # 2001 kicks off 15:00Z: normal freeze cutoff 14:00Z, late cutoff 14:45Z.
+    early, ok = execute(tmp_path, now=datetime(2026, 12, 26, 10, tzinfo=UTC), state_name="gap.json")
+    assert ok and not early["predictions"]
+    assert datetime.fromisoformat(load_state(tmp_path / "gap.json")["last_scan_at"]) == datetime(2026, 12, 26, 10, tzinfo=UTC)
+    late, ok = execute(tmp_path, now=datetime(2026, 12, 27, 14, 30, tzinfo=UTC), state_name="gap.json")
+    assert ok and late["scan_gap"]["late_freeze_enabled"] is True
+    record = load_state(tmp_path / "gap.json")["fixtures"][f"{NORTH}:2001"]
+    assert record["late_freeze_after_scan_gap"] is True
+    assert "Scan gap detected" in (tmp_path / "reports" / "latest.txt").read_text()
+    # Control: a scan 30 minutes earlier means no gap, so the cutoff refuses.
+    execute(tmp_path, now=datetime(2026, 12, 26, 10, tzinfo=UTC), state_name="control.json")
+    ledger = json.loads((tmp_path / "control.json").read_text())
+    ledger["last_scan_at"] = "2026-12-27T14:00:00+00:00"
+    (tmp_path / "control.json").write_text(json.dumps(ledger))
+    control, ok = execute(tmp_path, now=datetime(2026, 12, 27, 14, 30, tzinfo=UTC), state_name="control.json")
+    assert ok and control["scan_gap"]["late_freeze_enabled"] is False
+    assert f"{NORTH}:2001" not in load_state(tmp_path / "control.json")["fixtures"]
+    assert any("freeze cutoff passed" in row["reason"] for row in control["no_predictions"])
+
+
 def test_auto_ticket_shows_provisional_picks_alongside_frozen():
     report = {"action": "predict", "sports": ["soccer"], "no_predictions": [{
         "league": "espn:999", "league_name": "Northland First Division", "fixture_id": "2003",
