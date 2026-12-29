@@ -593,7 +593,7 @@ def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     assert ok and len(report["predictions"]) == 1
     record = next(iter(json.loads((tmp_path / "ledger.json").read_text())["fixtures"].values()))
     stamp = record["ticket"]
-    assert stamp["rule"] == "ticket-v1" and stamp["effective_from"] == "2026-12-29"
+    assert stamp["rule"] == "ticket-v1" and stamp["effective_from"] == "2026-12-29" and stamp["max_tickets"] == 4
     assert stamp["ev"] > 0.05 and stamp["decimal"] == pytest.approx(1.5)
     picks = next((tmp_path / "reports").glob("PICKS_????-??-??.txt")).read_text()
     assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-v1): 1 leg" in picks
@@ -650,6 +650,76 @@ def test_ticket_document_shows_draft_ticket_before_freeze():
     none_report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("c", "Epsilon", "Zeta", "2026-12-29T22:00:00+00:00", ev=0.01, decimal=1.5, qualifies=False)]}
     document = ticket_document([], day, {"status": "no_picks"}, none_report)
     assert "TICKET (DRAFT): none yet" in document and "LEGS (draft" not in document
+
+
+def test_derive_tickets_partitions_overflow_only():
+    from factory321.automation.presentation import derive_ticket, derive_tickets
+
+    def row(index, league, ev, max_tickets=4):
+        stamp = {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
+        if max_tickets is not None:
+            stamp["max_tickets"] = max_tickets
+        return {"league": league, "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-29T20:00:00+00:00", "ticket": stamp}
+
+    leagues = ["espn:nba"] * 3 + ["espn:nhl"] * 2 + ["espn:nfl"] * 2 + ["espn:eng.2"] * 2
+    rows = [row(index, league, 0.9 - index * 0.05) for index, league in enumerate(leagues)]
+    tickets = derive_tickets(rows)
+    # Per-ticket cap 2/league: ticket 1 takes NBAx2+NHLx2, ticket 2 the
+    # overflowed NBA leg + NFLx2 + one Championship leg, ticket 3 the rest.
+    assert [len(ticket["legs"]) for ticket in tickets] == [4, 4, 1]
+    assert [ticket["index"] for ticket in tickets] == [1, 2, 3]
+    assert derive_ticket(rows) == tickets[0]
+    assert sum(len(ticket["legs"]) for ticket in tickets) == 9
+    # Legacy stamps without max_tickets derive exactly one ticket, as before.
+    legacy = [row(index, league, 0.9 - index * 0.05, max_tickets=None) for index, league in enumerate(leagues)]
+    assert len(derive_tickets(legacy)) == 1 and len(derive_tickets(legacy)[0]["legs"]) == 4
+    # The day cap binds at four overflow tickets regardless of pool size.
+    many = [row(index, f"espn:league{index}", 0.5) for index in range(20)]
+    capped = derive_tickets(many)
+    assert len(capped) == 4 and sum(len(ticket["legs"]) for ticket in capped) == 16
+
+
+def test_ticket_aggregate_counts_overflow_tickets():
+    def row(index, league, result, max_tickets=4):
+        stamp = {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.3, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
+        if max_tickets is not None:
+            stamp["max_tickets"] = max_tickets
+        return {"league": league, "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "kickoff_utc": "2026-12-29T20:00:00+00:00", "ticket": stamp}
+
+    rows = [row(0, "espn:nba", "loss"), row(1, "espn:nba", "pending"), row(2, "espn:nhl", "pending"), row(3, "espn:nhl", "pending"), row(4, "espn:nfl", "win")]
+    metrics = runner._metrics({"fixtures": {f"f{index}": item for index, item in enumerate(rows)}})
+    # Ticket 1 (4 legs incl. the loss) settles -1u; ticket 2 (single win @2.0) +1u.
+    assert metrics["tickets"]["issued"] == 2 and metrics["tickets"]["settled"] == 2
+    assert metrics["tickets"]["won"] == 1 and metrics["tickets"]["lost"] == 1
+    assert metrics["tickets"]["flat_roi_units"] == 0.0 and metrics["tickets"]["suspended"] is False
+    legacy_rows = [row(index, item["league"], item["result"], max_tickets=None) for index, item in enumerate(rows)]
+    legacy = runner._metrics({"fixtures": {f"f{index}": item for index, item in enumerate(legacy_rows)}})
+    assert legacy["tickets"]["issued"] == 1 and legacy["tickets"]["flat_roi_units"] == -1.0
+
+
+def test_ticket_document_renders_overflow_tickets_and_draft():
+    from factory321.automation.presentation import ticket_document
+
+    def row(fixture_id, league, league_name, ev, decimal, kickoff):
+        return {"league": league, "league_name": league_name, "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": f"{fixture_id} Home", "away": f"{fixture_id} Away", "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": kickoff, "issued_at": "2026-12-29T06:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+    day = date(2026, 12, 29)
+    rows = [
+        row("a", "espn:nba", "NBA", 0.50, 2.0, "2026-12-29T15:00:00+00:00"),
+        row("b", "espn:nba", "NBA", 0.40, 1.9, "2026-12-29T16:00:00+00:00"),
+        row("c", "espn:nhl", "NHL", 0.30, 1.8, "2026-12-29T17:00:00+00:00"),
+        row("d", "espn:nhl", "NHL", 0.20, 1.7, "2026-12-29T18:00:00+00:00"),
+        row("e", "espn:nfl", "NFL", 0.10, 1.6, "2026-12-29T19:00:00+00:00"),
+    ]
+    document = ticket_document(rows, day)
+    assert "TICKET (ticket-v1): 4 legs" in document and "TICKET 2 (ticket-v1): 1 leg" in document
+    assert document.count("Result: OPEN") == 2
+    assert "5 qualified" in document
+    provisional = [{**item, "day": "2026-12-29", "provisional": True} for item in rows]
+    for item in provisional:
+        del item["issued_at"]
+    draft = ticket_document([], day, {"status": "no_picks"}, {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": provisional})
+    assert "TICKET (DRAFT ticket-v1): 4 legs" in draft and "TICKET 2 (DRAFT ticket-v1): 1 leg" in draft
 
 
 def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
