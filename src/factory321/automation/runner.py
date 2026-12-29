@@ -39,6 +39,7 @@ from .model import (
 from .presentation import (
     DEFAULT_FREEZE_BEFORE_MINUTES,
     DEFAULT_FREEZE_OPENS_BEFORE_HOURS,
+    LATE_FREEZE_BEFORE_MINUTES,
     _auto_ticket,
     _calibration_lines,
     _combo_note,
@@ -309,6 +310,15 @@ TICKET_SUSPENSION_MIN_SETTLED = 20
 TICKET_SUSPENSION_MAX_UNITS_PER_SETTLED = -0.30
 TICKET_VERDICT_MIN_SETTLED = 30
 
+# GitHub Actions scheduled runs are best-effort and get dropped for hours
+# (observed 2026-12-28: scheduled slots missing for 16h). The nominal scan
+# interval is 3h, so a gap beyond 4.5h means scans were missed. When a scan
+# finally runs after such a gap, a pick whose freeze window opened and
+# closed during the gap may still freeze late — until 15 minutes before
+# kickoff, flagged in the ledger. Anything at/after kickoff is never frozen
+# retroactively, gap or not.
+SCAN_GAP_THRESHOLD = timedelta(hours=4.5)
+
 
 def _ticket_rule(day: date) -> dict | None:
     active = None
@@ -367,7 +377,7 @@ def _selection_odds(fixture: Fixture, selection) -> dict | None:
     return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline}
 
 
-def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False) -> dict:
+def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
     deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
@@ -417,6 +427,8 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         record["base_probabilities"] = value.base_probabilities
     if getattr(selection, "selection_evidence", None) is not None:
         record["selection_evidence"] = selection.selection_evidence
+    if late_freeze:
+        record["late_freeze_after_scan_gap"] = True
     odds_snapshot = _selection_odds(fixture, selection)
     if odds_snapshot is not None:
         odds_snapshot["captured_at"] = utc_text(now)
@@ -825,6 +837,15 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     if selected and not fixtures_by_league and action != "settle":
         report["errors"].append("No selected ESPN league data could be fetched or parsed")
     ticket_suspended = _ticket_suspended(state)
+    previous_scan_at = None
+    if action in {"auto", "predict"}:
+        try:
+            candidate = datetime.fromisoformat(str(state.get("last_scan_at") or ""))
+            previous_scan_at = candidate.astimezone(UTC) if candidate.tzinfo else None
+        except ValueError:
+            previous_scan_at = None
+    scan_gap_detected = bool(previous_scan_at and previous_scan_at <= now and (now - previous_scan_at) > SCAN_GAP_THRESHOLD)
+    report["scan_gap"] = {"previous_scan_at": utc_text(previous_scan_at) if previous_scan_at else None, "gap_hours": round((now - previous_scan_at).total_seconds() / 3600, 2) if previous_scan_at and previous_scan_at <= now else None, "late_freeze_enabled": scan_gap_detected}
 
     def predict() -> None:
         for league in selected:
@@ -863,7 +884,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     continue
                 sport = league_sport(league.key)
                 deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
-                if now > deadline:
+                late_freeze = scan_gap_detected and now <= fixture.kickoff - timedelta(minutes=LATE_FREEZE_BEFORE_MINUTES)
+                if now > deadline and not late_freeze:
                     row = _no_prediction(league, fixture, f"freeze cutoff passed ({_freeze_window(freeze_before_minutes)} before kickoff); no new pick")
                     row.update({"freeze_before_minutes": freeze_before_minutes, "freeze_deadline_utc": utc_text(deadline), "freeze_deadline_sast": local_text(deadline)})
                     report["no_predictions"].append(row)
@@ -879,6 +901,13 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         provisional_selection = sports_model.pick(provisional_value, sport=sport) if sport in SPORTS else pick(provisional_value)
                         if provisional_selection:
                             row.update({"provisional": True, "market": provisional_selection.market, "selection": provisional_selection.selection, "probability": provisional_selection.probability, "baseline": provisional_selection.baseline, "edge": provisional_selection.edge})
+                            # Draft-ticket assessment: stamp the provisional pick with the
+                            # same gate evidence a freeze would record (scan-time odds +
+                            # calibration), so the day ticket is known before freeze.
+                            # Presentation-only: never persisted to the ledger and never
+                            # settled; the pick is re-decided and re-stamped at freeze.
+                            row["ticket"] = _ticket_stamp(fixture, provisional_selection, sport, now, calibration, ticket_suspended)
+                            row["result"] = "pending"
                     report["no_predictions"].append(row)
                     continue
                 value = sports_model.forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration) if sport in SPORTS else forecast(fixture, fixtures, as_of_day=now.astimezone(SAST).date(), calibration=calibration)
@@ -899,7 +928,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_candidate"] = candidate
                     report["no_predictions"].append(row)
                     continue
-                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended)
+                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze)
                 state["fixtures"][fixture.key] = record
                 report["predictions"].append(record)
     if action in {"auto", "settle"}:
@@ -1044,6 +1073,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         # in-memory report and would bloat the append-only ledger.
         state["calibration"] = compact_summary(report["calibration"])
         report["tickets"] = _dated_picks(output, state, target, days, report)
+        if action in {"auto", "predict"}:
+            state["last_scan_at"] = utc_text(now)
         atomic_json(state_path, state)
         atomic_json(state_path.parent / "metrics.json", report["metrics"])
     output.mkdir(parents=True, exist_ok=True)

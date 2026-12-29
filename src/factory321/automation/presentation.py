@@ -18,6 +18,7 @@ from .sports import SPORTS, league_sport, sport_label
 __all__ = [
     "DEFAULT_FREEZE_BEFORE_MINUTES",
     "DEFAULT_FREEZE_OPENS_BEFORE_HOURS",
+    "LATE_FREEZE_BEFORE_MINUTES",
     "_auto_ticket",
     "_calibration_lines",
     "_combo_note",
@@ -48,6 +49,9 @@ __all__ = [
 
 DEFAULT_FREEZE_BEFORE_MINUTES = 60
 DEFAULT_FREEZE_OPENS_BEFORE_HOURS = 12
+# Missed-scan catch-up cutoff: after a detected scan gap, a pick whose
+# freeze window was missed may freeze until this many minutes before kickoff.
+LATE_FREEZE_BEFORE_MINUTES = 15
 
 
 def local_text(value: datetime) -> str:
@@ -358,7 +362,9 @@ def _provisional_picks(report: dict, day: date) -> list[dict]:
 def _provisional_line(row: dict) -> str:
     kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
     opens = row.get("freeze_opens_sast") or "freeze open"
-    return f"{kickoff} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {_edge(row) * 100:+.1f} pp | provisional — freeze opens {opens}"
+    stamp = row.get("ticket") or {}
+    price = f" | @{stamp['decimal']:.3f} ({stamp.get('book') or 'book'}) | EV {stamp['ev']:+.1%}" if isinstance(stamp.get("decimal"), (int, float)) and isinstance(stamp.get("ev"), (int, float)) else ""
+    return f"{kickoff} SAST | {row.get('league_name', row['league'])} | {row['home']} vs {row['away']} | {_pick_label(row)} | Model {row['probability']:.1%} | Baseline {row['baseline']:.1%} | Edge {_edge(row) * 100:+.1f} pp{price} | provisional — freeze opens {opens}"
 
 
 def derive_ticket(rows: list[dict]) -> dict | None:
@@ -448,6 +454,52 @@ def _ticket_headline(rows: list[dict]) -> tuple[str, dict | None]:
     return "", None
 
 
+def _draft_combined(rows: list[dict], provisional: list[dict]) -> list[dict]:
+    """Frozen rows plus this scan's provisional rows, deduped by fixture.
+
+    Frozen rows win any collision (they carry the real freeze stamps);
+    provisional rows are scan-time assessments only and normalize to
+    pending so draft derivation can never report a result.
+    """
+    combined: dict[tuple[str, str], dict] = {}
+    for row in provisional:
+        combined[(row.get("league", ""), row.get("fixture_id", ""))] = {**row, "result": row.get("result") or "pending"}
+    for row in rows:
+        combined[(row.get("league", ""), row.get("fixture_id", ""))] = row
+    return list(combined.values())
+
+
+def _draft_headline(rows: list[dict], provisional: list[dict]) -> tuple[str | None, dict | None, list[dict]]:
+    """(draft headline, draft ticket, combined rows) from frozen + provisional rows.
+
+    The draft ticket is the ticket that WOULD freeze from today's stamps if
+    every provisional pick froze unchanged — known before freeze, like the
+    regenerating draft slip in Edge Factory. It is presentation-only: never
+    persisted to the ledger and never settled; freeze-time stamps remain the
+    sole source of truth for the settled ticket.
+    """
+    if not provisional:
+        return None, None, list(rows)
+    combined = _draft_combined(rows, provisional)
+    ticket = derive_ticket(combined)
+    if not ticket:
+        return None, None, combined
+    headline, _ = _ticket_headline(combined)
+    return headline.replace("TICKET (", "TICKET (DRAFT ", 1), ticket, combined
+
+
+def _draft_none_line(provisional: list[dict]) -> str | None:
+    """Draft none-yet line, or None when provisional rows carry no stamps."""
+    if not any(row.get("ticket") for row in provisional):
+        return None
+    stamps = [row.get("ticket") or {} for row in provisional]
+    if any(stamp.get("suspended") for stamp in stamps):
+        return "TICKET (DRAFT): SUSPENDED — loss limit reached under the stamped rule; no new legs qualify (provisional assessment)."
+    priced = sum(1 for stamp in stamps if stamp.get("priced", stamp.get("decimal") is not None))
+    eligible = sum(1 for stamp in stamps if stamp.get("eligible"))
+    return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze)."
+
+
 def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None = None, provenance: str | None = None, *, footer: bool = True) -> str:
     rows = _ticket_unique(rows)
     provisional = _provisional_picks(report, day)
@@ -475,6 +527,9 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             rows = [{**row, "_ticket_leg": True} if (row["league"], row["fixture_id"]) in leg_keys else row for row in rows]
         if headline:
             lines.append(headline)
+        draft_headline, draft_ticket, _combined = _draft_headline(rows, provisional)
+        if draft_ticket and {(leg["league"], leg["fixture_id"]) for leg in draft_ticket["legs"]} != {(leg["league"], leg["fixture_id"]) for leg in (ticket or {}).get("legs", [])}:
+            lines.append(f"{draft_headline} — includes provisional legs not yet frozen; only frozen stamps settle, drafts never do.")
     elif empty:
         lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
@@ -510,6 +565,11 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             for reason in [key for key in reasons if key.startswith("freeze opens")]:
                 del reasons[reason]
             lines.extend(["NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)", *(_provisional_line(row) for row in provisional), ""])
+            draft_headline, draft_ticket, _combined = _draft_headline(rows, provisional)
+            if draft_ticket:
+                lines.append(f"{draft_headline} — provisional legs are not frozen; only the frozen ticket settles.")
+            elif (draft_none := _draft_none_line(provisional)):
+                lines.append(draft_none)
         if reasons:
             for reason, count in reasons.items():
                 lines.append(f"- {reason} ({count})")
@@ -525,11 +585,20 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
     """Standalone per-date ticket artifact (PICKS_<date>_TICKET.txt).
 
     Pure rendering of the same stamp-based derivation as the PICKS file's
-    ticket lines: no ticket entity is persisted anywhere else, so this file
-    can never disagree with the ledger stamps it was derived from.
+    ticket lines: no frozen ticket entity is persisted anywhere else, so the
+    frozen section can never disagree with the ledger stamps it was derived
+    from. When this scan carries provisional picks for the date, a DRAFT
+    section previews the ticket from scan-time stamps (the same gate the
+    freeze will re-stamp); drafts are presentation-only, never persisted,
+    and never settle.
     """
     rows = _ticket_unique(rows)
     headline, ticket = _ticket_headline(rows)
+    provisional = _provisional_picks(report, day) if report else []
+    draft_headline, draft_ticket, draft_rows = _draft_headline(rows, provisional)
+    draft_none = _draft_none_line(provisional) if not draft_ticket else None
+    frozen_leg_keys = {(leg["league"], leg["fixture_id"]) for leg in (ticket or {}).get("legs", [])}
+    show_draft = bool(draft_ticket and {(leg["league"], leg["fixture_id"]) for leg in draft_ticket["legs"]} != frozen_leg_keys)
     lines = ["321 AUTO TICKET", "===============", f"Ticket date: {day.isoformat()} (SAST kickoff date)"]
     stamps = [row["ticket"] for row in rows if row.get("ticket")]
     rules = sorted({stamp.get("rule") for stamp in stamps if stamp.get("rule")})
@@ -574,21 +643,58 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
             lines.append("Result: VOID · all legs void; no stake lost (paper)")
         else:
             lines.append("Result: OPEN · awaiting settlement (paper)")
-    elif headline:
+    elif headline and not show_draft:
         lines.append(headline)
-    elif rows:
+    elif rows and not show_draft:
         lines.append("TICKET: none — picks for this date carry no ticket stamps (frozen before ticket pricing); no legs were assessed.")
-    elif empty:
+    elif draft_none and not ticket:
+        lines.append(draft_none)
+    elif empty and not show_draft:
         lines.append("TICKET: none today — no frozen picks for this date (no qualifying pre-match picks in the recorded scan).")
-    else:
+    elif not show_draft:
         lines.append("TICKET: unavailable — no frozen picks recorded for this date; this is not a no-ticket decision.")
+    if show_draft:
+        lines.append("")
+        lines.append(f"DRAFT TICKET ({draft_ticket['rule']}) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.")
+        if report and report.get("as_of"):
+            lines.append(f"Draft assessed at: {_ticket_stamp(report['as_of']) or report['as_of']} (this scan)")
+        lines.append(draft_headline)
+        combined_text = f"{draft_ticket['combined_odds']:.3f}" if draft_ticket["combined_odds"] is not None else "—"
+        model_text = f"{draft_ticket['model_probability']:.1%}" if draft_ticket["combined_odds"] is not None else "—"
+        ev_text = f"{draft_ticket['ev']:+.1%}" if draft_ticket["ev"] is not None else "—"
+        lines.append(f"Combined odds: {combined_text} · Model probability: {model_text} · Ticket EV: {ev_text}")
+        lines.append("")
+        lines.append("LEGS (draft: frozen legs as marked; provisional legs not frozen)")
+        lines.append("Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status")
+        by_key = {(row.get("league", ""), row.get("fixture_id", "")): row for row in draft_rows}
+        provisional_keys = {(row.get("league", ""), row.get("fixture_id", "")) for row in provisional}
+        for leg in draft_ticket["legs"]:
+            row = by_key.get((leg["league"], leg["fixture_id"]), {})
+            stamp = row.get("ticket") or {}
+            try:
+                kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
+            except (KeyError, TypeError, ValueError):
+                kickoff = "—"
+            match = f"{row.get('home', '?')} vs {row.get('away', '?')}"
+            price = f"{stamp['decimal']:.3f} ({stamp.get('book') or 'book'})" if isinstance(stamp.get("decimal"), (int, float)) else "—"
+            ev = f"{stamp['ev']:+.1%}" if isinstance(stamp.get("ev"), (int, float)) else "—"
+            if (leg["league"], leg["fixture_id"]) in provisional_keys:
+                status = "PROVISIONAL (not frozen)"
+            else:
+                status = _status_text(row) if row else "—"
+                if row.get("score") is not None:
+                    status += f" ({'–'.join(map(str, row['score']))})"
+            lines.append(f"{kickoff} | {match} | {_pick_label(row) if row else leg['selection']} | {float(row.get('probability') or 0):.1%} | @{price} | {ev} | {status}")
     if stamps:
         priced = sum(1 for stamp in stamps if stamp.get("priced", stamp.get("decimal") is not None))
         eligible = sum(1 for stamp in stamps if stamp.get("eligible"))
         qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
         lines.append("")
         lines.append(f"Gate census (this date): {len(rows)} pick(s) · {priced} priced · {len(stamps) - priced} unpriced · {eligible} eligible · {qualified} qualified.")
-    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets."])
+    footer = "Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets."
+    if show_draft:
+        footer += " The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles."
+    lines.extend(["", footer])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -606,6 +712,9 @@ def _plain_latest(report: dict) -> str:
     if report.get("provenance"):
         lines.append(f"Evidence: {report['provenance']}")
     lines.append({"ok": "Source: ESPN available.", "degraded": "Source: ESPN degraded - partial failures are listed under WARNINGS/ERRORS; published frozen picks are preserved.", "unavailable": "Source: ESPN unavailable - see ERRORS; published frozen picks are preserved and this is not a no-pick result."}.get(report.get("source_status", "ok"), "Source: ESPN status unknown."))
+    scan_gap = report.get("scan_gap") or {}
+    if scan_gap.get("late_freeze_enabled"):
+        lines.append(f"Scan gap detected: previous scan at {scan_gap.get('previous_scan_at')} ({scan_gap.get('gap_hours')}h ago) — picks whose freeze window was missed may freeze late, until {LATE_FREEZE_BEFORE_MINUTES} minutes before kickoff; late freezes are flagged late_freeze_after_scan_gap in the ledger.")
     lines.extend(["", "PICKS FILES", "One human-readable file per SAST kickoff date.", f"New picks freeze between {_freeze_opens_window(report.get('freeze_opens_before_hours', DEFAULT_FREEZE_OPENS_BEFORE_HOURS))} and {_freeze_window(report.get('freeze_before_minutes', DEFAULT_FREEZE_BEFORE_MINUTES))} before kickoff; existing decisions never rotate."])
     lines.extend(_report_picks_files(report))
     for ticket in report.get("tickets", []):

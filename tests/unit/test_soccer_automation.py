@@ -224,11 +224,34 @@ def test_freeze_window_opens_12_hours_before_kickoff(tmp_path):
     assert load_state(tmp_path / "ledger.json")["fixtures"] == {}
     provisional = {row.get("fixture_id"): row for row in early["no_predictions"] if row.get("provisional")}
     assert {"2001", "2002"} <= set(provisional) and provisional["2001"]["selection"]
+    assert all({"priced", "decimal", "ev", "qualifies"} <= set(row["ticket"]) and row["result"] == "pending" for row in provisional.values())
     ticket = (tmp_path / "reports" / PICKS).read_text()
     assert "NOT FROZEN YET" in ticket and "provisional" in ticket and "Alpha vs Beta" in ticket
+    assert "DRAFT" in (tmp_path / "reports" / "PICKS_2026-12-27_TICKET.txt").read_text()
     later, ok = execute(tmp_path, now=datetime(2026, 12, 27, 6, tzinfo=UTC))
     assert ok and later["predictions"]
     assert {row["fixture_id"] for row in later["predictions"]} == {"2001", "2002"}
+
+
+def test_late_freeze_after_scan_gap_but_not_without_gap(tmp_path):
+    # 2001 kicks off 15:00Z: normal freeze cutoff 14:00Z, late cutoff 14:45Z.
+    early, ok = execute(tmp_path, now=datetime(2026, 12, 26, 10, tzinfo=UTC), state_name="gap.json")
+    assert ok and not early["predictions"]
+    assert datetime.fromisoformat(load_state(tmp_path / "gap.json")["last_scan_at"]) == datetime(2026, 12, 26, 10, tzinfo=UTC)
+    late, ok = execute(tmp_path, now=datetime(2026, 12, 27, 14, 30, tzinfo=UTC), state_name="gap.json")
+    assert ok and late["scan_gap"]["late_freeze_enabled"] is True
+    record = load_state(tmp_path / "gap.json")["fixtures"][f"{NORTH}:2001"]
+    assert record["late_freeze_after_scan_gap"] is True
+    assert "Scan gap detected" in (tmp_path / "reports" / "latest.txt").read_text()
+    # Control: a scan 30 minutes earlier means no gap, so the cutoff refuses.
+    execute(tmp_path, now=datetime(2026, 12, 26, 10, tzinfo=UTC), state_name="control.json")
+    ledger = json.loads((tmp_path / "control.json").read_text())
+    ledger["last_scan_at"] = "2026-12-27T14:00:00+00:00"
+    (tmp_path / "control.json").write_text(json.dumps(ledger))
+    control, ok = execute(tmp_path, now=datetime(2026, 12, 27, 14, 30, tzinfo=UTC), state_name="control.json")
+    assert ok and control["scan_gap"]["late_freeze_enabled"] is False
+    assert f"{NORTH}:2001" not in load_state(tmp_path / "control.json")["fixtures"]
+    assert any("freeze cutoff passed" in row["reason"] for row in control["no_predictions"])
 
 
 def test_auto_ticket_shows_provisional_picks_alongside_frozen():
@@ -245,6 +268,22 @@ def test_auto_ticket_shows_provisional_picks_alongside_frozen():
     assert "provisional — freeze opens 2026-12-27 08:00 SAST" in text
     empty_text = _auto_ticket([], date(2026, 12, 27), report)
     assert "Third vs Fourth" in empty_text and "freeze opens 12 hours" not in empty_text.split("NO PICK DETAILS")[1]
+
+
+def test_auto_ticket_shows_draft_ticket_headline_before_freeze():
+    stamp = {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.2, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
+    report = {"action": "predict", "sports": ["soccer"], "no_predictions": [{
+        "league": "espn:999", "league_name": "Northland First Division", "fixture_id": "2003",
+        "home": "Third", "away": "Fourth", "kickoff_utc": "2026-12-27T18:00:00Z", "day": "2026-12-27",
+        "reason": "freeze opens 12 hours before kickoff (2026-12-27 08:00 SAST); not frozen yet",
+        "freeze_opens_sast": "2026-12-27 08:00 SAST", "provisional": True,
+        "market": "1x2", "selection": "1", "probability": 0.6, "baseline": 0.4, "edge": 0.2,
+        "result": "pending", "ticket": stamp,
+    }]}
+    text = _auto_ticket([], date(2026, 12, 27), report)
+    assert "TICKET (DRAFT ticket-v1): 1 leg" in text
+    assert "@2.000 (DraftKings)" in text and "EV +20.0%" in text
+    assert "provisional legs are not frozen; only the frozen ticket settles" in text
 
 
 def test_no_pick_ticket_records_empty_scan_without_replacing_it_on_failure(tmp_path, monkeypatch):
