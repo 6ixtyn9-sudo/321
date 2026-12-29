@@ -299,7 +299,7 @@ def test_dated_picks_keep_each_kickoff_date_separate(tmp_path):
     assert ok and report["picks_file"] == "PICKS_2026-12-28.txt"
     assert report["picks_files"] == ["PICKS_2026-12-27.txt", "PICKS_2026-12-28.txt"]
     assert original.exists() and not undated.exists()
-    assert sorted(path.name for path in directory.glob("PICKS*.txt")) == ["PICKS_2026-12-27.txt", "PICKS_2026-12-28.txt"]
+    assert sorted(path.name for path in directory.glob("PICKS*.txt")) == ["PICKS_2026-12-27.txt", "PICKS_2026-12-27_TICKET.txt", "PICKS_2026-12-28.txt", "PICKS_2026-12-28_TICKET.txt"]
     rolled = (directory / "PICKS_2026-12-28.txt").read_text()
     assert "File date: 2026-12-28 (SAST kickoff date)" in rolled
     assert "=== 2026-12-27 ===" not in rolled and "ID espn:999:2001" not in rolled

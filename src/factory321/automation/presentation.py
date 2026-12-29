@@ -43,6 +43,7 @@ __all__ = [
     "_ticket_table",
     "_ticket_unique",
     "local_text",
+    "ticket_document",
 ]
 
 DEFAULT_FREEZE_BEFORE_MINUTES = 60
@@ -416,6 +417,33 @@ def derive_ticket(rows: list[dict]) -> dict | None:
     }
 
 
+def _ticket_headline(rows: list[dict]) -> tuple[str, dict | None]:
+    """(headline, ticket) for a date's rows — the single source for the ticket
+    lines embedded in PICKS files and the standalone ticket document.
+
+    Empty headline means the rows carry no stamps at all (frozen before
+    ticket pricing): no gate claim is made for them.
+    """
+    ticket = derive_ticket(rows)
+    if ticket:
+        leg_word = "leg" if len(ticket["legs"]) == 1 else "legs"
+        combined_text = f"{ticket['combined_odds']:.3f}" if ticket["combined_odds"] is not None else "—"
+        ev_text = f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
+        ticket_line = f"TICKET ({ticket['rule']}): {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)"
+        league_names = {leg["league"]: leg.get("league_name") or leg["league"] for leg in ticket["legs"]}
+        concentrated = ", ".join(f"{count}× {league_names.get(league, league)}" for league, count in sorted(ticket.get("league_counts", {}).items(), key=lambda item: -item[1]) if count > 1)
+        return (f"{ticket_line} · concentration: {concentrated}" if concentrated else ticket_line), ticket
+    if any((row.get("ticket") or {}).get("suspended") for row in rows):
+        return "TICKET: SUSPENDED — loss limit reached under the stamped rule; no new legs qualify.", None
+    if any(row.get("ticket") for row in rows):
+        priced_rows = [row for row in rows if (row.get("ticket") or {}).get("priced", (row.get("ticket") or {}).get("decimal") is not None)]
+        if priced_rows:
+            eligible_rows = sum(1 for row in priced_rows if (row.get("ticket") or {}).get("eligible"))
+            return f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze).", None
+        return "TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures.", None
+    return "", None
+
+
 def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None = None, provenance: str | None = None, *, footer: bool = True) -> str:
     rows = _ticket_unique(rows)
     provisional = _provisional_picks(report, day)
@@ -437,26 +465,12 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
         if prices:
             legs = f"{len(prices)}/{len(rows)} legs priced" if len(prices) < len(rows) else f"{len(prices)} legs priced"
             lines.append(f"Combined odds: {prod(prices):.3f} ({legs})")
-        ticket = derive_ticket(rows)
+        headline, ticket = _ticket_headline(rows)
         if ticket:
             leg_keys = {(leg["league"], leg["fixture_id"]) for leg in ticket["legs"]}
             rows = [{**row, "_ticket_leg": True} if (row["league"], row["fixture_id"]) in leg_keys else row for row in rows]
-            leg_word = "leg" if len(ticket["legs"]) == 1 else "legs"
-            combined_text = f"{ticket['combined_odds']:.3f}" if ticket["combined_odds"] is not None else "—"
-            ev_text = f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
-            ticket_line = f"TICKET ({ticket['rule']}): {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)"
-            league_names = {leg["league"]: leg.get("league_name") or leg["league"] for leg in ticket["legs"]}
-            concentrated = ", ".join(f"{count}× {league_names.get(league, league)}" for league, count in sorted(ticket.get("league_counts", {}).items(), key=lambda item: -item[1]) if count > 1)
-            lines.append(f"{ticket_line} · concentration: {concentrated}" if concentrated else ticket_line)
-        elif any((row.get("ticket") or {}).get("suspended") for row in rows):
-            lines.append("TICKET: SUSPENDED — loss limit reached under the stamped rule; no new legs qualify.")
-        elif any(row.get("ticket") for row in rows):
-            priced_rows = [row for row in rows if (row.get("ticket") or {}).get("priced", (row.get("ticket") or {}).get("decimal") is not None)]
-            if priced_rows:
-                eligible_rows = sum(1 for row in priced_rows if (row.get("ticket") or {}).get("eligible"))
-                lines.append(f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze).")
-            else:
-                lines.append("TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures.")
+        if headline:
+            lines.append(headline)
     elif empty:
         lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
@@ -503,11 +517,84 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
     return "\n".join(lines).rstrip() + "\n"
 
 
+def ticket_document(rows: list[dict], day: date, empty: dict | None = None, report: dict | None = None) -> str:
+    """Standalone per-date ticket artifact (PICKS_<date>_TICKET.txt).
+
+    Pure rendering of the same stamp-based derivation as the PICKS file's
+    ticket lines: no ticket entity is persisted anywhere else, so this file
+    can never disagree with the ledger stamps it was derived from.
+    """
+    rows = _ticket_unique(rows)
+    headline, ticket = _ticket_headline(rows)
+    lines = ["321 AUTO TICKET", "===============", f"Ticket date: {day.isoformat()} (SAST kickoff date)"]
+    stamps = [row["ticket"] for row in rows if row.get("ticket")]
+    rules = sorted({stamp.get("rule") for stamp in stamps if stamp.get("rule")})
+    if rules:
+        lines.append(f"Rule: {' · '.join(rules)} · flat 1u (paper) · leg gate: priced moneyline (winner/1x2), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%")
+    attempts = sorted({row["issued_at"] for row in rows if row.get("issued_at")})
+    if attempts:
+        lines.append(f"Decision frozen at: {_ticket_stamp(attempts[0]) or attempts[0]}")
+        if len(attempts) > 1:
+            lines.append(f"Latest selection frozen at: {_ticket_stamp(attempts[-1]) or attempts[-1]}")
+    lines.append("")
+    if ticket:
+        lines.append(headline)
+        combined_text = f"{ticket['combined_odds']:.3f}" if ticket["combined_odds"] is not None else "—"
+        model_text = f"{ticket['model_probability']:.1%}" if ticket["combined_odds"] is not None else "—"
+        ev_text = f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
+        lines.append(f"Combined odds: {combined_text} · Model probability: {model_text} · Ticket EV: {ev_text}")
+        lines.append("")
+        lines.append("LEGS (EV-ranked from freeze-time stamps)")
+        lines.append("Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status")
+        by_key = {(row.get("league", ""), row.get("fixture_id", "")): row for row in rows}
+        for leg in ticket["legs"]:
+            row = by_key.get((leg["league"], leg["fixture_id"]), {})
+            stamp = row.get("ticket") or {}
+            try:
+                kickoff = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).strftime("%H:%M")
+            except (KeyError, TypeError, ValueError):
+                kickoff = "—"
+            match = f"{row.get('home', '?')} vs {row.get('away', '?')}"
+            price = f"{stamp['decimal']:.3f} ({stamp.get('book') or 'book'})" if isinstance(stamp.get("decimal"), (int, float)) else "—"
+            ev = f"{stamp['ev']:+.1%}" if isinstance(stamp.get("ev"), (int, float)) else "—"
+            status = _status_text(row) if row else "—"
+            if row.get("score") is not None:
+                status += f" ({'–'.join(map(str, row['score']))})"
+            lines.append(f"{kickoff} | {match} | {_pick_label(row) if row else leg['selection']} | {float(row.get('probability') or 0):.1%} | @{price} | {ev} | {status}")
+        lines.append("")
+        if ticket["status"] == "won":
+            lines.append(f"Result: WON · +{ticket['units']:.3f}u on flat 1u (paper)")
+        elif ticket["status"] == "lost":
+            lines.append("Result: LOST · -1.000u on flat 1u (paper)")
+        elif ticket["status"] == "void":
+            lines.append("Result: VOID · all legs void; no stake lost (paper)")
+        else:
+            lines.append("Result: OPEN · awaiting settlement (paper)")
+    elif headline:
+        lines.append(headline)
+    elif rows:
+        lines.append("TICKET: none — picks for this date carry no ticket stamps (frozen before ticket pricing); no legs were assessed.")
+    elif empty:
+        lines.append("TICKET: none today — no frozen picks for this date (no qualifying pre-match picks in the recorded scan).")
+    else:
+        lines.append("TICKET: unavailable — no frozen picks recorded for this date; this is not a no-ticket decision.")
+    if stamps:
+        priced = sum(1 for stamp in stamps if stamp.get("priced", stamp.get("decimal") is not None))
+        eligible = sum(1 for stamp in stamps if stamp.get("eligible"))
+        qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
+        lines.append("")
+        lines.append(f"Gate census (this date): {len(rows)} pick(s) · {priced} priced · {len(stamps) - priced} unpriced · {eligible} eligible · {qualified} qualified.")
+    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets."])
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def _report_picks_files(report: dict) -> list[str]:
     paths = report.get("picks_files") or [ticket["file"] for ticket in report.get("tickets", [])]
     if not paths and report.get("picks_file"):
         paths = [report["picks_file"]]
-    return list(dict.fromkeys(paths))
+    paths = list(dict.fromkeys(paths))
+    paths.extend(path for path in report.get("ticket_files", []) if path not in paths)
+    return paths
 
 
 def _plain_latest(report: dict) -> str:

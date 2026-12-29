@@ -56,6 +56,7 @@ from .presentation import (
     _ticket_unique,
     derive_ticket,
     local_text,
+    ticket_document,
 )
 from .source import (
     DEFAULT_LEAGUES,
@@ -580,6 +581,14 @@ def _picks_path(output: Path, day: date) -> Path:
     return _picks_directory(output) / _picks_name(day)
 
 
+def _ticket_file_name(day: date) -> str:
+    return f"PICKS_{day.isoformat()}_TICKET.txt"
+
+
+def _ticket_file_path(output: Path, day: date) -> Path:
+    return _picks_directory(output) / _ticket_file_name(day)
+
+
 def _picks_files(directory: Path) -> list[Path]:
     dated = []
     for path in directory.glob(PICKS_PATTERN):
@@ -625,6 +634,7 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
             continue
     tickets = []
     wanted = set()
+    wanted_ticket_files = set()
     ledger_total = len(_ticket_unique(list(state["fixtures"].values())))
     freeze_before_minutes = report.get("freeze_before_minutes", DEFAULT_FREEZE_BEFORE_MINUTES)
     freeze_opens_before_hours = report.get("freeze_opens_before_hours", DEFAULT_FREEZE_OPENS_BEFORE_HOURS)
@@ -642,15 +652,22 @@ def _dated_picks(output: Path, state: dict, target: date, days: int, report: dic
         section = _auto_ticket(rows, day, current, empty, footer=False)
         status = "frozen" if rows else "no_picks_preserved" if empty and _ticket_coverage(current) else "no_picks" if empty else "unavailable" if _ticket_coverage(current) else "not_scanned" if current.get("action") == "settle" or day < datetime.fromisoformat(report["as_of"]).astimezone(SAST).date() else "no_picks"
         _write_ticket(path, _picks_document(section, day, len(rows), ledger_total, freeze_before_minutes, freeze_opens_before_hours))
+        ticket_path = _ticket_file_path(output, day)
+        wanted_ticket_files.add(ticket_path)
+        _write_ticket(ticket_path, ticket_document(rows, day, empty, current))
         if day in window or day in settled_dates:
             tickets.append({"date": day.isoformat(), "file": _picks_label(path), "status": status, **_ticket_counts(rows)})
     for previous in existing_paths:
         if previous not in wanted and previous.exists():
             previous.unlink()
+    for previous in _picks_directory(output).glob("PICKS_????-??-??_TICKET.txt"):
+        if previous not in wanted_ticket_files and previous.exists():
+            previous.unlink()
     for pattern in ("auto_tickets_????-??-??.txt", "picks_????-??-??.txt"):
         for duplicate in output.glob(pattern):
             duplicate.unlink()
     report["picks_files"] = [_picks_label(_picks_path(output, day)) for day in sorted(dates)]
+    report["ticket_files"] = [_picks_label(_ticket_file_path(output, day)) for day in sorted(dates)]
     _write_ticket(output / "auto_tickets_performance.txt", _ticket_performance(report["metrics"], report.get("calibration")))
     return tickets
 
