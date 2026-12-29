@@ -152,7 +152,10 @@ def test_duplicate_espn_fixture_is_not_frozen_twice():
     record = {"league": "espn:999", "fixture_id": "9001", "home": "Alpha FC", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
     fixture = Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff, "scheduled")
     assert _same_event_match(record, fixture)
-    assert not _same_event_match(record, Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(hours=1), "scheduled"))
+    # Same league + teams + SAST day is the same match however far kickoff
+    # moved; the next SAST day is a different match (F-3 hardening).
+    assert _same_event_match(record, Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(hours=1), "scheduled"))
+    assert not _same_event_match(record, Fixture("espn:999", "9002", "Alpha", "Beta", kickoff.date(), kickoff + timedelta(days=1), "scheduled"))
     duplicate = {"league": "espn:999", "fixture_id": "9002", "home": "Alpha", "away": "Beta", "kickoff_utc": kickoff.isoformat()}
     assert _ticket_unique([duplicate, record]) == [record]
 
@@ -572,8 +575,8 @@ def test_select_final_prefers_exact_event_id_over_duplicate_team_matches():
 
     from factory321.automation.runner import _select_final
 
-    def final(event_id, status="finished", score=(1, 2)):
-        return SimpleNamespace(event_id=event_id, status=status, score=score)
+    def final(event_id, status="finished", score=(1, 2), kickoff=None):
+        return SimpleNamespace(event_id=event_id, status=status, score=score, kickoff=kickoff)
 
     record = {"fixture_id": "401892112", "espn_event_id": None}
     exact = final("401892112")
@@ -586,6 +589,12 @@ def test_select_final_prefers_exact_event_id_over_duplicate_team_matches():
     assert _select_final(record, [final("1", score=(1, 0)), final("2", score=(0, 1))]) is None
     assert _select_final(record, [exact]) is exact
     assert _select_final(record, []) is None
+    # Agreeing duplicates collapse only when they also agree on kickoff —
+    # the same match returned twice carries one kickoff (F-10).
+    t1 = datetime(2026, 12, 29, 18, 0, tzinfo=UTC)
+    t2 = datetime(2026, 12, 29, 21, 0, tzinfo=UTC)
+    assert _select_final(record, [final("1", kickoff=t1), final("2", kickoff=t2)]) is None
+    assert _select_final(record, [final("1", kickoff=t1), final("2", kickoff=t1)]) is not None
 
 
 def _factor_fx(fixture_id, home, away, day, score=None, status="finished"):
@@ -727,6 +736,61 @@ def test_record_stamps_context_and_metrics_factor_buckets():
     assert [b["label"] for b in h2h_section["buckets"]] == ["no context stamp"]
 
 
+def test_global_soccer_board_zero_parse_warns_loudly_and_counts_as_coverage_failure():
+    target = date(2026, 12, 27)
+    intruder = sport_event("nba", "global-intruder", target, "Houston Rockets", "Oklahoma City Thunder")
+
+    class GlobalSaboteur(FakeClient):
+        def get(self, url):
+            if "/all/scoreboard" in urlparse(url).path:
+                content = json.dumps({"events": [intruder]}).encode()
+                return Snapshot(url, self.now, content, hashlib.sha256(content).hexdigest())
+            return super().get(url)
+
+    data, _ = espn.discover(GlobalSaboteur(generic_events(target), FIXED_NOW), target, 1, FIXED_NOW, 1, ("soccer",))
+    assert any("global soccer scoreboard returned" in warning and "no fixtures parsed" in warning for warning in data.warnings)
+    # Loud at the report layer too: a degraded scan must render UNAVAILABLE,
+    # never persist a decisive-looking no-pick scan (F-1/F-2).
+    assert runner._ticket_coverage({"errors": [], "warnings": data.warnings})
+
+    class EspBoom(FakeClient):
+        def get(self, url):
+            if "/esp.1/" in urlparse(url).path:
+                raise SourceError("esp boom")
+            return super().get(url)
+
+    data2, _ = espn.discover(EspBoom(generic_events(target), FIXED_NOW), target, 1, FIXED_NOW, 1, ("soccer",))
+    assert data2.warnings.count("esp boom") == 1
+
+
+def test_same_day_identity_survives_big_shift_and_reschedule_preserves_stamps():
+    record = {"league": "espn:999", "home": "Alpha", "away": "Beta", "kickoff_utc": "2026-12-29T15:00:00+00:00",
+              "result": "hold", "hold_reason": "duplicate matching fixtures", "freeze_before_minutes": 60,
+              "freeze_deadline_utc": "2026-12-29T14:00:00Z", "freeze_deadline_sast": "2026-12-29 16:00 SAST"}
+    moved = _factor_fx("9999", "Alpha", "Beta", date(2026, 12, 29), None, status="scheduled")  # 18:00Z, new ID
+    assert runner._same_event_match(record, moved)
+    runner._schedule_update(record, moved, datetime(2026, 12, 29, 10, 0, tzinfo=UTC))
+    assert record["result"] == "pending" and "hold_reason" not in record
+    previous = record["schedule_changes"][0]["previous"]
+    assert previous["freeze_deadline_utc"] == "2026-12-29T14:00:00Z"
+    assert previous["result"] == "hold" and previous["hold_reason"] == "duplicate matching fixtures"
+
+
+def test_auto_ticket_combined_odds_without_tickets_is_labelled_not_a_ticket():
+    from factory321.automation.presentation import _auto_ticket
+
+    def row(fixture_id, decimal):
+        return {"league": "espn:999", "league_name": "Test", "fixture_id": fixture_id, "sport": "soccer", "market": "1x2", "selection": "1",
+                "home": f"{fixture_id} Home", "away": f"{fixture_id} Away", "probability": 0.6, "baseline": 0.5, "edge": 0.1,
+                "result": "pending", "kickoff_utc": "2026-12-29T18:00:00+00:00", "issued_at": "2026-12-29T08:00:00+00:00",
+                "odds": {"decimal": decimal, "book": "DraftKings"},
+                "ticket": {"rule": "ticket-v1", "priced": True, "decimal": decimal, "ev": -0.1, "eligible": False, "qualifies": False, "suspended": False, "max_legs": 4, "max_per_league": 2, "max_tickets": 4}}
+
+    report = {"action": "auto", "sports": ["soccer"], "league_filter": "all", "as_of": "2026-12-29T08:00:00+00:00", "no_predictions": [], "warnings": [], "errors": []}
+    text = _auto_ticket([row("a", 2.0), row("b", 3.0)], date(2026, 12, 29), report)
+    assert "Combined odds: 6.000" in text and "not a ticket" in text
+
+
 def test_ticket_eligibility_counts_unpriced_attempts():
     def row(index):
         return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False, "max_legs": 4}}
@@ -807,6 +871,8 @@ def test_ticket_document_shows_draft_ticket_before_freeze():
     del frozen["provisional"]
     mixed = ticket_document([frozen], day, None, report)
     assert "TICKET (ticket-v1): 1 leg" in mixed and "TICKET (DRAFT ticket-v1): 2 legs" in mixed
+    draft_lines = [line for line in mixed.splitlines() if line.startswith("TICKET (DRAFT ticket-v1): 2 legs")]
+    assert draft_lines and "EV not shown (draft)" in draft_lines[0] and "EV +" not in draft_lines[0]
     none_report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("c", "Epsilon", "Zeta", "2026-12-29T22:00:00+00:00", ev=0.01, decimal=1.5, qualifies=False)]}
     document = ticket_document([], day, {"status": "no_picks"}, none_report)
     assert "TICKET (DRAFT): none yet" in document and "LEGS (draft" not in document
@@ -837,6 +903,13 @@ def test_derive_tickets_partitions_overflow_only():
     many = [row(index, f"espn:league{index}", 0.5) for index in range(20)]
     capped = derive_tickets(many)
     assert len(capped) == 4 and sum(len(ticket["legs"]) for ticket in capped) == 16
+    # Mixed-rule day: caps are the most restrictive stamped values across
+    # ALL legs, never the top-EV leg's alone (F-4).
+    mixed = [row(0, "espn:nba", 0.9), row(1, "espn:nhl", 0.8), row(2, "espn:nfl", 0.7)]
+    for item in mixed[1:]:
+        item["ticket"].update({"rule": "ticket-v2", "max_legs": 2, "max_per_league": 1, "max_tickets": 1})
+    mixed_tickets = derive_tickets(mixed)
+    assert len(mixed_tickets) == 1 and len(mixed_tickets[0]["legs"]) == 2
 
 
 def test_ticket_aggregate_counts_overflow_tickets():

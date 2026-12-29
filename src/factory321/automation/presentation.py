@@ -75,7 +75,11 @@ def _same_event_identity(record: dict, league: str, home: str, away: str, kickof
         return False
     try:
         stored = datetime.fromisoformat(record["kickoff_utc"])
-        return stored.tzinfo is not None and abs((stored - kickoff).total_seconds()) <= 15 * 60
+        # Same league + both teams + same SAST kickoff day IS the same
+        # match, however far ESPN moved kickoff (or re-issued the event
+        # under a new ID): a team pair cannot play twice in one league on
+        # one SAST day. A >15m shift must never freeze a duplicate record.
+        return stored.tzinfo is not None and kickoff.tzinfo is not None and stored.astimezone(SAST).date() == kickoff.astimezone(SAST).date()
     except (TypeError, ValueError):
         return False
 
@@ -344,7 +348,7 @@ def _calibration_lines(report: dict) -> list[str]:
 
 def _ticket_coverage(report: dict) -> list[str]:
     issues = list(report.get("errors", []))
-    issues.extend(warning for warning in report.get("warnings", []) if "historical scoreboards unavailable" in warning or "league discovery unavailable" in warning)
+    issues.extend(warning for warning in report.get("warnings", []) if "historical scoreboards unavailable" in warning or "league discovery unavailable" in warning or "no fixtures parsed" in warning or "no competitions" in warning)
     return list(dict.fromkeys(issues))
 
 
@@ -453,9 +457,17 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
     if not legs:
         return []
     legs.sort(key=lambda row: -float(row["ticket"]["ev"]))
-    max_legs = int(legs[0]["ticket"].get("max_legs") or len(legs))
-    max_per_league = legs[0]["ticket"].get("max_per_league")
-    max_tickets = int(legs[0]["ticket"].get("max_tickets") or 1)
+
+    def _stamped_cap(key: str, default):
+        # Caps are the most restrictive values ANY leg was stamped with —
+        # never the top-EV leg's alone (a mixed-rule day must not let one
+        # leg's looser caps override every other leg's stamped limits).
+        values = [int(stamp[key]) for row in legs if isinstance((stamp := row.get("ticket") or {}).get(key), (int, float)) and not isinstance(stamp.get(key), bool)]
+        return min(values) if values else default
+
+    max_legs = _stamped_cap("max_legs", len(legs))
+    max_per_league = _stamped_cap("max_per_league", None)
+    max_tickets = _stamped_cap("max_tickets", 1)
     tickets: list[dict] = []
     remaining = list(legs)
     while remaining and len(tickets) < max_tickets:
@@ -481,10 +493,13 @@ def derive_ticket(rows: list[dict]) -> dict | None:
     tickets = derive_tickets(rows)
     return tickets[0] if tickets else None
 
-def _format_ticket_headline(ticket: dict) -> str:
+def _format_ticket_headline(ticket: dict, *, draft: bool = False) -> str:
     leg_word = "leg" if len(ticket["legs"]) == 1 else "legs"
     combined_text = f"{ticket['combined_odds']:.3f}" if ticket["combined_odds"] is not None else "—"
-    ev_text = f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
+    # Drafts never show the compounded EV: it multiplies per-leg model
+    # edges the model cannot justify (no injury/rest/lineup inputs), and
+    # presenting the product as one number invites reading it as edge.
+    ev_text = "not shown (draft)" if draft else f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
     index = int(ticket.get("index") or 1)
     label = f"TICKET ({ticket['rule']})" if index == 1 else f"TICKET {index} ({ticket['rule']})"
     ticket_line = f"{label}: {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)"
@@ -555,7 +570,7 @@ def _draft_headline(rows: list[dict], provisional: list[dict]) -> tuple[list[str
         return [], [], combined
     headlines = []
     for ticket in tickets:
-        headline = _format_ticket_headline(ticket)
+        headline = _format_ticket_headline(ticket, draft=True)
         index = int(ticket.get("index") or 1)
         if index == 1:
             headline = headline.replace("TICKET (", "TICKET (DRAFT ", 1)
@@ -593,11 +608,18 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
                 lines.append(f"Latest selection frozen at: {latest}")
         else:
             lines.append("Decision frozen at: unavailable; no timestamp was inferred.")
-        prices = [float(row["odds"]["decimal"]) for row in rows if isinstance((row.get("odds") or {}).get("decimal"), (int, float))]
-        if prices:
-            legs = f"{len(prices)}/{len(rows)} legs priced" if len(prices) < len(rows) else f"{len(prices)} legs priced"
-            lines.append(f"Combined odds: {prod(prices):.3f} ({legs})")
         headlines, tickets = _ticket_headlines(rows)
+        if tickets:
+            # The day-level combined line is the first ticket's product —
+            # multiplying every priced pick (including gate-failed legs
+            # and legs of other tickets) presents a parlay that does not exist.
+            prices = [float(leg["decimal"]) for leg in tickets[0]["legs"] if leg.get("result") != "void" and isinstance(leg.get("decimal"), (int, float))]
+            legs = f"{len(prices)} legs priced"
+        else:
+            prices = [float(row["odds"]["decimal"]) for row in rows if isinstance((row.get("odds") or {}).get("decimal"), (int, float))]
+            legs = (f"{len(prices)}/{len(rows)} legs priced" if len(prices) < len(rows) else f"{len(prices)} legs priced") + "; all priced picks — not a ticket"
+        if prices:
+            lines.append(f"Combined odds: {prod(prices):.3f} ({legs})")
         leg_keys = {(leg["league"], leg["fixture_id"]) for one_ticket in tickets for leg in one_ticket["legs"]}
         if tickets:
             rows = [{**row, "_ticket_leg": True} if (row["league"], row["fixture_id"]) in leg_keys else row for row in rows]

@@ -162,6 +162,7 @@ def load_state(path: Path) -> dict:
         raise ValueError(f"invalid auto-ticket scan evidence: {path}")
     required = {"league", "fixture_id", "home", "away", "kickoff_utc", "market", "selection", "probability", "baseline", "result"}
     valid_results = {"pending", "hold", "win", "loss", "void"}
+    dropped_records: list[str] = []
     for key, record in list(data["fixtures"].items()):
         if not isinstance(record, dict) or not required.issubset(record) or key != f"{record['league']}:{record['fixture_id']}":
             raise ValueError(f"invalid prediction ledger record: {key}")
@@ -184,12 +185,14 @@ def load_state(path: Path) -> dict:
             raise ValueError(f"kickoff without timezone in prediction ledger record: {key}")
         sport = record.get("sport") or league_sport(record["league"])
         if not record["league"].startswith("espn:"):
+            dropped_records.append(key)
             del data["fixtures"][key]
             continue
         if record["market"] not in MARKETS.get(sport, ()) or record["selection"] not in SELECTIONS.get(record["market"], set()) or (sport in {"nba", "nhl"} and record["selection"] == "draw"):
             raise ValueError(f"invalid market/selection in prediction ledger record: {key}")
         if sport == "soccer" and record.get("model_version") != MODEL_VERSION:
             if not (_prior_dynamic_soccer_label(record.get("model_version")) and isinstance(record.get("form"), dict) and isinstance(record.get("selection_evidence"), dict)):
+                dropped_records.append(key)
                 del data["fixtures"][key]
                 continue
             record.setdefault("model_version_at_issuance", record.get("model_version"))
@@ -231,6 +234,8 @@ def load_state(path: Path) -> dict:
             # carry over: the next scan under the current model decides
             # afresh instead of preserving the old model's empty scan.
         data["ticket_days"] = tickets
+    if dropped_records:
+        data["_dropped_records"] = dropped_records
     return data
 
 
@@ -907,7 +912,10 @@ def _select_final(record: dict, matches: list) -> Final | None:
     exact_ids = {record.get("espn_event_id"), record.get("fixture_id")} - {None, ""}
     exact = [final for final in matches if getattr(final, "event_id", None) in exact_ids]
     candidates = exact or matches
-    if len(candidates) > 1 and len({(c.status, c.score) for c in candidates}) == 1:
+    # Agreeing duplicates collapse only when they also agree on kickoff:
+    # the same match returned twice carries one kickoff, while two
+    # coincidentally identical same-name events essentially never do.
+    if len(candidates) > 1 and len({(c.status, c.score) for c in candidates}) == 1 and len({getattr(c, "kickoff", None) for c in candidates}) <= 1:
         candidates = candidates[:1]
     return candidates[0] if len(candidates) == 1 else None
 
@@ -923,7 +931,20 @@ def _schedule_update(record: dict, fixture: Fixture, now: datetime) -> None:
         return
     new_kickoff = utc_text(fixture.kickoff)
     if record.get("kickoff_utc") != new_kickoff:
-        record.setdefault("schedule_changes", []).append({"from": record.get("kickoff_utc"), "to": new_kickoff, "observed_at": utc_text(now)})
+        # Preserve every superseded stamp in the change entry: rewriting
+        # freeze_deadline_* in place (or popping hold_reason) would erase
+        # the original freeze-time evidence from an append-only ledger.
+        record.setdefault("schedule_changes", []).append({
+            "from": record.get("kickoff_utc"),
+            "to": new_kickoff,
+            "observed_at": utc_text(now),
+            "previous": {
+                "freeze_deadline_utc": record.get("freeze_deadline_utc"),
+                "freeze_deadline_sast": record.get("freeze_deadline_sast"),
+                "result": record.get("result"),
+                "hold_reason": record.get("hold_reason"),
+            },
+        })
         record["kickoff_utc"] = new_kickoff
         record["kickoff_sast"] = local_text(fixture.kickoff)
         record["kickoff_confidence"] = fixture.kickoff_confidence
@@ -1196,6 +1217,9 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     settlement_sports = tuple(sport for sport in SUPPORTED_SPORTS if sport in sports or any(league_sport(key) == sport for key in pending))
     coverage_sports = settlement_sports if action in {"auto", "settle"} else sports
     report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "freeze_opens_before_hours": freeze_opens_before_hours, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
+    dropped_records = state.pop("_dropped_records", []) if isinstance(state, dict) else []
+    if dropped_records:
+        report["warnings"].append(f"ledger load dropped {len(dropped_records)} non-conforming record(s): {', '.join(str(key) for key in dropped_records)}")
     directory_snapshot = None
     directory = []
     directory_source = "espn"
@@ -1250,7 +1274,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     if not directory and action in {"auto", "predict", "benchmark"} and espn_data is None and not report["errors"]:
             report["errors"].append("ESPN league discovery unavailable; prediction coverage is incomplete")
     if not directory and espn_data is not None and action in {"auto", "predict", "benchmark"} and not any("no competitions" in warning for warning in report["warnings"]):
-        report["warnings"].append("ESPN scoreboards returned no competitions in the requested window")
+        report["warnings"].append("ESPN scoreboards discovered no competitions in the requested window")
     if espn_data is not None and action != "settle":
         history_leagues = selected
         if action in {"auto", "predict"}:
@@ -1335,6 +1359,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     continue
                 equivalent = next((row for row in state["fixtures"].values() if _same_event_match(row, fixture)), None)
                 if equivalent:
+                    _schedule_update(equivalent, fixture, now)
                     if equivalent.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now and not any(row.get("fixture_id") == equivalent.get("fixture_id") and row.get("league") == equivalent.get("league") for row in report["predictions"]):
                         report["predictions"].append({**equivalent, "already_frozen": True})
                     continue
@@ -1520,6 +1545,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     # Fail-loud source status: an ESPN outage degrades the run and is
     # reported as such, while previously frozen picks are preserved. It is
     # never silently presented as a successful no-pick scan.
+    report["warnings"] = list(dict.fromkeys(report["warnings"]))
     report["source_status"] = "unavailable" if report["errors"] else "degraded" if report["warnings"] else "ok"
     overall = report["metrics"]["overall"]
     report["accuracy_evidence"] = {
