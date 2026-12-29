@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T10:17:47Z",
+    "as_of": "2026-12-29T11:18:02Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -2139,7 +2139,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1570,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 785.0,
             "range": [
@@ -28516,7 +28516,7 @@
       "sport": "nhl"
     }
   },
-  "last_scan_at": "2026-12-29T10:17:47Z",
+  "last_scan_at": "2026-12-29T11:18:02Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
