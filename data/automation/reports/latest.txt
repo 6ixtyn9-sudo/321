@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-29 20:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-29 21:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -147,10 +147,12 @@ nhl:winner_total: active | 534 fixtures, 2136 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-39 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+37 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Wrexham vs Blackburn Rovers | pending | score — | ESPN has no full-time result yet
+Forest Green Rovers vs Solihull Moors | pending | score — | ESPN has no full-time result yet
+Casa Pia vs FC Famalicao | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 15 leagues; selected 15; source espn.
@@ -159,10 +161,10 @@ English Premier League: 161 fixtures; 151 finished; 10 scheduled.
 EFL Championship: 252 fixtures; 240 finished; 11 scheduled.
 A-League Men: 53 fixtures; 51 finished; 2 scheduled.
 A-League Women: 44 fixtures; 41 finished; 2 scheduled.
-Liga Portugal: 110 fixtures; 107 finished; 3 scheduled.
+Liga Portugal: 110 fixtures; 107 finished; 2 scheduled.
 EFL League One: 221 fixtures; 209 finished; 12 scheduled.
 EFL League Two: 226 fixtures; 214 finished; 12 scheduled.
-National League: 242 fixtures; 239 finished; 3 scheduled.
+National League: 242 fixtures; 239 finished; 2 scheduled.
 SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
 Liga FPD: 67 fixtures; 66 finished; 1 scheduled.
 Saudi Pro League: 112 fixtures; 109 finished; 3 scheduled.
@@ -177,24 +179,24 @@ Fulham vs Arsenal (English Premier League): freeze opens 12 hours before kickoff
 Crystal Palace vs AFC Bournemouth (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 Ipswich Town vs Chelsea (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
 Aston Villa vs Liverpool (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Swansea City vs Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-Burnley vs Lincoln City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-Southampton vs West Ham United (EFL Championship): no market clears its probability, baseline-edge and evidence gates
+Swansea City vs Queens Park Rangers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+Burnley vs Lincoln City (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+Southampton vs West Ham United (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
 Brisbane Roar FC vs Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 Central Coast Mariners FC vs Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
 Melbourne Victory  vs Wellington Phoenix (A-League Women): not scheduled: postponed
 Central Coast Mariners vs Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
 Estoril vs Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-Wycombe Wanderers vs Stevenage (EFL League One): no market clears its probability, baseline-edge and evidence gates
-Stockport County vs Huddersfield Town (EFL League One): no market clears its probability, baseline-edge and evidence gates
-Plymouth Argyle vs Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
-Leyton Orient vs Leicester City (EFL League One): no market clears its probability, baseline-edge and evidence gates
-Cambridge United vs Doncaster Rovers (EFL League One): no market clears its probability, baseline-edge and evidence gates
-Walsall vs Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-Northampton Town vs Cheltenham Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-Gillingham vs Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-Crewe Alexandra vs Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-Colchester United vs Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+Wycombe Wanderers vs Stevenage (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+Stockport County vs Huddersfield Town (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+Plymouth Argyle vs Milton Keynes Dons (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+Leyton Orient vs Leicester City (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+Cambridge United vs Doncaster Rovers (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+Walsall vs Chesterfield (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+Northampton Town vs Cheltenham Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+Gillingham vs Barnet (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+Crewe Alexandra vs Tranmere Rovers (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+Colchester United vs Crawley Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
 St Johnstone vs Heart of Midlothian (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 Rangers vs Dundee (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 Kilmarnock vs Falkirk (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet

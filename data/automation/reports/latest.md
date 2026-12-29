@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-29 20:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-29 21:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -22,12 +22,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**39 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**37 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-29 20:45 | Liga Portugal | Casa Pia – FC Famalicao | FC Famalicao or draw | 74.5% | 61.4% | +13.1 pp | **⚪ PENDING** |
-| 2026-12-29 21:00 | National League | Forest Green Rovers – Solihull Moors | Forest Green Rovers or draw | 73.8% | 65.5% | +8.3 pp | **⚪ PENDING** |
 | 2026-12-29 21:30 | English Premier League | Hull City – Leeds United | Under 2.5 goals (0–2) | 57.0% | 49.7% | +7.3 pp | **⚪ PENDING** |
 | 2026-12-29 21:30 | English Premier League | Tottenham Hotspur – Brighton & Hove Albion | Brighton & Hove Albion or draw | 74.4% | 58.2% | +16.2 pp | **⚪ PENDING** |
 | 2026-12-29 21:45 | EFL Championship | Bristol City – Stoke City | Stoke City or draw | 76.2% | 56.6% | +19.6 pp | **⚪ PENDING** |
@@ -72,25 +70,27 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | Fixture | Result | Score | Source |
 |---|---|---|---|
 | Wrexham – Blackburn Rovers | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Forest Green Rovers – Solihull Moors | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Casa Pia – FC Famalicao | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Coverage / no prediction
 
 Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 151 finished; 10 scheduled; snapshot `115b7591960f`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 11 scheduled; snapshot `fedf63de9b96`
-- **A-League Men**: 53 fixtures parsed; 51 finished; 2 scheduled; snapshot `c3429ac83f98`
-- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `8cb2592f0aa0`
-- **Liga Portugal**: 110 fixtures parsed; 107 finished; 3 scheduled; snapshot `9af1eb7600f0`
-- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `e731d9efcefb`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `1968ba3cf5be`
-- **National League**: 242 fixtures parsed; 239 finished; 3 scheduled; snapshot `4294cdccd231`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `92bbb8c92aa3`
-- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `4fa60868ea8a`
-- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `0fc8090b6689`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `5b0a7bc3fb2f`
-- **NBA**: 502 fixtures parsed; 482 finished; 20 scheduled; snapshot `6c181c8334f7`
-- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `234dcecef7b4`
-- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `09a872a72175`
+- **English Premier League**: 161 fixtures parsed; 151 finished; 10 scheduled; snapshot `3fb1be293ec6`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 11 scheduled; snapshot `d2faa55b24f9`
+- **A-League Men**: 53 fixtures parsed; 51 finished; 2 scheduled; snapshot `098c9d7f2085`
+- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `510416fe6b7f`
+- **Liga Portugal**: 110 fixtures parsed; 107 finished; 2 scheduled; snapshot `c02666de4249`
+- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `5a1ead1c8a5e`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `8f72c03260ed`
+- **National League**: 242 fixtures parsed; 239 finished; 2 scheduled; snapshot `807b66935082`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `d9a934f7b2e3`
+- **Liga FPD**: 67 fixtures parsed; 66 finished; 1 scheduled; snapshot `57b40208a3c4`
+- **Saudi Pro League**: 112 fixtures parsed; 109 finished; 3 scheduled; snapshot `41e5d4ec1920`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `55155322e320`
+- **NBA**: 502 fixtures parsed; 482 finished; 20 scheduled; snapshot `229a041f8557`
+- **NFL**: 1 fixtures parsed; 1 finished; 0 scheduled; snapshot `0c8661f200d3`
+- **NHL**: 646 fixtures parsed; 625 finished; 21 scheduled; snapshot `42010ea8cdf3`
 - Coventry City – Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Newcastle United – Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Manchester United – Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
@@ -98,24 +98,24 @@ Discovered **15** ESPN leagues; selected **15**; sports `321, Basketball · NBA,
 - Crystal Palace – AFC Bournemouth (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Ipswich Town – Chelsea (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
 - Aston Villa – Liverpool (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-- Swansea City – Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Burnley – Lincoln City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Southampton – West Ham United (EFL Championship): no market clears its probability, baseline-edge and evidence gates
+- Swansea City – Queens Park Rangers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Burnley – Lincoln City (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Southampton – West Ham United (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Brisbane Roar FC – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-29 22:40 SAST); not frozen yet
 - Central Coast Mariners FC – Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
 - Melbourne Victory  – Wellington Phoenix (A-League Women): not scheduled: postponed
 - Central Coast Mariners – Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
 - Estoril – Alverca (Liga Portugal): freeze opens 12 hours before kickoff (2026-12-30 10:15 SAST); not frozen yet
-- Wycombe Wanderers – Stevenage (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Stockport County – Huddersfield Town (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Plymouth Argyle – Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Leyton Orient – Leicester City (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Cambridge United – Doncaster Rovers (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Walsall – Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Northampton Town – Cheltenham Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Gillingham – Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Crewe Alexandra – Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Colchester United – Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+- Wycombe Wanderers – Stevenage (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Stockport County – Huddersfield Town (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Plymouth Argyle – Milton Keynes Dons (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Leyton Orient – Leicester City (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Cambridge United – Doncaster Rovers (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Walsall – Chesterfield (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Northampton Town – Cheltenham Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Gillingham – Barnet (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Crewe Alexandra – Tranmere Rovers (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Colchester United – Crawley Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
 - St Johnstone – Heart of Midlothian (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 - Rangers – Dundee (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
 - Kilmarnock – Falkirk (SPFL Premiership): freeze opens 12 hours before kickoff (2026-12-30 09:45 SAST); not frozen yet
