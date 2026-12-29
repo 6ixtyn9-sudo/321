@@ -1,9 +1,6 @@
 name: "321 predictions and settlement"
 
 on:
-  schedule:
-    - cron: '17 * * * *'
-    - cron: '47 */3 * * *'
   workflow_dispatch:
     inputs:
       action:
