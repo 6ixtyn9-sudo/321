@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T08:18:07Z",
+    "as_of": "2026-12-29T09:17:50Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -2122,7 +2122,7 @@
             "n": 1513,
             "observed_error_pp": 3.040774,
             "observed_rank": 6,
-            "probability_sum": 604.993093527029,
+            "probability_sum": 604.993093527028,
             "range": [
               0.35,
               0.45
@@ -2139,7 +2139,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1570,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 785.0,
             "range": [
@@ -4295,6 +4295,7 @@
         "home_venue": 3,
         "league": 47
       },
+      "hold_reason": "ESPN returned duplicate matching fixtures",
       "home": "Melbourne Victory",
       "issued_at": "2026-12-27T16:19:45Z",
       "kickoff_confidence": "explicit_utc",
@@ -4391,7 +4392,7 @@
         "Model 75.6% versus 61.5% prior league baseline; edge 14.1% (calibrated from historical outcomes; not proven optimal)",
         "Raw model 79.5%; reliability adjustment -3.9 pp"
       ],
-      "result": "pending",
+      "result": "hold",
       "score": null,
       "selection": "X2",
       "selection_evidence": {
@@ -28515,7 +28516,7 @@
       "sport": "nhl"
     }
   },
-  "last_scan_at": "2026-12-29T08:18:07Z",
+  "last_scan_at": "2026-12-29T09:17:50Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
