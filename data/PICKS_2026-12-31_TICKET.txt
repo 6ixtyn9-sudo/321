@@ -1,0 +1,7 @@
+321 AUTO TICKET
+===============
+Ticket date: 2026-12-31 (SAST kickoff date)
+
+TICKET: none today — no frozen picks for this date (no qualifying pre-match picks in the recorded scan).
+
+Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.

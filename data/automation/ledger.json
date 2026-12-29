@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T06:59:21Z",
+    "as_of": "2026-12-29T07:24:31Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -2122,7 +2122,7 @@
             "n": 1513,
             "observed_error_pp": 3.040774,
             "observed_rank": 6,
-            "probability_sum": 604.993093527028,
+            "probability_sum": 604.993093527029,
             "range": [
               0.35,
               0.45
@@ -2139,7 +2139,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1570,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 785.0,
             "range": [
