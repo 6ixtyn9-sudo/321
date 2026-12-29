@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-29T15:18:04Z",
+    "as_of": "2026-12-29T16:17:49Z",
     "restored_scopes": [
       "nfl:winner",
       "nfl:winner_total"
@@ -2139,7 +2139,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1570,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 785.0,
             "range": [
@@ -28800,6 +28800,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "odds": {
         "book": "DraftKings",
@@ -28935,6 +28936,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "odds": {
         "book": "DraftKings",
@@ -29005,6 +29007,141 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": false,
+        "rule": "ticket-v1",
+        "suspended": false
+      }
+    },
+    "espn:nba:401910219": {
+      "away": "Houston Rockets",
+      "base_probabilities": null,
+      "baseline": 0.502728,
+      "calibration": {
+        "adjustment_pp": 2.540711,
+        "adjustment_source": "direct_and_linked",
+        "applied": true,
+        "bin": 60,
+        "bin_observations": 183,
+        "bin_range": [
+          0.55,
+          0.65
+        ],
+        "calibrated_probability": 0.6232239497585419,
+        "calibrated_rank": 3,
+        "direct_calibrated_probability": 0.6241716393741173,
+        "effective_bin_observations": 183.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 404,
+        "linked_adjustment_pp": -0.094769,
+        "linked_scopes": [],
+        "observations": 804,
+        "observed_rank": 3,
+        "raw_probability": 0.5978168424457332,
+        "restored": false,
+        "scope": "nba:winner",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "edge": 0.120496,
+      "feature_cutoff": "2026-12-29T16:17:49Z",
+      "fixture_id": "401910219",
+      "form": {
+        "away_recent_games": 11,
+        "blend_weight": 0.35,
+        "half_life_days": 14.0,
+        "home_recent_games": 12,
+        "rest_elo": -4.0,
+        "window_days": 28
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-30 04:30 SAST",
+      "freeze_deadline_utc": "2026-12-30T02:30:00Z",
+      "history": {
+        "away_venue": 14,
+        "home_venue": 16,
+        "league": 478
+      },
+      "home": "Los Angeles Lakers",
+      "issued_at": "2026-12-29T16:17:49Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-30 05:30 SAST",
+      "kickoff_utc": "2026-12-30T03:30:00Z",
+      "league": "espn:nba",
+      "league_name": "NBA",
+      "league_path": "espn/basketball/nba",
+      "market": "winner",
+      "model_status": "experimental_unvalidated",
+      "model_version": "espn-winner-v2",
+      "neutral_site": false,
+      "odds": {
+        "book": "DraftKings",
+        "captured_at": "2026-12-29T16:17:49Z",
+        "decimal": 2.24,
+        "moneyline": {
+          "away": 1.6803,
+          "home": 2.24
+        },
+        "selection": "home"
+      },
+      "original_kickoff_utc": "2026-12-30T03:30:00Z",
+      "probabilities": {
+        "winner": {
+          "away": 0.3767760502414581,
+          "home": 0.6232239497585419
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.288523530337157,
+          "away & Under 226.5": 0.16978261293632188,
+          "home & Over 226.5": 0.28776847936715716,
+          "home & Under 226.5": 0.253925377359364
+        }
+      },
+      "probability": 0.623224,
+      "raw_probabilities": {
+        "winner": {
+          "away": 0.4021831575542668,
+          "home": 0.5978168424457332
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.3742237948951704,
+          "away & Under 226.5": 0.02795936265909643,
+          "home & Over 226.5": 0.37322591296482666,
+          "home & Under 226.5": 0.22459092948090653
+        }
+      },
+      "raw_probability": 0.597817,
+      "reasons": [
+        "478 prior league results; team samples 32 and 31",
+        "120-day weighted NBA Elo brain; home advantage and score margin; expected points 115.6 / 116.9",
+        "Model 62.3% versus 50.3% prior league baseline; edge 12.0% (calibrated from historical outcomes; experimental)",
+        "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 11); rest adjustment -4.0 Elo.",
+        "Raw model 59.8%; reliability adjustment +2.5 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "home",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "7fb8afcaac83a6d841e83bbee03a8426d722bcd24eaa06a88a6516ed28faf41c",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
+      "source_observed_at": "2026-12-29T16:17:49Z",
+      "source_url": "https://www.espn.com/nba/game/_/gameId/401910219",
+      "sport": "nba",
+      "ticket": {
+        "book": "DraftKings",
+        "calibration_active": true,
+        "decimal": 2.24,
+        "ece_pp": 2.378,
+        "effective_from": "2026-12-29",
+        "eligible": true,
+        "ev": 0.396022,
+        "max_legs": 4,
+        "max_per_league": 2,
+        "max_tickets": 4,
+        "min_ev": 0.05,
+        "priced": true,
+        "qualifies": true,
         "rule": "ticket-v1",
         "suspended": false
       }
@@ -29390,6 +29527,7 @@
       "market": "winner",
       "model_status": "experimental_unvalidated",
       "model_version": "espn-winner-v2",
+      "model_version_at_issuance": "espn-winner-v2",
       "neutral_site": false,
       "odds": {
         "book": "DraftKings",
@@ -29465,7 +29603,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-29T15:18:04Z",
+  "last_scan_at": "2026-12-29T16:17:49Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

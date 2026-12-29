@@ -2,18 +2,18 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-30 (SAST kickoff date)
-Frozen picks for this date: 7
+Frozen picks for this date: 8
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-30 ===
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 7 | pending 7 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 8 | pending 8 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-29 14:18 SAST
-Latest selection frozen at: 2026-12-29 17:18 SAST
-Combined odds: 14.462 (7 legs priced)
-TICKET (ticket-v1): 2 legs · combined odds 3.767 · model 38.7% · EV +45.6% · flat 1u (paper)
+Latest selection frozen at: 2026-12-29 18:17 SAST
+Combined odds: 32.394 (8 legs priced)
+TICKET (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · concentration: 2× NBA
 
 FROZEN PICKS
 
@@ -28,6 +28,7 @@ Kickoff (SAST) | League | Match                                    | Selection  
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder  | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | ⚪ PENDING | @1.156 DraftKings | ID espn:nba:401910216 | raw 76.6%; calibration +2.7 pp
 05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | ⚪ PENDING | @1.308 DraftKings | ID espn:nba:401910217 | raw 60.0%; calibration +2.6 pp
 05:00 SAST     | NBA    | Sacramento Kings vs Philadelphia 76ers   | Match winner: Philadelphia 76ers     | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | ⚪ PENDING | @1.252 DraftKings | ID espn:nba:401910218 | raw 61.6%; calibration +1.6 pp
+05:30 SAST     | NBA    | Los Angeles Lakers vs Houston Rockets    | Match winner: Los Angeles Lakers     | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | ⚪ PENDING | @2.240 DraftKings | ticket leg | ID espn:nba:401910219 | raw 59.8%; calibration +2.5 pp
 
 ICE HOCKEY · NHL
 ────────────────
@@ -37,12 +38,6 @@ Kickoff (SAST) | League | Match                                | Selection      
 05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.893 DraftKings | ticket leg | ID espn:nhl:401893029 | raw 67.9%; calibration -6.9 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-BASKETBALL · NBA
-────────────────
-Kickoff (SAST) | League | Match                                 | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
-───────────────┼────────┼───────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-05:30 SAST     | NBA    | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | @2.240 (DraftKings) · EV +39.6% | 2026-12-29 17:30 SAST
-
 321
 ───
 Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV                     | Freeze opens         
