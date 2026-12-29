@@ -190,7 +190,7 @@ def test_kickoff_date_file_uses_existing_ledger_and_refreshes_settlement(tmp_pat
     assert "Decision frozen at: 2026-12-27 08:00 SAST" in initial
     assert "ID espn:999:2001" in initial and "Alpha to win + BTTS No" in initial
     assert "Combo markets evaluated" in initial and "Frozen combo picks: 2" in initial
-    assert "No bookmaker odds, staking or ROI" in initial
+    assert "Odds are ESPN-published bookmaker prices captured at freeze" in initial
     assert "321 SPORTS AUTOMATION REPORT" in (tmp_path / "reports" / "latest.txt").read_text()
     markdown = (tmp_path / "reports" / "latest.md").read_text()
     assert "| Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |" in markdown

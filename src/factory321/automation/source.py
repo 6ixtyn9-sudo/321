@@ -59,6 +59,7 @@ class Fixture:
     source_url: str = ""
     kickoff_confidence: str = "unknown"
     neutral_site: bool = False
+    odds: dict | None = None
 
     @property
     def key(self) -> str:
@@ -90,6 +91,7 @@ class Final:
     home_aliases: tuple[str, ...] = ()
     away_aliases: tuple[str, ...] = ()
     neutral_site: bool = False
+    odds: dict | None = None
 
 
 class SourceError(RuntimeError):
@@ -216,6 +218,122 @@ def _score_value(value: object, sport: str = "soccer") -> int | None:
     return int(text)
 
 
+def _american_decimal(value: object) -> float | None:
+    """American moneyline (+130 / -150) -> decimal, or None if unusable."""
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        american = float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    if american >= 100:
+        price = 1 + american / 100
+    elif american <= -100:
+        price = 1 + 100 / abs(american)
+    else:
+        return None
+    return price if 1.0 < price <= 1000 else None
+
+
+def _price_decimal(value: object) -> float | None:
+    """Decimal price from a numeric value or a fractional string ('7/8' -> 1.875)."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        price = float(value)
+        return price if 1.0 < price <= 1000 else None
+    text = str(value).strip()
+    if "/" in text:
+        numerator, _, denominator = text.partition("/")
+        try:
+            price = 1 + float(numerator) / float(denominator)
+        except (ValueError, ZeroDivisionError):
+            return None
+        return price if 1.0 < price <= 1000 else None
+    try:
+        price = float(text)
+    except ValueError:
+        return None
+    return price if 1.0 < price <= 1000 else None
+
+
+def _book_label(offer: dict) -> str:
+    provider = offer.get("provider") if isinstance(offer.get("provider"), dict) else {}
+    name = str(provider.get("displayName") or provider.get("name") or provider.get("id") or "").strip()
+    lowered = name.lower().replace(" ", "").replace("-", "")
+    if "draftkings" in lowered:
+        return "DraftKings"
+    if "bet365" in lowered:
+        return "Bet365"
+    return name or "ESPN book"
+
+
+def _team_price(node: object, key: str) -> float | None:
+    if not isinstance(node, dict):
+        return None
+    inner = node.get(key)
+    if isinstance(inner, dict):
+        inner = inner.get("value")
+    return _price_decimal(inner)
+
+
+def _offer_moneyline(offer: dict) -> dict[str, float]:
+    moneyline = offer.get("moneyline") if isinstance(offer.get("moneyline"), dict) else {}
+    # Phased American shape (DraftKings): one phase must price both sides —
+    # never mix a home close with an away open into a fictional quote.
+    for phase in ("close", "open"):
+        prices: dict[str, float] = {}
+        for side in ("home", "away"):
+            node = moneyline.get(side)
+            node = node.get(phase) if isinstance(node, dict) else None
+            price = _american_decimal(node.get("odds")) if isinstance(node, dict) else None
+            if price is not None:
+                prices[side] = price
+        if len(prices) == 2:
+            draw_node = moneyline.get("draw")
+            draw_node = draw_node.get(phase) if isinstance(draw_node, dict) else None
+            draw = _american_decimal(draw_node.get("odds")) if isinstance(draw_node, dict) else None
+            if draw is not None:
+                prices["draw"] = draw
+            return prices
+    # Flat American variant.
+    home_node = offer.get("homeTeamOdds") if isinstance(offer.get("homeTeamOdds"), dict) else {}
+    away_node = offer.get("awayTeamOdds") if isinstance(offer.get("awayTeamOdds"), dict) else {}
+    home = _american_decimal(home_node.get("moneyLine"))
+    away = _american_decimal(away_node.get("moneyLine"))
+    if home is not None and away is not None:
+        prices = {"home": home, "away": away}
+        draw = _american_decimal((offer.get("drawOdds") or {}).get("moneyLine")) if isinstance(offer.get("drawOdds"), dict) else None
+        if draw is not None:
+            prices["draw"] = draw
+        return prices
+    # Bet365 variant: decimal/fractional prices under each side's odds.value.
+    home = _team_price(home_node, "odds")
+    away = _team_price(away_node, "odds")
+    if home is not None and away is not None:
+        prices = {"home": home, "away": away}
+        draw = _team_price(offer.get("drawOdds"), "value") or _price_decimal(offer.get("drawOdds"))
+        if draw is not None:
+            prices["draw"] = draw
+        return prices
+    return {}
+
+
+def _moneyline_odds(competition: dict) -> dict | None:
+    """First ESPN book offer on the event with a usable moneyline, as decimals.
+
+    Covers the provider shapes ESPN actually publishes (phased/flat American,
+    Bet365 decimal/fractional). The raw odds payloads are still stripped from
+    stored evidence snapshots; the ledger stamps the selection price at freeze.
+    """
+    offers = [offer for offer in (competition.get("odds") or []) if isinstance(offer, dict)]
+    for offer in offers:
+        prices = _offer_moneyline(offer)
+        if prices:
+            return {"book": _book_label(offer), **prices}
+    return None
+
+
 def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer", stats: dict | None = None) -> list[Final]:
     if sport != "soccer" and sport not in SPORTS:
         raise ValueError(f"unsupported ESPN sport: {sport}")
@@ -327,8 +445,9 @@ def parse_espn(payload: dict, day: date, source_url: str, sport: str = "soccer",
                 pass
         event_id = str(event.get("id") or "")
 
-        def final(status: str, score: tuple[int, int] | None = None, *, home_name: str = home_name, away_name: str = away_name, kickoff: datetime | None = kickoff, day: date = day, source_url: str = source_url, event_id: str = event_id, detail: str = detail, league_id: str = league_id, league_name: str = league_name, home_aliases: tuple[str, ...] = home_aliases, away_aliases: tuple[str, ...] = away_aliases, neutral_site: bool = competition.get("neutralSite") is True) -> Final:
-            return Final(home_name, away_name, kickoff.astimezone(SAST).date() if kickoff else day, status, score, source_url, event_id, detail, league_id, league_name, kickoff, home_aliases, away_aliases, neutral_site)
+        def final(status: str, score: tuple[int, int] | None = None, *, home_name: str = home_name, away_name: str = away_name, kickoff: datetime | None = kickoff, day: date = day, source_url: str = source_url, event_id: str = event_id, detail: str = detail, league_id: str = league_id, league_name: str = league_name, home_aliases: tuple[str, ...] = home_aliases, away_aliases: tuple[str, ...] = away_aliases, neutral_site: bool = competition.get("neutralSite") is True, competition: dict = competition) -> Final:
+            odds = _moneyline_odds(competition)
+            return Final(home_name, away_name, kickoff.astimezone(SAST).date() if kickoff else day, status, score, source_url, event_id, detail, league_id, league_name, kickoff, home_aliases, away_aliases, neutral_site, odds)
 
         if "postpon" in name or "postpon" in detail.lower():
             finals.append(final("postponed"))

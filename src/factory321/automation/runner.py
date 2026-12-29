@@ -292,6 +292,23 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
     return parse_espn(payload, day, snapshot.url, sport)
 
 
+def _selection_odds(fixture: Fixture, selection) -> dict | None:
+    """Freeze-time book price snapshot for moneyline-equivalent selections.
+
+    Only winner/1x2 selections map directly onto moneyline prices; combo and
+    total/BTTS legs have no single ESPN moneyline price and stay unpriced.
+    """
+    if selection.market not in ("winner", "1x2"):
+        return None
+    side = {"home": "home", "away": "away", "1": "home", "X": "draw", "2": "away"}.get(selection.selection)
+    quotes = fixture.odds or {}
+    price = quotes.get(side) if side else None
+    if side is None or not isinstance(price, (int, float)):
+        return None
+    moneyline = {key: round(float(quotes[key]), 4) for key in ("home", "away", "draw") if isinstance(quotes.get(key), (int, float))}
+    return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline}
+
+
 def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
@@ -342,6 +359,10 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
         record["base_probabilities"] = value.base_probabilities
     if getattr(selection, "selection_evidence", None) is not None:
         record["selection_evidence"] = selection.selection_evidence
+    odds_snapshot = _selection_odds(fixture, selection)
+    if odds_snapshot is not None:
+        odds_snapshot["captured_at"] = utc_text(now)
+        record["odds"] = odds_snapshot
     return record
 
 
@@ -428,7 +449,9 @@ def _metrics(state: dict) -> dict:
         raw_values = [frozen_raw_probability(row) for row in settled]
         raw = sum((value - int(row["result"] == "win")) ** 2 for row, value in zip(settled, raw_values) if value is not None)
         baseline = sum((row["baseline"] - int(row["result"] == "win")) ** 2 for row in settled)
-        return {"issued": len(rows), "pending": counts["pending"] + counts["hold"], "won": wins, "lost": len(settled) - wins, "void": counts["void"], "settled": len(settled), "current_model_settled": sum(_is_current_model(row) for row in settled), "evidence": "settled_frozen_picks_only", "hit_rate": round(wins / len(settled), 4) if settled else None, "model_brier": round(model / len(settled), 5) if settled else None, "calibrated_model_brier": round(model / len(settled), 5) if settled else None, "raw_model_brier": round(raw / len(settled), 5) if settled and all(value is not None for value in raw_values) else None, "baseline_brier": round(baseline / len(settled), 5) if settled else None, "verdict": "insufficient_sample" if len(settled) < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
+        priced = [row for row in settled if isinstance((row.get("odds") or {}).get("decimal"), (int, float))]
+        roi_units = sum((float(row["odds"]["decimal"]) - 1) if row["result"] == "win" else -1.0 for row in priced)
+        return {"issued": len(rows), "pending": counts["pending"] + counts["hold"], "won": wins, "lost": len(settled) - wins, "void": counts["void"], "settled": len(settled), "current_model_settled": sum(_is_current_model(row) for row in settled), "priced_settled": len(priced), "flat_roi_units": round(roi_units, 4), "flat_roi_staked": len(priced), "flat_roi": round(roi_units / len(priced), 4) if priced else None, "evidence": "settled_frozen_picks_only", "hit_rate": round(wins / len(settled), 4) if settled else None, "model_brier": round(model / len(settled), 5) if settled else None, "calibrated_model_brier": round(model / len(settled), 5) if settled else None, "raw_model_brier": round(raw / len(settled), 5) if settled and all(value is not None for value in raw_values) else None, "baseline_brier": round(baseline / len(settled), 5) if settled else None, "verdict": "insufficient_sample" if len(settled) < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
     by_league = defaultdict(list)
     by_market = defaultdict(list)
     by_sport = defaultdict(list)
@@ -488,7 +511,7 @@ def _picks_document(section: str, day: date, count: int, ledger_total: int, free
     lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks open {_freeze_opens_window(freeze_opens_before_hours)} before kickoff and close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
     if not ledger_total:
         lines.append(PICKS_RESET_NOTE)
-    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "No bookmaker odds, staking or ROI. Soccer is regulation only; NBA and NFL winners include overtime."])
+    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 

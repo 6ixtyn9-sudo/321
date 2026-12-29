@@ -94,7 +94,7 @@ def _fixture(final: Final) -> Fixture:
     return Fixture(
         f"espn:{final.league_id}", final.event_id, final.home, final.away, final.day,
         final.kickoff, status, final.score, source_url=source_url,
-        kickoff_confidence="explicit_utc" if final.kickoff else "unknown", neutral_site=final.neutral_site,
+        kickoff_confidence="explicit_utc" if final.kickoff else "unknown", neutral_site=final.neutral_site, odds=final.odds,
     )
 
 

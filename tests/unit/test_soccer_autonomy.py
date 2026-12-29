@@ -277,7 +277,7 @@ def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path, monkeypa
     picks = (tmp_path / "reports" / picks_name).read_text()
     assert "321 SPORTS PICKS" in picks and "Model" in picks and "pp" in picks and "EXPERIMENTAL" in picks
     assert "BASKETBALL · NBA" in picks and "AMERICAN FOOTBALL · NFL" in picks and "ICE HOCKEY · NHL" in picks
-    assert "Match winner: Strong" in picks and "No bookmaker odds, staking or ROI" in picks
+    assert "Match winner: Strong" in picks and "Odds are ESPN-published bookmaker prices captured at freeze" in picks
     assert picks_name in (tmp_path / "reports" / "latest.txt").read_text()
     assert not list((tmp_path / "reports").glob("auto_tickets_????-??-??.txt"))
     second, ok = run(**args)
@@ -425,6 +425,51 @@ def test_nhl_parser_accepts_dict_shaped_season_type():
     event["season"] = {"year": 2026, "type": {"id": "1", "type": "Preseason", "slug": "preseason"}}
     assert parse_espn({"events": [event]}, day, "https://example.test", "nhl", stats=stats) == []
     assert stats["season_rejected"] == 1
+
+
+def test_parser_captures_moneyline_odds_variants():
+    day = date(2026, 12, 27)
+    nba = sport_event("nba", "odds-phased", day, "Boston Celtics", "Miami Heat", (118, 100))
+    nba["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -150}, "open": {"odds": -130}}, "away": {"close": {"odds": 130}, "open": {"odds": 110}}}}]
+    finals = parse_espn({"events": [nba]}, day, "https://example.test", "nba")
+    assert finals[0].odds == {"book": "DraftKings", "home": pytest.approx(1 + 100 / 150), "away": 2.3}
+    soccer = copy.deepcopy(generic_events(day)[0])
+    soccer["competitions"][0]["odds"] = [{"provider": {"name": "Bet 365"}, "homeTeamOdds": {"odds": {"value": "7/8"}}, "awayTeamOdds": {"odds": {"value": 2.4}}, "drawOdds": {"value": 5.75}}]
+    finals = parse_espn({"events": [soccer]}, day, "https://example.test")
+    assert finals[0].odds == {"book": "Bet365", "home": pytest.approx(1.875), "away": 2.4, "draw": 5.75}
+    plain = sport_event("nba", "odds-none", day, "Boston Celtics", "Miami Heat", (118, 100))
+    assert parse_espn({"events": [plain]}, day, "https://example.test", "nba")[0].odds is None
+
+
+def test_frozen_winner_pick_stamps_freeze_time_odds(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "datetime", _FixedDateTime)
+    target = date(2026, 12, 27)
+    history = sports_history("nba", target)
+    event = next(row for row in history if row["id"] == "nba-future")
+    event["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -200}}, "away": {"close": {"odds": 170}}}}]
+    client = FakeClient(generic_events(target), FIXED_NOW, {"nba": history})
+    report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=FIXED_NOW, client=client, workers=1, sports="nba")
+    assert ok and len(report["predictions"]) == 1
+    record = next(iter(json.loads((tmp_path / "ledger.json").read_text())["fixtures"].values()))
+    assert record["odds"]["book"] == "DraftKings"
+    assert record["odds"]["selection"] == "home"
+    assert record["odds"]["decimal"] == pytest.approx(1.5)
+    assert record["odds"]["captured_at"]
+    picks = next((tmp_path / "reports").glob("PICKS_*.txt")).read_text()
+    assert "@1.500 DraftKings" in picks and "Combined odds: 1.500" in picks
+
+
+def test_metrics_flat_roi_counts_priced_settled_only():
+    def row(result, odds=None):
+        record = {"league": "espn:nba", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.7, "baseline": 0.5, "result": result, "model_version": sports_model.MODEL_VERSION}
+        if odds is not None:
+            record["odds"] = {"decimal": odds}
+        return record
+    overall = runner._metrics({"fixtures": {"a": row("win", 2.0), "b": row("loss", 2.0), "c": row("win")}})["overall"]
+    assert overall["priced_settled"] == 2
+    assert overall["flat_roi_units"] == pytest.approx(0.0)
+    assert overall["flat_roi_staked"] == 2
+    assert overall["flat_roi"] == pytest.approx(0.0)
 
 
 def test_winner_sport_parser_rejects_only_other_registered_sport_markers():
