@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Tuesday 29 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 38 | pending 38 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 38 | pending 34 | held 0 | won 3 | lost 1 | void 0
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-28 22:35 SAST
 
@@ -20,25 +20,25 @@ BASKETBALL · NBA
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                    | Selection                     | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼──────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:30 SAST     | NBA    | Toronto Raptors vs New Orleans Pelicans  | Match winner: Toronto Raptors | Model 61.8% | Baseline 49.8% | Edge +12.1 pp | ⚪ PENDING | ID espn:nba:401910207 | raw 68.9%; calibration -7.1 pp
-03:00 SAST     | NBA    | Boston Celtics vs Cleveland Cavaliers    | Match winner: Boston Celtics  | Model 79.7% | Baseline 49.8% | Edge +29.9 pp | ⚪ PENDING | ID espn:nba:401910208 | raw 76.5%; calibration +3.2 pp
-04:00 SAST     | NBA    | Phoenix Suns vs Golden State Warriors    | Match winner: Phoenix Suns    | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | ⚪ PENDING | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
-05:30 SAST     | NBA    | Denver Nuggets vs Minnesota Timberwolves | Match winner: Denver Nuggets  | Model 60.1% | Baseline 49.6% | Edge +10.5 pp | ⚪ PENDING | ID espn:nba:401910210 | raw 58.9%; calibration +1.3 pp
+02:30 SAST     | NBA    | Toronto Raptors vs New Orleans Pelicans  | Match winner: Toronto Raptors | Model 61.8% | Baseline 49.8% | Edge +12.1 pp | 🟢 WON     | score 108–95 | espn | ID espn:nba:401910207 | raw 68.9%; calibration -7.1 pp
+03:00 SAST     | NBA    | Boston Celtics vs Cleveland Cavaliers    | Match winner: Boston Celtics  | Model 79.7% | Baseline 49.8% | Edge +29.9 pp | 🟢 WON     | score 134–120 | espn | ID espn:nba:401910208 | raw 76.5%; calibration +3.2 pp
+04:00 SAST     | NBA    | Phoenix Suns vs Golden State Warriors    | Match winner: Phoenix Suns    | Model 61.3% | Baseline 49.8% | Edge +11.6 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910209 | raw 63.4%; calibration -2.1 pp
+05:30 SAST     | NBA    | Denver Nuggets vs Minnesota Timberwolves | Match winner: Denver Nuggets  | Model 60.1% | Baseline 49.6% | Edge +10.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nba:401910210 | raw 58.9%; calibration +1.3 pp
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                            | Selection                   | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼──────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-03:15 SAST     | NFL    | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | ⚪ PENDING | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
+03:15 SAST     | NFL    | Detroit Lions vs New York Giants | Match winner: Detroit Lions | Model 68.1% | Baseline 50.7% | Edge +17.3 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:nfl:401873155 | raw 63.6%; calibration +4.5 pp
 
 ICE HOCKEY · NHL
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:00 SAST     | NHL    | Buffalo Sabres vs Detroit Red Wings        | Match winner: Buffalo Sabres      | Model 61.4% | Baseline 52.7% | Edge +8.7 pp  | ⚪ PENDING | ID espn:nhl:401893013 | raw 67.1%; calibration -5.7 pp
-02:00 SAST     | NHL    | Carolina Hurricanes vs Tampa Bay Lightning | Match winner: Carolina Hurricanes | Model 62.7% | Baseline 52.7% | Edge +10.0 pp | ⚪ PENDING | ID espn:nhl:401893016 | raw 71.1%; calibration -8.4 pp
+Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge          | Status
+───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
+02:00 SAST     | NHL    | Buffalo Sabres vs Detroit Red Wings        | Match winner: Buffalo Sabres      | Model 61.4% | Baseline 52.7% | Edge +8.7 pp  | 🔴 LOST | score 2–6 | espn | ID espn:nhl:401893013 | raw 67.1%; calibration -5.7 pp
+02:00 SAST     | NHL    | Carolina Hurricanes vs Tampa Bay Lightning | Match winner: Carolina Hurricanes | Model 62.7% | Baseline 52.7% | Edge +10.0 pp | 🟢 WON  | score 6–2 | espn | ID espn:nhl:401893016 | raw 71.1%; calibration -8.4 pp
 
 321
 ───
@@ -77,6 +77,9 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | EFL League One         | Reading vs Peterborough United              | Reading or draw                             | Model 77.2% | Baseline 69.5% | Edge +7.8 pp  | ⚪ PENDING | ID espn:3915:401880026 | raw 82.4%; calibration -5.1 pp
 22:15 SAST     | English Premier League | Everton vs Manchester City                  | Manchester City or draw                     | Model 75.6% | Baseline 58.2% | Edge +17.4 pp | ⚪ PENDING | ID espn:700:401879192 | raw 80.4%; calibration -4.8 pp
 22:45 SAST     | Liga Portugal          | Benfica vs Sporting CP                      | Benfica or draw                             | Model 73.1% | Baseline 62.5% | Edge +10.6 pp | ⚪ PENDING | ID espn:715:401885350 | raw 70.9%; calibration +2.2 pp
+
+NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
+21:45 SAST | EFL League Two | York City vs Fleetwood Town | York City or Fleetwood Town (no draw) | Model 76.0% | Baseline 70.1% | Edge +6.0 pp | provisional — freeze opens 2026-12-29 09:45 SAST
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
