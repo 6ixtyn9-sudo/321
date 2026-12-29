@@ -3,7 +3,7 @@
 Ticket date: 2026-12-30 (SAST kickoff date)
 Rule: ticket-v1 · flat 1u (paper) · leg gate: priced moneyline (winner/1x2), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%
 Decision frozen at: 2026-12-29 14:18 SAST
-Latest selection frozen at: 2026-12-29 18:17 SAST
+Latest selection frozen at: 2026-12-29 20:17 SAST
 
 TICKET (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · concentration: 2× NBA
 Combined odds: 8.438 · Model probability: 24.1% · Ticket EV: +103.3%
@@ -17,6 +17,6 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 Result: OPEN · awaiting settlement (paper)
 
 
-Gate census (this date): 8 pick(s) · 8 priced · 0 unpriced · 8 eligible · 3 qualified.
+Gate census (this date): 9 pick(s) · 8 priced · 1 unpriced · 8 eligible · 3 qualified.
 
 Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.

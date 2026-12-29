@@ -2,17 +2,17 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-30 (SAST kickoff date)
-Frozen picks for this date: 8
+Frozen picks for this date: 9
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-30 ===
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
-Scope: Basketball · NBA, Ice hockey · NHL | leagues: published frozen picks
+Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 8 | pending 8 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 9 | pending 9 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-29 14:18 SAST
-Latest selection frozen at: 2026-12-29 18:17 SAST
-Combined odds: 32.394 (8 legs priced)
+Latest selection frozen at: 2026-12-29 20:17 SAST
+Combined odds: 32.394 (8/9 legs priced)
 TICKET (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · concentration: 2× NBA
 
 FROZEN PICKS
@@ -37,12 +37,19 @@ Kickoff (SAST) | League | Match                                | Selection      
 ───────────────┼────────┼──────────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
 05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.893 DraftKings | ticket leg | ID espn:nhl:401893029 | raw 67.9%; calibration -6.9 pp
 
+321
+───
+321 model: not proven optimal.
+Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+Kickoff (SAST) | League         | Match                        | Selection           | Model       | Baseline       | Edge          | Status   
+───────────────┼────────────────┼──────────────────────────────┼─────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+07:50 SAST     | A-League Women | Brisbane Roar vs Perth Glory | Perth Glory or draw | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | ⚪ PENDING | ID espn:18992:401913211 | raw 78.2%; calibration -1.1 pp
+
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 321
 ───
 Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV                     | Freeze opens         
 ───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────┼──────────────────────
-07:50 SAST     | A-League Women         | Brisbane Roar vs Perth Glory        | Perth Glory or draw                         | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | —                              | 2026-12-29 19:50 SAST
 10:40 SAST     | A-League Men           | Brisbane Roar FC vs Perth Glory FC  | Both teams to score: no                     | Model 58.3% | Baseline 39.9% | Edge +18.4 pp | —                              | 2026-12-29 22:40 SAST
 21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford to win                            | Model 57.3% | Baseline 28.0% | Edge +29.3 pp | @1.769 (DraftKings) · EV +1.4% | 2026-12-30 09:30 SAST
 21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 60.0% | Baseline 52.1% | Edge +7.9 pp  | —                              | 2026-12-30 09:30 SAST
