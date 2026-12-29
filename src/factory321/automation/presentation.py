@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from datetime import date, datetime
+from math import prod
 
 from .calibration import COMBO_MARKETS
 from .source import SAST, team_matches
@@ -132,7 +133,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         lines.extend(_ticket_table(picks))
         lines.append("")
-    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "No bookmaker odds, staking or ROI. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -223,6 +224,9 @@ def _ticket_fields(row: dict) -> tuple[list[str], list[str]]:
         extras.append(f"score {'–'.join(map(str, row['score']))}")
     if row.get("settlement_source"):
         extras.append(str(row["settlement_source"]))
+    odds = row.get("odds") or {}
+    if isinstance(odds.get("decimal"), (int, float)):
+        extras.append(f"@{float(odds['decimal']):.3f} {odds.get('book') or 'ESPN book'}")
     if row.get("hold_reason"):
         extras.append(str(row["hold_reason"]))
     if moved:
@@ -371,6 +375,10 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
                 lines.append(f"Latest selection frozen at: {latest}")
         else:
             lines.append("Decision frozen at: unavailable; no timestamp was inferred.")
+        prices = [float(row["odds"]["decimal"]) for row in rows if isinstance((row.get("odds") or {}).get("decimal"), (int, float))]
+        if prices:
+            legs = f"{len(prices)}/{len(rows)} legs priced" if len(prices) < len(rows) else f"{len(prices)} legs priced"
+            lines.append(f"Combined odds: {prod(prices):.3f} ({legs})")
     elif empty:
         lines.extend(["Status: NO PICKS — no qualifying pre-match picks in the recorded scan", f"No-pick scan recorded at: {_ticket_stamp(empty.get('scanned_at')) or empty.get('scanned_at') or 'unknown'}", "Current scan diagnostics are in latest.txt; this date retains the prior successful no-pick scan."])
     elif issues:
@@ -413,7 +421,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "No bookmaker odds, staking or ROI. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -488,18 +496,21 @@ def _plain_latest(report: dict) -> str:
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
             lines.append(f"{league} | {market} | model Brier (calibrated) {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | raw model Brier {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
-    lines.extend(["", "No bookmaker odds, staking or ROI. Model probabilities are not guarantees; no sport is claimed optimal."])
+    lines.extend(["", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
 
 def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
     overall = metrics["overall"]
     lines = ["321 AUTO TICKETS PERFORMANCE", "============================", f"Frozen picks: {overall['issued']} | won {overall['won']} | lost {overall['lost']} | pending/held {overall['pending']} | void {overall['void']}", f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | raw model Brier: {overall.get('raw_model_brier') if overall.get('raw_model_brier') is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'}", f"Verdict: {overall['verdict']}. Fewer than 30 comparable observations is insufficient sample."]
+    if overall.get("priced_settled"):
+        roi_text = f"{overall['flat_roi']:+.1%}" if overall.get("flat_roi") is not None else "not measured"
+        lines.append(f"Flat-stake ROI (priced picks only): {overall.get('flat_roi_units', 0):+.2f}u on {overall.get('flat_roi_staked', 0)}u staked ({roi_text}) · {overall['priced_settled']} priced settled of {overall['settled']}")
     for sport, row in metrics.get("by_sport", {}).items():
         lines.append(f"{sport_label(sport)}: {row['issued']} frozen | won {row['won']} | lost {row['lost']} | pending/held {row['pending']} | void {row['void']}")
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
-    lines.extend(["", "No bookmaker odds, staking or ROI. This is an analytical record, not a betting or profit claim."])
+    lines.extend(["", "Odds are ESPN-published bookmaker prices captured at freeze where available; ROI is a hypothetical flat 1-unit stake on priced picks only, not placed bets. This is an analytical record, not a betting or profit claim."])
     return "\n".join(lines) + "\n"
 
 
