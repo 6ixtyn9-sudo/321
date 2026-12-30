@@ -321,6 +321,9 @@ def _benchmark_extra_lines(report: dict) -> list[str]:
         lines.append(
             f"Gate×calibration replay {sport} (gate ≥{replay.get('gate')}): gated+calibrated {arm_text('gated_calibrated')} · gated+raw {arm_text('gated_raw')} · full+calibrated {arm_text('full_calibrated')} · full+raw {arm_text('full_raw')}"
         )
+        lines.append(
+            f"Gate×calibration fixed-subset {sport}: cal-gated picks scored raw {arm_text('calibrated_gated_raw_scored')} · raw-gated picks scored calibrated {arm_text('raw_gated_calibrated_scored')}"
+        )
     return lines
 
 

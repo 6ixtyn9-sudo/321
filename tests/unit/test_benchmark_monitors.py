@@ -44,6 +44,7 @@ def test_benchmark_emits_calibration_monitor():
     assert monitor["mean_brier_delta_calibrated_minus_raw"] is not None
     assert monitor["ci95"] is not None and len(monitor["ci95"]) == 2
     assert monitor["bar_summed"] == 0.003
+    assert monitor["selections_per_fixture"] == 2
     assert monitor["review_triggered"] is False  # n < 300 minimum
 
 
@@ -53,10 +54,14 @@ def test_gate_calibration_replay_arms():
     assert result["brier_scale"] == "summed over selections per fixture"
     nhl = result["sports"]["nhl"]
     arms = nhl["arms"]
-    assert set(arms) == {"gated_calibrated", "gated_raw", "full_calibrated", "full_raw"}
+    assert set(arms) == {"gated_calibrated", "gated_raw", "calibrated_gated_raw_scored", "raw_gated_calibrated_scored", "full_calibrated", "full_raw"}
     assert arms["full_calibrated"]["n"] == arms["full_raw"]["n"] >= 30
     assert arms["gated_calibrated"]["n"] <= arms["full_calibrated"]["n"]
     assert arms["gated_raw"]["n"] <= arms["full_raw"]["n"]
+    # Fixed-subset arms share their gating source's subset exactly.
+    assert arms["calibrated_gated_raw_scored"]["n"] == arms["gated_calibrated"]["n"]
+    assert arms["raw_gated_calibrated_scored"]["n"] == arms["gated_raw"]["n"]
+    assert arms["calibrated_gated_raw_scored"]["hit_rate"] == arms["gated_calibrated"]["hit_rate"]
     for arm in arms.values():
         assert arm["hit_rate"] is None or 0.0 <= arm["hit_rate"] <= 1.0
         assert arm["mean_brier_summed"] is None or arm["mean_brier_summed"] >= 0.0
@@ -92,6 +97,8 @@ def fabricated_report():
             "sports": {"nhl": {"arms": {
                 "gated_calibrated": {"n": 3, "hit_rate": 0.3333, "mean_brier_summed": 0.41},
                 "gated_raw": {"n": 3, "hit_rate": 0.3333, "mean_brier_summed": 0.42},
+                "calibrated_gated_raw_scored": {"n": 3, "hit_rate": 0.3333, "mean_brier_summed": 0.44},
+                "raw_gated_calibrated_scored": {"n": 3, "hit_rate": 0.3333, "mean_brier_summed": 0.40},
                 "full_calibrated": {"n": 551, "hit_rate": 0.5, "mean_brier_summed": 0.49112},
                 "full_raw": {"n": 551, "hit_rate": 0.5, "mean_brier_summed": 0.49156},
             }}},
@@ -108,6 +115,8 @@ def test_benchmark_extra_lines_render_all_monitors():
     assert "Calibration monitor PR-2026-12-31-01 nhl:winner" in text
     assert "monitoring" in text
     assert "Gate×calibration replay nhl" in text
+    assert "Gate×calibration fixed-subset nhl" in text
+    assert "cal-gated picks scored raw" in text
 
 
 def test_benchmark_mode_suppresses_live_accuracy_sections(tmp_path):
