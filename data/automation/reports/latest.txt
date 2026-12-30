@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 21:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 21:39 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -149,15 +149,17 @@ nhl:winner_total: active | 540 fixtures, 2160 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-13 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+10 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-No frozen picks were due for settlement.
+Coventry City vs Brentford | pending | score — | ESPN has no full-time result yet
+Fulham vs Arsenal | pending | score — | ESPN has no full-time result yet
+Crystal Palace vs AFC Bournemouth | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 14 leagues; selected 14; source espn.
 Slug boards: eng.1 18 events/18 parsed; esp.1 4 events/4 parsed; fra.1 5 events/5 parsed; ger.1 0 events/0 parsed; ita.1 5 events/5 parsed; uefa.champions 0 events/0 parsed.
-English Premier League: 161 fixtures; 153 finished; 8 scheduled.
+English Premier League: 161 fixtures; 153 finished; 3 scheduled.
 SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
 A-League Men: 55 fixtures; 52 finished; 3 scheduled.
 A-League Women: 44 fixtures; 42 finished; 2 scheduled.
@@ -171,8 +173,8 @@ EFL League Two: 236 fixtures; 226 finished; 10 scheduled.
 NBA: 506 fixtures; 491 finished; 15 scheduled.
 NFL: 241 fixtures; 240 finished; 1 scheduled.
 NHL: 653 fixtures; 636 finished; 17 scheduled.
-Newcastle United vs Nottingham Forest (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
-Manchester United vs Sunderland (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
+Newcastle United vs Nottingham Forest (English Premier League): not scheduled: live
+Manchester United vs Sunderland (English Premier League): not scheduled: live
 Aston Villa vs Liverpool (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
 Leeds United vs Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 Hibernian vs St Mirren (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick

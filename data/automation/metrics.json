@@ -1034,7 +1034,7 @@
   },
   "goalie_probe": {
     "stored_events": 5,
-    "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
+    "verdict": "collecting: 5 pre-kickoff event(s) stored, no candidate yet"
   },
   "overall": {
     "baseline_brier": 0.22667,

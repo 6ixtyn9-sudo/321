@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 21:18 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 21:39 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -24,13 +24,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**13 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**10 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-30 21:30 | English Premier League | Coventry City – Brentford | Brentford or draw | 77.3% | 59.2% | +18.2 pp | **⚪ PENDING** |
-| 2026-12-30 21:30 | English Premier League | Crystal Palace – AFC Bournemouth | Both teams to score: yes | 59.1% | 51.8% | +7.3 pp | **⚪ PENDING** |
-| 2026-12-30 21:30 | English Premier League | Fulham – Arsenal | Arsenal or draw | 81.5% | 59.2% | +22.4 pp | **⚪ PENDING** |
 | 2026-12-30 21:45 | SPFL Premiership | Dundee United – Celtic | Celtic or draw | 78.1% | 57.2% | +21.0 pp | **⚪ PENDING** |
 | 2026-12-30 21:45 | SPFL Premiership | Kilmarnock – Falkirk | Falkirk or draw | 73.7% | 57.2% | +16.5 pp | **⚪ PENDING** |
 | 2026-12-30 21:45 | SPFL Premiership | Rangers – Dundee | Rangers to win + Over 2.5 goals | 47.1% | 31.0% | +16.2 pp | **⚪ PENDING** |
@@ -45,7 +42,11 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 ## Settlement
 
-No frozen picks were due for settlement.
+| Fixture | Result | Score | Source |
+|---|---|---|---|
+| Coventry City – Brentford | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Fulham – Arsenal | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Crystal Palace – AFC Bournemouth | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Factor census (settled picks)
 
@@ -118,22 +119,22 @@ Rest stamp coverage: 0/71 settled picks carry rest_days (0%)
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `0e49e643bc9d`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `8c1b8f4ca380`
-- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `ac8a4fd8ffab`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `80addbaf8015`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `a4ccdacbba84`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `9738dd576a10`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `5d45ad3aaa17`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `b2489ccb92d3`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `16627408f000`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `472f91d64720`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `7a111b554fae`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `395b69d49a6e`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `e5c02922bbd7`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `9ee55aa3908d`
-- Newcastle United – Nottingham Forest (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
-- Manchester United – Sunderland (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
+- **English Premier League**: 161 fixtures parsed; 153 finished; 3 scheduled; snapshot `7c82bd218ee8`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `00d22eb15f22`
+- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `f3226361c363`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `33037403bf4d`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `b9e45dd822f2`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `66a1e666555a`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `4d216e6f3ac7`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `f70983996cc7`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `c2542341bf5c`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `aeb7bc45404a`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `e586f069e7e8`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `f1520b41f83c`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `29921999fd47`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `87a67ced25de`
+- Newcastle United – Nottingham Forest (English Premier League): not scheduled: live
+- Manchester United – Sunderland (English Premier League): not scheduled: live
 - Aston Villa – Liverpool (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Leeds United – Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 - Hibernian – St Mirren (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
