@@ -11,7 +11,7 @@ Combined odds: 8.438 · Model probability: 24.1% · Ticket EV: +103.3%
 LEGS (EV-ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 05:30 | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | 62.3% | @2.240 (DraftKings) | +39.6% | ⚪ PENDING
-03:00 | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | 63.4% | @1.990 (DraftKings) | +26.2% | ⚪ PENDING
+03:00 | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | 63.4% | @1.990 (DraftKings) | +26.2% | 🟢 WON (115–99)
 05:00 | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | 60.9% | @1.893 (DraftKings) | +15.4% | ⚪ PENDING
 
 Result: OPEN · awaiting settlement (paper)
