@@ -1573,7 +1573,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"}}
     settlement_sports = tuple(sport for sport in SUPPORTED_SPORTS if sport in sports or any(league_sport(key) == sport for key in pending))
     coverage_sports = settlement_sports if action in {"auto", "settle"} else sports
-    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "freeze_opens_before_hours": freeze_opens_before_hours, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "goalie_probe": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
+    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "freeze_opens_before_hours": freeze_opens_before_hours, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "goalie_probe": {}, "goalie_oracle": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
     dropped_records = state.pop("_dropped_records", []) if isinstance(state, dict) else []
     if dropped_records:
         report["warnings"].append(f"ledger load dropped {len(dropped_records)} non-conforming record(s): {', '.join(str(key) for key in dropped_records)}")
@@ -1917,6 +1917,17 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                 report["benchmark"][league.key] = sports_model.benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache) if league_sport(league.key) in SPORTS else benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache)
         us_fixtures = [fixture for league in selected if league_sport(league.key) in SPORTS for fixture in (fixtures_by_league.get(league.key) or [])]
         report["rest_ablation"] = sports_model.rest_ablation(us_fixtures)
+
+        def _goalie_summary_payload(fixture):
+            try:
+                return json.loads(client.get(espn_summary_url(fixture)).content)
+            except Exception:  # noqa: BLE001 — oracle fetch is fail-soft per fixture
+                return None
+
+        # Kill-first oracle check on the finished NHL benchmark: perfect
+        # starter knowledge, capped — if it cannot clear the bar, the
+        # goalie model-input path closes permanently (see goalie_probe).
+        report["goalie_oracle"] = goalie_probe.oracle_ablation(us_fixtures, _goalie_summary_payload)
     if action != "benchmark":
         for row in state["fixtures"].values():
             if row.get("result") not in {"pending", "hold"} or league_sport(row["league"]) not in coverage_sports:
@@ -1972,7 +1983,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     # No duplicate latest.json: the in-memory report is rendered to
     # latest.txt/latest.md below, and the ledger remains the single durable
     # machine-readable record (benchmark.json keeps walk-forward results).
-    atomic_json(output / "benchmark.json", {**report["benchmark"], **({"rest_ablation": report["rest_ablation"]} if action == "benchmark" else {})})
+    atomic_json(output / "benchmark.json", {**report["benchmark"], **({"rest_ablation": report["rest_ablation"], "goalie_oracle": report["goalie_oracle"]} if action == "benchmark" else {})})
     (output / "latest.md").write_text(_markdown(report), encoding="utf-8")
     _write_ticket(output / "latest.txt", _plain_latest(report))
     return report, not report["errors"]

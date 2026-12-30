@@ -147,3 +147,156 @@ def test_metrics_and_performance_surface_probe_status():
 def test_metrics_summary_tolerates_pre_probe_state():
     assert goalie_probe.metrics_summary({"fixtures": {}}) == {"stored_events": 0, "verdict": None}
     assert runner._metrics({"fixtures": {}})["goalie_probe"]["verdict"] is None
+
+
+def test_full_key_census_walks_every_path():
+    payload = {"a": {"b": [1, {"c": 2}]}, "goalies": {}}
+    assert goalie_probe.full_key_census(payload) == {"a", "a.b", "a.b[0]", "a.b[1]", "a.b[1].c", "goalies"}
+
+
+def test_collect_accumulates_census_and_caches_discovery():
+    payload = {
+        "goalies": {
+            "homeTeam": {"teamId": "12", "athletes": [{"displayName": "Home One"}]},
+            "awayTeam": {"teamId": "9", "athletes": [{"displayName": "Away One"}]},
+        },
+        "extra_section": {"anything": 1},
+    }
+    state = {"fixtures": {}}
+    client = FakeClient(payload=payload)
+    fixtures = [fixture("game-1", NOW + timedelta(hours=6))]
+    goalie_probe.collect_probe_events(state, fixtures, client, NOW)
+    store = state["goalie_probe"]
+    assert store["census"]["extra_section.anything"] == 1
+    assert store["team_discovery"]["_league"]["injuries"]["status"] == "ok"
+    assert store["team_discovery"]["12"]["roster"]["status"] == "ok"
+    assert store["team_discovery"]["9"]["roster"]["status"] == "ok"
+    urls_after_first = len(client.urls)
+    goalie_probe.collect_probe_events(state, fixtures, client, NOW + timedelta(hours=1))
+    # Successful endpoint discoveries are cached; only the summary re-fetches.
+    assert len(client.urls) == urls_after_first + 1
+    assert state["goalie_probe"]["census"]["extra_section.anything"] == 2
+
+
+def athlete(aid, gp, minutes=None, **extra):
+    row = {"id": aid, "statistics": [{"name": "games", "displayValue": str(gp)}]}
+    if minutes is not None:
+        row["minutes"] = minutes
+    row.update(extra)
+    return row
+
+
+def finished_payload(home_starter="h1", away_starter="a1", flag_side=None):
+    def side(prefix, starter_id):
+        rows = [athlete(f"{prefix}1", 30, 3400 if starter_id == f"{prefix}1" else 300),
+                athlete(f"{prefix}2", 10, 300 if starter_id == f"{prefix}1" else 3400)]
+        if flag_side == prefix:
+            rows[1 if starter_id == f"{prefix}1" else 0]["starter"] = True
+        return {"athletes": rows}
+
+    return {"goalies": {"homeTeam": side("h", home_starter), "awayTeam": side("a", away_starter)}}
+
+
+def test_extract_merges_boxscore_toi_with_season_gp():
+    # Real finished-game shape: top-level goalies carry season GP only;
+    # the boxscore goalies category carries this game's TOI by keys index.
+    def season_side(prefix):
+        return {"teamId": prefix.upper(), "athletes": [athlete(f"{prefix}1", 30), athlete(f"{prefix}2", 10)]}
+
+    def box_team(team_id, home_away, starter_id):
+        return {
+            "team": {"id": team_id},
+            "homeAway": home_away,
+            "players": [{
+                "team": {"id": team_id},
+                "statistics": [{
+                    "name": "goalies",
+                    "keys": ["goalsAgainst", "saves", "timeOnIce"],
+                    "labels": ["GA", "SV", "TOI"],
+                    "athletes": [{"athlete": {"id": starter_id}, "stats": ["2", "30", "59:42"]}],
+                }],
+            }],
+        }
+
+    home_box, away_box = box_team("H", "home", "h2"), box_team("A", "away", "a2")
+    payload = {
+        "goalies": {"homeTeam": season_side("h"), "awayTeam": season_side("a")},
+        "boxscore": {
+            "teams": [home_box | {"players": []}, away_box | {"players": []}],
+            "players": home_box["players"] + away_box["players"],
+        },
+    }
+    facts = goalie_probe.extract_goalie_facts(payload)
+    # Boxscore says the GP-10 backup actually played; both sides unambiguous.
+    assert facts["home"]["starter_id"] == "h2"
+    assert facts["home"]["starter_source"] == "minutes"
+    assert facts["home"]["ambiguous"] is False
+    assert facts["away"]["starter_id"] == "a2"
+    assert {g["id"]: g["gp"] for g in facts["home"]["goalies"]} == {"h1": 30.0, "h2": 10.0}
+
+
+def test_extract_starter_by_minutes_majority():
+    facts = goalie_probe.extract_goalie_facts(finished_payload())
+    assert facts["home"]["starter_id"] == "h1"
+    assert facts["home"]["starter_source"] == "minutes"
+    assert facts["home"]["ambiguous"] is False
+
+
+def test_extract_flag_contradicting_minutes_is_ambiguous():
+    facts = goalie_probe.extract_goalie_facts(finished_payload(flag_side="h"))
+    assert facts["home"]["starter_id"] == "h2"  # flag sits on the low-minutes athlete
+    assert facts["home"]["ambiguous"] is True
+
+
+def test_extract_split_minutes_and_missing_subtree_are_ambiguous():
+    payload = {"goalies": {"homeTeam": {"athletes": [athlete("h1", 30, 1800), athlete("h2", 10, 1800)]},
+                           "awayTeam": {"athletes": [athlete("a1", 30, 3400)]}}}
+    facts = goalie_probe.extract_goalie_facts(payload)
+    assert facts["home"]["ambiguous"] is True
+    missing = goalie_probe.extract_goalie_facts({"odds": {}})
+    assert missing["home"]["starter_id"] is None and missing["away"]["ambiguous"] is True
+
+
+def nhl_game(day_offset, home="Alpha", away="Beta"):
+    day = date(2026, 1, 1) + timedelta(days=day_offset)
+    return Fixture("espn:nhl", f"g{day_offset}", home, away, day, datetime.combine(day, datetime.min.time(), UTC), "finished", (3, 2))
+
+
+def test_oracle_ablation_insufficient_without_fetches():
+    fixtures = [nhl_game(i) for i in range(35)]
+    result = goalie_probe.oracle_ablation(fixtures, lambda fixture: None)
+    assert result["n"] == 0
+    assert result["excluded_fetch"] == 35
+    assert result["verdict"].startswith("insufficient coverage")
+    assert result["model_input_closed"] is False
+
+
+def test_oracle_ablation_zero_effect_when_number_ones_always_start():
+    fixtures = [nhl_game(i, "Alpha", "Beta") if i % 2 else nhl_game(i, "Beta", "Alpha") for i in range(75)]
+
+    def fetch(fixture):
+        return finished_payload(home_starter="h1", away_starter="a1")
+
+    result = goalie_probe.oracle_ablation(fixtures, fetch)
+    assert result["n"] >= 30
+    assert result["arms"]["oracle_capped"]["mean_brier_delta"] == 0.0
+    assert result["arms"]["oracle_capped"]["ci95"] == [0.0, 0.0]
+    assert result["model_input_closed"] is True
+    assert result["extraction_sources"] == {"minutes": result["n"] * 2}
+
+
+def test_oracle_ablation_reports_arms_and_exclusions():
+    fixtures = [nhl_game(i, "Alpha", "Beta") if i % 2 else nhl_game(i, "Beta", "Alpha") for i in range(75)]
+
+    def fetch(fixture):
+        if fixture.fixture_id.endswith("0"):
+            return None
+        home_one = not fixture.fixture_id.endswith("3")
+        return finished_payload(home_starter="h1" if home_one else "h2", away_starter="a1")
+
+    result = goalie_probe.oracle_ablation(fixtures, fetch)
+    assert result["excluded_fetch"] == 8  # offsets 0, 10, ..., 70 — forecastable or not, fetch fails first
+    assert result["n"] >= 30
+    assert result["arms"]["oracle_capped"]["mean_brier_delta"] is not None
+    assert result["arms"]["oracle_diagnostic_3pp"]["ci95"] is not None
+    assert result["promotion_bar"] == 0.0015
