@@ -14,7 +14,7 @@ Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-30 10:17 SAST
 Combined odds: 2.848 (2 legs priced)
 TICKET (ticket-standard): 2 legs · combined odds 2.848 · model 56.5% · EV +60.9% · flat 1u (paper) · strategy: anchor
-TICKET 2 (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · strategy: builder · concentration: 2× NBA
+TICKET 2 (ticket-legacy): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · strategy: builder · concentration: 2× NBA
 
 FROZEN PICKS
 

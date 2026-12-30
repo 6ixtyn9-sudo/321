@@ -3472,7 +3472,7 @@
         "min_ev": 0.05,
         "priced": false,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -5117,7 +5117,7 @@
         "min_ev": 0.05,
         "priced": false,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -14989,7 +14989,7 @@
         "min_ev": 0.05,
         "priced": false,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -36327,7 +36327,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -36469,7 +36469,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -36611,7 +36611,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": true,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -36753,7 +36753,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -36895,7 +36895,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -37037,7 +37037,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": false,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -37179,7 +37179,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": true,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
@@ -38107,7 +38107,7 @@
         "min_ev": 0.05,
         "priced": true,
         "qualifies": true,
-        "rule": "ticket-v1",
+        "rule": "ticket-legacy",
         "suspended": false
       }
     },
