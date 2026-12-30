@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 22:29 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 23:19 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -120,20 +120,20 @@ Rest stamp coverage: 0/71 settled picks carry rest_days (0%)
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 1 scheduled; snapshot `ff77df9aeca7`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 0 scheduled; snapshot `709c06c507be`
-- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `4273cc82dfdc`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `2b6ce8c4f85a`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 0 scheduled; snapshot `ad44efa538d9`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `08413a39ffc8`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `a39ff77a2a50`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `ed27920b3b62`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `fab0c7baeb0c`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `63ef3a5d7402`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `820ab4411a6e`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `0fa7a6016a76`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `7a1ea3ea2dc7`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `de3be86fcbc0`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 1 scheduled; snapshot `28cfcc5f1fe8`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 0 scheduled; snapshot `103b49cd05fc`
+- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `3f0f3867716c`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `c22f3894849b`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 0 scheduled; snapshot `a2d7b6b1e3a1`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `fea7224ed2fd`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `f2625d2a3572`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `5f03af124406`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `2ce0ea81563b`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `ebf3d816acc6`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `80539ae738d1`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `59d2e065ff80`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `2a6376eb0ba5`
+- **NHL**: 653 fixtures parsed; 636 finished; 16 scheduled; snapshot `1e418a4d7e2b`
 - Newcastle United – Nottingham Forest (English Premier League): not scheduled: live
 - Manchester United – Sunderland (English Premier League): not scheduled: live
 - Aston Villa – Liverpool (English Premier League): not scheduled: live
@@ -196,6 +196,7 @@ Live accuracy basis: settled frozen picks only (71 settled, 20 from the current 
 ## Probability calibration
 
 - Full-band reliability: 0–100% in 10-point anchors; 20 distinct fixtures and 10 observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank.
+- Counts in this section are fixtures contributing walk-forward observations to each scope's fit (plus frozen picks in live runs); they differ from BENCHMARK-table n by sample design — compare deltas within a section, not n across sections.
 - soccer:1x2: active | 751 fixtures, 2253 selection-outcome observations | frozen 0, walk-forward 2253 | live frozen evidence: none (replay only; not live accuracy)
 -   Bands: 0% n=0; raw; 10% 5/42 (11.9% observed), mean raw 13.9%, gap -2.0 pp → 11.5% (+1.5 pp; obs rank 7, adj rank 7); 20% 174/739 (23.5% observed), mean raw 20.7%, gap +2.8 pp → 23.5% (+3.5 pp; obs rank 6, adj rank 6); 30% 179/660 (27.1% observed), mean raw 29.2%, gap -2.1 pp → 27.2% (-2.8 pp; obs rank 5, adj rank 5)
 -   Bands: 40% 137/332 (41.3% observed), mean raw 39.6%, gap +1.7 pp → 41.2% (+1.2 pp; obs rank 4, adj rank 4); 50% 119/234 (50.9% observed), mean raw 50.0%, gap +0.9 pp → 50.8% (+0.8 pp; obs rank 3, adj rank 3); 60% 117/210 (55.7% observed), mean raw 60.5%, gap -4.8 pp → 55.9% (-4.1 pp; obs rank 1, adj rank 2); 70% 20/36 (55.6% observed), mean raw 65.8%, gap -10.3 pp → 58.7% (-11.3 pp; obs rank 2, adj rank 1)

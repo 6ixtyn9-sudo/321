@@ -86,6 +86,7 @@ Window positions are from fetched history before kickoff, not official tables; b
 
 PROBABILITY CALIBRATION
 Full-band reliability: 0–100% in 10-point anchors; 20 distinct fixtures and 10 observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank.
+Counts in this section are fixtures contributing walk-forward observations to each scope's fit (plus frozen picks in live runs); they differ from BENCHMARK-table n by sample design — compare deltas within a section, not n across sections.
 soccer:1x2: active | 751 fixtures, 2253 selection-outcome observations | frozen 0, walk-forward 2253 | live frozen evidence: none (replay only; not live accuracy)
   Bands: 0% n=0; raw; 10% 5/42 (11.9% observed), mean raw 13.9%, gap -2.0 pp → 11.5% (+1.5 pp; obs rank 7, adj rank 7); 20% 174/739 (23.5% observed), mean raw 20.7%, gap +2.8 pp → 23.5% (+3.5 pp; obs rank 6, adj rank 6); 30% 179/660 (27.1% observed), mean raw 29.2%, gap -2.1 pp → 27.2% (-2.8 pp; obs rank 5, adj rank 5)
   Bands: 40% 137/332 (41.3% observed), mean raw 39.6%, gap +1.7 pp → 41.2% (+1.2 pp; obs rank 4, adj rank 4); 50% 119/234 (50.9% observed), mean raw 50.0%, gap +0.9 pp → 50.8% (+0.8 pp; obs rank 3, adj rank 3); 60% 117/210 (55.7% observed), mean raw 60.5%, gap -4.8 pp → 55.9% (-4.1 pp; obs rank 1, adj rank 2); 70% 20/36 (55.6% observed), mean raw 65.8%, gap -10.3 pp → 58.7% (-11.3 pp; obs rank 2, adj rank 1)
