@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 15:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 16:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -20,7 +20,7 @@ data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 2026-12-30 | frozen | 19 frozen pick(s) | data/PICKS_2026-12-30.txt
-2026-12-31 | frozen | 2 frozen pick(s) | data/PICKS_2026-12-31.txt
+2026-12-31 | frozen | 3 frozen pick(s) | data/PICKS_2026-12-31.txt
 2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
 
 MODEL STATUS
@@ -85,7 +85,7 @@ soccer:1x2_btts: active | 751 fixtures, 4506 selection-outcome observations | fr
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 754 fixtures, 7513 selection-outcome observations | frozen 10, walk-forward 7503 | markets: 1x2 2253, over25 1503, btts 1503, double_chance 2254
   Bands: 0% n=0; raw; 10% 5/42 (11.9% observed), mean raw 13.9%, gap -2.0 pp → 11.5% (+1.5 pp; obs rank 9, adj rank 9); 20% 175/745 (23.5% observed), mean raw 20.7%, gap +2.8 pp → 23.4% (+3.4 pp; obs rank 8, adj rank 8); 30% 292/954 (30.6% observed), mean raw 30.3%, gap +0.3 pp → 30.6% (+0.6 pp; obs rank 7, adj rank 7)
-  Bands: 40% 590/1297 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.4% (+5.4 pp; obs rank 6, adj rank 6); 50% 717/1434 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 707/1299 (54.4% observed), mean raw 60.0%, gap -5.6 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 663/954 (69.5% observed), mean raw 69.7%, gap -0.2 pp → 69.5% (-0.5 pp; obs rank 3, adj rank 3)
+  Bands: 40% 590/1297 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.4% (+5.4 pp; obs rank 6, adj rank 6); 50% 717/1434 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 707/1299 (54.4% observed), mean raw 60.0%, gap -5.6 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 663/954 (69.5% observed), mean raw 69.7%, gap -0.2 pp → 69.5% (-0.5 pp; obs rank 3, adj rank 3)
   Bands: 80% 572/747 (76.6% observed), mean raw 79.3%, gap -2.7 pp → 76.6% (-3.4 pp; obs rank 2, adj rank 2); 90% 36/41 (87.8% observed), mean raw 86.1%, gap +1.7 pp → 88.2% (-1.8 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.5 pp | max direct-band gap: 5.6 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-11.6 pp); < adjusted (-11.9 pp); 20% < 30% observed (-7.1 pp); < adjusted (-7.2 pp); 30% < 40% observed (-14.9 pp); < adjusted (-14.8 pp)
@@ -149,7 +149,7 @@ nhl:winner_total: active | 540 fixtures, 2160 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-11 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+12 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 No frozen picks were due for settlement.
@@ -182,7 +182,6 @@ Auckland FC vs Adelaide United FC (A-League Men): freeze opens 12 hours before k
 Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 Central Coast Mariners vs Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
 Newcastle Jets  vs Wellington Phoenix (A-League Women): freeze opens 12 hours before kickoff (2026-12-31 20:00 SAST); not frozen yet
-Cartaginés vs Saprissa (Liga FPD): freeze opens 12 hours before kickoff (2026-12-30 16:00 SAST); not frozen yet
 Al Ettifaq vs Al Fayha (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 03:10 SAST); not frozen yet
 Al Kholood vs Al Hazem (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 05:10 SAST); not frozen yet
 Al Ittihad vs Al Taawoun (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 07:00 SAST); not frozen yet
@@ -221,10 +220,11 @@ Grimsby Town vs Tranmere Rovers (EFL League Two): freeze opens 12 hours before k
 Crewe Alexandra vs Oldham Athletic (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 Colchester United vs Rotherham United (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 Accrington Stanley vs Shrewsbury Town (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
-43 additional no-prediction entries are omitted from this text report.
+Charlotte Hornets vs Orlando Magic (NBA): not scheduled: finished
+42 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 82 | won 53 | lost 18 | pending/held 11 | void 0.
+Frozen picks: 83 | won 53 | lost 18 | pending/held 12 | void 0.
 Hit rate: 0.7465 | model Brier: 0.18069 | raw model Brier: 0.18943 | baseline Brier: 0.22667 | model_better.
 Basis: 71 settled frozen pick(s) (20 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
