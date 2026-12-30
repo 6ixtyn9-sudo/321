@@ -8,6 +8,7 @@ report dict; all state, settlement and file-writing orchestration stays in
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from math import prod
 
@@ -441,7 +442,77 @@ def _build_ticket(legs: list[dict], index: int, strategy: str | None = None) -> 
     }
 
 
-def derive_tickets(rows: list[dict]) -> list[dict]:
+SHADOW_FLAG_SPECS_VERSION = 1
+HAIRCUT_DEEP_PP = -5.0  # PR-2026-12-30-01: adjustment_pp <= -5 (negative = haircut)
+
+
+@dataclass(frozen=True)
+class ShadowFlags:
+    """Phase 0/1 shadow segmentation flags (factor programme §6(ii)).
+
+    Computed from freeze stamps for metrics/benchmark callers only.
+    Derivation NEVER reads these: with or without a shadow log the derived
+    tickets are byte-identical (tested). ``None`` means the evidence was
+    not recorded (v1 stamps predating schema v2) — never False.
+    """
+
+    haircut_deep: bool | None
+    haircut_positive: bool | None
+    rest_disadvantage: bool | None
+    rest_advantage: bool | None
+
+
+def _backed_home(row: dict) -> bool | None:
+    """True/False when the row backs a single side's venue, else None."""
+    selection = row.get("selection")
+    if selection == "home" or selection == "1" or selection == "1X":
+        return True
+    if selection == "away" or selection == "2" or selection == "X2":
+        return False
+    return None
+
+
+def compute_shadow_flags(stamp: dict, backed_home: bool | None) -> ShadowFlags:
+    adjustment = stamp.get("adjustment_pp")
+    if isinstance(adjustment, bool) or not isinstance(adjustment, (int, float)):
+        adjustment = None
+    rest_home, rest_away = stamp.get("rest_days_home"), stamp.get("rest_days_away")
+    if isinstance(rest_home, bool) or not isinstance(rest_home, (int, float)):
+        rest_home = None
+    if isinstance(rest_away, bool) or not isinstance(rest_away, (int, float)):
+        rest_away = None
+    backed_delta = None
+    if rest_home is not None and rest_away is not None and backed_home is not None:
+        backed_delta = (rest_home - rest_away) if backed_home else (rest_away - rest_home)
+    return ShadowFlags(
+        haircut_deep=None if adjustment is None else adjustment <= HAIRCUT_DEEP_PP,
+        haircut_positive=None if adjustment is None else adjustment >= 5.0,
+        rest_disadvantage=None if backed_delta is None else backed_delta <= -1,
+        rest_advantage=None if backed_delta is None else backed_delta >= 1,
+    )
+
+
+def derive_tickets(rows: list[dict], shadow_log: list | None = None) -> list[dict]:
+    """Derive tickets from freeze stamps; optionally append shadow flags.
+
+    ``shadow_log`` (metrics/benchmark callers only) receives one flag row
+    per stamped input row. It is write-only side output: derivation never
+    reads it, so passing or omitting it cannot change the tickets.
+    """
+    tickets = _derive_tickets_impl(rows)
+    if shadow_log is not None:
+        for row in rows:
+            stamp = row.get("ticket") or {}
+            shadow_log.append({
+                "fixture_id": row.get("fixture_id", ""),
+                "league": row.get("league", ""),
+                "rule": stamp.get("rule"),
+                "flags": asdict(compute_shadow_flags(stamp, _backed_home(row))),
+            })
+    return tickets
+
+
+def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
     """Assemble the day's tickets purely from freeze-time stamps (issue #28).
 
     Derivation never consults live rules or calibration: stamps recorded at

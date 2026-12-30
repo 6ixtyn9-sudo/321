@@ -337,6 +337,7 @@ TICKET_RULES = (
     # EV remains stamped for accounting/ROI, never as the gate.
     {"version": "ticket-hitrate", "effective_from": "2026-12-30", "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
+STAMP_SCHEMA_VERSION = 2
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
 # flat 1u tickets lose at most 1.0u each, so an absolute -20u bound at 20
@@ -402,7 +403,67 @@ def _sport_strengths(state: dict) -> dict[str, dict]:
     return strengths
 
 
-def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool, sport_strengths: dict | None = None) -> dict:
+def _stamp_number(value) -> float | None:
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _stamp_adjustment_pp(selection) -> float | None:
+    """Calibration haircut in pp: 100 * (calibrated - raw); negative = haircut.
+
+    Sign convention fixed by the stamp schema (factor programme F1): the
+    calibration block's ``adjustment_pp`` is already (final - raw) * 100.
+    ``None`` when neither the stamped info nor a raw probability exists —
+    never 0.0, which would falsely claim "curve left it unchanged".
+    """
+    info = getattr(selection, "calibration", None)
+    if isinstance(info, dict):
+        stamped = _stamp_number(info.get("adjustment_pp"))
+        if stamped is not None:
+            return round(stamped, 3)
+    raw = _stamp_number(getattr(selection, "raw_probability", None))
+    probability = _stamp_number(getattr(selection, "probability", None))
+    if raw is None or probability is None:
+        return None
+    return round(100.0 * (probability - raw), 3)
+
+
+def _stamp_rest_evidence(form_evidence: dict | None, context: dict | None) -> dict:
+    """Rest/form evidence for schema v2 stamps (evidence only, never gated).
+
+    Rest days prefer the freeze context stamp (all sports, fractional days
+    since the previous finished game in the fetched window); the US model
+    form dict is the fallback and the sole source for rest_elo/blend_weight.
+    Missing evidence is None, never 0 days.
+    """
+    form = form_evidence if isinstance(form_evidence, dict) else {}
+    ctx = context if isinstance(context, dict) else {}
+    ctx_home = ctx.get("home") if isinstance(ctx.get("home"), dict) else {}
+    ctx_away = ctx.get("away") if isinstance(ctx.get("away"), dict) else {}
+    rest_home = _stamp_number(ctx_home.get("rest_days"))
+    if rest_home is None:
+        rest_home = _stamp_number(form.get("rest_days_home"))
+    rest_away = _stamp_number(ctx_away.get("rest_days"))
+    if rest_away is None:
+        rest_away = _stamp_number(form.get("rest_days_away"))
+    if form:
+        form_status = "ok"
+    elif ctx.get("history_finished_games"):
+        form_status = "partial_history"
+    elif ctx:
+        form_status = "no_history"
+    else:
+        form_status = None
+    return {
+        "rest_days_home": round(rest_home, 2) if rest_home is not None else None,
+        "rest_days_away": round(rest_away, 2) if rest_away is not None else None,
+        "rest_delta_days": round(rest_home - rest_away, 2) if rest_home is not None and rest_away is not None else None,
+        "rest_elo": _stamp_number(form.get("rest_elo")),
+        "blend_weight": _stamp_number(form.get("blend_weight")),
+        "form_status": form_status,
+    }
+
+
+def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool, sport_strengths: dict | None = None, form_evidence: dict | None = None, context: dict | None = None) -> dict:
     """Gate evidence stamped at freeze for every pick; derivation reads only this.
 
     The attempt is stamped even when no price was captured (priced=False,
@@ -447,6 +508,13 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "eligible": eligible,
         "qualifies": bool(priced and eligible and gate_passes and not suspended),
         "suspended": suspended,
+        # Schema v2 evidence (factor programme Phase 0): recorded at freeze,
+        # read by nothing in derivation. _capture_missing_price updates this
+        # dict in place, so these freeze-time fields ride through a later
+        # price capture untouched and are never recomputed.
+        "stamp_schema_version": STAMP_SCHEMA_VERSION,
+        "adjustment_pp": _stamp_adjustment_pp(selection),
+        **_stamp_rest_evidence(form_evidence, context),
     }
 
 
@@ -1130,7 +1198,7 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
     if odds_snapshot is not None:
         odds_snapshot["captured_at"] = utc_text(now)
         record["odds"] = odds_snapshot
-    record["ticket"] = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended, sport_strengths=sport_strengths)
+    record["ticket"] = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended, sport_strengths=sport_strengths, form_evidence=getattr(value, "form", None), context=context if isinstance(context, dict) else None)
     # Freeze-time table/form/rest context (evidence only; never feeds the
     # probability that was just frozen). Always stamped, like the ticket
     # attempt, so absence is a fact about the record's age, not its review.
