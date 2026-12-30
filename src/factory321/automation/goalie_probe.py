@@ -550,6 +550,18 @@ def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
     pre-game), and fetch-time GP would leak the future. The dataset
     begins at the season's first games, so prior-appearance counts
     are complete within it.
+
+    Closure record (2026-12-30, run 52837966222): the first post-fix
+    live run classified 531 of 636 finished NHL fixtures and the kill
+    criterion fired -- capped arm delta +0.001655 (arm minus
+    baseline, summed Brier; 95% CI [-0.001491, +0.004734]) included 0
+    and fell short of the ORACLE_PROMOTION_BAR improvement, and the
+    uncapped diagnostic arm was likewise null (+0.001898). The goalie
+    model-input path is permanently closed; do not reopen it without
+    a genuinely new registration. The games-played reconstruction
+    fix (PR #53) moved classification from 0/636 to 531/636, so every
+    pre-fix oracle number is void. Starter-ordering hypotheses
+    (id/uid/GP sorts) remain stamp-only.
     """
     rows = sorted(
         (row for row in fixtures if row.status == "finished" and row.score is not None and league_sport(row.league) == "nhl"),
