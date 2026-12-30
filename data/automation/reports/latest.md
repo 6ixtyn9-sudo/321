@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 16:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 17:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -24,7 +24,7 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**12 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**13 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
@@ -40,6 +40,7 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | 2026-12-31 02:00 | NBA | Detroit Pistons – New Orleans Pelicans | Match winner: Detroit Pistons | 77.8% | 50.5% | +27.3 pp | **⚪ PENDING** |
 | 2026-12-31 02:30 | NBA | Toronto Raptors – Washington Wizards | Match winner: Toronto Raptors | 61.5% | 50.5% | +11.0 pp | **⚪ PENDING** |
 | 2026-12-31 04:00 | Liga FPD | Cartaginés – Saprissa | Cartaginés or draw | 76.9% | 69.0% | +8.0 pp | **⚪ PENDING** |
+| 2026-12-31 05:00 | NHL | Los Angeles Kings – Toronto Maple Leafs | Match winner: Los Angeles Kings | 60.7% | 52.7% | +7.9 pp | **⚪ PENDING** |
 
 
 ## Settlement
@@ -110,20 +111,20 @@ Last head-to-head meeting:
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `1847af2a64ed`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `99e25838f1c8`
-- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `7887af131408`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `2c87234da656`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `28d376b8696e`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `1aec9b1ed193`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `5bf0109bb475`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `55d039594887`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `f3866fe1058c`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `9a2cb36cf13b`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `949ae6c89883`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `463b62d2f25d`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `0f2b90844cf7`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `266d19fd712c`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `c6c02853ae24`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `c4b970dcf6d8`
+- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `41bb8028a021`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `0c1343c9153e`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `009c74a2c875`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `1fee7881064c`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `8cb001d5cf27`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `62f7c22ba48d`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `6f3208bd0848`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `cc096d5cab63`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `675ee9ef61b6`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `2ee5dac2606c`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `4692a0625633`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `b6e4711358fd`
 - Newcastle United – Nottingham Forest (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Manchester United – Sunderland (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Aston Villa – Liverpool (English Premier League): no market clears its probability, baseline-edge and evidence gates
@@ -174,13 +175,13 @@ Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA,
 - Colchester United – Rotherham United (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 - Accrington Stanley – Shrewsbury Town (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 - Charlotte Hornets – Orlando Magic (NBA): not scheduled: finished
-- … 42 additional no-prediction entries are omitted from this text report.
+- … 41 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 83 · won 53 · lost 18 · pending/held 12 · void 0.
+Frozen picks: 84 · won 53 · lost 18 · pending/held 13 · void 0.
 Live accuracy basis: settled frozen picks only (71 settled, 20 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration
@@ -242,7 +243,7 @@ Live accuracy basis: settled frozen picks only (71 settled, 20 from the current 
 -   Observed rank inversions (all pairs): none among eligible bands.
 - soccer:all: active | 754 fixtures, 7513 selection-outcome observations | frozen 10, walk-forward 7503 | markets: 1x2 2253, over25 1503, btts 1503, double_chance 2254
 -   Bands: 0% n=0; raw; 10% 5/42 (11.9% observed), mean raw 13.9%, gap -2.0 pp → 11.5% (+1.5 pp; obs rank 9, adj rank 9); 20% 175/745 (23.5% observed), mean raw 20.7%, gap +2.8 pp → 23.4% (+3.4 pp; obs rank 8, adj rank 8); 30% 292/954 (30.6% observed), mean raw 30.3%, gap +0.3 pp → 30.6% (+0.6 pp; obs rank 7, adj rank 7)
--   Bands: 40% 590/1297 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.4% (+5.4 pp; obs rank 6, adj rank 6); 50% 717/1434 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 707/1299 (54.4% observed), mean raw 60.0%, gap -5.6 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 663/954 (69.5% observed), mean raw 69.7%, gap -0.2 pp → 69.5% (-0.5 pp; obs rank 3, adj rank 3)
+-   Bands: 40% 590/1297 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.4% (+5.4 pp; obs rank 6, adj rank 6); 50% 717/1434 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 707/1299 (54.4% observed), mean raw 60.0%, gap -5.6 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 663/954 (69.5% observed), mean raw 69.7%, gap -0.2 pp → 69.5% (-0.5 pp; obs rank 3, adj rank 3)
 -   Bands: 80% 572/747 (76.6% observed), mean raw 79.3%, gap -2.7 pp → 76.6% (-3.4 pp; obs rank 2, adj rank 2); 90% 36/41 (87.8% observed), mean raw 86.1%, gap +1.7 pp → 88.2% (-1.8 pp; obs rank 1, adj rank 1); 100% n=0; raw
 -   Full-band ECE (descriptive): 2.5 pp | max direct-band gap: 5.6 pp | supported bands: 9/11.
 -   Adjacent ranks: 10% < 20% observed (-11.6 pp); < adjusted (-11.9 pp); 20% < 30% observed (-7.1 pp); < adjusted (-7.2 pp); 30% < 40% observed (-14.9 pp); < adjusted (-14.8 pp)
