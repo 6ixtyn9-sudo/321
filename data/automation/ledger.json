@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-30T12:17:41Z",
+    "as_of": "2026-12-30T13:17:50Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -2137,7 +2137,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1434,
-            "observed_error_pp": -0.0,
+            "observed_error_pp": 0.0,
             "observed_rank": 5,
             "probability_sum": 717.0,
             "range": [
@@ -36774,6 +36774,239 @@
         "suspended": false
       }
     },
+    "espn:nba:401910221": {
+      "away": "Washington Wizards",
+      "base_probabilities": null,
+      "baseline": 0.505214,
+      "calibration": {
+        "adjustment_pp": 2.654445,
+        "adjustment_source": "direct_and_linked",
+        "applied": true,
+        "bin": 60,
+        "bin_observations": 188,
+        "bin_range": [
+          0.55,
+          0.65
+        ],
+        "calibrated_probability": 0.6147158275014084,
+        "calibrated_rank": 3,
+        "direct_calibrated_probability": 0.62023370278729,
+        "effective_bin_observations": 188.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 411,
+        "linked_adjustment_pp": -0.551788,
+        "linked_scopes": [],
+        "observations": 815,
+        "observed_rank": 3,
+        "raw_probability": 0.5881713820440126,
+        "restored": false,
+        "scope": "nba:winner",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "context": {
+        "away": {
+          "drawn": 0,
+          "goal_difference": -200,
+          "goals_against": 3803,
+          "goals_for": 3603,
+          "last5": {
+            "drawn": 0,
+            "games": 5,
+            "goals_against": 568,
+            "goals_for": 550,
+            "lost": 3,
+            "points": 2.0,
+            "results": "LWLWL",
+            "won": 2
+          },
+          "lost": 21,
+          "name": "Washington Wizards",
+          "played": 33,
+          "points": 12.0,
+          "position": 25,
+          "ppg": 0.364,
+          "ppg_position": 24,
+          "rest_days": 3.06,
+          "season_progress": 0.917,
+          "streak": {
+            "count": 1,
+            "result": "L"
+          },
+          "venue": {
+            "goals_against": 1960,
+            "goals_for": 1823,
+            "played": 17,
+            "points": 5.0
+          },
+          "won": 12
+        },
+        "basis": "fetched_history_window_before_kickoff",
+        "h2h": {
+          "away_wins": 2,
+          "draws": 0,
+          "home_wins": 1,
+          "last": {
+            "away": "Toronto Raptors",
+            "day": "2026-12-23",
+            "home": "Washington Wizards",
+            "score": [
+              109,
+              102
+            ]
+          },
+          "meetings": 3
+        },
+        "history_finished_games": 491,
+        "home": {
+          "drawn": 0,
+          "goal_difference": -30,
+          "goals_against": 3561,
+          "goals_for": 3531,
+          "last5": {
+            "drawn": 0,
+            "games": 5,
+            "goals_against": 545,
+            "goals_for": 506,
+            "lost": 3,
+            "points": 2.0,
+            "results": "WLLLW",
+            "won": 2
+          },
+          "lost": 19,
+          "name": "Toronto Raptors",
+          "played": 32,
+          "points": 13.0,
+          "position": 22,
+          "ppg": 0.406,
+          "ppg_position": 22,
+          "rest_days": 2.0,
+          "season_progress": 0.889,
+          "streak": {
+            "count": 1,
+            "result": "W"
+          },
+          "venue": {
+            "goals_against": 1705,
+            "goals_for": 1776,
+            "played": 16,
+            "points": 8.0
+          },
+          "won": 13
+        },
+        "league_teams": 30,
+        "max_played": 36,
+        "version": 1
+      },
+      "edge": 0.109502,
+      "feature_cutoff": "2026-12-30T13:17:50Z",
+      "fixture_id": "401910221",
+      "form": {
+        "away_recent_games": 12,
+        "blend_weight": 0.35,
+        "half_life_days": 14.0,
+        "home_recent_games": 13,
+        "rest_elo": -4.0,
+        "window_days": 28
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-31 01:30 SAST",
+      "freeze_deadline_utc": "2026-12-30T23:30:00Z",
+      "history": {
+        "away_venue": 17,
+        "home_venue": 16,
+        "league": 482
+      },
+      "home": "Toronto Raptors",
+      "issued_at": "2026-12-30T13:17:50Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-31 02:30 SAST",
+      "kickoff_utc": "2026-12-31T00:30:00Z",
+      "league": "espn:nba",
+      "league_name": "NBA",
+      "league_path": "espn/basketball/nba",
+      "market": "winner",
+      "model_status": "experimental_unvalidated",
+      "model_version": "winner-model",
+      "neutral_site": false,
+      "odds": {
+        "book": "DraftKings",
+        "captured_at": "2026-12-30T13:17:50Z",
+        "decimal": 1.3413,
+        "derived": false,
+        "moneyline": {
+          "away": 3.38,
+          "home": 1.3413
+        },
+        "selection": "home"
+      },
+      "original_kickoff_utc": "2026-12-31T00:30:00Z",
+      "probabilities": {
+        "winner": {
+          "away": 0.3852841724985916,
+          "home": 0.6147158275014084
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.23275968307412082,
+          "away & Under 226.5": 0.25786199500716195,
+          "home & Over 226.5": 0.2328292142717211,
+          "home & Under 226.5": 0.2765491076469962
+        }
+      },
+      "probability": 0.614716,
+      "raw_probabilities": {
+        "winner": {
+          "away": 0.41182861795598735,
+          "home": 0.5881713820440126
+        },
+        "winner_total": {
+          "away & Over 226.5": 0.21035483586733617,
+          "away & Under 226.5": 0.2014737820886512,
+          "home & Over 226.5": 0.20994087505598244,
+          "home & Under 226.5": 0.3782305069880302
+        }
+      },
+      "raw_probability": 0.588171,
+      "reasons": [
+        "482 prior league results; team samples 32 and 33",
+        "120-day weighted NBA Elo brain; home advantage and score margin; expected points 110.2 / 109.5",
+        "Model 61.5% versus 50.5% prior league baseline; edge 11.0% (calibrated from historical outcomes; experimental)",
+        "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 13 / 12); rest adjustment -4.0 Elo.",
+        "Raw model 58.8%; reliability adjustment +2.7 pp"
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "home",
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "5c4ce18c9df18fb852f3c2e4758892fa1e6a396735daa65fa3ba5db22a907bc6",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
+      "source_observed_at": "2026-12-30T13:17:50Z",
+      "source_url": "https://www.espn.com/nba/game/_/gameId/401910221",
+      "sport": "nba",
+      "ticket": {
+        "book": "DraftKings",
+        "calibration_active": true,
+        "decimal": 1.3413,
+        "derived": false,
+        "ece_pp": 2.477,
+        "effective_from": "2026-12-29",
+        "eligible": true,
+        "ev": -0.175482,
+        "max_legs": 4,
+        "max_per_league": 2,
+        "max_tickets": 4,
+        "min_ev": 0.05,
+        "priced": true,
+        "qualifies": false,
+        "rule": "ticket-standard",
+        "sport_settled": 20,
+        "sport_strength": 13.2836,
+        "suspended": false
+      }
+    },
     "espn:nfl:401873155": {
       "away": "New York Giants",
       "baseline": 0.507426,
@@ -37237,7 +37470,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-30T12:17:41Z",
+  "last_scan_at": "2026-12-30T13:17:50Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
