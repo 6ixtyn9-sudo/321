@@ -6,4 +6,4 @@ Latest selection frozen at: 2026-12-27 18:19 SAST
 
 TICKET: none — picks for this date carry no ticket stamps (frozen before ticket pricing); no legs were assessed.
 
-Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.
+Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets.

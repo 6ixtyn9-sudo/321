@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-30T15:18:02Z",
+    "as_of": "2026-12-30T16:17:47Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -38345,7 +38345,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-30T15:18:02Z",
+  "last_scan_at": "2026-12-30T16:17:47Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

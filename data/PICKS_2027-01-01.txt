@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 26 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 17:18 SAST
+Provisional scan recorded at: 2026-12-30 18:17 SAST
 
 PROVISIONAL PICKS
 
@@ -26,7 +26,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.187 (DraftKings) · EV -27.0% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.186 (DraftKings) · EV -27.0% | 2026-12-31 15:15 SAST
 
 321
 ───
@@ -56,13 +56,14 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 85.3% | Baseline 72.2% | Edge +13.1 pp | @1.262 (implied from captured 1x2 (DraftKings)) · EV +7.6%  | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-standard): 2 legs · combined odds 2.341 · model 56.8% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL League One
-TICKET 2 (DRAFT ticket-standard): 4 legs · combined odds 3.404 · model 40.0% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
-TICKET 3 (DRAFT ticket-standard): 2 legs · combined odds 1.913 · model 58.2% · EV not shown (draft) · flat 1u (paper) · strategy: price
+TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.814 · model 43.9% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
+TICKET 2 (DRAFT ticket-hitrate): 4 legs · combined odds 3.118 · model 34.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL Championship
+TICKET 3 (DRAFT ticket-hitrate): 3 legs · combined odds 3.109 · model 41.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
+TICKET 4 (DRAFT ticket-hitrate): 3 legs · combined odds 2.892 · model 39.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
 Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.
 Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.
 Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.
-Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime.
+Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime.
