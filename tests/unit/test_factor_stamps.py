@@ -1,4 +1,4 @@
-"""Phase 0 factor-programme instrumentation (docs/321-factor-programme.md).
+"""Phase 0 factor-programme instrumentation.
 
 Schema-v2 ticket stamps record the calibration haircut (adjustment_pp,
 calibrated - raw, negative = haircut) and rest/form evidence at freeze.
