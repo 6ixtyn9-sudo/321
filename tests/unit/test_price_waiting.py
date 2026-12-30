@@ -349,3 +349,122 @@ def test_parse_summary_odds_containers():
     no_id_no_date = copy.deepcopy(no_id)
     del no_id_no_date["header"]["competitions"][0]["date"]
     assert parse_summary_odds(no_id_no_date, fixture) is None
+
+
+# ---------------------------------------------------------------------------
+# Hit-rate tickets (ticket-hitrate): probability gates, EV does not
+# ---------------------------------------------------------------------------
+
+class _Curve:
+    def __init__(self, active=True, ece=0.02):
+        self.active = active
+        self.expected_calibration_error = ece
+
+
+class _Calibration:
+    def __init__(self, curve):
+        self._curve = curve
+
+    def curve(self, sport, market):
+        return self._curve
+
+
+def _stamp(fixture, probability, moment):
+    selection = SimpleNamespace(market="winner", selection="home", probability=probability)
+    return runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve()), False)
+
+
+def test_hitrate_stamp_gates_on_probability_not_ev():
+    moment = datetime(2026, 12, 30, 6, tzinfo=UTC)
+    short_price = Fixture("espn:nba", "h1", "Strong", "Weak", date(2026, 12, 30), None, "scheduled", None, odds={"book": "DraftKings", "home": 1.2, "away": 4.0})
+    # 70% at 1.20 is EV -16% but a strong hit-rate leg: qualifies now.
+    stamp = _stamp(short_price, 0.70, moment)
+    assert stamp["rule"] == "ticket-hitrate" and stamp["min_probability"] == 0.65 and stamp["cover_multiple"] == 2.5
+    assert stamp["min_ev"] is None and stamp["ev"] == pytest.approx(-0.16)
+    assert stamp["qualifies"] is True
+    # Below the hit-rate floor it does not qualify at any price.
+    long_price = Fixture("espn:nba", "h2", "Strong", "Weak", date(2026, 12, 30), None, "scheduled", None, odds={"book": "DraftKings", "home": 3.0, "away": 1.4})
+    stamp = _stamp(long_price, 0.64, moment)
+    assert stamp["ev"] == pytest.approx(0.92) and stamp["qualifies"] is False
+    # Unpriced never qualifies, whatever the probability.
+    bare = Fixture("espn:nba", "h3", "Strong", "Weak", date(2026, 12, 30), None, "scheduled", None, odds=None)
+    assert _stamp(bare, 0.90, moment)["qualifies"] is False
+    # Forward-only: the previous day's EV rule still gates the old way.
+    old_stamp = _stamp(short_price, 0.70, datetime(2026, 12, 29, 6, tzinfo=UTC))
+    assert old_stamp["rule"] == "ticket-standard" and old_stamp["min_probability"] is None and old_stamp["cover_multiple"] is None
+    assert old_stamp["qualifies"] is False
+
+
+def _hitrate_row(fixture_id, probability, decimal, *, sport="nba", league="espn:nba", strength=10.0):
+    return {
+        "league": league, "league_name": league, "fixture_id": fixture_id, "sport": sport,
+        "market": "winner", "selection": "home", "probability": probability, "baseline": 0.5,
+        "result": "pending", "kickoff_utc": "2026-12-30T15:00:00Z", "issued_at": "2026-12-30T06:00:00Z",
+        "ticket": {
+            "rule": "ticket-hitrate", "priced": True, "book": "DraftKings", "decimal": decimal,
+            "derived": False, "ev": round(probability * decimal - 1, 6), "ece_pp": 2.0,
+            "calibration_active": True, "eligible": True, "qualifies": True,
+            "min_probability": 0.65, "cover_multiple": 2.5, "min_ev": None,
+            "max_legs": 4, "max_tickets": 4, "max_per_league": 2,
+            "sport_strength": strength, "suspended": False,
+        },
+    }
+
+
+def test_hitrate_derivation_is_probability_first_and_meets_the_cover_floor():
+    from factory321.automation.presentation import derive_tickets
+    rows = [
+        _hitrate_row("a", 0.90, 1.30),
+        _hitrate_row("b", 0.66, 3.00),  # highest EV on the slate, lowest hit rate
+        _hitrate_row("c", 0.80, 1.40, sport="soccer", league="espn:23", strength=1.0),
+        _hitrate_row("d", 0.75, 1.50),
+    ]
+    for row in rows:
+        row["ticket"]["max_per_league"] = 3  # isolate ordering/floor from the league cap
+    tickets = derive_tickets(rows)
+    assert len(tickets) == 1
+    ticket = tickets[0]
+    assert ticket["strategy"] == "anchor"
+    # Probability order inside the anchor, only as many legs as the 2.5x
+    # floor needs (a*d = 1.95 < 2.5, +b reaches it); the EV king goes last.
+    assert [leg["fixture_id"] for leg in ticket["legs"]] == ["a", "d", "b"]
+    assert ticket["combined_odds"] == pytest.approx(1.30 * 1.50 * 3.00)
+    assert ticket["combined_odds"] >= 2.5 and len(ticket["legs"]) >= 2
+
+
+def test_hitrate_derivation_refuses_short_or_single_leg_tickets():
+    from factory321.automation.presentation import derive_tickets
+    short = [_hitrate_row(f"s{index}", 0.90, 1.20, league=f"espn:x{index}") for index in range(4)]
+    assert derive_tickets(short) == []  # best possible combined 1.2**4 < 2.5
+    single = [_hitrate_row("solo", 0.70, 3.00)]
+    assert derive_tickets(single) == []  # an acca needs at least two legs
+
+
+def test_ev_rule_days_still_derive_exactly_as_before():
+    from factory321.automation.presentation import derive_tickets
+
+    def ev_row(fixture_id, probability, decimal):
+        row = _hitrate_row(fixture_id, probability, decimal)
+        row["ticket"] = {**row["ticket"], "rule": "ticket-standard", "min_ev": 0.05, "min_probability": None, "cover_multiple": None, "sport_strength": None}
+        return row
+
+    tickets = derive_tickets([ev_row("low-ev", 0.60, 2.0), ev_row("high-ev", 0.55, 3.0)])
+    assert len(tickets) == 1 and tickets[0]["strategy"] == "legacy"
+    assert [leg["fixture_id"] for leg in tickets[0]["legs"]] == ["high-ev", "low-ev"]
+    assert tickets[0]["combined_odds"] == pytest.approx(6.0)
+
+
+def test_capture_missing_price_hitrate_gate_uses_frozen_probability():
+    priced_fixture = _fixture(odds={"book": "DraftKings", "home": 1.2, "away": 4.0}, kickoff=datetime(2026, 12, 30, 15, tzinfo=UTC))
+    moment = datetime(2026, 12, 30, 13, 0, tzinfo=UTC)
+    hitrate_stamp = {"rule": "ticket-hitrate", "min_ev": None, "min_probability": 0.65, "cover_multiple": 2.5}
+    day = {"kickoff_utc": "2026-12-30T15:00:00Z", "freeze_deadline_utc": "2026-12-30T14:00:00Z"}
+
+    record = _record({**hitrate_stamp}, probability=0.70, **day)
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["ev"] == pytest.approx(-0.16)  # negative EV, still qualifies
+    assert record["ticket"]["qualifies"] is True
+
+    record = _record({**hitrate_stamp}, probability=0.60, **day)
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["priced"] is True and record["ticket"]["qualifies"] is False

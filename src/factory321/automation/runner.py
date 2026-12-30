@@ -329,6 +329,13 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
 # version, so later changes can never rewrite a past ticket.
 TICKET_RULES = (
     {"version": "ticket-standard", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
+    # Hit-rate rule (2026-12-30): EV-gating selected the legs the book
+    # disagreed with most — exactly where the model is most likely wrong.
+    # Legs now qualify on calibrated model probability (hit rate) alone;
+    # the ticket must still pay: combined odds at/above cover_multiple
+    # (a hit returns >= cover_multiple x stake) with at least two legs.
+    # EV remains stamped for accounting/ROI, never as the gate.
+    {"version": "ticket-hitrate", "effective_from": "2026-12-30", "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
@@ -409,11 +416,22 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     ece = curve.expected_calibration_error if curve is not None else None
     ev = selection.probability * odds["decimal"] - 1 if priced else None
     eligible = bool(priced and rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
+    # Qualification gate is rule-shaped: hit-rate rules gate on calibrated
+    # model probability and never consult EV; EV rules gate on EV as before.
+    min_probability = rule.get("min_probability") if rule else None
+    if min_probability is not None:
+        gate_passes = selection.probability >= min_probability
+    elif rule:
+        gate_passes = ev is not None and ev >= rule["min_ev"]
+    else:
+        gate_passes = False
     strength = (sport_strengths or {}).get(sport) or {}
     return {
         "rule": rule["version"] if rule else None,
         "effective_from": rule["effective_from"] if rule else None,
-        "min_ev": rule["min_ev"] if rule else None,
+        "min_ev": rule.get("min_ev") if rule else None,
+        "min_probability": min_probability,
+        "cover_multiple": rule.get("cover_multiple") if rule else None,
         "max_legs": rule["max_legs"] if rule else None,
         "max_per_league": rule.get("max_per_league") if rule else None,
         "max_tickets": rule.get("max_tickets") if rule else None,
@@ -427,7 +445,7 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "sport_settled": strength.get("settled"),
         "calibration_active": bool(curve is not None and curve.active),
         "eligible": eligible,
-        "qualifies": bool(priced and eligible and ev >= rule["min_ev"] and not suspended),
+        "qualifies": bool(priced and eligible and gate_passes and not suspended),
         "suspended": suspended,
     }
 
@@ -597,6 +615,14 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         and isinstance(stamp.get("ece_pp"), (int, float)) and not isinstance(stamp.get("ece_pp"), bool)
         and stamp["ece_pp"] <= rule["max_ece_pp"]
     )
+    # Same rule-shaped gate as _ticket_stamp: hit-rate rules re-gate on the
+    # frozen probability, EV rules on the captured price's EV.
+    if rule and rule.get("min_probability") is not None:
+        gate_passes = float(probability) >= rule["min_probability"]
+    elif rule:
+        gate_passes = ev >= rule["min_ev"]
+    else:
+        gate_passes = False
     stamp.update(
         priced=True,
         priced_at_freeze=False,
@@ -606,7 +632,7 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         derived=bool(odds.get("derived")),
         ev=round(ev, 6),
         eligible=eligible,
-        qualifies=bool(eligible and ev >= rule["min_ev"] and not stamp.get("suspended")) if rule else False,
+        qualifies=bool(eligible and gate_passes and not stamp.get("suspended")) if rule else False,
     )
     record["odds"] = {**odds, "captured_at": utc_text(now)}
     return True
