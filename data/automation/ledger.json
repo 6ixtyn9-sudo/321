@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-30T18:17:52Z",
+    "as_of": "2026-12-30T19:18:07Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -38345,7 +38345,62 @@
       }
     }
   },
-  "last_scan_at": "2026-12-30T18:17:52Z",
+  "goalie_probe": {
+    "assessment": {
+      "candidate_min_events": 4,
+      "candidates": [],
+      "events": 5,
+      "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
+    },
+    "events": {
+      "401893030@T-2h": {
+        "fetched_at": "2026-12-30T19:18:07.449068+00:00",
+        "fixture_id": "401893030",
+        "inventory": {
+          "goalies": "object"
+        },
+        "kickoff_utc": "2026-12-30T21:00:00+00:00",
+        "window": "T-2h"
+      },
+      "401893031@T-12h": {
+        "fetched_at": "2026-12-30T19:18:07.449068+00:00",
+        "fixture_id": "401893031",
+        "inventory": {
+          "goalies": "object"
+        },
+        "kickoff_utc": "2026-12-31T00:00:00+00:00",
+        "window": "T-12h"
+      },
+      "401893032@T-12h": {
+        "fetched_at": "2026-12-30T19:18:07.449068+00:00",
+        "fixture_id": "401893032",
+        "inventory": {
+          "goalies": "object"
+        },
+        "kickoff_utc": "2026-12-31T00:30:00+00:00",
+        "window": "T-12h"
+      },
+      "401893033@T-12h": {
+        "fetched_at": "2026-12-30T19:18:07.449068+00:00",
+        "fixture_id": "401893033",
+        "inventory": {
+          "goalies": "object"
+        },
+        "kickoff_utc": "2026-12-31T02:30:00+00:00",
+        "window": "T-12h"
+      },
+      "401893034@T-12h": {
+        "fetched_at": "2026-12-30T19:18:07.449068+00:00",
+        "fixture_id": "401893034",
+        "inventory": {
+          "goalies": "object"
+        },
+        "kickoff_utc": "2026-12-31T03:00:00+00:00",
+        "window": "T-12h"
+      }
+    }
+  },
+  "last_scan_at": "2026-12-30T19:18:07Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

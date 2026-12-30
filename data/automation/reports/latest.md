@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 20:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 21:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -52,36 +52,36 @@ No frozen picks were due for settlement.
 ```
 Sport:
   soccer: n=47 W34/L13 win 72.3% vs model 71.9% (delta +0.5pp)
-  nba: n=20 W17/L3 win 85.0% vs model 65.1% (delta +19.9pp)
-  nfl: n=1 W1/L0 win 100.0% vs model 68.1% (delta +31.9pp) †
-  nhl: n=3 W1/L2 win 33.3% vs model 61.7% (delta -28.3pp) †
+  nba: n=20 W17/L3 (collecting — delta hidden until n≥30)
+  nfl: n=1 W1/L0 (collecting — delta hidden until n≥30)
+  nhl: n=3 W1/L2 (collecting — delta hidden until n≥30)
 Market:
-  1x2: n=6 W2/L4 win 33.3% vs model 61.1% (delta -27.8pp) †
-  btts: n=2 W1/L1 win 50.0% vs model 56.7% (delta -6.7pp) †
+  1x2: n=6 W2/L4 (collecting — delta hidden until n≥30)
+  btts: n=2 W1/L1 (collecting — delta hidden until n≥30)
   double_chance: n=34 W28/L6 win 82.3% vs model 76.4% (delta +5.9pp)
-  over25: n=5 W3/L2 win 60.0% vs model 60.1% (delta -0.1pp) †
-  winner: n=24 W19/L5 win 79.2% vs model 64.8% (delta +14.4pp)
+  over25: n=5 W3/L2 (collecting — delta hidden until n≥30)
+  winner: n=24 W19/L5 (collecting — delta hidden until n≥30)
 Model probability:
-  model <60%: n=9 W3/L6 win 33.3% vs model 57.0% (delta -23.6pp) †
-  model 60-70%: n=23 W17/L6 win 73.9% vs model 62.5% (delta +11.5pp)
+  model <60%: n=9 W3/L6 (collecting — delta hidden until n≥30)
+  model 60-70%: n=23 W17/L6 (collecting — delta hidden until n≥30)
   model 70-80%: n=35 W30/L5 win 85.7% vs model 75.7% (delta +10.0pp)
-  model 80%+: n=4 W3/L1 win 75.0% vs model 83.4% (delta -8.4pp) †
+  model 80%+: n=4 W3/L1 (collecting — delta hidden until n≥30)
 Backed side:
   home: n=41 W29/L12 win 70.7% vs model 68.2% (delta +2.5pp)
-  away: n=21 W20/L1 win 95.2% vs model 74.7% (delta +20.5pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  away: n=21 W20/L1 (collecting — delta hidden until n≥30)
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
 Edge over baseline:
-  edge <10pp: n=19 W10/L9 win 52.6% vs model 70.9% (delta -18.3pp)
+  edge <10pp: n=19 W10/L9 (collecting — delta hidden until n≥30)
   edge 10-20pp: n=41 W34/L7 win 82.9% vs model 67.1% (delta +15.8pp)
-  edge 20pp+: n=11 W9/L2 win 81.8% vs model 75.8% (delta +6.0pp)
+  edge 20pp+: n=11 W9/L2 (collecting — delta hidden until n≥30)
 Calibration adjustment:
   calibration <-2pp: n=42 W28/L14 win 66.7% vs model 68.3% (delta -1.6pp)
-  calibration -2..+2pp: n=21 W17/L4 win 81.0% vs model 71.2% (delta +9.8pp)
-  calibration >+2pp: n=8 W8/L0 win 100.0% vs model 71.3% (delta +28.7pp) †
+  calibration -2..+2pp: n=21 W17/L4 (collecting — delta hidden until n≥30)
+  calibration >+2pp: n=8 W8/L0 (collecting — delta hidden until n≥30)
 Price vs model:
-  model below price: n=5 W5/L0 win 100.0% vs model 67.8% (delta +32.2pp) †
-  model 0-10pp above price: n=1 W0/L1 win 0.0% vs model 60.9% (delta -60.9pp) †
-  model >10pp above price: n=2 W2/L0 win 100.0% vs model 62.9% (delta +37.1pp) †
+  model below price: n=5 W5/L0 (collecting — delta hidden until n≥30)
+  model 0-10pp above price: n=1 W0/L1 (collecting — delta hidden until n≥30)
+  model >10pp above price: n=2 W2/L0 (collecting — delta hidden until n≥30)
   unpriced: n=63 W46/L17 win 73.0% vs model 70.0% (delta +3.1pp)
 Opponent table position (window):
   no context stamp: n=71 W53/L18 win 74.7% vs model 69.5% (delta +5.2pp)
@@ -89,48 +89,55 @@ Backed table position (window):
   no context stamp: n=71 W53/L18 win 74.7% vs model 69.5% (delta +5.2pp)
 Table-position gap:
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
 Motivation mismatch (window quartile):
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
 Rest advantage (backed minus opponent):
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
 Last-5 points advantage (backed minus opponent):
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
 Season progress at freeze (backed):
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
 Last head-to-head meeting:
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=9 W4/L5 win 44.4% vs model 63.0% (delta -18.5pp) †
+  no single backed team: n=9 W4/L5 (collecting — delta hidden until n≥30)
+Pre-registered segments:
+  Calibration haircut ≤−5pp (ticket picks) [PR-2026-12-30-01/deep]: n=0 W0/L0 (collecting (n=0))
+  Calibration boost ≥+5pp (ticket picks) [PR-2026-12-30-01/positive]: n=0 W0/L0 (collecting (n=0))
+  Calibration haircut ≤−5pp (all picks) [PR-2026-12-30-01/all-deep]: n=23 W10/L13 (collecting (n=23))
+  Backed team rest disadvantage ≥−1 day [PR-2026-12-30-02/rest-disadvantage]: n=0 W0/L0 (collecting (n=0))
+  Backed team rest advantage ≥+1 day [PR-2026-12-30-02/rest-advantage]: n=0 W0/L0 (collecting (n=0))
+Rest stamp coverage: 0/71 settled picks carry rest_days (0%)
 ```
 
 
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `24852e402955`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `dfc530187467`
-- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `53cefe01266c`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `38fc2572dd96`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `fd2cf733341a`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `a2e756e2f0d9`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `11d074614dae`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `5680eaa77a39`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `fdb62948e274`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `67a9b3941d56`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `36f97060c216`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `60817bf6e267`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `4009105d7a15`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `fe1e70d37b54`
-- Newcastle United – Nottingham Forest (English Premier League): no market clears its probability, baseline-edge and evidence gates
-- Manchester United – Sunderland (English Premier League): no market clears its probability, baseline-edge and evidence gates
-- Aston Villa – Liverpool (English Premier League): no market clears its probability, baseline-edge and evidence gates
+- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `0e49e643bc9d`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `8c1b8f4ca380`
+- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `ac8a4fd8ffab`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `80addbaf8015`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `a4ccdacbba84`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `9738dd576a10`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `5d45ad3aaa17`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `b2489ccb92d3`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `16627408f000`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `472f91d64720`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `7a111b554fae`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `395b69d49a6e`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `e5c02922bbd7`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `9ee55aa3908d`
+- Newcastle United – Nottingham Forest (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Manchester United – Sunderland (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Aston Villa – Liverpool (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Leeds United – Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
-- Hibernian – St Mirren (SPFL Premiership): no market clears its probability, baseline-edge and evidence gates
-- Aberdeen – Motherwell (SPFL Premiership): no market clears its probability, baseline-edge and evidence gates
+- Hibernian – St Mirren (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Aberdeen – Motherwell (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Central Coast Mariners FC – Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
