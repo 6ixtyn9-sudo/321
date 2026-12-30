@@ -958,17 +958,17 @@
     }
   },
   "tickets": {
-    "flat_roi": 1.2289,
-    "flat_roi_staked": 2,
-    "flat_roi_units": 2.4578,
-    "issued": 3,
+    "flat_roi": -1.0,
+    "flat_roi_staked": 1,
+    "flat_roi_units": -1.0,
+    "issued": 2,
     "lost": 1,
     "open": 1,
-    "settled": 2,
+    "settled": 1,
     "suspended": false,
-    "units_per_settled": 1.2289,
+    "units_per_settled": -1.0,
     "verdict": "insufficient_sample",
     "void": 0,
-    "won": 1
+    "won": 0
   }
 }

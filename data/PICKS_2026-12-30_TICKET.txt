@@ -5,7 +5,7 @@ Rule: ticket-standard · ticket-v1 · flat 1u (paper) · leg gate: priced moneyl
 Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-30 10:17 SAST
 
-TICKET (ticket-standard): 2 legs · combined odds 2.848 · model 56.5% · EV +60.9% · flat 1u (paper)
+TICKET (ticket-standard): 2 legs · combined odds 2.848 · model 56.5% · EV +60.9% · flat 1u (paper) · strategy: anchor
 Combined odds: 2.848 · Model probability: 56.5% · Ticket EV: +60.9%
 
 LEGS (ranked from freeze-time stamps)
@@ -15,21 +15,13 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 
 Result: OPEN · awaiting settlement (paper)
 
-TICKET 2 (ticket-v1): 2 legs · combined odds 4.458 · model 39.5% · EV +76.2% · flat 1u (paper) · concentration: 2× NBA
-Combined odds: 4.458 · Model probability: 39.5% · Ticket EV: +76.2%
+TICKET 2 (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · strategy: builder · concentration: 2× NBA
+Combined odds: 8.438 · Model probability: 24.1% · Ticket EV: +103.3%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 05:30 | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | 62.3% | @2.240 (DraftKings) | +39.6% | 🟢 WON (131–113)
 03:00 | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | 63.4% | @1.990 (DraftKings) | +26.2% | 🟢 WON (115–99)
-
-Result: WON · +3.458u on flat 1u (paper)
-
-TICKET 3 (ticket-v1): 1 leg · combined odds 1.893 · model 60.9% · EV +15.4% · flat 1u (paper)
-Combined odds: 1.893 · Model probability: 60.9% · Ticket EV: +15.4%
-
-LEGS (ranked from freeze-time stamps)
-Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 05:00 | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | 60.9% | @1.893 (DraftKings) | +15.4% | 🔴 LOST (2–5)
 
 Result: LOST · -1.000u on flat 1u (paper)

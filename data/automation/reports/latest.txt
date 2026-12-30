@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 10:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 10:42 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -149,17 +149,17 @@ nhl:winner_total: active | 540 fixtures, 2160 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-10 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+9 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Brisbane Roar vs Perth Glory | win | score 0–1 | espn
+Brisbane Roar FC vs Perth Glory FC | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 14 leagues; selected 14; source espn.
 Slug boards: eng.1 18 events/18 parsed; esp.1 4 events/4 parsed; fra.1 5 events/5 parsed; ger.1 0 events/0 parsed; ita.1 5 events/5 parsed; uefa.champions 0 events/0 parsed.
 English Premier League: 161 fixtures; 153 finished; 8 scheduled.
 SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
-A-League Men: 55 fixtures; 51 finished; 4 scheduled.
+A-League Men: 55 fixtures; 51 finished; 3 scheduled.
 A-League Women: 44 fixtures; 42 finished; 2 scheduled.
 Liga Portugal: 108 fixtures; 107 finished; 1 scheduled.
 Liga FPD: 65 fixtures; 64 finished; 1 scheduled.

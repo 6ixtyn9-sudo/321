@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-30T08:17:57Z",
+    "as_of": "2026-12-30T08:42:37Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -2158,7 +2158,7 @@
             "n": 1298,
             "observed_error_pp": -5.508484,
             "observed_rank": 4,
-            "probability_sum": 778.500122729991,
+            "probability_sum": 778.50012272999,
             "range": [
               0.55,
               0.65
@@ -2177,7 +2177,7 @@
             "n": 954,
             "observed_error_pp": -0.246168,
             "observed_rank": 3,
-            "probability_sum": 665.348438392928,
+            "probability_sum": 665.348438392929,
             "range": [
               0.65,
               0.75
@@ -4932,6 +4932,7 @@
         "home_venue": 4,
         "league": 50
       },
+      "hold_reason": "ESPN has no full-time result yet",
       "home": "Brisbane Roar FC",
       "issued_at": "2026-12-29T21:17:52Z",
       "kickoff_confidence": "explicit_utc",
@@ -36998,7 +36999,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-30T08:17:57Z",
+  "last_scan_at": "2026-12-30T08:42:37Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

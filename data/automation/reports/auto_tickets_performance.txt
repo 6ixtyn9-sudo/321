@@ -4,7 +4,7 @@ Frozen picks: 80 | won 53 | lost 17 | pending/held 10 | void 0
 Hit rate: 0.7571 | model Brier: 0.17841 | raw model Brier: 0.18628 | baseline Brier: 0.22763
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +2.80u on 8u staked (+35.0%) · 8 priced settled of 70
-Tickets: 2 settled of 3 issued (won 1 / lost 1 / open 1 / void 0) · flat ROI +2.46u on 2u (+122.9%) · verdict insufficient_sample
+Tickets: 1 settled of 2 issued (won 0 / lost 1 / open 1 / void 0) · flat ROI -1.00u on 1u (-100.0%) · verdict insufficient_sample
 Basketball · NBA priced ROI: +3.80u on 7u (+54.2%) · 7 priced settled
 Ice hockey · NHL priced ROI: -1.00u on 1u (-100.0%) · 1 priced settled
 Market winner priced ROI: +2.80u on 8u (+35.0%) · 8 priced settled
