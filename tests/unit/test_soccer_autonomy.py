@@ -324,6 +324,10 @@ def test_merge_never_discards_captured_odds_from_a_duplicate_board():
     espn._merge(current, [bare])
     espn._merge(current, [priced])
     assert current["ev1"].odds == priced.odds
+    # A fresher odds-bearing copy still wins over the carried-forward one.
+    fresher = Fixture("espn:eng.1", "ev1", "Alpha", "Beta", date(2026, 12, 27), None, "scheduled", None, odds={"book": "DraftKings", "home": 1.70, "away": 2.20, "draw": 3.60})
+    espn._merge(current, [fresher])
+    assert current["ev1"].odds == fresher.odds
 
 
 def test_top_european_league_slug_boards_are_discovered_once(tmp_path, monkeypatch):
@@ -467,6 +471,18 @@ def test_parser_captures_moneyline_odds_variants():
     partial["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -150}, "open": {"odds": -130}}, "away": {"open": {"odds": 110}}}}]
     finals = parse_espn({"events": [partial]}, day, "https://example.test")
     assert finals[0].odds == {"book": "DraftKings", "home": pytest.approx(1 + 100 / 130), "away": pytest.approx(2.1)}
+    # Leaf format, never magnitude, decides the encoding: a decimal
+    # 150.0 longshot must stay 150.0 (magnitude-first read it as
+    # American +150 -> 2.5, silently inflating EV past the gate),
+    # while signed leaves stay American at any size.
+    longshot = copy.deepcopy(generic_events(day)[0])
+    longshot["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": 150.0}}, "away": {"close": {"odds": "1.05"}}, "draw": {"close": {"odds": "150.00"}}}}]
+    finals = parse_espn({"events": [longshot]}, day, "https://example.test")
+    assert finals[0].odds == {"book": "DraftKings", "home": pytest.approx(150.0), "away": pytest.approx(1.05), "draw": pytest.approx(150.0)}
+    signed = copy.deepcopy(generic_events(day)[0])
+    signed["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": "-150"}}, "away": {"close": {"odds": "+130"}}, "draw": {"close": {"odds": "+300"}}}}]
+    finals = parse_espn({"events": [signed]}, day, "https://example.test")
+    assert finals[0].odds == {"book": "DraftKings", "home": pytest.approx(1 + 100 / 150), "away": pytest.approx(2.3), "draw": pytest.approx(4.0)}
     plain = sport_event("nba", "odds-none", day, "Boston Celtics", "Miami Heat", (118, 100))
     assert parse_espn({"events": [plain]}, day, "https://example.test", "nba")[0].odds is None
 

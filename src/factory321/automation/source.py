@@ -278,22 +278,35 @@ def _team_price(node: object, key: str) -> float | None:
 
 
 def _phased_price(value: object) -> float | None:
-    """One phased moneyline leaf, American or decimal.
+    """One phased moneyline leaf, decoded by format, never magnitude.
 
-    US winner boards publish American leaves ("-150"); soccer boards
-    publish the same phased shape (moneyline.<side>.<phase>.odds, draw
-    included as a side) with decimal leaves ("1.85"). Trying only the
-    American conversion reads every soccer price as missing and falls
-    through to paths that do not exist on that offer, so accept
-    whichever encoding the leaf actually carries: American values are
-    |x| >= 100, decimals are small positives (capped well below any
-    plausible misread here).
+    US winner boards publish American leaves ("-150", "+130", JSON
+    ints); soccer boards publish the same phased shape
+    (moneyline.<side>.<phase>.odds, draw included as a side) with
+    decimal leaves ("1.85", 150.0). Magnitude cannot disambiguate the
+    two -- a decimal 150.0 longshot read as American +150 becomes 2.5,
+    silently inflating EV and potentially qualifying a leg the true
+    price would not -- so the encoding is chosen by the leaf's format:
+    signed strings are American; fractional strings, decimal-point
+    strings and JSON floats are decimal at any magnitude; JSON ints
+    and unsigned integer strings are American-shaped (decimal books
+    format with a point). A negative float can only be American,
+    since decimal prices are never negative.
     """
-    price = _american_decimal(value)
-    if price is not None:
-        return price
-    price = _price_decimal(value)
-    return price if price is not None and price <= 100 else None
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        if text[:1] in ("+", "-"):
+            return _american_decimal(text)
+        if "/" in text or "." in text:
+            return _price_decimal(text)
+        return _american_decimal(text) or _price_decimal(text)
+    if isinstance(value, int):
+        return _american_decimal(value) or _price_decimal(value)
+    if isinstance(value, float):
+        return _american_decimal(value) if value < 0 else _price_decimal(value)
+    return _price_decimal(value)
 
 
 def _offer_moneyline(offer: dict) -> dict[str, float]:
