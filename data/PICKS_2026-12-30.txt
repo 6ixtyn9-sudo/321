@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 10 | pending 10 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 10 | pending 8 | held 0 | won 2 | lost 0 | void 0
 Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-29 23:17 SAST
 Combined odds: 8.438 (3 legs priced)
@@ -22,12 +22,12 @@ BASKETBALL · NBA
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls           | Match winner: Atlanta Hawks          | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | ⚪ PENDING | @1.490 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
-02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers            | Match winner: Indiana Pacers         | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | ⚪ PENDING | @1.361 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
+02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls           | Match winner: Atlanta Hawks          | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | 🟢 WON     | score 112–111 | espn | @1.490 DraftKings | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
+02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers            | Match winner: Indiana Pacers         | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | 🟢 WON     | score 120–118 | espn | @1.361 DraftKings | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
 03:00 SAST     | NBA    | Dallas Mavericks vs Miami Heat           | Match winner: Dallas Mavericks       | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | ⚪ PENDING | @1.990 DraftKings | ticket leg | ESPN has no full-time result yet | ID espn:nba:401910214 | raw 62.1%; calibration +1.4 pp
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder  | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | ⚪ PENDING | @1.156 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910216 | raw 76.6%; calibration +2.7 pp
-05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | ⚪ PENDING | @1.308 DraftKings | ID espn:nba:401910217 | raw 60.0%; calibration +2.6 pp
-05:00 SAST     | NBA    | Sacramento Kings vs Philadelphia 76ers   | Match winner: Philadelphia 76ers     | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | ⚪ PENDING | @1.252 DraftKings | ID espn:nba:401910218 | raw 61.6%; calibration +1.6 pp
+05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | ⚪ PENDING | @1.308 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910217 | raw 60.0%; calibration +2.6 pp
+05:00 SAST     | NBA    | Sacramento Kings vs Philadelphia 76ers   | Match winner: Philadelphia 76ers     | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | ⚪ PENDING | @1.252 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910218 | raw 61.6%; calibration +1.6 pp
 05:30 SAST     | NBA    | Los Angeles Lakers vs Houston Rockets    | Match winner: Los Angeles Lakers     | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | ⚪ PENDING | @2.240 DraftKings | ticket leg | ID espn:nba:401910219 | raw 59.8%; calibration +2.5 pp
 
 ICE HOCKEY · NHL
@@ -35,7 +35,7 @@ ICE HOCKEY · NHL
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                | Selection                   | Model       | Baseline       | Edge         | Status   
 ───────────────┼────────┼──────────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
-05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.893 DraftKings | ticket leg | ID espn:nhl:401893029 | raw 67.9%; calibration -6.9 pp
+05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.893 DraftKings | ticket leg | ESPN has no full-time result yet | ID espn:nhl:401893029 | raw 67.9%; calibration -6.9 pp
 
 321
 ───
@@ -52,12 +52,12 @@ NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; n
 Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
 ───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
 21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford or draw                           | Model 77.3% | Baseline 59.2% | Edge +18.1 pp | —          | 2026-12-30 09:30 SAST
-21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 58.9% | Baseline 51.8% | Edge +7.1 pp  | —          | 2026-12-30 09:30 SAST
+21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 59.1% | Baseline 51.8% | Edge +7.3 pp  | —          | 2026-12-30 09:30 SAST
 21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 81.5% | Baseline 59.2% | Edge +22.4 pp | —          | 2026-12-30 09:30 SAST
 21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.1% | Baseline 57.2% | Edge +21.0 pp | —          | 2026-12-30 09:45 SAST
 21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.7% | Baseline 57.2% | Edge +16.5 pp | —          | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.0% | Baseline 31.0% | Edge +16.0 pp | —          | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.0% | Baseline 26.2% | Edge +26.8 pp | —          | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.1% | Baseline 31.0% | Edge +16.2 pp | —          | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.1% | Baseline 26.2% | Edge +26.8 pp | —          | 2026-12-30 09:45 SAST
 22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 77.1% | Baseline 59.2% | Edge +17.9 pp | —          | 2026-12-30 10:15 SAST
 22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 76.6% | Baseline 60.5% | Edge +16.1 pp | —          | 2026-12-30 10:15 SAST
 

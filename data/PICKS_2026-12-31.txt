@@ -9,19 +9,19 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 8 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 04:17 SAST
+Provisional scan recorded at: 2026-12-30 05:17 SAST
 
 PROVISIONAL PICKS
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 BASKETBALL · NBA
 ────────────────
-Kickoff (SAST) | League | Match                                   | Selection                         | Model       | Baseline       | Edge          | Price / EV                     | Freeze opens         
-───────────────┼────────┼─────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────┼──────────────────────
-02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons     | Model 77.5% | Baseline 50.5% | Edge +27.0 pp | @1.271 (DraftKings) · EV -1.5% | 2026-12-30 14:00 SAST
-02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors     | Model 61.0% | Baseline 50.5% | Edge +10.5 pp | —                              | 2026-12-30 14:30 SAST
-22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks        | Match winner: Atlanta Hawks       | Model 74.9% | Baseline 50.5% | Edge +24.3 pp | —                              | 2026-12-31 10:00 SAST
-22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers      | Match winner: Cleveland Cavaliers | Model 66.8% | Baseline 50.5% | Edge +16.3 pp | —                              | 2026-12-31 10:00 SAST
+Kickoff (SAST) | League | Match                                   | Selection                         | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
+───────────────┼────────┼─────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
+02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons     | Model 77.6% | Baseline 50.5% | Edge +27.1 pp | @1.271 (DraftKings) · EV -1.4%  | 2026-12-30 14:00 SAST
+02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors     | Model 61.1% | Baseline 50.5% | Edge +10.6 pp | @1.291 (DraftKings) · EV -21.1% | 2026-12-30 14:30 SAST
+22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks        | Match winner: Atlanta Hawks       | Model 75.0% | Baseline 50.5% | Edge +24.4 pp | —                               | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers      | Match winner: Cleveland Cavaliers | Model 67.0% | Baseline 50.5% | Edge +16.4 pp | —                               | 2026-12-31 10:00 SAST
 
 ICE HOCKEY · NHL
 ────────────────
@@ -33,11 +33,11 @@ Kickoff (SAST) | League | Match                                    | Selection  
 ───
 Kickoff (SAST) | League           | Match                                          | Selection                 | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
 ───────────────┼──────────────────┼────────────────────────────────────────────────┼───────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
-04:00 SAST     | Liga FPD         | Cartaginés vs Saprissa                         | Cartaginés or draw        | Model 76.9% | Baseline 69.0% | Edge +7.9 pp  | —          | 2026-12-30 16:00 SAST
+04:00 SAST     | Liga FPD         | Cartaginés vs Saprissa                         | Cartaginés or draw        | Model 76.9% | Baseline 69.0% | Edge +8.0 pp  | —          | 2026-12-30 16:00 SAST
 10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 75.8% | Baseline 60.5% | Edge +15.3 pp | —          | 2026-12-30 22:00 SAST
 19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw        | Model 84.7% | Baseline 69.5% | Edge +15.2 pp | —          | 2026-12-31 07:00 SAST
 
-TICKET (DRAFT): none yet — 8 provisional pick(s) assessed · 2 priced · 2 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
+TICKET (DRAFT): none yet — 8 provisional pick(s) assessed · 3 priced · 3 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

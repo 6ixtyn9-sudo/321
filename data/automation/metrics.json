@@ -181,24 +181,24 @@
       "won": 5
     },
     "espn:nba": {
-      "baseline_brier": 0.25085,
-      "calibrated_model_brier": 0.18393,
-      "current_model_settled": 0,
+      "baseline_brier": 0.25037,
+      "calibrated_model_brier": 0.17415,
+      "current_model_settled": 2,
       "evidence": "settled_frozen_picks_only",
-      "flat_roi": null,
-      "flat_roi_staked": 0,
-      "flat_roi_units": 0,
-      "hit_rate": 0.7692,
+      "flat_roi": 0.4256,
+      "flat_roi_staked": 2,
+      "flat_roi_units": 0.8512,
+      "hit_rate": 0.8,
       "issued": 20,
       "lost": 3,
-      "model_brier": 0.18393,
-      "pending": 7,
-      "priced_settled": 0,
-      "raw_model_brier": 0.18534,
-      "settled": 13,
+      "model_brier": 0.17415,
+      "pending": 5,
+      "priced_settled": 2,
+      "raw_model_brier": 0.17612,
+      "settled": 15,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 10
+      "won": 12
     },
     "espn:nfl": {
       "baseline_brier": 0.24263,
@@ -323,46 +323,46 @@
       "won": 3
     },
     "winner": {
-      "baseline_brier": 0.25032,
-      "calibrated_model_brier": 0.18807,
-      "current_model_settled": 2,
+      "baseline_brier": 0.24998,
+      "calibrated_model_brier": 0.17946,
+      "current_model_settled": 4,
       "evidence": "settled_frozen_picks_only",
-      "flat_roi": null,
-      "flat_roi_staked": 0,
-      "flat_roi_units": 0,
-      "hit_rate": 0.75,
+      "flat_roi": 0.4256,
+      "flat_roi_staked": 2,
+      "flat_roi_units": 0.8512,
+      "hit_rate": 0.7778,
       "issued": 24,
       "lost": 4,
-      "model_brier": 0.18807,
-      "pending": 8,
-      "priced_settled": 0,
-      "raw_model_brier": 0.19227,
-      "settled": 16,
+      "model_brier": 0.17946,
+      "pending": 6,
+      "priced_settled": 2,
+      "raw_model_brier": 0.18381,
+      "settled": 18,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 12
+      "won": 14
     }
   },
   "by_sport": {
     "nba": {
-      "baseline_brier": 0.25085,
-      "calibrated_model_brier": 0.18393,
-      "current_model_settled": 0,
+      "baseline_brier": 0.25037,
+      "calibrated_model_brier": 0.17415,
+      "current_model_settled": 2,
       "evidence": "settled_frozen_picks_only",
-      "flat_roi": null,
-      "flat_roi_staked": 0,
-      "flat_roi_units": 0,
-      "hit_rate": 0.7692,
+      "flat_roi": 0.4256,
+      "flat_roi_staked": 2,
+      "flat_roi_units": 0.8512,
+      "hit_rate": 0.8,
       "issued": 20,
       "lost": 3,
-      "model_brier": 0.18393,
-      "pending": 7,
-      "priced_settled": 0,
-      "raw_model_brier": 0.18534,
-      "settled": 13,
+      "model_brier": 0.17415,
+      "pending": 5,
+      "priced_settled": 2,
+      "raw_model_brier": 0.17612,
+      "settled": 15,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 10
+      "won": 12
     },
     "nfl": {
       "baseline_brier": 0.24263,
@@ -439,13 +439,13 @@
             "wins": 33
           },
           {
-            "delta_pp": 12.6,
+            "delta_pp": 15.3,
             "label": "nba",
             "losses": 3,
-            "mean_probability": 0.6435,
-            "picks": 13,
-            "win_rate": 0.7692,
-            "wins": 10
+            "mean_probability": 0.647,
+            "picks": 15,
+            "win_rate": 0.8,
+            "wins": 12
           },
           {
             "delta_pp": 31.9,
@@ -507,13 +507,13 @@
             "wins": 3
           },
           {
-            "delta_pp": 10.7,
+            "delta_pp": 13.2,
             "label": "winner",
             "losses": 4,
-            "mean_probability": 0.643,
-            "picks": 16,
-            "win_rate": 0.75,
-            "wins": 12
+            "mean_probability": 0.646,
+            "picks": 18,
+            "win_rate": 0.7778,
+            "wins": 14
           }
         ],
         "title": "Market"
@@ -530,22 +530,22 @@
             "wins": 3
           },
           {
-            "delta_pp": 8.2,
+            "delta_pp": 9.8,
             "label": "model 60-70%",
             "losses": 5,
-            "mean_probability": 0.6241,
-            "picks": 17,
-            "win_rate": 0.7059,
-            "wins": 12
+            "mean_probability": 0.6243,
+            "picks": 18,
+            "win_rate": 0.7222,
+            "wins": 13
           },
           {
-            "delta_pp": 8.6,
+            "delta_pp": 9.3,
             "label": "model 70-80%",
             "losses": 5,
-            "mean_probability": 0.7573,
-            "picks": 32,
-            "win_rate": 0.8438,
-            "wins": 27
+            "mean_probability": 0.7559,
+            "picks": 33,
+            "win_rate": 0.8485,
+            "wins": 28
           },
           {
             "delta_pp": -8.4,
@@ -562,13 +562,13 @@
       {
         "buckets": [
           {
-            "delta_pp": -1.0,
+            "delta_pp": 0.9,
             "label": "home",
             "losses": 11,
-            "mean_probability": 0.6868,
-            "picks": 34,
-            "win_rate": 0.6765,
-            "wins": 23
+            "mean_probability": 0.6859,
+            "picks": 36,
+            "win_rate": 0.6944,
+            "wins": 25
           },
           {
             "delta_pp": 19.6,
@@ -603,22 +603,22 @@
             "wins": 10
           },
           {
-            "delta_pp": 14.6,
+            "delta_pp": 15.3,
             "label": "edge 10-20pp",
             "losses": 6,
-            "mean_probability": 0.6772,
-            "picks": 34,
-            "win_rate": 0.8235,
-            "wins": 28
+            "mean_probability": 0.6758,
+            "picks": 35,
+            "win_rate": 0.8286,
+            "wins": 29
           },
           {
-            "delta_pp": 1.9,
+            "delta_pp": 4.6,
             "label": "edge 20pp+",
             "losses": 2,
-            "mean_probability": 0.7591,
-            "picks": 9,
-            "win_rate": 0.7778,
-            "wins": 7
+            "mean_probability": 0.7545,
+            "picks": 10,
+            "win_rate": 0.8,
+            "wins": 8
           }
         ],
         "title": "Edge over baseline"
@@ -635,28 +635,37 @@
             "wins": 28
           },
           {
-            "delta_pp": 4.7,
+            "delta_pp": 6.0,
             "label": "calibration -2..+2pp",
             "losses": 4,
-            "mean_probability": 0.7176,
-            "picks": 17,
-            "win_rate": 0.7647,
-            "wins": 13
+            "mean_probability": 0.7173,
+            "picks": 18,
+            "win_rate": 0.7778,
+            "wins": 14
           },
           {
-            "delta_pp": 24.1,
+            "delta_pp": 26.7,
             "label": "calibration >+2pp",
             "losses": 0,
-            "mean_probability": 0.7589,
-            "picks": 4,
+            "mean_probability": 0.7327,
+            "picks": 5,
             "win_rate": 1.0,
-            "wins": 4
+            "wins": 5
           }
         ],
         "title": "Calibration adjustment"
       },
       {
         "buckets": [
+          {
+            "delta_pp": 33.0,
+            "label": "model below price",
+            "losses": 0,
+            "mean_probability": 0.6702,
+            "picks": 2,
+            "win_rate": 1.0,
+            "wins": 2
+          },
           {
             "delta_pp": 3.7,
             "label": "unpriced",
@@ -672,13 +681,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 3.7,
+            "delta_pp": 4.7,
             "label": "no context stamp",
             "losses": 16,
-            "mean_probability": 0.7003,
-            "picks": 61,
-            "win_rate": 0.7377,
-            "wins": 45
+            "mean_probability": 0.6994,
+            "picks": 63,
+            "win_rate": 0.746,
+            "wins": 47
           }
         ],
         "title": "Opponent table position (window)"
@@ -686,13 +695,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 3.7,
+            "delta_pp": 4.7,
             "label": "no context stamp",
             "losses": 16,
-            "mean_probability": 0.7003,
-            "picks": 61,
-            "win_rate": 0.7377,
-            "wins": 45
+            "mean_probability": 0.6994,
+            "picks": 63,
+            "win_rate": 0.746,
+            "wins": 47
           }
         ],
         "title": "Backed table position (window)"
@@ -700,13 +709,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 6.3,
+            "delta_pp": 7.3,
             "label": "no context stamp",
             "losses": 12,
-            "mean_probability": 0.7101,
-            "picks": 53,
-            "win_rate": 0.7736,
-            "wins": 41
+            "mean_probability": 0.7087,
+            "picks": 55,
+            "win_rate": 0.7818,
+            "wins": 43
           },
           {
             "delta_pp": -13.6,
@@ -723,13 +732,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 6.3,
+            "delta_pp": 7.3,
             "label": "no context stamp",
             "losses": 12,
-            "mean_probability": 0.7101,
-            "picks": 53,
-            "win_rate": 0.7736,
-            "wins": 41
+            "mean_probability": 0.7087,
+            "picks": 55,
+            "win_rate": 0.7818,
+            "wins": 43
           },
           {
             "delta_pp": -13.6,
@@ -746,13 +755,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 6.3,
+            "delta_pp": 7.3,
             "label": "unknown/no context stamp",
             "losses": 12,
-            "mean_probability": 0.7101,
-            "picks": 53,
-            "win_rate": 0.7736,
-            "wins": 41
+            "mean_probability": 0.7087,
+            "picks": 55,
+            "win_rate": 0.7818,
+            "wins": 43
           },
           {
             "delta_pp": -13.6,
@@ -769,13 +778,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 6.3,
+            "delta_pp": 7.3,
             "label": "unknown/no context stamp",
             "losses": 12,
-            "mean_probability": 0.7101,
-            "picks": 53,
-            "win_rate": 0.7736,
-            "wins": 41
+            "mean_probability": 0.7087,
+            "picks": 55,
+            "win_rate": 0.7818,
+            "wins": 43
           },
           {
             "delta_pp": -13.6,
@@ -792,13 +801,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 6.3,
+            "delta_pp": 7.3,
             "label": "unknown/no context stamp",
             "losses": 12,
-            "mean_probability": 0.7101,
-            "picks": 53,
-            "win_rate": 0.7736,
-            "wins": 41
+            "mean_probability": 0.7087,
+            "picks": 55,
+            "win_rate": 0.7818,
+            "wins": 43
           },
           {
             "delta_pp": -13.6,
@@ -815,13 +824,13 @@
       {
         "buckets": [
           {
-            "delta_pp": 6.3,
+            "delta_pp": 7.3,
             "label": "no context stamp",
             "losses": 12,
-            "mean_probability": 0.7101,
-            "picks": 53,
-            "win_rate": 0.7736,
-            "wins": 41
+            "mean_probability": 0.7087,
+            "picks": 55,
+            "win_rate": 0.7818,
+            "wins": 43
           },
           {
             "delta_pp": -13.6,
@@ -836,27 +845,27 @@
         "title": "Last head-to-head meeting"
       }
     ],
-    "settled": 61
+    "settled": 63
   },
   "overall": {
-    "baseline_brier": 0.22589,
-    "calibrated_model_brier": 0.18442,
-    "current_model_settled": 10,
+    "baseline_brier": 0.22657,
+    "calibrated_model_brier": 0.18208,
+    "current_model_settled": 12,
     "evidence": "settled_frozen_picks_only",
-    "flat_roi": null,
-    "flat_roi_staked": 0,
-    "flat_roi_units": 0,
-    "hit_rate": 0.7377,
+    "flat_roi": 0.4256,
+    "flat_roi_staked": 2,
+    "flat_roi_units": 0.8512,
+    "hit_rate": 0.746,
     "issued": 71,
     "lost": 16,
-    "model_brier": 0.18442,
-    "pending": 10,
-    "priced_settled": 0,
-    "raw_model_brier": 0.19068,
-    "settled": 61,
+    "model_brier": 0.18208,
+    "pending": 8,
+    "priced_settled": 2,
+    "raw_model_brier": 0.18831,
+    "settled": 63,
     "verdict": "model_better",
     "void": 0,
-    "won": 45
+    "won": 47
   },
   "ticket_eligibility": {
     "nba:winner": {
