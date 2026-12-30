@@ -278,11 +278,57 @@ def _ticket_table(picks: list[dict]) -> list[str]:
     return lines
 
 
+def _benchmark_extra_lines(report: dict) -> list[str]:
+    """Ablation/monitor lines that belong in both text reports: rest arms,
+    goalie oracle, per-scope calibration monitor (PR-2026-12-31-01) and
+    the gate×calibration replay. All deltas are summed-Brier scale."""
+
+    def fmt(delta: object, ci: object) -> str:
+        if isinstance(delta, (int, float)) and isinstance(ci, (list, tuple)) and len(ci) == 2:
+            return f"{delta:+.6f} [{ci[0]:+.6f}, {ci[1]:+.6f}]"
+        return "not measured"
+
+    lines: list[str] = []
+    rest = report.get("rest_ablation") or {}
+    for sport, data in (rest.get("sports") or {}).items():
+        lines.append(
+            f"Rest ablation {sport} (summed Brier Δ vs registered spec): rest_off {fmt((data.get('rest_off') or {}).get('mean_brier_delta'), (data.get('rest_off') or {}).get('ci95'))} · rest_cap3 {fmt((data.get('rest_cap3') or {}).get('mean_brier_delta'), (data.get('rest_cap3') or {}).get('ci95'))} · n={data.get('n')}"
+        )
+    if rest:
+        lines.append(f"Rest ablation verdict: {rest.get('verdict')}")
+    oracle = report.get("goalie_oracle") or {}
+    if oracle:
+        capped = oracle.get("arms", {}).get("oracle_capped") or {}
+        diagnostic = oracle.get("arms", {}).get("oracle_diagnostic_3pp") or {}
+        lines.append(
+            f"Goalie oracle (summed Brier Δ vs model): capped {fmt(capped.get('mean_brier_delta'), capped.get('ci95'))} · diagnostic3pp {fmt(diagnostic.get('mean_brier_delta'), diagnostic.get('ci95'))} · n={oracle.get('n')} of {oracle.get('fixtures')} — {oracle.get('verdict')}"
+        )
+    for data in (report.get("benchmark") or {}).values():
+        monitor = data.get("calibration_monitor") if isinstance(data, dict) else None
+        if monitor:
+            state = "REVIEW TRIGGERED" if monitor.get("review_triggered") else "monitoring"
+            lines.append(
+                f"Calibration monitor {monitor.get('id')} {monitor.get('scope')}: calibrated−raw Δ {fmt(monitor.get('mean_brier_delta_calibrated_minus_raw'), monitor.get('ci95'))} · n={monitor.get('n')} · {state}"
+            )
+    replay = report.get("gate_calibration_replay") or {}
+    for sport, data in (replay.get("sports") or {}).items():
+        arms = data.get("arms") or {}
+
+        def arm_text(name: str, arms: dict = arms) -> str:
+            arm = arms.get(name) or {}
+            return f"hit {arm.get('hit_rate') if arm.get('hit_rate') is not None else '—'} / Brier {arm.get('mean_brier_summed') if arm.get('mean_brier_summed') is not None else '—'} (n={arm.get('n')})"
+
+        lines.append(
+            f"Gate×calibration replay {sport} (gate ≥{replay.get('gate')}): gated+calibrated {arm_text('gated_calibrated')} · gated+raw {arm_text('gated_raw')} · full+calibrated {arm_text('full_calibrated')} · full+raw {arm_text('full_raw')}"
+        )
+    return lines
+
+
 def _calibration_lines(report: dict) -> list[str]:
     calibration = report.get("calibration", {})
     if not calibration:
         return []
-    lines = [f"Full-band reliability: 0–100% in {calibration.get('band_width', 10)}-point anchors; {calibration.get('minimum_fixtures', 20)} distinct fixtures and {calibration.get('minimum_bin_observations', 10)} observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank."]
+    lines = [f"Full-band reliability: 0–100% in {calibration.get('band_width', 10)}-point anchors; {calibration.get('minimum_fixtures', 20)} distinct fixtures and {calibration.get('minimum_bin_observations', 10)} observations per band. Unsupported bands retain raw; adjacent supported anchors interpolate. Ranks are highest first among supported bands; ties share a rank.", "Counts in this section are fixtures contributing walk-forward observations to each scope's fit (plus frozen picks in live runs); they differ from BENCHMARK-table n by sample design — compare deltas within a section, not n across sections."]
     for scope, data in calibration.get("scopes", {}).items():
         sources = data.get("sources", {})
         restored = " | restored from prior ledger calibration" if data.get("restored") else ""
@@ -1127,21 +1173,28 @@ def _plain_latest(report: dict) -> str:
         if report.get(key):
             lines.extend(["", title])
             lines.extend(f"- {item}" for item in report[key])
-    lines.extend(["", "LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)"])
-    overall = report["metrics"]["overall"]
-    lines.append(f"Frozen picks: {overall['issued']} | won {overall['won']} | lost {overall['lost']} | pending/held {overall['pending']} | void {overall['void']}.")
-    lines.append(f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | raw model Brier: {overall.get('raw_model_brier') if overall.get('raw_model_brier') is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'} | {overall['verdict']}.")
-    evidence = report.get("accuracy_evidence") or {}
-    if evidence:
-        lines.append(f"Basis: {evidence.get('settled_frozen_picks', 0)} settled frozen pick(s) ({evidence.get('current_model_settled_frozen_picks', 0)} from the current model version); status {evidence.get('live_accuracy_status', 'unproven')}.")
-        lines.append("Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.")
+    benchmark_mode = report.get("action") == "benchmark"
+    if benchmark_mode:
+        # Benchmark isolation: no picks are issued, so live-accuracy and
+        # factor-census sections would read as system failure. One line.
+        lines.extend(["", "Benchmark replay issues no picks — live accuracy and factor census are not measured in this mode."])
+    else:
+        lines.extend(["", "LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)"])
+        overall = report["metrics"]["overall"]
+        lines.append(f"Frozen picks: {overall['issued']} | won {overall['won']} | lost {overall['lost']} | pending/held {overall['pending']} | void {overall['void']}.")
+        lines.append(f"Hit rate: {overall['hit_rate'] if overall['hit_rate'] is not None else 'not measured'} | model Brier: {overall['model_brier'] if overall['model_brier'] is not None else 'not measured'} | raw model Brier: {overall.get('raw_model_brier') if overall.get('raw_model_brier') is not None else 'not measured'} | baseline Brier: {overall['baseline_brier'] if overall['baseline_brier'] is not None else 'not measured'} | {overall['verdict']}.")
+        evidence = report.get("accuracy_evidence") or {}
+        if evidence:
+            lines.append(f"Basis: {evidence.get('settled_frozen_picks', 0)} settled frozen pick(s) ({evidence.get('current_model_settled_frozen_picks', 0)} from the current model version); status {evidence.get('live_accuracy_status', 'unproven')}.")
+            lines.append("Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.")
     if report.get("benchmark"):
-        lines.extend(["", "BENCHMARK"])
+        lines.extend(["", "BENCHMARK", "Brier summed over selections per fixture (winner markets: 2 selections, coinflip baseline 0.5). n = fixtures with a forecast and final result in the walk-forward replay; calibration-section counts fit the reliability curve on observations available before each day, so n differs by sample design — compare deltas within a section, not n across sections."])
         for league, data in report["benchmark"].items():
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
             lines.append(f"{league} | {market} | model Brier (calibrated) {row['model_brier'] if row['model_brier'] is not None else 'not measured'} | raw model Brier {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else 'not measured'} | baseline Brier {row['baseline_brier'] if row['baseline_brier'] is not None else 'not measured'} | n={row['n']}")
-    factor_lines = _factor_lines(report["metrics"])
+        lines.extend(_benchmark_extra_lines(report))
+    factor_lines = [] if benchmark_mode else _factor_lines(report["metrics"])
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)", *factor_lines])
         lines.append("Bucket deltas are actual win% minus mean model probability; buckets under n=30 show counts only (collecting) — deltas there are noise until n≥30, reviewable at n≥50. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.")
@@ -1267,7 +1320,7 @@ def _markdown(report: dict) -> str:
             lines.append(f"| {row['home']} – {row['away']} | **{_status_text(row)}** | {score} | {row.get('settlement_source') or row.get('hold_reason') or 'pending'} |")
     else:
         lines.append("No frozen picks were due for settlement.")
-    factor_lines = _factor_lines(report["metrics"])
+    factor_lines = [] if report.get("action") == "benchmark" else _factor_lines(report["metrics"])
     if factor_lines:
         lines += ["", "## Factor census (settled picks)", "", "```", *factor_lines, "```", ""]
     lines += ["", "## Coverage / no prediction", ""]
@@ -1292,18 +1345,22 @@ def _markdown(report: dict) -> str:
         lines += ["", "## Errors", ""]
         lines.extend(f"- {error}" for error in report["errors"])
     lines += ["", "## Accuracy", "", "Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.", ""]
-    overall = report["metrics"]["overall"]
-    lines.append(f"Frozen picks: {overall['issued']} · won {overall['won']} · lost {overall['lost']} · pending/held {overall['pending']} · void {overall['void']}.")
-    evidence = report.get("accuracy_evidence") or {}
-    if evidence:
-        lines.append(f"Live accuracy basis: settled frozen picks only ({evidence.get('settled_frozen_picks', 0)} settled, {evidence.get('current_model_settled_frozen_picks', 0)} from the current model version); status `{evidence.get('live_accuracy_status', 'unproven')}`. Walk-forward replay and calibration diagnostics are not live accuracy.")
+    if report.get("action") == "benchmark":
+        lines.append("Benchmark replay issues no picks — live accuracy and factor census are not measured in this mode.")
+    else:
+        overall = report["metrics"]["overall"]
+        lines.append(f"Frozen picks: {overall['issued']} · won {overall['won']} · lost {overall['lost']} · pending/held {overall['pending']} · void {overall['void']}.")
+        evidence = report.get("accuracy_evidence") or {}
+        if evidence:
+            lines.append(f"Live accuracy basis: settled frozen picks only ({evidence.get('settled_frozen_picks', 0)} settled, {evidence.get('current_model_settled_frozen_picks', 0)} from the current model version); status `{evidence.get('live_accuracy_status', 'unproven')}`. Walk-forward replay and calibration diagnostics are not live accuracy.")
     if report.get("calibration"):
         lines.extend(["", "## Probability calibration", ""])
         lines.extend(f"- {line}" for line in _calibration_lines(report))
     if report.get("benchmark"):
-        lines += ["", "| League | Market | Model Brier (calibrated) | Raw model Brier | Baseline Brier | n |", "|---|---|---:|---:|---:|---:|"]
+        lines += ["", "Brier summed over selections per fixture (winner markets: 2 selections, coinflip baseline 0.5). n counts fixtures with a forecast and result in the walk-forward replay; calibration-section counts differ by sample design.", "", "| League | Market | Model Brier (calibrated) | Raw model Brier | Baseline Brier | n |", "|---|---|---:|---:|---:|---:|"]
         for league, data in report["benchmark"].items():
             market = "winner" if "winner" in data else "1x2"
             row = data[market]
             lines.append(f"| {league} | {market} | {row['model_brier'] if row['model_brier'] is not None else '—'} | {row.get('raw_model_brier') if row.get('raw_model_brier') is not None else '—'} | {row['baseline_brier'] if row['baseline_brier'] is not None else '—'} | {row['n']} |")
+        lines.extend(["", *[f"- {line}" for line in _benchmark_extra_lines(report)]])
     return "\n".join(lines) + "\n"

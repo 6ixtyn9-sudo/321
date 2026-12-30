@@ -442,6 +442,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
     totals = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0}
     selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
     raw_selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
+    calibration_diffs: dict[date, list[float]] = defaultdict(list)
     for fixture in rows:
         assert fixture.score is not None
         value = forecast(fixture, rows)
@@ -451,8 +452,11 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
         if key not in cache:
             cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day, as_of=datetime.combine(fixture.day, time.min, SAST))
         calibrated = calibrated_forecast(value, sport, cache[key])
-        totals["model"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in calibrated.probabilities["winner"].items())
-        totals["raw"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.probabilities["winner"].items())
+        calibrated_brier = sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in calibrated.probabilities["winner"].items())
+        raw_brier = sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.probabilities["winner"].items())
+        totals["model"] += calibrated_brier
+        totals["raw"] += raw_brier
+        calibration_diffs[fixture.day].append(calibrated_brier - raw_brier)
         totals["baseline"] += sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.baseline["winner"].items())
         totals["n"] += 1
         for choice, record in ((pick(calibrated, sport=sport), selected), (pick(value, sport=sport), raw_selected)):
@@ -471,7 +475,44 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
         model, raw, baseline = record["model"] / n, record["raw"] / n, record["baseline"] / n
         return {"n": n, "model_brier": round(model, 5), "calibrated_model_brier": round(model, 5), "raw_model_brier": round(raw, 5), "baseline_brier": round(baseline, 5), "model_minus_baseline": round(model - baseline, 5), "verdict": "insufficient_sample" if n < 30 else "model_better" if model < baseline else "baseline_better" if baseline < model else "tie"}
 
-    result = {"winner": summary(totals)}
+    def calibration_monitor() -> dict:
+        """PR-2026-12-31-01 (see segments.CALIBRATION_HARM_MONITOR): paired
+        calibrated−raw summed-Brier delta with day-cluster CI. Renders
+        continuously; review_triggered follows the registered rule."""
+        from .segments import CALIBRATION_HARM_MIN_N, CALIBRATION_HARM_MONITOR
+
+        flat = [value for day in sorted(calibration_diffs) for value in calibration_diffs[day]]
+        bar = summed_min_interesting_brier_delta(2)
+        if not flat:
+            return {
+                "id": CALIBRATION_HARM_MONITOR.id,
+                "scope": f"{sport}:winner",
+                "n": 0,
+                "mean_brier_delta_calibrated_minus_raw": None,
+                "ci95": None,
+                "bar_summed": bar,
+                "bar_per_selection": MIN_INTERESTING_BRIER_DELTA_PER_SELECTION,
+                "brier_scale": BRIER_SCALE,
+                "min_n": CALIBRATION_HARM_MIN_N,
+                "review_triggered": False,
+            }
+        rng = random.Random(REST_ABLATION_BOOTSTRAP_SEED)
+        low, high = _cluster_bootstrap_ci(calibration_diffs, rng)
+        mean = sum(flat) / len(flat)
+        return {
+            "id": CALIBRATION_HARM_MONITOR.id,
+            "scope": f"{sport}:winner",
+            "n": len(flat),
+            "mean_brier_delta_calibrated_minus_raw": round(mean, 6),
+            "ci95": [round(low, 6), round(high, 6)],
+            "bar_summed": bar,
+            "bar_per_selection": MIN_INTERESTING_BRIER_DELTA_PER_SELECTION,
+            "brier_scale": BRIER_SCALE,
+            "min_n": CALIBRATION_HARM_MIN_N,
+            "review_triggered": bool(mean >= bar and low > 0 and len(flat) >= CALIBRATION_HARM_MIN_N),
+        }
+
+    result = {"winner": summary(totals), "calibration_monitor": calibration_monitor()}
     for key, record in (("selected", selected), ("raw_selected", raw_selected)):
         result[key] = summary(record)
         result[key]["wins"] = record["wins"]
@@ -479,7 +520,23 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
     return result
 
 
-REST_ABLATION_MIN_INTERESTING_BRIER_DELTA = 0.0015
+# Brier scale convention (pinned 2026-12-30): _winner_brier SUMS squared
+# errors over selections, so ablation/monitor deltas for winner markets
+# live on the summed scale (coinflip baseline = 0.5 for 2 selections,
+# 2/3 for soccer 1x2). Registered promotion bars are per-selection
+# (0.0015); every comparison against a summed delta must multiply by
+# the selection count. A movable bar is exactly what the protocol
+# forbids — the convention is pinned here and stated in every output.
+MIN_INTERESTING_BRIER_DELTA_PER_SELECTION = 0.0015
+BRIER_SCALE = "summed over selections per fixture"
+
+
+def summed_min_interesting_brier_delta(selections: int) -> float:
+    """Per-selection promotion bar restated on the summed-Brier scale."""
+    return MIN_INTERESTING_BRIER_DELTA_PER_SELECTION * selections
+
+
+REST_ABLATION_MIN_INTERESTING_BRIER_DELTA = summed_min_interesting_brier_delta(2)
 REST_ABLATION_BOOTSTRAP_ITERATIONS = 2000
 REST_ABLATION_BOOTSTRAP_SEED = 13
 REST_ABLATION_SPORTS = ("nba", "nhl")
@@ -487,6 +544,7 @@ REST_ABLATION_MIN_N = 30
 
 
 def _winner_brier(probabilities: dict[str, float], score: tuple[int, int]) -> float:
+    """Summed over selections (see Brier scale convention above)."""
     return sum((probability - int(winner_outcome(selection, score))) ** 2 for selection, probability in probabilities.items())
 
 
@@ -598,9 +656,78 @@ def rest_ablation(fixtures: Iterable[Fixture]) -> dict:
         verdict = "rest row unchanged: no arm met the pre-registered flip rule"
     return {
         "min_interesting_brier_delta": REST_ABLATION_MIN_INTERESTING_BRIER_DELTA,
+        "min_interesting_brier_delta_per_selection": MIN_INTERESTING_BRIER_DELTA_PER_SELECTION,
+        "brier_scale": BRIER_SCALE,
         "bootstrap_iterations": REST_ABLATION_BOOTSTRAP_ITERATIONS,
         "bootstrap_seed": REST_ABLATION_BOOTSTRAP_SEED,
         "sports": sports,
         "flip_rest_row": flip,
         "verdict": verdict,
+    }
+
+
+GATE_CALIBRATION_GATE = 0.65
+GATE_CALIBRATION_SPORTS = ("nba", "nhl")
+
+
+def gate_calibration_replay(fixtures: Iterable[Fixture], gate: float = GATE_CALIBRATION_GATE) -> dict:
+    """Four-arm replay: hit-rate gate (≥ ``gate`` on the favoured side)
+    crossed with calibration on/off, on walk-forward replay (registered
+    with PR-2026-12-31-01 as the decision-relevant comparison for any
+    calibration promotion). Gated arms select on their own probability
+    source, so the two gated subsets differ — reported, not hidden.
+    Full-population arms are the calibration monitor's paired delta;
+    gated arms answer what the ticket product actually depends on.
+    """
+    rows_by_sport: dict[str, list[Fixture]] = defaultdict(list)
+    for row in fixtures:
+        if row.status == "finished" and row.score is not None:
+            sport = league_sport(row.league)
+            if sport in GATE_CALIBRATION_SPORTS:
+                rows_by_sport[sport].append(row)
+    sports: dict[str, dict] = {}
+    for sport in GATE_CALIBRATION_SPORTS:
+        rows = sorted(rows_by_sport.get(sport, []), key=lambda row: (row.day, row.fixture_id))
+        observations = calibration_observations(rows, sport, include_as_of=True)
+        cache: dict[tuple[str, date], Calibration] = {}
+        arms: dict[str, dict] = {
+            name: {"n": 0, "wins": 0, "brier": 0.0}
+            for name in ("gated_calibrated", "gated_raw", "full_calibrated", "full_raw")
+        }
+        for fixture in rows:
+            assert fixture.score is not None
+            value = forecast(fixture, rows)
+            if value is None:
+                continue
+            key = (sport, fixture.day)
+            if key not in cache:
+                cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day, as_of=datetime.combine(fixture.day, time.min, SAST))
+            calibrated = calibrated_forecast(value, sport, cache[key])
+            for name, probabilities, gated in (
+                ("gated_calibrated", calibrated.probabilities["winner"], True),
+                ("gated_raw", value.probabilities["winner"], True),
+                ("full_calibrated", calibrated.probabilities["winner"], False),
+                ("full_raw", value.probabilities["winner"], False),
+            ):
+                favourite = max(probabilities, key=lambda selection: probabilities[selection])
+                if gated and probabilities[favourite] < gate:
+                    continue
+                record = arms[name]
+                record["n"] += 1
+                record["wins"] += int(winner_outcome(favourite, fixture.score))
+                record["brier"] += _winner_brier(probabilities, fixture.score)
+        summary_arms = {}
+        for name, record in arms.items():
+            n = record["n"]
+            summary_arms[name] = {
+                "n": n,
+                "hit_rate": round(record["wins"] / n, 4) if n else None,
+                "mean_brier_summed": round(record["brier"] / n, 6) if n else None,
+            }
+        sports[sport] = {"n_fixtures": len(rows), "arms": summary_arms}
+    return {
+        "gate": gate,
+        "brier_scale": BRIER_SCALE,
+        "sports": sports,
+        "note": "gated arms select on their own probability source (calibrated vs raw subsets differ); full arms cover every forecastable fixture",
     }
