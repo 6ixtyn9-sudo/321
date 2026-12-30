@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 21:39 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 22:10 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -24,20 +24,17 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**10 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**7 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-30 21:45 | SPFL Premiership | Dundee United – Celtic | Celtic or draw | 78.1% | 57.2% | +21.0 pp | **⚪ PENDING** |
-| 2026-12-30 21:45 | SPFL Premiership | Kilmarnock – Falkirk | Falkirk or draw | 73.7% | 57.2% | +16.5 pp | **⚪ PENDING** |
-| 2026-12-30 21:45 | SPFL Premiership | Rangers – Dundee | Rangers to win + Over 2.5 goals | 47.1% | 31.0% | +16.2 pp | **⚪ PENDING** |
-| 2026-12-30 21:45 | SPFL Premiership | St Johnstone – Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | 53.1% | 26.2% | +26.8 pp | **⚪ PENDING** |
 | 2026-12-30 22:15 | English Premier League | Ipswich Town – Chelsea | Chelsea or draw | 77.1% | 59.2% | +17.9 pp | **⚪ PENDING** |
 | 2026-12-30 22:15 | Liga Portugal | Estoril – Alverca | Alverca or draw | 76.6% | 60.5% | +16.1 pp | **⚪ PENDING** |
 | 2026-12-31 02:00 | NBA | Detroit Pistons – New Orleans Pelicans | Match winner: Detroit Pistons | 77.8% | 50.5% | +27.3 pp | **⚪ PENDING** |
 | 2026-12-31 02:30 | NBA | Toronto Raptors – Washington Wizards | Match winner: Toronto Raptors | 61.5% | 50.5% | +11.0 pp | **⚪ PENDING** |
 | 2026-12-31 04:00 | Liga FPD | Cartaginés – Saprissa | Cartaginés or draw | 76.9% | 69.0% | +8.0 pp | **⚪ PENDING** |
 | 2026-12-31 05:00 | NHL | Los Angeles Kings – Toronto Maple Leafs | Match winner: Los Angeles Kings | 60.7% | 52.7% | +7.9 pp | **⚪ PENDING** |
+| 2026-12-31 10:00 | A-League Men | Central Coast Mariners FC – Melbourne City FC | Melbourne City FC or draw | 75.9% | 60.5% | +15.4 pp | **⚪ PENDING** |
 
 
 ## Settlement
@@ -47,6 +44,10 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | Coventry City – Brentford | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Fulham – Arsenal | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Crystal Palace – AFC Bournemouth | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| St Johnstone – Heart of Midlothian | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Rangers – Dundee | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Kilmarnock – Falkirk | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Dundee United – Celtic | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Factor census (settled picks)
 
@@ -119,27 +120,26 @@ Rest stamp coverage: 0/71 settled picks carry rest_days (0%)
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 3 scheduled; snapshot `7c82bd218ee8`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `00d22eb15f22`
-- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `f3226361c363`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `33037403bf4d`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `b9e45dd822f2`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `66a1e666555a`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `4d216e6f3ac7`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `f70983996cc7`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `c2542341bf5c`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `aeb7bc45404a`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `e586f069e7e8`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `f1520b41f83c`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `29921999fd47`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `87a67ced25de`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 3 scheduled; snapshot `89f1bafd729f`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 0 scheduled; snapshot `11dec681d150`
+- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `ce1d6797f462`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `3d8339ce1f28`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `10ee1c6fce36`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `719eac8186ee`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `ffa15baeb534`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `b4723ea0666f`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `55ebe55c3f26`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `5933422a2c01`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `4f714b2a03f0`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `f28197c3b0f5`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `134585ced1ca`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `9764ee48b4f0`
 - Newcastle United – Nottingham Forest (English Premier League): not scheduled: live
 - Manchester United – Sunderland (English Premier League): not scheduled: live
 - Aston Villa – Liverpool (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Leeds United – Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
-- Hibernian – St Mirren (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
-- Aberdeen – Motherwell (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
-- Central Coast Mariners FC – Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
+- Hibernian – St Mirren (SPFL Premiership): not scheduled: live
+- Aberdeen – Motherwell (SPFL Premiership): not scheduled: live
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 - Central Coast Mariners – Melbourne City (A-League Women): no market clears its probability, baseline-edge and evidence gates
@@ -183,13 +183,14 @@ Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA,
 - Colchester United – Rotherham United (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 - Accrington Stanley – Shrewsbury Town (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 - Charlotte Hornets – Orlando Magic (NBA): not scheduled: finished
-- … 41 additional no-prediction entries are omitted from this text report.
+- Memphis Grizzlies – San Antonio Spurs (NBA): not scheduled: finished
+- … 40 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 84 · won 53 · lost 18 · pending/held 13 · void 0.
+Frozen picks: 85 · won 53 · lost 18 · pending/held 14 · void 0.
 Live accuracy basis: settled frozen picks only (71 settled, 20 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration

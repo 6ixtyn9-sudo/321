@@ -1,6 +1,6 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 84 | won 53 | lost 18 | pending/held 13 | void 0
+Frozen picks: 85 | won 53 | lost 18 | pending/held 14 | void 0
 Hit rate: 0.7465 | model Brier: 0.18069 | raw model Brier: 0.18943 | baseline Brier: 0.22667
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +2.80u on 8u staked (+35.0%) · 8 priced settled of 71
@@ -12,12 +12,12 @@ Ticket eligibility nba:winner: priced 9 · unpriced 0 · eligible 9 · qualified
 Ticket eligibility nhl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 1
 Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
-Ticket eligibility soccer:double_chance: priced 6 · unpriced 3 · eligible 6 · qualified 2
+Ticket eligibility soccer:double_chance: priced 7 · unpriced 3 · eligible 7 · qualified 3
 NHL goalie probe: 5 pre-kickoff events stored · collecting: 5 pre-kickoff event(s) stored, no candidate yet
 Basketball · NBA: 22 frozen | won 17 | lost 3 | pending/held 2 | void 0
 American football · NFL: 1 frozen | won 1 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 1 | lost 2 | pending/held 1 | void 0
-321: 57 frozen | won 34 | lost 13 | pending/held 10 | void 0
+321: 58 frozen | won 34 | lost 13 | pending/held 11 | void 0
 
 FACTOR CENSUS (SETTLED PICKS)
 Sport:

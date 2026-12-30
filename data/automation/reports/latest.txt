@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 21:39 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 22:10 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -20,7 +20,7 @@ data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 2026-12-30 | frozen | 19 frozen pick(s) | data/PICKS_2026-12-30.txt
-2026-12-31 | frozen | 4 frozen pick(s) | data/PICKS_2026-12-31.txt
+2026-12-31 | frozen | 5 frozen pick(s) | data/PICKS_2026-12-31.txt
 2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
 
 MODEL STATUS
@@ -149,18 +149,22 @@ nhl:winner_total: active | 540 fixtures, 2160 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-10 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+7 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Coventry City vs Brentford | pending | score — | ESPN has no full-time result yet
 Fulham vs Arsenal | pending | score — | ESPN has no full-time result yet
 Crystal Palace vs AFC Bournemouth | pending | score — | ESPN has no full-time result yet
+St Johnstone vs Heart of Midlothian | pending | score — | ESPN has no full-time result yet
+Rangers vs Dundee | pending | score — | ESPN has no full-time result yet
+Kilmarnock vs Falkirk | pending | score — | ESPN has no full-time result yet
+Dundee United vs Celtic | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 14 leagues; selected 14; source espn.
 Slug boards: eng.1 18 events/18 parsed; esp.1 4 events/4 parsed; fra.1 5 events/5 parsed; ger.1 0 events/0 parsed; ita.1 5 events/5 parsed; uefa.champions 0 events/0 parsed.
 English Premier League: 161 fixtures; 153 finished; 3 scheduled.
-SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
+SPFL Premiership: 104 fixtures; 98 finished; 0 scheduled.
 A-League Men: 55 fixtures; 52 finished; 3 scheduled.
 A-League Women: 44 fixtures; 42 finished; 2 scheduled.
 Liga Portugal: 108 fixtures; 107 finished; 1 scheduled.
@@ -177,9 +181,8 @@ Newcastle United vs Nottingham Forest (English Premier League): not scheduled: l
 Manchester United vs Sunderland (English Premier League): not scheduled: live
 Aston Villa vs Liverpool (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
 Leeds United vs Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
-Hibernian vs St Mirren (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
-Aberdeen vs Motherwell (SPFL Premiership): freeze cutoff passed (60 minutes before kickoff); no new pick
-Central Coast Mariners FC vs Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
+Hibernian vs St Mirren (SPFL Premiership): not scheduled: live
+Aberdeen vs Motherwell (SPFL Premiership): not scheduled: live
 Auckland FC vs Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 Central Coast Mariners vs Melbourne City (A-League Women): no market clears its probability, baseline-edge and evidence gates
@@ -223,10 +226,11 @@ Crewe Alexandra vs Oldham Athletic (EFL League Two): freeze opens 12 hours befor
 Colchester United vs Rotherham United (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 Accrington Stanley vs Shrewsbury Town (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 Charlotte Hornets vs Orlando Magic (NBA): not scheduled: finished
-41 additional no-prediction entries are omitted from this text report.
+Memphis Grizzlies vs San Antonio Spurs (NBA): not scheduled: finished
+40 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 84 | won 53 | lost 18 | pending/held 13 | void 0.
+Frozen picks: 85 | won 53 | lost 18 | pending/held 14 | void 0.
 Hit rate: 0.7465 | model Brier: 0.18069 | raw model Brier: 0.18943 | baseline Brier: 0.22667 | model_better.
 Basis: 71 settled frozen pick(s) (20 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
