@@ -88,7 +88,7 @@ jobs:
         run: python -m pip install -e '.[dev]'
 
       - name: Test global automation and ESPN contracts
-        run: python -m pytest -q tests/unit/test_soccer_automation.py tests/unit/test_soccer_autonomy.py tests/unit/test_soccer_calibration.py tests/unit/test_soccer_combos.py tests/unit/test_redteam_hardening.py tests/contract
+        run: python -m pytest -q tests/unit/test_soccer_automation.py tests/unit/test_soccer_autonomy.py tests/unit/test_soccer_calibration.py tests/unit/test_soccer_combos.py tests/unit/test_price_waiting.py tests/unit/test_redteam_hardening.py tests/contract
 
       - name: Run 321 automation
         id: run
