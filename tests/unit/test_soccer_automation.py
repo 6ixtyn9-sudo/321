@@ -448,7 +448,11 @@ def test_workflow_is_autonomous_global_and_durable():
     assert run_step["env"]["LEAGUES"] == "${{ inputs.leagues || 'all' }}"
     assert run_step["env"]["POLICY"] == "${{ inputs.settlement_policy || 'crosscheck' }}"
     assert '--output "$RUNNER_TEMP/321-fixture-reports"' in run_step["run"]
-    assert any("test_soccer_autonomy.py" in step.get("run", "") for step in steps)
+    # CI runs the test directories, never an enumerated file list: the
+    # old enumeration silently stopped covering new test files (the
+    # factor-stamp, segment, ablation, and goalie-probe suites ran
+    # only locally), so pin the directory form instead.
+    assert any("python -m pytest -q tests/unit tests/contract" in step.get("run", "") for step in steps)
     assert any(step.get("uses") == "actions/upload-artifact@v4" for step in steps)
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
     assert "inputs.mode || 'live'" in persist["if"] and "inputs.action || 'auto'" in persist["if"]
