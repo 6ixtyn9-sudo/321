@@ -1002,6 +1002,38 @@ def test_first_ticket_is_strongest_sport_only_and_legacy_stamps_stay_mixed():
     assert len(legacy_tickets) == 1 and legs(legacy_tickets) == [["lakers", "mavs", "ducks"]]
 
 
+def test_strongest_sport_splits_into_multiple_tickets_before_weaker_sports():
+    from factory321.automation.presentation import derive_tickets
+
+    def row(fixture_id, sport, league, ev, strength=None):
+        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}
+        if strength is not None:
+            stamp["sport_strength"] = strength
+        return {"league": league, "sport": sport, "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.62, "result": "pending", "ticket": stamp}
+
+    def legs(tickets):
+        return [[leg["fixture_id"] for leg in ticket["legs"]] for ticket in tickets]
+
+    # One ticket is not enough: six strongest-sport (soccer) qualifiers
+    # split into three league-cap-sized tickets before the weaker NHL
+    # legs get the remaining slot — same gate, same stamped caps.
+    soccer = [row(f"s{index}", "soccer", f"eng.{index // 2}", 0.30 - index * 0.01, 1.0311) for index in range(6)]
+    nhl = [row(f"h{index}", "nhl", "espn:nhl", 0.09 - index * 0.01, -2.0078) for index in range(2)]
+    assert legs(derive_tickets(soccer + nhl)) == [["s0", "s1"], ["s2", "s3"], ["s4", "s5"], ["h0", "h1"]]
+    # Winner sports are single-league: the split chunk is the per-league
+    # cap itself, so NBA stays in 2-leg tickets and never fragments.
+    nba = [row(f"n{index}", "nba", "espn:nba", 0.30 - index * 0.01, 10.6176) for index in range(4)]
+    assert legs(derive_tickets(nba)) == [["n0", "n1"], ["n2", "n3"]]
+    # The stamped max_tickets cap still binds: eight strongest-sport
+    # qualifiers consume all four slots, weaker legs are truncated.
+    many_soccer = [row(f"s{index}", "soccer", f"eng.{index // 2}", 0.30 - index * 0.01, 1.0311) for index in range(8)]
+    capped = derive_tickets(many_soccer + nhl)
+    assert len(capped) == 4 and legs(capped) == [["s0", "s1"], ["s2", "s3"], ["s4", "s5"], ["s6", "s7"]]
+    # Unstamped legs never split: the same soccer pool fills max_legs.
+    legacy = [row(f"s{index}", "soccer", f"eng.{index // 2}", 0.30 - index * 0.01) for index in range(6)]
+    assert legs(derive_tickets(legacy)) == [["s0", "s1", "s2", "s3"], ["s4", "s5"]]
+
+
 def test_ticket_aggregate_counts_overflow_tickets():
     def row(index, league, result, max_tickets=4):
         stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.3, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}

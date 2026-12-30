@@ -458,6 +458,13 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
     and each ticket holds a single sport — that of its highest-ranked
     leg — with the remaining sports overflowing into later tickets, so
     the first ticket is never diluted with legs from a weaker sport.
+    The strongest sport's legs are additionally split into several
+    tickets chunked at the stamped max_per_league (its winner sports
+    are single-league, so they stay at that cap rather than fragmenting
+    further), consuming the stamped max_tickets budget before weaker
+    sports get a slot: more, smaller settled 1u samples where the
+    evidence is strongest, with the gate and every stamped cap exactly
+    as frozen — splitting partitions qualifiers, it never adds legs.
     Stamps frozen before sport_strength existed carry no strength and
     derive exactly as they did when frozen: EV-ranked, sports mixed.
     """
@@ -485,6 +492,12 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
     max_legs = _stamped_cap("max_legs", len(legs))
     max_per_league = _stamped_cap("max_per_league", None)
     max_tickets = _stamped_cap("max_tickets", 1)
+    # Strongest-sport split: the day's strongest stamped sport (the
+    # first leg after ranking) chunks into tickets of at most the
+    # stamped per-league cap, ahead of every weaker sport. Unstamped
+    # days keep the single filled-ticket behaviour above.
+    strongest_sport = legs[0].get("sport") if stamped_strength else None
+    split_chunk = int(max_per_league) if stamped_strength and max_per_league else None
     tickets: list[dict] = []
     remaining = list(legs)
     while remaining and len(tickets) < max_tickets:
@@ -495,7 +508,8 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
         sport_locked = False
         for row in remaining:
             league = row.get("league", "")
-            if len(selected) >= max_legs or (max_per_league and cap_counts.get(league, 0) >= int(max_per_league)) or (stamped_strength and sport_locked and row.get("sport") != selected_sport):
+            limit = min(split_chunk, max_legs) if split_chunk and sport_locked and selected_sport == strongest_sport else max_legs
+            if len(selected) >= limit or (max_per_league and cap_counts.get(league, 0) >= int(max_per_league)) or (stamped_strength and sport_locked and row.get("sport") != selected_sport):
                 deferred.append(row)
                 continue
             if not sport_locked:
