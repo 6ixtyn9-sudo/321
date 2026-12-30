@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 26 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 13:17 SAST
+Provisional scan recorded at: 2026-12-30 14:17 SAST
 
 PROVISIONAL PICKS
 
@@ -26,7 +26,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.194 (DraftKings) · EV -26.6% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.189 (DraftKings) · EV -26.8% | 2026-12-31 15:15 SAST
 
 321
 ───
@@ -41,7 +41,7 @@ Kickoff (SAST) | League                 | Match                                 
 17:00 SAST     | EFL Championship       | Southampton vs Cardiff City                 | Over 2.5 goals (3 or more)                            | Model 59.7% | Baseline 51.9% | Edge +7.8 pp  | —                                                           | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Swansea City vs Charlton Athletic           | Swansea City or draw                                  | Model 80.1% | Baseline 71.3% | Edge +8.8 pp  | @1.209 (implied from captured 1x2 (DraftKings)) · EV -3.2%  | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | West Bromwich Albion vs Stoke City          | Under 2.5 goals (0–2)                                 | Model 53.8% | Baseline 48.1% | Edge +5.8 pp  | —                                                           | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Wrexham vs Bolton Wanderers                 | Wrexham or Bolton Wanderers (no draw)                 | Model 77.8% | Baseline 71.2% | Edge +6.6 pp  | @1.346 (implied from captured 1x2 (DraftKings)) · EV +4.7%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Wrexham vs Bolton Wanderers                 | Wrexham or Bolton Wanderers (no draw)                 | Model 77.8% | Baseline 71.2% | Edge +6.6 pp  | @1.360 (implied from captured 1x2 (DraftKings)) · EV +5.8%  | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL League One         | AFC Wimbledon vs Peterborough United        | Peterborough United or draw                           | Model 76.0% | Baseline 60.1% | Edge +15.9 pp | @1.486 (implied from captured 1x2 (DraftKings)) · EV +13.0% | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL League One         | Barnsley vs Notts County                    | Notts County or draw                                  | Model 74.7% | Baseline 60.1% | Edge +14.6 pp | @1.575 (implied from captured 1x2 (DraftKings)) · EV +17.7% | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL League One         | Blackpool vs Doncaster Rovers               | Doncaster Rovers or draw                              | Model 76.1% | Baseline 60.1% | Edge +16.0 pp | @1.462 (implied from captured 1x2 (DraftKings)) · EV +11.2% | 2027-01-01 05:00 SAST
@@ -58,7 +58,7 @@ Kickoff (SAST) | League                 | Match                                 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-standard): 2 legs · combined odds 2.341 · model 56.8% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL League One
 TICKET 2 (DRAFT ticket-standard): 4 legs · combined odds 3.384 · model 40.0% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
-TICKET 3 (DRAFT ticket-standard): 1 leg · combined odds 1.407 · model 74.8% · EV not shown (draft) · flat 1u (paper) · strategy: price
+TICKET 3 (DRAFT ticket-standard): 2 legs · combined odds 1.913 · model 58.2% · EV not shown (draft) · flat 1u (paper) · strategy: price
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
