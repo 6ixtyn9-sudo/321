@@ -22,8 +22,8 @@ BASKETBALL · NBA
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls           | Match winner: Atlanta Hawks          | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | ⚪ PENDING | @1.490 DraftKings | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
-02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers            | Match winner: Indiana Pacers         | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | ⚪ PENDING | @1.361 DraftKings | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
+02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls           | Match winner: Atlanta Hawks          | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | ⚪ PENDING | @1.490 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
+02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers            | Match winner: Indiana Pacers         | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | ⚪ PENDING | @1.361 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
 03:00 SAST     | NBA    | Dallas Mavericks vs Miami Heat           | Match winner: Dallas Mavericks       | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | ⚪ PENDING | @1.990 DraftKings | ticket leg | ID espn:nba:401910214 | raw 62.1%; calibration +1.4 pp
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder  | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | ⚪ PENDING | @1.156 DraftKings | ID espn:nba:401910216 | raw 76.6%; calibration +2.7 pp
 05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | ⚪ PENDING | @1.308 DraftKings | ID espn:nba:401910217 | raw 60.0%; calibration +2.6 pp
@@ -51,15 +51,15 @@ NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; n
 ───
 Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
 ───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
-21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford or draw                           | Model 77.6% | Baseline 59.2% | Edge +18.5 pp | —          | 2026-12-30 09:30 SAST
+21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford or draw                           | Model 77.5% | Baseline 59.2% | Edge +18.4 pp | —          | 2026-12-30 09:30 SAST
 21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 58.9% | Baseline 51.8% | Edge +7.0 pp  | —          | 2026-12-30 09:30 SAST
-21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 82.1% | Baseline 59.2% | Edge +23.0 pp | —          | 2026-12-30 09:30 SAST
-21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.3% | Baseline 57.2% | Edge +21.1 pp | —          | 2026-12-30 09:45 SAST
+21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 82.1% | Baseline 59.2% | Edge +22.9 pp | —          | 2026-12-30 09:30 SAST
+21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.2% | Baseline 57.2% | Edge +21.1 pp | —          | 2026-12-30 09:45 SAST
 21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.8% | Baseline 57.2% | Edge +16.6 pp | —          | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.1% | Baseline 31.0% | Edge +16.2 pp | —          | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.5% | Baseline 26.2% | Edge +27.2 pp | —          | 2026-12-30 09:45 SAST
-22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 77.4% | Baseline 59.2% | Edge +18.3 pp | —          | 2026-12-30 10:15 SAST
-22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 76.9% | Baseline 60.5% | Edge +16.4 pp | —          | 2026-12-30 10:15 SAST
+21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.1% | Baseline 31.0% | Edge +16.1 pp | —          | 2026-12-30 09:45 SAST
+21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.4% | Baseline 26.2% | Edge +27.2 pp | —          | 2026-12-30 09:45 SAST
+22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 77.3% | Baseline 59.2% | Edge +18.2 pp | —          | 2026-12-30 10:15 SAST
+22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 76.8% | Baseline 60.5% | Edge +16.3 pp | —          | 2026-12-30 10:15 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV not shown (draft) · flat 1u (paper) · concentration: 2× NBA
