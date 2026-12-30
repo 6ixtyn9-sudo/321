@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 11:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 12:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -85,7 +85,7 @@ soccer:1x2_btts: active | 751 fixtures, 4506 selection-outcome observations | fr
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 753 fixtures, 7512 selection-outcome observations | frozen 9, walk-forward 7503 | markets: 1x2 2253, over25 1503, btts 1502, double_chance 2254
   Bands: 0% n=0; raw; 10% 5/42 (11.9% observed), mean raw 13.9%, gap -2.0 pp → 11.5% (+1.5 pp; obs rank 9, adj rank 9); 20% 175/745 (23.5% observed), mean raw 20.7%, gap +2.8 pp → 23.4% (+3.4 pp; obs rank 8, adj rank 8); 30% 292/954 (30.6% observed), mean raw 30.3%, gap +0.3 pp → 30.6% (+0.6 pp; obs rank 7, adj rank 7)
-  Bands: 40% 590/1297 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.4% (+5.4 pp; obs rank 6, adj rank 6); 50% 717/1434 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 707/1298 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 663/954 (69.5% observed), mean raw 69.7%, gap -0.2 pp → 69.5% (-0.5 pp; obs rank 3, adj rank 3)
+  Bands: 40% 590/1297 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.4% (+5.4 pp; obs rank 6, adj rank 6); 50% 717/1434 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 707/1298 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 663/954 (69.5% observed), mean raw 69.7%, gap -0.2 pp → 69.5% (-0.5 pp; obs rank 3, adj rank 3)
   Bands: 80% 572/747 (76.6% observed), mean raw 79.3%, gap -2.7 pp → 76.6% (-3.4 pp; obs rank 2, adj rank 2); 90% 36/41 (87.8% observed), mean raw 86.1%, gap +1.7 pp → 88.2% (-1.8 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.5 pp | max direct-band gap: 5.5 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-11.6 pp); < adjusted (-11.9 pp); 20% < 30% observed (-7.1 pp); < adjusted (-7.2 pp); 30% < 40% observed (-14.9 pp); < adjusted (-14.8 pp)
