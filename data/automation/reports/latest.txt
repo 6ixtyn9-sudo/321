@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 00:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 01:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -21,7 +21,6 @@ data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
-2026-12-30 | frozen | 19 frozen pick(s) | data/PICKS_2026-12-30.txt
 2026-12-31 | frozen | 6 frozen pick(s) | data/PICKS_2026-12-31.txt
 2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
 2027-01-02 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-02.txt
@@ -156,15 +155,7 @@ PREDICTIONS
 6 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Coventry City vs Brentford | win | score 1–3 | espn
-Ipswich Town vs Chelsea | win | score 0–4 | espn
-Fulham vs Arsenal | win | score 1–2 | espn
-Crystal Palace vs AFC Bournemouth | loss | score 0–2 | espn
-Estoril vs Alverca | win | score 1–1 | espn
-St Johnstone vs Heart of Midlothian | loss | score 0–0 | espn
-Rangers vs Dundee | win | score 3–0 | espn
-Kilmarnock vs Falkirk | loss | score 2–1 | espn
-Dundee United vs Celtic | win | score 1–2 | espn
+No frozen picks were due for settlement.
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
@@ -210,7 +201,7 @@ Al Nassr vs Al Hilal (Saudi Pro League): freeze opens 12 hours before kickoff (2
 Al Faisaly vs Al Riyadh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 03:30 SAST); not frozen yet
 Al Diriyah vs Al Shabab (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 04:55 SAST); not frozen yet
 Al Qadsiah vs Al Khaleej (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 06:30 SAST); not frozen yet
-Felgueiras 1932 vs Estrela (Taca de Portugal): freeze opens 12 hours before kickoff (2026-12-31 01:00 SAST); not frozen yet
+Felgueiras 1932 vs Estrela (Taca de Portugal): insufficient prior league or venue samples (30 league, 3 per venue)
 Leeds United vs Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 Brighton & Hove Albion vs Manchester United (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 02:30 SAST); not frozen yet
 Sunderland vs Hull City (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet

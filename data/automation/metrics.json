@@ -1213,8 +1213,8 @@
     "settled": 80
   },
   "goalie_probe": {
-    "stored_events": 6,
-    "verdict": "collecting: 6 pre-kickoff event(s) stored, no candidate yet"
+    "stored_events": 7,
+    "verdict": "collecting: 7 pre-kickoff event(s) stored, no candidate yet"
   },
   "overall": {
     "baseline_brier": 0.22593,

@@ -4,13 +4,13 @@ Ticket date: 2027-01-01 (SAST kickoff date)
 
 
 DRAFT TICKET (ticket-hitrate) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2026-12-31 00:18 SAST (this scan)
-TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.814 · model 44.0% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
-Combined odds: 2.814 · Model probability: 44.0% · Ticket EV: +23.8%
+Draft assessed at: 2026-12-31 01:17 SAST (this scan)
+TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.816 · model 44.0% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
+Combined odds: 2.816 · Model probability: 44.0% · Ticket EV: +23.9%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-22:00 | Leeds United vs Everton | Leeds United or draw | 84.1% | @1.262 (implied from captured 1x2 (DraftKings)) | +6.2% | PROVISIONAL (not frozen)
+22:00 | Leeds United vs Everton | Leeds United or draw | 84.1% | @1.263 (implied from captured 1x2 (DraftKings)) | +6.2% | PROVISIONAL (not frozen)
 17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.7% | @1.262 (implied from captured 1x2 (DraftKings)) | +5.6% | PROVISIONAL (not frozen)
 17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.1% | @1.209 (implied from captured 1x2 (DraftKings)) | -3.2% | PROVISIONAL (not frozen)
 17:00 | Blackpool vs Doncaster Rovers | Doncaster Rovers or draw | 78.1% | @1.462 (implied from captured 1x2 (DraftKings)) | +14.1% | PROVISIONAL (not frozen)

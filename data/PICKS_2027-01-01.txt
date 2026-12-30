@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 29 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 00:18 SAST
+Provisional scan recorded at: 2026-12-31 01:17 SAST
 
 PROVISIONAL PICKS
 
@@ -26,7 +26,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | @1.176 (DraftKings) · EV -27.7% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | @1.174 (DraftKings) · EV -27.9% | 2026-12-31 15:15 SAST
 
 321
 ───
@@ -56,10 +56,10 @@ Kickoff (SAST) | League                 | Match                                 
 17:00 SAST     | EFL League Two         | York City vs Salford City                   | Over 2.5 goals (3 or more)                            | Model 56.3% | Baseline 49.1% | Edge +7.2 pp  | —                                                           | 2027-01-01 05:00 SAST
 18:30 SAST     | Saudi Pro League       | Al Nassr vs Al Hilal                        | Al Hilal or draw                                      | Model 72.3% | Baseline 54.5% | Edge +17.7 pp | @1.378 (implied from captured 1x2 (DraftKings)) · EV -0.4%  | 2027-01-01 06:30 SAST
 19:30 SAST     | EFL Championship       | Burnley vs Sheffield United                 | Sheffield United or draw                              | Model 72.7% | Baseline 57.7% | Edge +15.0 pp | @1.435 (implied from captured 1x2 (DraftKings)) · EV +4.4%  | 2027-01-01 07:30 SAST
-22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 84.1% | Baseline 69.7% | Edge +14.4 pp | @1.262 (implied from captured 1x2 (DraftKings)) · EV +6.2%  | 2027-01-01 10:00 SAST
+22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 84.1% | Baseline 69.7% | Edge +14.4 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.2%  | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.814 · model 44.0% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
+TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.816 · model 44.0% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
 TICKET 2 (DRAFT ticket-hitrate): 3 legs · combined odds 2.549 · model 47.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder
 TICKET 3 (DRAFT ticket-hitrate): 4 legs · combined odds 3.701 · model 33.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
 
