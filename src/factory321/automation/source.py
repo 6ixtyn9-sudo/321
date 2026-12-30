@@ -277,22 +277,54 @@ def _team_price(node: object, key: str) -> float | None:
     return _price_decimal(inner)
 
 
+def _phased_price(value: object) -> float | None:
+    """One phased moneyline leaf, decoded by format, never magnitude.
+
+    US winner boards publish American leaves ("-150", "+130", JSON
+    ints); soccer boards publish the same phased shape
+    (moneyline.<side>.<phase>.odds, draw included as a side) with
+    decimal leaves ("1.85", 150.0). Magnitude cannot disambiguate the
+    two -- a decimal 150.0 longshot read as American +150 becomes 2.5,
+    silently inflating EV and potentially qualifying a leg the true
+    price would not -- so the encoding is chosen by the leaf's format:
+    signed strings are American; fractional strings, decimal-point
+    strings and JSON floats are decimal at any magnitude; JSON ints
+    and unsigned integer strings are American-shaped (decimal books
+    format with a point). A negative float can only be American,
+    since decimal prices are never negative.
+    """
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        if text[:1] in ("+", "-"):
+            return _american_decimal(text)
+        if "/" in text or "." in text:
+            return _price_decimal(text)
+        return _american_decimal(text) or _price_decimal(text)
+    if isinstance(value, int):
+        return _american_decimal(value) or _price_decimal(value)
+    if isinstance(value, float):
+        return _american_decimal(value) if value < 0 else _price_decimal(value)
+    return _price_decimal(value)
+
+
 def _offer_moneyline(offer: dict) -> dict[str, float]:
     moneyline = offer.get("moneyline") if isinstance(offer.get("moneyline"), dict) else {}
-    # Phased American shape (DraftKings): one phase must price both sides —
+    # Phased shape (DraftKings): one phase must price both sides —
     # never mix a home close with an away open into a fictional quote.
     for phase in ("close", "open"):
         prices: dict[str, float] = {}
         for side in ("home", "away"):
             node = moneyline.get(side)
             node = node.get(phase) if isinstance(node, dict) else None
-            price = _american_decimal(node.get("odds")) if isinstance(node, dict) else None
+            price = _phased_price(node.get("odds")) if isinstance(node, dict) else None
             if price is not None:
                 prices[side] = price
         if len(prices) == 2:
             draw_node = moneyline.get("draw")
             draw_node = draw_node.get(phase) if isinstance(draw_node, dict) else None
-            draw = _american_decimal(draw_node.get("odds")) if isinstance(draw_node, dict) else None
+            draw = _phased_price(draw_node.get("odds")) if isinstance(draw_node, dict) else None
             if draw is not None:
                 prices["draw"] = draw
             return prices

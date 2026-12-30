@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -33,7 +33,7 @@ ESPN_LIMIT = 1000
 # unverifiable. Events merge by league id and fixture id, so a league
 # present on both boards is still discovered exactly once. These slugs are
 # ESPN endpoint identifiers, not branding: never rename them.
-SOCCER_LEAGUE_SLUGS = ("esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions")
+SOCCER_LEAGUE_SLUGS = ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions")
 
 
 @dataclass
@@ -111,6 +111,13 @@ def _merge(current: dict[str, Fixture], rows: list[Fixture]) -> None:
     for row in rows:
         previous = current.get(row.fixture_id)
         if previous is None or _status_rank(row.status) >= _status_rank(previous.status):
+            # The same soccer event arrives on several boards (global,
+            # per-league slugs, neighbouring dates) and not every copy
+            # carries moneyline odds: a later odds-less duplicate must
+            # never strip odds an earlier copy captured. Winner boards
+            # are single-source, which is why this only ever bit soccer.
+            if previous is not None and previous.odds and not row.odds:
+                row = replace(row, odds=previous.odds)
             current[row.fixture_id] = row
 
 
