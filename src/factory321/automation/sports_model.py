@@ -146,19 +146,32 @@ def _form_ratings(rows: list[Fixture], reference: date, sport: str) -> tuple[dic
     return _ratings(recent, reference, sport, half_life=spec.form_half_life)
 
 
-def _rest_elo(rows: list[Fixture], reference: date, home: str, away: str, spec: WinnerSpec) -> float:
-    if not spec.rest_elo_per_day:
-        return 0.0
+def _rest_days(rows: list[Fixture], reference: date, home: str, away: str) -> tuple[int | None, int | None]:
+    """Days since each team's last finished game on/before ``reference``.
+
+    ``None`` for a team with no prior game in ``rows`` — never 0, so
+    "no evidence" stays distinguishable from "played yesterday" (the
+    form=None ambiguity that made the 27-29 Dec NBA freezes unauditable).
+    """
 
     def last_played(team: str) -> date | None:
         days = [row.day for row in rows if row.day <= reference and team in (_team(row, "home"), _team(row, "away"))]
         return max(days) if days else None
 
     home_last, away_last = last_played(home), last_played(away)
-    if home_last is None or away_last is None:
+    return (
+        (reference - home_last).days if home_last is not None else None,
+        (reference - away_last).days if away_last is not None else None,
+    )
+
+
+def _rest_elo(rows: list[Fixture], reference: date, home: str, away: str, spec: WinnerSpec) -> float:
+    if not spec.rest_elo_per_day:
         return 0.0
-    diff = (reference - home_last).days - (reference - away_last).days
-    return max(-2, min(2, diff)) * spec.rest_elo_per_day
+    home_days, away_days = _rest_days(rows, reference, home, away)
+    if home_days is None or away_days is None:
+        return 0.0
+    return max(-2, min(2, home_days - away_days)) * spec.rest_elo_per_day
 
 
 def _baseline(rows: list[Fixture], reference: date, sport: str) -> dict[str, float]:
@@ -332,6 +345,7 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
 
         home_rating = (1 - blend_weight) * home_rating + blend_weight * shrunk_form(home)
         away_rating = (1 - blend_weight) * away_rating + blend_weight * shrunk_form(away)
+    rest_days_home, rest_days_away = _rest_days(rows, reference, home, away)
     rest_elo = 0.0 if fixture.neutral_site else _rest_elo(rows, reference, home, away, spec)
     advantage = (0.0 if fixture.neutral_site else SPORTS[sport].home_advantage) + rest_elo
     home_probability = 1 / (1 + 10 ** ((away_rating - home_rating - advantage) / 400))
@@ -351,8 +365,11 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
         baselines["winner_total"] = _combo_baseline(rows, reference, sport)
     adjusted = calibration.transform(sport, raw) if calibration else raw
     form = None
-    if blend_weight or rest_elo:
-        form = {"blend_weight": blend_weight, "window_days": spec.form_window_days, "half_life_days": spec.form_half_life, "rest_elo": rest_elo, "home_recent_games": form_games.get(home, 0), "away_recent_games": form_games.get(away, 0)}
+    if blend_weight or rest_elo or (rest_days_home is not None and rest_days_away is not None):
+        # Explicit rest evidence even when the term is zero (equal rest or a
+        # spec with rest_elo_per_day == 0): rest_elo 0.0 alone cannot tell
+        # "equal rest" from "rest not computed" (factor programme F5).
+        form = {"blend_weight": blend_weight, "window_days": spec.form_window_days, "half_life_days": spec.form_half_life, "rest_elo": rest_elo, "rest_days_home": rest_days_home, "rest_days_away": rest_days_away, "rest_delta_days": (rest_days_home - rest_days_away) if rest_days_home is not None and rest_days_away is not None else None, "home_recent_games": form_games.get(home, 0), "away_recent_games": form_games.get(away, 0)}
     return Forecast(adjusted, baselines, expected_home, expected_away, 0.0, len(rows), home_venue, away_venue, games[home], games[away], raw, calibration, form=form)
 
 
