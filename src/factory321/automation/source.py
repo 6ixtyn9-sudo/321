@@ -9,7 +9,7 @@ import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, timezone
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 import requests
 
@@ -363,6 +363,95 @@ def _moneyline_odds(competition: dict) -> dict | None:
         prices = _offer_moneyline(offer)
         if prices:
             return {"book": _book_label(offer), **prices}
+    return None
+
+
+def espn_summary_url(fixture: Fixture) -> str:
+    """Per-event summary endpoint (Bullion ``summary_url``, adapted).
+
+    Winner sports use their fixed ESPN path (``basketball/nba`` …); soccer
+    fixtures carry their numeric ESPN league id, which is the segment the
+    site API expects (``soccer/<league-id>/summary``). A wrong segment is a
+    404 SourceError at the caller, never a guessed price.
+    """
+    sport = SPORTS.get(fixture.league.removeprefix("espn:"))
+    segment = sport.path if sport else f"soccer/{fixture.league.removeprefix('espn:')}"
+    return f"{ESPN_API_ROOT}/{segment}/summary?event={quote(str(fixture.fixture_id), safe='')}"
+
+
+def parse_summary_odds(payload: object, fixture: Fixture) -> dict | None:
+    """Moneyline from a summary ``pickcenter``/``odds`` container (Bullion).
+
+    Bullion's live finding, ported: scoreboard ``odds`` arrays are empty for
+    events whose summary carries a populated ``pickcenter``, so reading only
+    the scoreboard declares fixtures unpriceable that ESPN has priced. The
+    decoders are 321's own (``_offer_moneyline`` covers the phased, flat
+    American and Bet365 shapes); what is ported is the container fallback
+    plus fail-closed identity checks Bullion applies around it:
+
+    - a summary header id, when present, must equal the requested event
+      id (absent ids fall back to the kickoff + teams checks);
+    - the competition must still be ``pre`` (a post/in summary's prices are
+      not freeze-time prices);
+    - both competitors must match the fixture's teams;
+    - a summary kickoff, when present, must equal the fixture kickoff.
+
+    Any mismatch returns ``None``: a price for the wrong event is worse
+    than no price. Callers fetch this at most once per fixture per run.
+    """
+    if not isinstance(payload, dict):
+        return None
+    header = payload.get("header") if isinstance(payload.get("header"), dict) else {}
+    competitions = header.get("competitions") if isinstance(header.get("competitions"), list) else []
+    if not competitions or not isinstance(competitions[0], dict):
+        return None
+    competition = competitions[0]
+    # A present-but-different event id is a hard reject. An absent id is
+    # not: Bullion notes the header id shape is unproven for some sports,
+    # so identity then rests on the kickoff + both-teams checks below
+    # (and a payload with neither id nor date is rejected outright).
+    competition_id = str(competition.get("id") or "")
+    if competition_id and competition_id != str(fixture.fixture_id):
+        return None
+    status = competition.get("status") if isinstance(competition.get("status"), dict) else {}
+    kind = status.get("type") if isinstance(status.get("type"), dict) else {}
+    state = str(kind.get("state") or "").lower()
+    if state and state != "pre":
+        return None
+    raw_date = competition.get("date")
+    if not competition_id and raw_date is None:
+        return None
+    if raw_date is not None and fixture.kickoff is not None:
+        try:
+            summary_kickoff = datetime.fromisoformat(str(raw_date))
+        except ValueError:
+            return None
+        if summary_kickoff.tzinfo is None or summary_kickoff != fixture.kickoff:
+            return None
+
+    def summary_team(row: object) -> str:
+        if not isinstance(row, dict):
+            return ""
+        raw_info = row.get("team")
+        info = raw_info if isinstance(raw_info, dict) else {}
+        return next((str(info.get(key) or "") for key in ("displayName", "shortDisplayName", "name") if info.get(key)), "")
+
+    competitors = competition.get("competitors") if isinstance(competition.get("competitors"), list) else []
+    home = next((row for row in competitors if isinstance(row, dict) and row.get("homeAway") == "home"), None)
+    away = next((row for row in competitors if isinstance(row, dict) and row.get("homeAway") == "away"), None)
+    if home is None or away is None:
+        return None
+    if not team_matches(fixture.home, summary_team(home)) or not team_matches(fixture.away, summary_team(away)):
+        return None
+    for container in ("pickcenter", "odds"):
+        offers = payload.get(container)
+        if not isinstance(offers, list):
+            continue
+        for offer in offers:
+            if isinstance(offer, dict):
+                prices = _offer_moneyline(offer)
+                if prices:
+                    return {"book": _book_label(offer), **prices}
     return None
 
 

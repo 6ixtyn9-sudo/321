@@ -9,8 +9,10 @@ import os
 import re
 import tempfile
 from collections import Counter, defaultdict
+from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 from . import sports_model
@@ -69,11 +71,13 @@ from .source import (
     League,
     Snapshot,
     SourceError,
+    espn_summary_url,
     espn_url,
     filter_leagues,
     league_from_path,
     normalise_team,
     parse_espn,
+    parse_summary_odds,
     team_matches,
 )
 from .sports import SPORTS, SUPPORTED_SPORTS, league_sport, requested_sports
@@ -325,6 +329,13 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
 # version, so later changes can never rewrite a past ticket.
 TICKET_RULES = (
     {"version": "ticket-standard", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
+    # Hit-rate rule (2026-12-30): EV-gating selected the legs the book
+    # disagreed with most — exactly where the model is most likely wrong.
+    # Legs now qualify on calibrated model probability (hit rate) alone;
+    # the ticket must still pay: combined odds at/above cover_multiple
+    # (a hit returns >= cover_multiple x stake) with at least two legs.
+    # EV remains stamped for accounting/ROI, never as the gate.
+    {"version": "ticket-hitrate", "effective_from": "2026-12-30", "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
@@ -405,11 +416,22 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     ece = curve.expected_calibration_error if curve is not None else None
     ev = selection.probability * odds["decimal"] - 1 if priced else None
     eligible = bool(priced and rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
+    # Qualification gate is rule-shaped: hit-rate rules gate on calibrated
+    # model probability and never consult EV; EV rules gate on EV as before.
+    min_probability = rule.get("min_probability") if rule else None
+    if min_probability is not None:
+        gate_passes = selection.probability >= min_probability
+    elif rule:
+        gate_passes = ev is not None and ev >= rule["min_ev"]
+    else:
+        gate_passes = False
     strength = (sport_strengths or {}).get(sport) or {}
     return {
         "rule": rule["version"] if rule else None,
         "effective_from": rule["effective_from"] if rule else None,
-        "min_ev": rule["min_ev"] if rule else None,
+        "min_ev": rule.get("min_ev") if rule else None,
+        "min_probability": min_probability,
+        "cover_multiple": rule.get("cover_multiple") if rule else None,
         "max_legs": rule["max_legs"] if rule else None,
         "max_per_league": rule.get("max_per_league") if rule else None,
         "max_tickets": rule.get("max_tickets") if rule else None,
@@ -423,7 +445,7 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "sport_settled": strength.get("settled"),
         "calibration_active": bool(curve is not None and curve.active),
         "eligible": eligible,
-        "qualifies": bool(priced and eligible and ev >= rule["min_ev"] and not suspended),
+        "qualifies": bool(priced and eligible and gate_passes and not suspended),
         "suspended": suspended,
     }
 
@@ -451,14 +473,170 @@ def _selection_odds(fixture: Fixture, selection) -> dict | None:
             return None
         implied = {side: 1.0 / moneyline[side] for side in ("home", "away", "draw")}
         derived = sum(implied.values()) / sum(implied[side] for side in covered)
-        return {"book": f"implied from captured 1x2 ({quotes.get('book') or 'ESPN book'})", "selection": selection.selection, "decimal": round(derived, 4), "moneyline": moneyline, "derived": True}
-    if selection.market not in ("winner", "1x2"):
+        snapshot = {"book": f"implied from captured 1x2 ({quotes.get('book') or 'ESPN book'})", "selection": selection.selection, "decimal": round(derived, 4), "moneyline": moneyline, "derived": True}
+    elif selection.market in ("winner", "1x2"):
+        side = {"home": "home", "away": "away", "1": "home", "X": "draw", "2": "away"}.get(selection.selection)
+        price = quotes.get(side) if side else None
+        if side is None or not isinstance(price, (int, float)) or isinstance(price, bool):
+            return None
+        snapshot = {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline, "derived": False}
+    else:
         return None
-    side = {"home": "home", "away": "away", "1": "home", "X": "draw", "2": "away"}.get(selection.selection)
-    price = quotes.get(side) if side else None
-    if side is None or not isinstance(price, (int, float)) or isinstance(price, bool):
+    # Provenance pass-through: odds attached from the summary pickcenter
+    # fallback carry source="summary_pickcenter" on the fixture; board
+    # odds carry no source key, so existing snapshots are unchanged.
+    if isinstance(quotes.get("source"), str):
+        snapshot["source"] = quotes["source"]
+    return snapshot
+
+
+# Price waiting (adapted from Bullion's candidate-before-cutoff design).
+# Bullion scans before its tip-anchored cutoff are candidate evidence only
+# and its forecasts require a pre-tip quote, so a decision can never freeze
+# on an unpriced snapshot while a later scan can still price it. 321 freezes
+# per fixture, so the port is per pick: a pricable selection (winner/1x2/
+# double-chance — the markets ``_selection_odds`` can ever price) with no
+# usable moneyline is re-decided at later scans instead of freezing
+# unpriced on first sight in the window. Markets that can never carry a
+# moneyline price (BTTS/combos/totals) freeze as before: waiting cannot
+# price them and could only lose the pick.
+#
+# The wait is bounded so a deferred pick is never lost to the cadence:
+# deferral stops inside the final PRICE_WAIT_NOT_BEFORE_MINUTES before
+# kickoff, and stops whenever the freeze deadline is within one observed
+# scan interval (plus a safety margin) — the next scan is then the last
+# realistic chance to freeze at all. A pick that still freezes unpriced
+# can capture a price at a later pre-deadline scan (see
+# ``_capture_missing_price``); its selection and probability never change.
+_PRICABLE_MARKETS = ("winner", "1x2", "double_chance")
+PRICE_WAIT_NOT_BEFORE_MINUTES = 120
+PRICE_WAIT_DEFAULT_SCAN_INTERVAL = timedelta(hours=3)
+PRICE_WAIT_SAFETY = timedelta(minutes=30)
+
+
+def _ticket_rule_by_version(version: str | None) -> dict | None:
+    for rule in TICKET_RULES:
+        if rule["version"] == version:
+            return rule
+    return None
+
+
+def _scan_interval(previous_scan_at: datetime | None, now: datetime) -> timedelta:
+    """Observed scan cadence, clamped; the 3-hour schedule is the prior."""
+    if previous_scan_at is None or previous_scan_at > now:
+        return PRICE_WAIT_DEFAULT_SCAN_INTERVAL
+    interval = now - previous_scan_at
+    return min(max(interval, timedelta(minutes=30)), timedelta(hours=6))
+
+
+def _awaiting_price(fixture: Fixture, selection, now: datetime, freeze_before_minutes: int, previous_scan_at: datetime | None, late_freeze: bool = False) -> bool:
+    """True when a pricable pick should wait for a price instead of freezing.
+
+    Fail-safe direction is always "freeze": a late freeze after a scan
+    gap, the final two hours, or a deadline inside one scan interval
+    (observed cadence, or the 3-hour schedule prior when none is known)
+    all freeze now rather than risk losing the pick entirely.
+    """
+    if late_freeze or fixture.kickoff is None or selection.market not in _PRICABLE_MARKETS:
+        return False
+    if _selection_odds(fixture, selection) is not None:
+        return False
+    if now >= fixture.kickoff - timedelta(minutes=PRICE_WAIT_NOT_BEFORE_MINUTES):
+        return False
+    deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
+    return deadline - now > _scan_interval(previous_scan_at, now) + PRICE_WAIT_SAFETY
+
+
+def _summary_fallback_odds(client, fixture: Fixture, mode: str, cache: dict) -> dict | None:
+    """Summary ``pickcenter`` moneyline for one fixture, once per run.
+
+    Live mode only (fixture mode has no per-event summaries); failures and
+    identity mismatches cache as ``None`` so a run pays one summary call
+    per unpriced would-be pick, never one per scan retry.
+    """
+    if mode != "live" or client is None:
         return None
-    return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline, "derived": False}
+    if fixture.key not in cache:
+        try:
+            snapshot = client.get(espn_summary_url(fixture))
+            payload = json.loads(snapshot.content)
+        except (SourceError, ValueError):
+            payload = None
+        cache[fixture.key] = parse_summary_odds(payload, fixture)
+    return cache[fixture.key]
+
+
+def _with_summary_odds(client, fixture: Fixture, selection, mode: str, cache: dict) -> Fixture:
+    """Attach summary-fallback odds when the scoreboard copy is unpriced."""
+    if selection.market not in _PRICABLE_MARKETS or _selection_odds(fixture, selection) is not None:
+        return fixture
+    odds = _summary_fallback_odds(client, fixture, mode, cache)
+    return replace(fixture, odds={**odds, "source": "summary_pickcenter"}) if odds else fixture
+
+
+def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client, mode: str, cache: dict) -> bool:
+    """Fill an unpriced frozen stamp from a later pre-deadline price.
+
+    The selection, frozen probability and issue time never change — only
+    the price evidence joins the stamp, computed against the frozen
+    probability and the freeze-time calibration gate already stamped
+    (``calibration_active``/``ece_pp``/suspension), never live curves.
+    Capture closes at the record's freeze deadline (kickoff − 15m for a
+    late freeze after a scan gap), so a price can never be backfilled
+    from in-play or post-match boards.
+    """
+    stamp = record.get("ticket")
+    if not isinstance(stamp, dict) or stamp.get("priced"):
+        return False
+    if record.get("result") not in {"pending", "hold"} or record.get("market") not in _PRICABLE_MARKETS:
+        return False
+    if not fixture.kickoff or now >= fixture.kickoff:
+        return False
+    try:
+        deadline = datetime.fromisoformat(str(record.get("freeze_deadline_utc") or "")).astimezone(UTC)
+    except ValueError:
+        return False
+    if record.get("late_freeze_after_scan_gap"):
+        if now > fixture.kickoff - timedelta(minutes=LATE_FREEZE_BEFORE_MINUTES):
+            return False
+    elif now > deadline:
+        return False
+    selection = SimpleNamespace(market=record.get("market"), selection=record.get("selection"))
+    priced_fixture = _with_summary_odds(client, fixture, selection, mode, cache)
+    odds = _selection_odds(priced_fixture, selection)
+    probability = record.get("probability")
+    if odds is None or not isinstance(probability, (int, float)) or isinstance(probability, bool):
+        return False
+    rule = _ticket_rule_by_version(stamp.get("rule"))
+    ev = float(probability) * odds["decimal"] - 1
+    eligible = bool(
+        rule and record["market"] in rule["markets"]
+        and stamp.get("calibration_active")
+        and isinstance(stamp.get("ece_pp"), (int, float)) and not isinstance(stamp.get("ece_pp"), bool)
+        and stamp["ece_pp"] <= rule["max_ece_pp"]
+    )
+    # Same rule-shaped gate as _ticket_stamp: hit-rate rules re-gate on the
+    # frozen probability, EV rules on the captured price's EV.
+    if rule and rule.get("min_probability") is not None:
+        gate_passes = float(probability) >= rule["min_probability"]
+    elif rule:
+        gate_passes = ev >= rule["min_ev"]
+    else:
+        gate_passes = False
+    stamp.update(
+        priced=True,
+        priced_at_freeze=False,
+        price_captured_at=utc_text(now),
+        book=odds["book"],
+        decimal=odds["decimal"],
+        derived=bool(odds.get("derived")),
+        ev=round(ev, 6),
+        eligible=eligible,
+        qualifies=bool(eligible and gate_passes and not stamp.get("suspended")) if rule else False,
+    )
+    record["odds"] = {**odds, "captured_at": utc_text(now)}
+    return True
+
 
 # Freeze-time context stamps and settled-pick factor buckets: evidence
 # only (no probability ever reads the stamp). The stamp is derived from
@@ -1187,7 +1365,7 @@ def _picks_document(section: str, day: date, count: int, ledger_total: int, free
     lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks open {_freeze_opens_window(freeze_opens_before_hours)} before kickoff and close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
     if not ledger_total:
         lines.append(PICKS_RESET_NOTE)
-    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -1413,6 +1591,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     report["scan_gap"] = {"previous_scan_at": utc_text(previous_scan_at) if previous_scan_at else None, "gap_hours": round((now - previous_scan_at).total_seconds() / 3600, 2) if previous_scan_at and previous_scan_at <= now else None, "late_freeze_enabled": scan_gap_detected}
 
     def predict() -> None:
+        summary_odds_cache: dict[str, dict | None] = {}
         for league in selected:
             if league_sport(league.key) not in sports:
                 continue
@@ -1431,11 +1610,14 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         continue
                     _schedule_update(existing, fixture, now)
                     if existing.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now:
+                        _capture_missing_price(existing, fixture, now, client, mode, summary_odds_cache)
                         report["predictions"].append({**existing, "already_frozen": True})
                     continue
                 equivalent = next((row for row in state["fixtures"].values() if _same_event_match(row, fixture)), None)
                 if equivalent:
                     _schedule_update(equivalent, fixture, now)
+                    if equivalent.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now:
+                        _capture_missing_price(equivalent, fixture, now, client, mode, summary_odds_cache)
                     if equivalent.get("result") in {"pending", "hold"} and fixture.kickoff and fixture.kickoff > now and not any(row.get("fixture_id") == equivalent.get("fixture_id") and row.get("league") == equivalent.get("league") for row in report["predictions"]):
                         report["predictions"].append({**equivalent, "already_frozen": True})
                     continue
@@ -1466,6 +1648,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                     if provisional_value is not None:
                         provisional_selection = sports_model.pick(provisional_value, sport=sport) if sport in SPORTS else pick(provisional_value)
                         if provisional_selection:
+                            fixture = _with_summary_odds(client, fixture, provisional_selection, mode, summary_odds_cache)
                             row.update({"provisional": True, "market": provisional_selection.market, "selection": provisional_selection.selection, "probability": provisional_selection.probability, "baseline": provisional_selection.baseline, "edge": provisional_selection.edge})
                             # Draft-ticket assessment: stamp the provisional pick with the
                             # same gate evidence a freeze would record (scan-time odds +
@@ -1492,6 +1675,19 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_forecasts"] = combo_forecasts(value)
                     if candidate:
                         row["combo_candidate"] = candidate
+                    report["no_predictions"].append(row)
+                    continue
+                fixture = _with_summary_odds(client, fixture, selection, mode, summary_odds_cache)
+                if _awaiting_price(fixture, selection, now, freeze_before_minutes, previous_scan_at, late_freeze=late_freeze):
+                    # Price waiting: the window is open but ESPN has published
+                    # no usable moneyline for this pricable pick yet. Freeze
+                    # nothing; the pick is re-decided from scratch at a later
+                    # scan (the provisional row below keeps it visible and
+                    # feeds the draft ticket with priced=False evidence).
+                    row = _no_prediction(league, fixture, "awaiting price: freeze window is open but no usable ESPN moneyline has been captured for this fixture yet; not frozen unpriced — the pick is re-decided at a later scan before the freeze deadline")
+                    row.update({"provisional": True, "awaiting_price": True, "fixture_id": fixture.fixture_id, "kickoff_utc": utc_text(fixture.kickoff), "market": selection.market, "selection": selection.selection, "probability": selection.probability, "baseline": selection.baseline, "edge": selection.edge, "freeze_before_minutes": freeze_before_minutes, "freeze_deadline_utc": utc_text(deadline), "freeze_deadline_sast": local_text(deadline), "freeze_opens_utc": utc_text(opens_at), "freeze_opens_sast": local_text(opens_at)})
+                    row["ticket"] = _ticket_stamp(fixture, selection, sport, now, calibration, ticket_suspended, sport_strengths=sport_strengths)
+                    row["result"] = "pending"
                     report["no_predictions"].append(row)
                     continue
                 record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze, context=_context_stamp(fixtures, fixture, sport), sport_strengths=sport_strengths)
@@ -1598,6 +1794,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     report["calibration"] = calibration.summary(now)
     if action in {"auto", "predict"}:
         predict()
+    report["price_waits"] = sum(1 for row in report["no_predictions"] if row.get("awaiting_price"))
     if action == "benchmark":
         cache = {}
         for league in selected:

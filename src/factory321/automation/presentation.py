@@ -142,7 +142,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         lines.extend(_ticket_table(picks))
         lines.append("")
-    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -371,10 +371,13 @@ def _provisional_fields(row: dict) -> list[str]:
     stamp = row.get("ticket") or {}
     if isinstance(stamp.get("decimal"), (int, float)) and isinstance(stamp.get("ev"), (int, float)):
         price_ev = f"@{stamp['decimal']:.3f} ({stamp.get('book') or 'book'}) · EV {stamp['ev']:+.1%}"
+    elif row.get("awaiting_price"):
+        price_ev = "awaiting price"
     else:
         price_ev = "—"
     label = row.get("selection_label") or _pick_label(row)
-    return [f"{kickoff} SAST", row.get("league_name", row.get("league", "")), f"{row['home']} vs {row['away']}", label, f"Model {row['probability']:.1%}", f"Baseline {row['baseline']:.1%}", f"Edge {_edge(row) * 100:+.1f} pp", price_ev, row.get("freeze_opens_sast") or "freeze open"]
+    freeze_column = f"deadline {row['freeze_deadline_sast']}" if row.get("awaiting_price") and row.get("freeze_deadline_sast") else row.get("freeze_opens_sast")
+    return [f"{kickoff} SAST", row.get("league_name", row.get("league", "")), f"{row['home']} vs {row['away']}", label, f"Model {row['probability']:.1%}", f"Baseline {row['baseline']:.1%}", f"Edge {_edge(row) * 100:+.1f} pp", price_ev, freeze_column or "freeze open"]
 
 
 def _provisional_table(picks: list[dict]) -> list[str]:
@@ -474,6 +477,16 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
     Stamps frozen before sport_strength existed carry no strength and
     derive exactly as they did when frozen (``legacy``): EV-ranked,
     sports mixed, one strategy for every slot.
+
+    Days whose stamps carry ``cover_multiple`` (ticket-hitrate) instead
+    qualify legs on model probability at freeze and derive hit-rate
+    first: legs are ranked by probability (never EV), added only until
+    combined odds reach the stamped floor, and a ticket needs at least
+    two legs. Slots are anchor (strongest sport, probability-first),
+    builder (all sports) and overflow — there is no longest-price slot
+    under this rule, since that is the EV/book-disagreement chase the
+    rule replaced. The floor is the most restrictive stamp of the day,
+    mirroring the caps; a pool that cannot reach it derives no ticket.
     """
     legs = [row for row in rows if ((stamp := row.get("ticket") or {}).get("qualifies") and stamp.get("ev") is not None)]
     if not legs:
@@ -520,6 +533,76 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
             cap_counts[league] = cap_counts.get(league, 0) + 1
             selected.append(row)
         return selected, deferred
+
+    # Hit-rate days (ticket-hitrate stamps carry cover_multiple): legs were
+    # qualified on model probability, so build probability-first and add
+    # legs only until the ticket pays enough — combined odds at/above the
+    # stamped cover_multiple (the most restrictive stamp on the day) with
+    # at least two legs. A pool that cannot reach the floor under the caps
+    # derives no ticket that slot; EV is never consulted for ordering.
+    cover_values = [float(stamp["cover_multiple"]) for row in legs if isinstance((stamp := row.get("ticket") or {}).get("cover_multiple"), (int, float)) and not isinstance(stamp.get("cover_multiple"), bool)]
+    if cover_values:
+        cover = max(cover_values)
+
+        def _probability(row: dict) -> float:
+            value = row.get("probability")
+            return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0.0
+
+        def _fill_until_cover(ranked_pool: list[dict], sport=None) -> list[dict]:
+            selected: list[dict] = []
+            cap_counts: dict[str, int] = {}
+            combined = 1.0
+            for row in ranked_pool:
+                if sport is not None and row.get("sport") != sport:
+                    continue
+                league = row.get("league", "")
+                if max_per_league and cap_counts.get(league, 0) >= int(max_per_league):
+                    continue
+                if len(selected) >= max_legs:
+                    break
+                decimal = _decimal(row)
+                if decimal <= 1.0:
+                    continue
+                selected.append(row)
+                cap_counts[league] = cap_counts.get(league, 0) + 1
+                combined *= decimal
+                if len(selected) >= 2 and combined >= cover:
+                    break
+            return selected if len(selected) >= 2 and combined >= cover else []
+
+        by_probability = sorted(legs, key=lambda row: (-_probability(row), -(_strength(row) if _strength(row) is not None else float("-inf")), -_ev(row)))
+        pool = list(legs)
+        hitrate_tickets: list[dict] = []
+
+        def _take_hitrate(strategy: str, sport=None) -> bool:
+            if not pool or len(hitrate_tickets) >= max_tickets:
+                return False
+            pool_ids = {id(row) for row in pool}
+            ordered = [row for row in by_probability if id(row) in pool_ids]
+            selected = _fill_until_cover(ordered, sport=sport)
+            if not selected:
+                return False
+            hitrate_tickets.append(_build_ticket(selected, len(hitrate_tickets) + 1, strategy))
+            taken = {id(row) for row in selected}
+            pool[:] = [row for row in pool if id(row) not in taken]
+            return True
+
+        if stamped_strength:
+            strongest_sport = max((row for row in legs if _strength(row) is not None), key=lambda row: _strength(row)).get("sport")  # type: ignore[union-attr]
+        else:
+            strongest_sport = by_probability[0].get("sport")
+        # Slot 1 — anchor: strongest stamped sport (else the top leg's
+        # sport), probability-first, only as many legs as the floor needs.
+        _take_hitrate("anchor", sport=strongest_sport)
+        # Slot 2 — builder: remaining legs across sports, probability-first.
+        _take_hitrate("builder")
+        # Remaining slots — overflow: keep compounding the best remaining
+        # hit rates until the floor is met or the caps/pool run out. There
+        # is deliberately no longest-price slot under this rule.
+        while pool and len(hitrate_tickets) < max_tickets:
+            if not _take_hitrate("overflow"):
+                break
+        return hitrate_tickets
 
     if not stamped_strength:
         # Legacy derivation (pre-strength stamps): EV-ranked, sports
@@ -592,6 +675,30 @@ def _format_ticket_headline(ticket: dict, *, draft: bool = False) -> str:
     return f"{ticket_line} · concentration: {concentrated}" if concentrated else ticket_line
 
 
+def _stamped_gate_text(rows: list[dict]) -> str:
+    """Gate wording from the stamps actually on the rows (rule-shaped).
+
+    Hit-rate stamps gate on model probability plus the ticket-level
+    combined-odds floor; EV-rule stamps keep the EV wording. Mixed days
+    name the hit-rate gate (the stricter, newer claim) — derivation
+    itself already applied each leg's own stamped gate.
+    """
+    stamps = [row.get("ticket") or {} for row in rows]
+
+    def _values(key: str) -> list[float]:
+        return [float(stamp[key]) for stamp in stamps if isinstance(stamp.get(key), (int, float)) and not isinstance(stamp.get(key), bool)]
+
+    probabilities = _values("min_probability")
+    if probabilities:
+        cover = max(_values("cover_multiple"), default=0.0)
+        floor = f"; ticket combined odds >= {cover:g}x" if cover else ""
+        return f"model probability >= {min(probabilities):.0%}, calibration-active market, ECE <= 5.0pp at freeze{floor}"
+    evs = _values("min_ev")
+    if evs:
+        return f"EV >= {min(evs):+.0%}, calibration-active market, ECE <= 5.0pp at freeze"
+    return "EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze"
+
+
 def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
     """(headlines, tickets) for a date's rows — the single source for the
     ticket lines embedded in PICKS files and the standalone ticket document.
@@ -608,7 +715,7 @@ def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
         priced_rows = [row for row in rows if (row.get("ticket") or {}).get("priced", (row.get("ticket") or {}).get("decimal") is not None)]
         if priced_rows:
             eligible_rows = sum(1 for row in priced_rows if (row.get("ticket") or {}).get("eligible"))
-            return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate (EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze)."], []
+            return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate ({_stamped_gate_text(rows)})."], []
         stamped_rows = [row for row in rows if row.get("ticket")]
         if any(row.get("market") in ("winner", "1x2") for row in stamped_rows):
             return ["TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures."], []
@@ -760,7 +867,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -817,7 +924,7 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
     stamps = [row["ticket"] for row in rows if row.get("ticket")]
     rules = sorted({stamp.get("rule") for stamp in stamps if stamp.get("rule")})
     if rules:
-        lines.append(f"Rule: {' · '.join(rules)} · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%")
+        lines.append(f"Rule: {' · '.join(rules)} · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), {_stamped_gate_text(rows)}")
     attempts = sorted({row["issued_at"] for row in rows if row.get("issued_at")})
     if attempts:
         lines.append(f"Decision frozen at: {_ticket_stamp(attempts[0]) or attempts[0]}")
@@ -875,7 +982,7 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
         qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
         lines.append("")
         lines.append(f"Gate census (this date): {len(rows)} pick(s) · {priced} priced · {len(stamps) - priced} unpriced · {eligible} eligible · {qualified} qualified.")
-    footer = "Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets."
+    footer = "Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets."
     if show_draft:
         footer += " The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles."
     lines.extend(["", footer])
@@ -965,7 +1072,7 @@ def _plain_latest(report: dict) -> str:
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)", *factor_lines])
         lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.")
-    lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
+    lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -1016,7 +1123,7 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
         lines.append("Window positions are from fetched history before kickoff, not official tables; † buckets are small-n noise until they grow.")
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
-    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])
+    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])
     return "\n".join(lines) + "\n"
 
 
