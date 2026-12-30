@@ -1217,6 +1217,9 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
             lines.append(f"Market {market} priced ROI: {row.get('flat_roi_units', 0):+.2f}u on {row.get('flat_roi_staked', 0)}u ({market_roi}) · {row['priced_settled']} priced settled")
     for scope, row in sorted(metrics.get("ticket_eligibility", {}).items()):
         lines.append(f"Ticket eligibility {scope}: priced {row.get('priced', 0)} · unpriced {row.get('unpriced', 0)} · eligible {row.get('eligible', 0)} · qualified {row.get('qualified', 0)}")
+    probe = metrics.get("goalie_probe") or {}
+    if probe.get("verdict"):
+        lines.append(f"NHL goalie probe: {probe.get('stored_events', 0)} pre-kickoff events stored · {probe['verdict']}")
     for sport, row in metrics.get("by_sport", {}).items():
         lines.append(f"{sport_label(sport)}: {row['issued']} frozen | won {row['won']} | lost {row['lost']} | pending/held {row['pending']} | void {row['void']}")
     factor_lines = _factor_lines(metrics)

@@ -15,7 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
-from . import segments, sports_model
+from . import goalie_probe, segments, sports_model
 from .calibration import (
     MARKETS,
     SELECTIONS,
@@ -1409,7 +1409,7 @@ def _metrics(state: dict) -> dict:
         by_league[row["league"]].append(row)
         by_market[row["market"]].append(row)
         by_sport[row.get("sport") or league_sport(row["league"])].append(row)
-    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records), "factors": _factor_buckets(records)}
+    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records), "factors": _factor_buckets(records), "goalie_probe": goalie_probe.metrics_summary(state)}
 
 
 
@@ -1573,7 +1573,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     pending = {row["league"] for row in state["fixtures"].values() if row.get("result") not in {"win", "loss", "void"}}
     settlement_sports = tuple(sport for sport in SUPPORTED_SPORTS if sport in sports or any(league_sport(key) == sport for key in pending))
     coverage_sports = settlement_sports if action in {"auto", "settle"} else sports
-    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "freeze_opens_before_hours": freeze_opens_before_hours, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
+    report = {"as_of": utc_text(now), "as_of_sast": local_text(now), "target_date": target.isoformat(), "days": days, "action": action, "mode": mode, "sports": list(sports), "model_status": {sport: sports_model.MODEL_STATUS if sport in SPORTS else MODEL_STATUS for sport in sports}, "model_versions": {sport: sports_model.MODEL_VERSION if sport in SPORTS else MODEL_VERSION for sport in sports}, "league_filter": leagues if isinstance(leagues, str) else "provided", "settlement_policy": settlement_policy, "freeze_before_minutes": freeze_before_minutes, "freeze_opens_before_hours": freeze_opens_before_hours, "discovery": {}, "predictions": [], "settlements": [], "no_predictions": [], "coverage": [], "warnings": [], "errors": [], "source_status": "ok", "accuracy_evidence": {}, "benchmark": {}, "goalie_probe": {}, "metrics": _metrics(state), "calibration": Calibration.fit([], sports=sports).summary(), "tickets": [], "picks_file": _picks_label(_picks_path(output, target)) if action != "benchmark" else None, "picks_files": []}
     dropped_records = state.pop("_dropped_records", []) if isinstance(state, dict) else []
     if dropped_records:
         report["warnings"].append(f"ledger load dropped {len(dropped_records)} non-conforming record(s): {', '.join(str(key) for key in dropped_records)}")
@@ -1955,6 +1955,15 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         report["tickets"] = _dated_picks(output, state, target, days, report)
         if action in {"auto", "predict"}:
             state["last_scan_at"] = utc_text(now)
+            if mode == "live" and "nhl" in sports:
+                # Evidence-only: inventories accumulate in ledger state
+                # for the pre-registered goalie bar; never affects picks.
+                try:
+                    report["goalie_probe"] = goalie_probe.collect_probe_events(state, fixtures_by_league.get("espn:nhl") or [], client, now)
+                    report["metrics"]["goalie_probe"] = goalie_probe.metrics_summary(state)
+                except Exception as error:  # noqa: BLE001 — the probe must never break a prediction run
+                    report["goalie_probe"] = {"error": f"{type(error).__name__}: {error}"}
+                    report["warnings"].append(f"goalie probe failed (non-fatal): {error}")
         atomic_json(state_path, state)
         atomic_json(state_path.parent / "metrics.json", report["metrics"])
     output.mkdir(parents=True, exist_ok=True)
