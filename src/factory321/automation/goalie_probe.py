@@ -31,7 +31,8 @@ criterion; the ordering carries no starter semantics beyond GP. The
 model-input path is decided by ``oracle_ablation`` on the walk-
 forward benchmark (perfect starter knowledge, capped at the prior
 20 Elo deviation): if the capped arm cannot beat baseline by
->= 0.0015 Brier with its CI excluding 0, the goalie term is
+>= 0.003 summed Brier (= 0.0015 per selection; scale pinned in
+sports_model) with its CI excluding 0, the goalie term is
 permanently closed — the achievable effect is strictly smaller than
 the oracle. The full-key census and team-endpoint discovery
 (injuries/roster/depth-chart) accumulate here as observations only;
@@ -62,7 +63,9 @@ FEED_LIMITED_MIN_EVENTS = 10
 MAX_STORED_EVENTS = 60
 PRUNE_AFTER = timedelta(days=7)
 MAX_CENSUS_PATHS = 8000
-ORACLE_PROMOTION_BAR = 0.0015
+# Summed scale (winner = 2 selections): 0.0015 per selection × 2 = 0.003.
+# See sports_model.BRIER_SCALE convention (pinned 2026-12-30).
+ORACLE_PROMOTION_BAR = sports_model.summed_min_interesting_brier_delta(2)
 ORACLE_ELO_CAP = 20.0
 ORACLE_DIAGNOSTIC_PP = 0.03
 
@@ -622,6 +625,8 @@ def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
         closed = True
     return {
         "promotion_bar": ORACLE_PROMOTION_BAR,
+        "promotion_bar_per_selection": sports_model.MIN_INTERESTING_BRIER_DELTA_PER_SELECTION,
+        "brier_scale": sports_model.BRIER_SCALE,
         "gp_definition": "number one = most prior appearances (TOI > 0) for the team in earlier benchmark boxscores, as of that game",
         **counts,
         "extraction_sources": dict(sources),

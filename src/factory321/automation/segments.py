@@ -135,6 +135,55 @@ SEGMENTS: tuple[SegmentSpec, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class BenchmarkMonitorSpec:
+    """Pre-registered monitor over benchmark scopes (not pick segments).
+
+    Registered 2026-12-31 from the first visible BENCHMARK section:
+    walk-forward calibrated Brier beat raw on the picked subset but
+    lost on the full population in NBA/NFL. The monitor renders
+    continuously per scope in benchmark output; a review trigger is
+    not a tweak licence — promotion still requires a versioned rule
+    change, and the decision-relevant comparison for the hit-rate
+    product is the gate×calibration replay, not full-population on/off.
+    """
+
+    id: str
+    title: str
+    scope_pattern: str
+    measure: str
+    bar_per_selection: float
+    min_n: int
+    review_trigger: str
+    promotion_path: str
+
+
+CALIBRATION_HARM_BAR_PER_SELECTION = 0.0015
+CALIBRATION_HARM_MIN_N = 300
+
+CALIBRATION_HARM_MONITOR = BenchmarkMonitorSpec(
+    id="PR-2026-12-31-01",
+    title="Per-scope calibration harm (calibrated vs raw walk-forward Brier)",
+    scope_pattern="{sport}:winner for nba/nfl/nhl",
+    measure="paired per-fixture summed-Brier delta (calibrated − raw), day-cluster bootstrap CI",
+    bar_per_selection=CALIBRATION_HARM_BAR_PER_SELECTION,
+    min_n=CALIBRATION_HARM_MIN_N,
+    review_trigger=(
+        "calibrated worse than raw by ≥ bar (summed scale: bar × selections) with "
+        "95% CI excluding 0 at n ≥ 300"
+    ),
+    promotion_path=(
+        "versioned change freezing that scope at raw probabilities; interactions: "
+        "(a) the 65% leg gate then applies to raw probability, "
+        "(b) adjustment_pp becomes 0-by-construction there (haircut segments lose "
+        "their subject in that scope), (c) gate×calibration four-arm replay must "
+        "agree before any promotion — full-population on/off alone never promotes"
+    ),
+)
+
+BENCHMARK_MONITORS: tuple[BenchmarkMonitorSpec, ...] = (CALIBRATION_HARM_MONITOR,)
+
+
 def _settled(records) -> list[dict]:
     return [r for r in records or [] if isinstance(r, dict) and r.get("result") in ("win", "loss")]
 

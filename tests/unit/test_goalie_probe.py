@@ -341,4 +341,5 @@ def test_oracle_ablation_reports_arms_and_exclusions():
     assert result["n"] >= 30
     assert result["arms"]["oracle_capped"]["mean_brier_delta"] is not None
     assert result["arms"]["oracle_diagnostic_3pp"]["ci95"] is not None
-    assert result["promotion_bar"] == 0.0015
+    assert result["promotion_bar"] == 0.003  # summed scale: 0.0015/selection × 2
+    assert result["promotion_bar_per_selection"] == 0.0015

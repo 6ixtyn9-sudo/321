@@ -39,7 +39,10 @@ def test_rest_ablation_arms_differ_where_rest_binds():
     assert nba["rest_cap3"]["mean_brier_delta"] not in (None, 0.0)
     assert nba["rest_off"]["ci95"] is not None and len(nba["rest_off"]["ci95"]) == 2
     assert result["flip_rest_row"] is False  # NHL has no coverage; rule needs both sports
-    assert result["min_interesting_brier_delta"] == 0.0015
+    # Summed scale pinned 2026-12-30: 0.0015/selection × 2 winner selections.
+    assert result["min_interesting_brier_delta"] == 0.003
+    assert result["min_interesting_brier_delta_per_selection"] == 0.0015
+    assert result["brier_scale"] == "summed over selections per fixture"
 
 
 def test_rest_ablation_is_deterministic():
