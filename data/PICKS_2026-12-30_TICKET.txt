@@ -8,13 +8,13 @@ Latest selection frozen at: 2026-12-29 23:17 SAST
 TICKET (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · concentration: 2× NBA
 Combined odds: 8.438 · Model probability: 24.1% · Ticket EV: +103.3%
 
-LEGS (EV-ranked from freeze-time stamps)
+LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-05:30 | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | 62.3% | @2.240 (DraftKings) | +39.6% | ⚪ PENDING
+05:30 | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | 62.3% | @2.240 (DraftKings) | +39.6% | 🟢 WON (131–113)
 03:00 | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | 63.4% | @1.990 (DraftKings) | +26.2% | 🟢 WON (115–99)
-05:00 | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | 60.9% | @1.893 (DraftKings) | +15.4% | ⚪ PENDING
+05:00 | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | 60.9% | @1.893 (DraftKings) | +15.4% | 🔴 LOST (2–5)
 
-Result: OPEN · awaiting settlement (paper)
+Result: LOST · -1.000u on flat 1u (paper)
 
 
 Gate census (this date): 10 pick(s) · 8 priced · 2 unpriced · 8 eligible · 3 qualified.

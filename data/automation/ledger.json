@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-30T05:17:53Z",
+    "as_of": "2026-12-30T06:17:51Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -120,23 +120,23 @@
             "wins": 121
           },
           {
-            "adjustment_pp": 3.076923,
-            "calibrated": 0.630769,
+            "adjustment_pp": 3.636364,
+            "calibrated": 0.636364,
             "calibrated_rank": 3,
-            "effective_observations": 185.0,
+            "effective_observations": 188.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.597078,
-            "n": 185,
-            "observed_error_pp": 3.535452,
+            "mean_probability": 0.597199,
+            "n": 188,
+            "observed_error_pp": 4.109873,
             "observed_rank": 3,
-            "probability_sum": 110.459412931956,
+            "probability_sum": 112.273439082262,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.632432,
-            "wins": 117
+            "win_rate": 0.638298,
+            "wins": 120
           },
           {
             "adjustment_pp": -3.333333,
@@ -215,15 +215,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 408,
+        "fixtures": 411,
         "market": "winner",
         "market_counts": {
-          "winner": 812
+          "winner": 815
         },
-        "observations": 812,
+        "observations": 815,
         "restored": false,
         "sources": {
-          "frozen": 17,
+          "frozen": 20,
           "walk_forward": 795
         },
         "sport": "nba",
@@ -1041,22 +1041,22 @@
             "wins": 170
           },
           {
-            "adjustment_pp": -8.461538,
-            "calibrated": 0.615385,
+            "adjustment_pp": -9.240506,
+            "calibrated": 0.607595,
             "calibrated_rank": 1,
-            "effective_observations": 68.0,
+            "effective_observations": 69.0,
             "evidence": "direct",
             "label": 70,
-            "mean_probability": 0.679892,
-            "n": 68,
-            "observed_error_pp": -7.695039,
+            "mean_probability": 0.679873,
+            "n": 69,
+            "observed_error_pp": -8.566981,
             "observed_rank": 1,
-            "probability_sum": 46.232626454727,
+            "probability_sum": 46.911216798223,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": 0.602941,
+            "win_rate": 0.594203,
             "wins": 41
           },
           {
@@ -1117,15 +1117,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 540,
+        "fixtures": 541,
         "market": "winner",
         "market_counts": {
-          "winner": 1080
+          "winner": 1081
         },
-        "observations": 1080,
+        "observations": 1081,
         "restored": false,
         "sources": {
-          "frozen": 2,
+          "frozen": 3,
           "walk_forward": 1078
         },
         "sport": "nhl",
@@ -2137,7 +2137,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1434,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 717.0,
             "range": [
@@ -2177,7 +2177,7 @@
             "n": 954,
             "observed_error_pp": -0.246168,
             "observed_rank": 3,
-            "probability_sum": 665.348438392929,
+            "probability_sum": 665.348438392928,
             "range": [
               0.65,
               0.75
@@ -3298,6 +3298,7 @@
         "home_venue": 4,
         "league": 41
       },
+      "hold_reason": "ESPN has no full-time result yet",
       "home": "Brisbane Roar",
       "issued_at": "2026-12-29T18:17:57Z",
       "kickoff_confidence": "explicit_utc",
@@ -30152,6 +30153,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.123064,
+      "espn_event_id": "401910217",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-29T15:18:04Z",
       "fixture_id": "401910217",
       "form": {
@@ -30170,7 +30173,6 @@
         "home_venue": 13,
         "league": 478
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Portland Trail Blazers",
       "issued_at": "2026-12-29T15:18:04Z",
       "kickoff_confidence": "explicit_utc",
@@ -30228,11 +30230,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 13); rest adjustment +0.0 Elo.",
         "Raw model 60.0%; reliability adjustment +2.6 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        132,
+        118
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-30T06:17:51Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=1000",
       "snapshot_sha256": "548220e18dfcaa50a51317410283e1a5e581c9fee50aa539f14211e6752503d8",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -30289,6 +30295,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.135358,
+      "espn_event_id": "401910218",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-29T15:18:04Z",
       "fixture_id": "401910218",
       "form": {
@@ -30307,7 +30315,6 @@
         "home_venue": 17,
         "league": 478
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Sacramento Kings",
       "issued_at": "2026-12-29T15:18:04Z",
       "kickoff_confidence": "explicit_utc",
@@ -30365,11 +30372,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 11 / 11); rest adjustment +0.0 Elo.",
         "Raw model 61.6%; reliability adjustment +1.6 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        85,
+        128
+      ],
       "selection": "away",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-30T06:17:51Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=1000",
       "snapshot_sha256": "548220e18dfcaa50a51317410283e1a5e581c9fee50aa539f14211e6752503d8",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -30426,6 +30437,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.120496,
+      "espn_event_id": "401910219",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-29T16:17:49Z",
       "fixture_id": "401910219",
       "form": {
@@ -30444,7 +30457,6 @@
         "home_venue": 16,
         "league": 478
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Los Angeles Lakers",
       "issued_at": "2026-12-29T16:17:49Z",
       "kickoff_confidence": "explicit_utc",
@@ -30502,11 +30514,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 11); rest adjustment -4.0 Elo.",
         "Raw model 59.8%; reliability adjustment +2.5 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        131,
+        113
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-30T06:17:51Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=1000",
       "snapshot_sha256": "7fb8afcaac83a6d841e83bbee03a8426d722bcd24eaa06a88a6516ed28faf41c",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -30883,6 +30899,8 @@
         "version": "reliability-full-band"
       },
       "edge": 0.081767,
+      "espn_event_id": "401893029",
+      "espn_league_id": "7",
       "feature_cutoff": "2026-12-29T15:18:04Z",
       "fixture_id": "401893029",
       "form": {
@@ -30901,7 +30919,6 @@
         "home_venue": 19,
         "league": 619
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Anaheim Ducks",
       "issued_at": "2026-12-29T15:18:04Z",
       "kickoff_confidence": "explicit_utc",
@@ -30959,11 +30976,15 @@
         "Dynamic recent-form blend 30.0% (35-day window, 18-day decay; recent games 16 / 15); rest adjustment -2.0 Elo.",
         "Raw model 67.9%; reliability adjustment -6.9 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "loss",
+      "score": [
+        2,
+        5
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-30T06:17:51Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=1000",
       "snapshot_sha256": "2f6289bb70f34ae9df85ed346b262ebf246e3c9dea3322f5bfea8f9fd87a138a",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard#league=nhl",
@@ -30989,7 +31010,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-30T05:17:53Z",
+  "last_scan_at": "2026-12-30T06:17:51Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

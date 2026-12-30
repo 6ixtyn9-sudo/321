@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 10 | pending 6 | held 0 | won 4 | lost 0 | void 0
+Frozen picks: 10 | pending 2 | held 0 | won 7 | lost 1 | void 0
 Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-29 23:17 SAST
 Combined odds: 8.438 (3 legs priced)
@@ -20,22 +20,22 @@ FROZEN PICKS
 BASKETBALL · NBA
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls           | Match winner: Atlanta Hawks          | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | 🟢 WON     | score 112–111 | espn | @1.490 DraftKings | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
-02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers            | Match winner: Indiana Pacers         | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | 🟢 WON     | score 120–118 | espn | @1.361 DraftKings | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
-03:00 SAST     | NBA    | Dallas Mavericks vs Miami Heat           | Match winner: Dallas Mavericks       | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | 🟢 WON     | score 115–99 | espn | @1.990 DraftKings | ticket leg | ID espn:nba:401910214 | raw 62.1%; calibration +1.4 pp
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder  | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | 🟢 WON     | score 116–104 | espn | @1.156 DraftKings | ID espn:nba:401910216 | raw 76.6%; calibration +2.7 pp
-05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | ⚪ PENDING | @1.308 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910217 | raw 60.0%; calibration +2.6 pp
-05:00 SAST     | NBA    | Sacramento Kings vs Philadelphia 76ers   | Match winner: Philadelphia 76ers     | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | ⚪ PENDING | @1.252 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910218 | raw 61.6%; calibration +1.6 pp
-05:30 SAST     | NBA    | Los Angeles Lakers vs Houston Rockets    | Match winner: Los Angeles Lakers     | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | ⚪ PENDING | @2.240 DraftKings | ticket leg | ESPN has no full-time result yet | ID espn:nba:401910219 | raw 59.8%; calibration +2.5 pp
+Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Status
+───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
+02:00 SAST     | NBA    | Atlanta Hawks vs Chicago Bulls           | Match winner: Atlanta Hawks          | Model 62.8% | Baseline 50.3% | Edge +12.5 pp | 🟢 WON  | score 112–111 | espn | @1.490 DraftKings | ID espn:nba:401910211 | raw 60.5%; calibration +2.3 pp
+02:00 SAST     | NBA    | Indiana Pacers vs LA Clippers            | Match winner: Indiana Pacers         | Model 71.2% | Baseline 50.3% | Edge +21.0 pp | 🟢 WON  | score 120–118 | espn | @1.361 DraftKings | ID espn:nba:401910213 | raw 72.4%; calibration -1.2 pp
+03:00 SAST     | NBA    | Dallas Mavericks vs Miami Heat           | Match winner: Dallas Mavericks       | Model 63.4% | Baseline 50.3% | Edge +13.2 pp | 🟢 WON  | score 115–99 | espn | @1.990 DraftKings | ticket leg | ID espn:nba:401910214 | raw 62.1%; calibration +1.4 pp
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Milwaukee Bucks | Match winner: Oklahoma City Thunder  | Model 79.3% | Baseline 50.3% | Edge +29.0 pp | 🟢 WON  | score 116–104 | espn | @1.156 DraftKings | ID espn:nba:401910216 | raw 76.6%; calibration +2.7 pp
+05:00 SAST     | NBA    | Portland Trail Blazers vs Brooklyn Nets  | Match winner: Portland Trail Blazers | Model 62.6% | Baseline 50.3% | Edge +12.3 pp | 🟢 WON  | score 132–118 | espn | @1.308 DraftKings | ID espn:nba:401910217 | raw 60.0%; calibration +2.6 pp
+05:00 SAST     | NBA    | Sacramento Kings vs Philadelphia 76ers   | Match winner: Philadelphia 76ers     | Model 63.3% | Baseline 49.7% | Edge +13.5 pp | 🟢 WON  | score 85–128 | espn | @1.252 DraftKings | ID espn:nba:401910218 | raw 61.6%; calibration +1.6 pp
+05:30 SAST     | NBA    | Los Angeles Lakers vs Houston Rockets    | Match winner: Los Angeles Lakers     | Model 62.3% | Baseline 50.3% | Edge +12.0 pp | 🟢 WON  | score 131–113 | espn | @2.240 DraftKings | ticket leg | ID espn:nba:401910219 | raw 59.8%; calibration +2.5 pp
 
 ICE HOCKEY · NHL
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                | Selection                   | Model       | Baseline       | Edge         | Status   
-───────────────┼────────┼──────────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
-05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.893 DraftKings | ticket leg | ESPN has no full-time result yet | ID espn:nhl:401893029 | raw 67.9%; calibration -6.9 pp
+Kickoff (SAST) | League | Match                                | Selection                   | Model       | Baseline       | Edge         | Status
+───────────────┼────────┼──────────────────────────────────────┼─────────────────────────────┼─────────────┼────────────────┼──────────────┼───────
+05:00 SAST     | NHL    | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | 🔴 LOST | score 2–5 | espn | @1.893 DraftKings | ticket leg | ID espn:nhl:401893029 | raw 67.9%; calibration -6.9 pp
 
 321
 ───
@@ -43,7 +43,7 @@ Kickoff (SAST) | League | Match                                | Selection      
 Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League         | Match                              | Selection               | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────────────┼────────────────────────────────────┼─────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-07:50 SAST     | A-League Women | Brisbane Roar vs Perth Glory       | Perth Glory or draw     | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | ⚪ PENDING | ID espn:18992:401913211 | raw 78.2%; calibration -1.1 pp
+07:50 SAST     | A-League Women | Brisbane Roar vs Perth Glory       | Perth Glory or draw     | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:18992:401913211 | raw 78.2%; calibration -1.1 pp
 10:40 SAST     | A-League Men   | Brisbane Roar FC vs Perth Glory FC | Both teams to score: no | Model 58.3% | Baseline 39.9% | Edge +18.4 pp | ⚪ PENDING | ID espn:3906:401892111 | raw 64.0%; calibration -5.7 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)

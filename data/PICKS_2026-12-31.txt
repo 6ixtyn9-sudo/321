@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 8 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 07:17 SAST
+Provisional scan recorded at: 2026-12-30 08:17 SAST
 
 PROVISIONAL PICKS
 
@@ -18,8 +18,8 @@ BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                   | Selection                         | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼─────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons     | Model 77.8% | Baseline 50.5% | Edge +27.3 pp | @1.271 (DraftKings) · EV -1.1%  | 2026-12-30 14:00 SAST
-02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors     | Model 61.2% | Baseline 50.5% | Edge +10.7 pp | @1.300 (DraftKings) · EV -20.4% | 2026-12-30 14:30 SAST
+02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons     | Model 77.8% | Baseline 50.5% | Edge +27.3 pp | @1.270 (DraftKings) · EV -1.3%  | 2026-12-30 14:00 SAST
+02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors     | Model 61.5% | Baseline 50.5% | Edge +11.0 pp | @1.341 (DraftKings) · EV -17.5% | 2026-12-30 14:30 SAST
 22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks        | Match winner: Atlanta Hawks       | Model 75.1% | Baseline 50.5% | Edge +24.6 pp | —                               | 2026-12-31 10:00 SAST
 22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers      | Match winner: Cleveland Cavaliers | Model 67.0% | Baseline 50.5% | Edge +16.4 pp | —                               | 2026-12-31 10:00 SAST
 
@@ -27,7 +27,7 @@ ICE HOCKEY · NHL
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                       | Model       | Baseline       | Edge         | Price / EV                     | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────┼─────────────┼────────────────┼──────────────┼────────────────────────────────┼──────────────────────
-05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 61.0% | Baseline 52.7% | Edge +8.3 pp | @1.556 (DraftKings) · EV -5.1% | 2026-12-30 17:00 SAST
+05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 60.7% | Baseline 52.7% | Edge +7.9 pp | @1.556 (DraftKings) · EV -5.6% | 2026-12-30 17:00 SAST
 
 321
 ───

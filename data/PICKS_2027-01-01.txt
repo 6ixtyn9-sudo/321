@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 26 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 07:17 SAST
+Provisional scan recorded at: 2026-12-30 08:17 SAST
 
 PROVISIONAL PICKS
 
@@ -18,15 +18,15 @@ BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
-03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.1% | Baseline 49.5% | Edge +16.6 pp | —          | 2026-12-31 15:00 SAST
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 61.8% | Baseline 50.5% | Edge +11.3 pp | —          | 2026-12-31 15:00 SAST
-04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 63.0% | Baseline 50.5% | Edge +12.5 pp | —          | 2026-12-31 16:00 SAST
+03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.2% | Baseline 49.5% | Edge +16.7 pp | —          | 2026-12-31 15:00 SAST
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 62.1% | Baseline 50.5% | Edge +11.6 pp | —          | 2026-12-31 15:00 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 63.3% | Baseline 50.5% | Edge +12.8 pp | —          | 2026-12-31 16:00 SAST
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.194 (DraftKings) · EV -26.6% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.193 (DraftKings) · EV -26.6% | 2026-12-31 15:15 SAST
 
 321
 ───
