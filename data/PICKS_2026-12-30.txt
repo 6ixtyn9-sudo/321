@@ -2,18 +2,20 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-30 (SAST kickoff date)
-Frozen picks for this date: 10
+Frozen picks for this date: 19
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-30 ===
 Kickoff date: Wednesday 30 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 10 | pending 2 | held 0 | won 7 | lost 1 | void 0
+Frozen picks: 19 | pending 10 | held 0 | won 8 | lost 1 | void 0
 Decision frozen at: 2026-12-29 14:18 SAST
-Latest selection frozen at: 2026-12-29 23:17 SAST
-Combined odds: 8.438 (3 legs priced)
-TICKET (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · concentration: 2× NBA
+Latest selection frozen at: 2026-12-30 10:17 SAST
+Combined odds: 2.848 (2 legs priced)
+TICKET (ticket-standard): 2 legs · combined odds 2.848 · model 56.5% · EV +60.9% · flat 1u (paper)
+TICKET 2 (ticket-v1): 2 legs · combined odds 4.458 · model 39.5% · EV +76.2% · flat 1u (paper) · concentration: 2× NBA
+TICKET 3 (ticket-v1): 1 leg · combined odds 1.893 · model 60.9% · EV +15.4% · flat 1u (paper)
 
 FROZEN PICKS
 
@@ -40,31 +42,20 @@ Kickoff (SAST) | League | Match                                | Selection      
 321
 ───
 321 model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
-Kickoff (SAST) | League         | Match                              | Selection               | Model       | Baseline       | Edge          | Status   
-───────────────┼────────────────┼────────────────────────────────────┼─────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-07:50 SAST     | A-League Women | Brisbane Roar vs Perth Glory       | Perth Glory or draw     | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | ⚪ PENDING | ESPN has no full-time result yet | ID espn:18992:401913211 | raw 78.2%; calibration -1.1 pp
-10:40 SAST     | A-League Men   | Brisbane Roar FC vs Perth Glory FC | Both teams to score: no | Model 58.3% | Baseline 39.9% | Edge +18.4 pp | ⚪ PENDING | ID espn:3906:401892111 | raw 64.0%; calibration -5.7 pp
-
-NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-321
-───
-Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
-───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
-21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford or draw                           | Model 77.3% | Baseline 59.2% | Edge +18.1 pp | @1.278 (implied from captured 1x2 (DraftKings)) · EV -1.2%  | 2026-12-30 09:30 SAST
-21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 59.1% | Baseline 51.8% | Edge +7.3 pp  | —                                                           | 2026-12-30 09:30 SAST
-21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 81.5% | Baseline 59.2% | Edge +22.4 pp | @1.188 (implied from captured 1x2 (DraftKings)) · EV -3.1%  | 2026-12-30 09:30 SAST
-21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.1% | Baseline 57.2% | Edge +21.0 pp | @1.208 (implied from captured 1x2 (DraftKings)) · EV -5.6%  | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.7% | Baseline 57.2% | Edge +16.5 pp | @1.748 (implied from captured 1x2 (DraftKings)) · EV +28.9% | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.1% | Baseline 31.0% | Edge +16.2 pp | —                                                           | 2026-12-30 09:45 SAST
-21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.1% | Baseline 26.2% | Edge +26.8 pp | —                                                           | 2026-12-30 09:45 SAST
-22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 77.1% | Baseline 59.2% | Edge +17.9 pp | @1.235 (implied from captured 1x2 (DraftKings)) · EV -4.8%  | 2026-12-30 10:15 SAST
-22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 76.6% | Baseline 60.5% | Edge +16.1 pp | @1.596 (implied from captured 1x2 (DraftKings)) · EV +22.3% | 2026-12-30 10:15 SAST
-
-DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-standard): 2 legs · combined odds 2.791 · model 56.5% · EV not shown (draft) · flat 1u (paper)
-TICKET 2 (DRAFT ticket-v1): 2 legs · combined odds 4.458 · model 39.5% · EV not shown (draft) · flat 1u (paper) · concentration: 2× NBA
-TICKET 3 (DRAFT ticket-v1): 1 leg · combined odds 1.893 · model 60.9% · EV not shown (draft) · flat 1u (paper)
+Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. Frozen combo picks: 2.
+Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Status   
+───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+07:50 SAST     | A-League Women         | Brisbane Roar vs Perth Glory        | Perth Glory or draw                         | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | 🟢 WON     | score 0–1 | espn | ID espn:18992:401913211 | raw 78.2%; calibration -1.1 pp
+10:40 SAST     | A-League Men           | Brisbane Roar FC vs Perth Glory FC  | Both teams to score: no                     | Model 58.3% | Baseline 39.9% | Edge +18.4 pp | ⚪ PENDING | ID espn:3906:401892111 | raw 64.0%; calibration -5.7 pp
+21:30 SAST     | English Premier League | Coventry City vs Brentford          | Brentford or draw                           | Model 77.3% | Baseline 59.2% | Edge +18.2 pp | ⚪ PENDING | @1.278 implied from captured 1x2 (DraftKings) | ID espn:700:401878730 | raw 80.4%; calibration -3.1 pp
+21:30 SAST     | English Premier League | Crystal Palace vs AFC Bournemouth   | Both teams to score: yes                    | Model 59.1% | Baseline 51.8% | Edge +7.3 pp  | ⚪ PENDING | ID espn:700:401879193 | raw 65.3%; calibration -6.2 pp
+21:30 SAST     | English Premier League | Fulham vs Arsenal                   | Arsenal or draw                             | Model 81.5% | Baseline 59.2% | Edge +22.4 pp | ⚪ PENDING | @1.188 implied from captured 1x2 (DraftKings) | ID espn:700:401879191 | raw 84.2%; calibration -2.7 pp
+21:45 SAST     | SPFL Premiership       | Dundee United vs Celtic             | Celtic or draw                              | Model 78.1% | Baseline 57.2% | Edge +21.0 pp | ⚪ PENDING | @1.208 implied from captured 1x2 (DraftKings) | ID espn:735:401878295 | raw 79.2%; calibration -1.1 pp
+21:45 SAST     | SPFL Premiership       | Kilmarnock vs Falkirk               | Falkirk or draw                             | Model 73.7% | Baseline 57.2% | Edge +16.5 pp | ⚪ PENDING | @1.784 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:735:401878293 | raw 72.8%; calibration +0.9 pp
+21:45 SAST     | SPFL Premiership       | Rangers vs Dundee                   | Rangers to win + Over 2.5 goals             | Model 47.1% | Baseline 31.0% | Edge +16.2 pp | ⚪ PENDING | ID espn:735:401878292 | raw 55.8%; calibration -8.6 pp
+21:45 SAST     | SPFL Premiership       | St Johnstone vs Heart of Midlothian | Heart of Midlothian to win + Over 2.5 goals | Model 53.1% | Baseline 26.2% | Edge +26.8 pp | ⚪ PENDING | ID espn:735:401878291 | raw 54.5%; calibration -1.4 pp
+22:15 SAST     | English Premier League | Ipswich Town vs Chelsea             | Chelsea or draw                             | Model 77.1% | Baseline 59.2% | Edge +17.9 pp | ⚪ PENDING | @1.235 implied from captured 1x2 (DraftKings) | ID espn:700:401879189 | raw 80.2%; calibration -3.1 pp
+22:15 SAST     | Liga Portugal          | Estoril vs Alverca                  | Alverca or draw                             | Model 76.6% | Baseline 60.5% | Edge +16.1 pp | ⚪ PENDING | @1.596 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:715:401885356 | raw 79.2%; calibration -2.6 pp
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
