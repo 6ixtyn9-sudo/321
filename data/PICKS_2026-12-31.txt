@@ -2,18 +2,18 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2026-12-31 (SAST kickoff date)
-Frozen picks for this date: 5
+Frozen picks for this date: 6
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2026-12-31 ===
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 5 | pending 5 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 6 | pending 6 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-30 14:17 SAST
-Latest selection frozen at: 2026-12-30 22:10 SAST
-Combined odds: 3.335 (4/5 legs priced; all priced picks — not a ticket)
-TICKET: none today — 4 priced, 4 eligible, 0 qualified; no leg cleared the gate (model probability >= 65%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
+Latest selection frozen at: 2026-12-31 00:18 SAST
+Combined odds: 3.891 (5/6 legs priced; all priced picks — not a ticket)
+TICKET: none today — 5 priced, 5 eligible, 0 qualified; no leg cleared the gate (model probability >= 65%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
 FROZEN PICKS
 
@@ -24,6 +24,7 @@ Kickoff (SAST) | League | Match                                   | Selection   
 ───────────────┼────────┼─────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons | Model 77.8% | Baseline 50.5% | Edge +27.3 pp | ⚪ PENDING | @1.270 DraftKings | ID espn:nba:401910220 | raw 75.6%; calibration +2.2 pp
 02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors | Model 61.5% | Baseline 50.5% | Edge +11.0 pp | ⚪ PENDING | @1.341 DraftKings | ID espn:nba:401910221 | raw 58.8%; calibration +2.7 pp
+03:00 SAST     | NBA    | Chicago Bulls vs Boston Celtics         | Match winner: Boston Celtics  | Model 63.4% | Baseline 48.9% | Edge +14.5 pp | ⚪ PENDING | @1.167 DraftKings | ID espn:nba:401910222 | raw 59.8%; calibration +3.6 pp
 
 ICE HOCKEY · NHL
 ────────────────
@@ -46,16 +47,18 @@ BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                              | Selection                         | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
-22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks   | Match winner: Atlanta Hawks       | Model 75.1% | Baseline 50.5% | Edge +24.6 pp | —          | 2026-12-31 10:00 SAST
-22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers | Match winner: Cleveland Cavaliers | Model 67.0% | Baseline 50.5% | Edge +16.4 pp | —          | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks   | Match winner: Atlanta Hawks       | Model 77.9% | Baseline 51.1% | Edge +26.7 pp | —          | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers | Match winner: Cleveland Cavaliers | Model 69.5% | Baseline 51.1% | Edge +18.4 pp | —          | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Indiana Pacers vs Orlando Magic    | Match winner: Indiana Pacers      | Model 61.2% | Baseline 51.1% | Edge +10.1 pp | —          | 2026-12-31 10:00 SAST
 
 321
 ───
-Kickoff (SAST) | League           | Match                    | Selection          | Model       | Baseline       | Edge          | Price / EV                                                 | Freeze opens         
-───────────────┼──────────────────┼──────────────────────────┼────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────────────────────────────────┼──────────────────────
-19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun | Al Ittihad or draw | Model 84.7% | Baseline 69.5% | Edge +15.2 pp | @1.206 (implied from captured 1x2 (DraftKings)) · EV +2.1% | 2026-12-31 07:00 SAST
+Kickoff (SAST) | League           | Match                    | Selection                  | Model       | Baseline       | Edge          | Price / EV                                                 | Freeze opens         
+───────────────┼──────────────────┼──────────────────────────┼────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────────────────────────────────┼──────────────────────
+17:10 SAST     | Saudi Pro League | Al Kholood vs Al Hazem   | Over 2.5 goals (3 or more) | Model 67.4% | Baseline 59.9% | Edge +7.5 pp  | —                                                          | 2026-12-31 05:10 SAST
+19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun | Al Ittihad or draw         | Model 83.7% | Baseline 69.3% | Edge +14.4 pp | @1.206 (implied from captured 1x2 (DraftKings)) · EV +1.0% | 2026-12-31 07:00 SAST
 
-TICKET (DRAFT): none yet — 3 provisional pick(s) assessed · 1 priced · 1 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
+TICKET (DRAFT): none yet — 5 provisional pick(s) assessed · 1 priced · 1 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

@@ -1,0 +1,29 @@
+321 AUTO TICKET
+===============
+Ticket date: 2027-01-02 (SAST kickoff date)
+
+
+DRAFT TICKET (ticket-hitrate) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
+Draft assessed at: 2026-12-31 00:18 SAST (this scan)
+TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.906 · model 45.8% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× LALIGA 2
+Combined odds: 2.906 · Model probability: 45.8% · Ticket EV: +33.0%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+15:00 | Eibar vs Real Sociedad II | Eibar or draw | 84.4% | @1.280 (implied from captured 1x2 (DraftKings)) | +8.0% | PROVISIONAL (not frozen)
+15:30 | Al Faisaly vs Al Riyadh | Al Faisaly or draw | 83.3% | @1.384 (implied from captured 1x2 (DraftKings)) | +15.2% | PROVISIONAL (not frozen)
+17:15 | Girona vs CD Sabadell | Girona or draw | 80.7% | @1.323 (implied from captured 1x2 (DraftKings)) | +6.8% | PROVISIONAL (not frozen)
+17:00 | Brentford vs Crystal Palace | Brentford or draw | 80.7% | @1.241 (implied from captured 1x2 (DraftKings)) | +0.1% | PROVISIONAL (not frozen)
+
+TICKET 2 (DRAFT ticket-hitrate): 4 legs · combined odds 2.506 · model 40.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder
+Combined odds: 2.506 · Model probability: 40.8% · Ticket EV: +2.3%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+22:00 | Toulouse vs Angers | Toulouse or draw | 80.2% | @1.190 (implied from captured 1x2 (DraftKings)) | -4.6% | PROVISIONAL (not frozen)
+17:00 | Plymouth Argyle vs Luton Town | Luton Town or draw | 80.1% | @1.398 (implied from captured 1x2 (DraftKings)) | +11.9% | PROVISIONAL (not frozen)
+22:00 | Espanyol vs Barcelona | Barcelona or draw | 80.0% | @1.073 (implied from captured 1x2 (DraftKings)) | -14.2% | PROVISIONAL (not frozen)
+16:00 | Torino vs Venezia | Torino or draw | 79.5% | @1.405 (implied from captured 1x2 (DraftKings)) | +11.7% | PROVISIONAL (not frozen)
+
+
+Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets. The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles.

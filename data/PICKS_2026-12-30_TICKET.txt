@@ -10,10 +10,10 @@ Combined odds: 2.848 · Model probability: 56.5% · Ticket EV: +60.9%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-21:45 | Kilmarnock vs Falkirk | Falkirk or draw | 73.7% | @1.784 (implied from captured 1x2 (DraftKings)) | +31.5% | ⚪ PENDING
-22:15 | Estoril vs Alverca | Alverca or draw | 76.6% | @1.596 (implied from captured 1x2 (DraftKings)) | +22.3% | ⚪ PENDING
+21:45 | Kilmarnock vs Falkirk | Falkirk or draw | 73.7% | @1.784 (implied from captured 1x2 (DraftKings)) | +31.5% | 🔴 LOST (2–1)
+22:15 | Estoril vs Alverca | Alverca or draw | 76.6% | @1.596 (implied from captured 1x2 (DraftKings)) | +22.3% | 🟢 WON (1–1)
 
-Result: OPEN · awaiting settlement (paper)
+Result: LOST · -1.000u on flat 1u (paper)
 
 TICKET 2 (ticket-legacy): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · strategy: builder · concentration: 2× NBA
 Combined odds: 8.438 · Model probability: 24.1% · Ticket EV: +103.3%
