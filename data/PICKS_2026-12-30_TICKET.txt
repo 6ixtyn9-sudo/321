@@ -1,7 +1,7 @@
 321 AUTO TICKET
 ===============
 Ticket date: 2026-12-30 (SAST kickoff date)
-Rule: ticket-standard · ticket-legacy · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze
+Rule: ticket-legacy · ticket-standard · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze
 Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-30 10:17 SAST
 
