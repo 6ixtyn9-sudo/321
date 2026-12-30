@@ -39,17 +39,29 @@ def test_inventory_classifies_goalie_shaped_keys_only():
     }
     inventory = goalie_probe.inventory_summary(payload)
     assert inventory["boxscore.teams[0].goalie"] == "object"
-    assert inventory["boxscore.teams[0].goalie.starter"] == "string"
-    # Inventory is key-shaped: non-goalie keys are not recorded at all.
-    assert "boxscore.teams[0].goalie.jersey" not in inventory
+    assert inventory["boxscore.teams[0].goalie.starter"] == "string: A. Keeper"
+    # Everything under a goalie-shaped key is inventoried; keys outside
+    # any goalie subtree are not recorded at all.
+    assert inventory["boxscore.teams[0].goalie.jersey"] == "number"
     assert not any("moneyline" in key for key in inventory)
 
 
 def test_inventory_recognises_starter_and_backup_strings():
     payload = {"lineup": {"probable_starter": "starting goalie confirmed", "reserve_goalie": "backup plan"}}
     inventory = goalie_probe.inventory_summary(payload)
-    assert inventory["lineup.probable_starter"] == "starter-like string"
-    assert inventory["lineup.reserve_goalie"] == "backup-like string"
+    assert inventory["lineup.probable_starter"].startswith("starter-like string")
+    assert inventory["lineup.reserve_goalie"].startswith("backup-like string")
+
+
+def test_inventory_descends_into_goalies_object():
+    # The live ESPN shape: a top-level goalies container whose inner
+    # keys carry the actual starter information.
+    payload = {"goalies": [{"name": "J. Saros", "starter": True}, {"name": "B. Backup", "starter": False}]}
+    inventory = goalie_probe.inventory_summary(payload)
+    assert inventory["goalies"] == "array"
+    assert inventory["goalies[0].starter"] == "boolean-true"
+    assert inventory["goalies[1].starter"] == "boolean-false"
+    assert inventory["goalies[0].name"] == "string: J. Saros"
 
 
 def test_assess_candidate_bar():
@@ -57,12 +69,23 @@ def test_assess_candidate_bar():
     candidate = goalie_probe.assess([base, base, base, base, {}])
     assert [row["key"] for row in candidate["candidates"]] == ["a.goalie.starter"]
 
+    # Present in 3 of 5: below the 80% bar, and too few events to close.
     too_sparse = goalie_probe.assess([base, base, base, {}, {}])
     assert too_sparse["candidates"] == []
-    assert too_sparse["verdict"].startswith("feed-limited")
+    assert too_sparse["verdict"].startswith("collecting")
 
     implausible = goalie_probe.assess([{"a.goalie.starter": "string"}] * 5)
     assert implausible["candidates"] == []
+
+    # Ten barren events close the question as feed-limited.
+    barren = goalie_probe.assess([{"a.goalie.jersey": "number"}] * 10)
+    assert barren["verdict"].startswith("feed-limited")
+
+
+def test_assess_boolean_starter_flag_is_plausible():
+    inventory = {"goalies[0].starter": "boolean-true", "goalies[0].name": "string: J. Saros"}
+    result = goalie_probe.assess([inventory] * 4)
+    assert [row["key"] for row in result["candidates"]] == ["goalies[0].starter"]
 
 
 def test_select_probe_fixtures_pre_kickoff_window_only():
