@@ -1,12 +1,12 @@
 321 AUTO TICKET
 ===============
 Ticket date: 2026-12-29 (SAST kickoff date)
-Rule: ticket-v1 · flat 1u (paper) · leg gate: priced moneyline (winner/1x2), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%
+Rule: ticket-v1 · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%
 Decision frozen at: 2026-12-27 13:31 SAST
 Latest selection frozen at: 2026-12-29 10:08 SAST
 
-TICKET: none today — no priced picks today; all of today's assessed picks are in markets with no moneyline price (double_chance), so no leg could be assessed.
+TICKET: none today — no priced picks today; all of today's assessed picks are unpriced (double_chance with no captured moneyline to price or derive from), so no leg could be assessed.
 
 Gate census (this date): 39 pick(s) · 0 priced · 1 unpriced · 0 eligible · 0 qualified.
 
-Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.
+Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.

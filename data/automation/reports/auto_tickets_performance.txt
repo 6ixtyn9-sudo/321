@@ -196,4 +196,4 @@ nhl:winner_total: active | 540 fixtures, 2160 selection-outcome observations | f
   Pairwise comparisons: 15/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
 
-Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim.
+Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim.

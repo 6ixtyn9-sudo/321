@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 08:37 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 09:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -287,4 +287,4 @@ Last head-to-head meeting:
   no single backed team: n=8 W4/L4 win 50.0% vs model 63.6% (delta -13.6pp) †
 Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.
 
-Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal.
+Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal.

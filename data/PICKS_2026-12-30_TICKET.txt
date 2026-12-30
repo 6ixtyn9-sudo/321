@@ -1,7 +1,7 @@
 321 AUTO TICKET
 ===============
 Ticket date: 2026-12-30 (SAST kickoff date)
-Rule: ticket-v1 · flat 1u (paper) · leg gate: priced moneyline (winner/1x2), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%
+Rule: ticket-v1 · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%
 Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-29 23:17 SAST
 
@@ -17,6 +17,32 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 Result: LOST · -1.000u on flat 1u (paper)
 
 
+DRAFT TICKET (ticket-standard) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
+Draft assessed at: 2026-12-30 09:17 SAST (this scan)
+TICKET (DRAFT ticket-standard): 2 legs · combined odds 2.791 · model 56.5% · EV not shown (draft) · flat 1u (paper)
+Combined odds: 2.791 · Model probability: 56.5% · Ticket EV: +57.6%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+21:45 | Kilmarnock vs Falkirk | Falkirk or draw | 73.7% | @1.748 (implied from captured 1x2 (DraftKings)) | +28.9% | PROVISIONAL (not frozen)
+22:15 | Estoril vs Alverca | Alverca or draw | 76.6% | @1.596 (implied from captured 1x2 (DraftKings)) | +22.3% | PROVISIONAL (not frozen)
+
+TICKET 2 (DRAFT ticket-v1): 2 legs · combined odds 4.458 · model 39.5% · EV not shown (draft) · flat 1u (paper) · concentration: 2× NBA
+Combined odds: 4.458 · Model probability: 39.5% · Ticket EV: +76.2%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+05:30 | Los Angeles Lakers vs Houston Rockets | Match winner: Los Angeles Lakers | 62.3% | @2.240 (DraftKings) | +39.6% | 🟢 WON (131–113)
+03:00 | Dallas Mavericks vs Miami Heat | Match winner: Dallas Mavericks | 63.4% | @1.990 (DraftKings) | +26.2% | 🟢 WON (115–99)
+
+TICKET 3 (DRAFT ticket-v1): 1 leg · combined odds 1.893 · model 60.9% · EV not shown (draft) · flat 1u (paper)
+Combined odds: 1.893 · Model probability: 60.9% · Ticket EV: +15.4%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+05:00 | Anaheim Ducks vs Toronto Maple Leafs | Match winner: Anaheim Ducks | 60.9% | @1.893 (DraftKings) | +15.4% | 🔴 LOST (2–5)
+
+
 Gate census (this date): 10 pick(s) · 8 priced · 2 unpriced · 8 eligible · 3 qualified.
 
-Prices are a single book's ESPN-published odds captured at freeze; no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets.
+Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets. The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles.

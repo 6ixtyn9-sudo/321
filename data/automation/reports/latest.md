@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 08:37 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 09:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -101,20 +101,20 @@ Last head-to-head meeting:
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `ee7321367f76`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `c17dff3abca3`
-- **A-League Men**: 55 fixtures parsed; 51 finished; 4 scheduled; snapshot `27a7e351849c`
-- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `7f2379947091`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `9d6a083aacb4`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `0df75df6b259`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `39cfa6596cba`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `4a335fadcf78`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `37fbf54778a8`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `4d212f86a314`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `ffd27f46b563`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `843dd773b72b`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `78fcae9216ad`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `fb15b9fd4039`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `4878a363bcf2`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `588b808f00c4`
+- **A-League Men**: 55 fixtures parsed; 51 finished; 4 scheduled; snapshot `316bb3a52097`
+- **A-League Women**: 44 fixtures parsed; 41 finished; 2 scheduled; snapshot `01e575e1cf93`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `205c16b11d78`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `a94103a20f92`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `759580d2d035`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `40ed136dfdb7`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `8b91ef55af28`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `6625efdedbc9`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `0685f5b57aed`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `c6e718686680`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `cd168f8d5c53`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `a41a88212c79`
 - Coventry City – Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Newcastle United – Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Manchester United – Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
