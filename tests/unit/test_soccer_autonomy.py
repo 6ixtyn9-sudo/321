@@ -313,6 +313,19 @@ def test_soccer_parser_drops_generic_club_friendly_label():
     assert len(parse_espn({"events": [generic_events(day)[0]]}, day, "https://example.test")) == 1
 
 
+def test_merge_never_discards_captured_odds_from_a_duplicate_board():
+    priced = Fixture("espn:eng.1", "ev1", "Alpha", "Beta", date(2026, 12, 27), None, "scheduled", None, odds={"book": "DraftKings", "home": 1.85, "away": 2.05, "draw": 3.4})
+    bare = Fixture("espn:eng.1", "ev1", "Alpha", "Beta", date(2026, 12, 27), None, "scheduled", None)
+    current: dict = {}
+    espn._merge(current, [priced])
+    espn._merge(current, [bare])
+    assert current["ev1"].odds == priced.odds
+    current = {}
+    espn._merge(current, [bare])
+    espn._merge(current, [priced])
+    assert current["ev1"].odds == priced.odds
+
+
 def test_top_european_league_slug_boards_are_discovered_once(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "datetime", _FixedDateTime)
     now = FIXED_NOW
@@ -321,7 +334,7 @@ def test_top_european_league_slug_boards_are_discovered_once(tmp_path, monkeypat
     args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1, "sports": "soccer"}
     report, ok = run(**args)
     assert ok, report["errors"]
-    for slug in ("esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions"):
+    for slug in ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions"):
         assert any(f"/soccer/{slug}/scoreboard" in url for url in client.calls), slug
     assert report["discovery"]["directory_leagues"] == 1
     assert len(report["predictions"]) == 2
@@ -440,6 +453,20 @@ def test_parser_captures_moneyline_odds_variants():
     soccer["competitions"][0]["odds"] = [{"provider": {"name": "Bet 365"}, "homeTeamOdds": {"odds": {"value": "7/8"}}, "awayTeamOdds": {"odds": {"value": 2.4}}, "drawOdds": {"value": 5.75}}]
     finals = parse_espn({"events": [soccer]}, day, "https://example.test")
     assert finals[0].odds == {"book": "Bet365", "home": pytest.approx(1.875), "away": 2.4, "draw": 5.75}
+    # Phased soccer shape: draw is a side, leaves are decimal strings.
+    # The American-only conversion read every one of these as missing,
+    # which is why soccer legs froze unpriced despite ESPN publishing
+    # full DraftKings moneylines on the per-league boards.
+    phased_soccer = copy.deepcopy(generic_events(day)[0])
+    phased_soccer["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": "1.85"}, "open": {"odds": "1.90"}}, "away": {"close": {"odds": "2.05"}, "open": {"odds": "1.95"}}, "draw": {"close": {"odds": "3.40"}, "open": {"odds": "3.30"}}}}]
+    finals = parse_espn({"events": [phased_soccer]}, day, "https://example.test")
+    assert finals[0].odds == {"book": "DraftKings", "home": pytest.approx(1.85), "away": pytest.approx(2.05), "draw": pytest.approx(3.40)}
+    # An incomplete close phase never mixes with open: the complete
+    # open phase prices both sides instead.
+    partial = copy.deepcopy(generic_events(day)[0])
+    partial["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -150}, "open": {"odds": -130}}, "away": {"open": {"odds": 110}}}}]
+    finals = parse_espn({"events": [partial]}, day, "https://example.test")
+    assert finals[0].odds == {"book": "DraftKings", "home": pytest.approx(1 + 100 / 130), "away": pytest.approx(2.1)}
     plain = sport_event("nba", "odds-none", day, "Boston Celtics", "Miami Heat", (118, 100))
     assert parse_espn({"events": [plain]}, day, "https://example.test", "nba")[0].odds is None
 

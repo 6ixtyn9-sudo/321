@@ -277,22 +277,41 @@ def _team_price(node: object, key: str) -> float | None:
     return _price_decimal(inner)
 
 
+def _phased_price(value: object) -> float | None:
+    """One phased moneyline leaf, American or decimal.
+
+    US winner boards publish American leaves ("-150"); soccer boards
+    publish the same phased shape (moneyline.<side>.<phase>.odds, draw
+    included as a side) with decimal leaves ("1.85"). Trying only the
+    American conversion reads every soccer price as missing and falls
+    through to paths that do not exist on that offer, so accept
+    whichever encoding the leaf actually carries: American values are
+    |x| >= 100, decimals are small positives (capped well below any
+    plausible misread here).
+    """
+    price = _american_decimal(value)
+    if price is not None:
+        return price
+    price = _price_decimal(value)
+    return price if price is not None and price <= 100 else None
+
+
 def _offer_moneyline(offer: dict) -> dict[str, float]:
     moneyline = offer.get("moneyline") if isinstance(offer.get("moneyline"), dict) else {}
-    # Phased American shape (DraftKings): one phase must price both sides —
+    # Phased shape (DraftKings): one phase must price both sides —
     # never mix a home close with an away open into a fictional quote.
     for phase in ("close", "open"):
         prices: dict[str, float] = {}
         for side in ("home", "away"):
             node = moneyline.get(side)
             node = node.get(phase) if isinstance(node, dict) else None
-            price = _american_decimal(node.get("odds")) if isinstance(node, dict) else None
+            price = _phased_price(node.get("odds")) if isinstance(node, dict) else None
             if price is not None:
                 prices[side] = price
         if len(prices) == 2:
             draw_node = moneyline.get("draw")
             draw_node = draw_node.get(phase) if isinstance(draw_node, dict) else None
-            draw = _american_decimal(draw_node.get("odds")) if isinstance(draw_node, dict) else None
+            draw = _phased_price(draw_node.get("odds")) if isinstance(draw_node, dict) else None
             if draw is not None:
                 prices["draw"] = draw
             return prices
