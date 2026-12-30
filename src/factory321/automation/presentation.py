@@ -142,7 +142,7 @@ def _plain_picks(rows: list[dict], day: date, now: str, status: str | None = Non
             lines.append("EXPERIMENTAL — probability feedback active; not independently validated on live outcomes." if any((row.get("calibration") or {}).get("applied") for row in picks) else "EXPERIMENTAL — not calibrated or validated on live outcomes.")
         lines.extend(_ticket_table(picks))
         lines.append("")
-    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -371,10 +371,13 @@ def _provisional_fields(row: dict) -> list[str]:
     stamp = row.get("ticket") or {}
     if isinstance(stamp.get("decimal"), (int, float)) and isinstance(stamp.get("ev"), (int, float)):
         price_ev = f"@{stamp['decimal']:.3f} ({stamp.get('book') or 'book'}) · EV {stamp['ev']:+.1%}"
+    elif row.get("awaiting_price"):
+        price_ev = "awaiting price"
     else:
         price_ev = "—"
     label = row.get("selection_label") or _pick_label(row)
-    return [f"{kickoff} SAST", row.get("league_name", row.get("league", "")), f"{row['home']} vs {row['away']}", label, f"Model {row['probability']:.1%}", f"Baseline {row['baseline']:.1%}", f"Edge {_edge(row) * 100:+.1f} pp", price_ev, row.get("freeze_opens_sast") or "freeze open"]
+    freeze_column = f"deadline {row['freeze_deadline_sast']}" if row.get("awaiting_price") and row.get("freeze_deadline_sast") else row.get("freeze_opens_sast")
+    return [f"{kickoff} SAST", row.get("league_name", row.get("league", "")), f"{row['home']} vs {row['away']}", label, f"Model {row['probability']:.1%}", f"Baseline {row['baseline']:.1%}", f"Edge {_edge(row) * 100:+.1f} pp", price_ev, freeze_column or "freeze open"]
 
 
 def _provisional_table(picks: list[dict]) -> list[str]:
@@ -760,7 +763,7 @@ def _auto_ticket(rows: list[dict], day: date, report: dict, empty: dict | None =
             lines.append("No qualifying fixture was found in the requested scope; a later scan may discover new pre-match fixtures.")
         lines.append("")
     if footer:
-        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+        lines.extend(["Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel published picks. Grades refresh from the ledger.", "Filters affect new scans; previously frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -875,7 +878,7 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
         qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
         lines.append("")
         lines.append(f"Gate census (this date): {len(rows)} pick(s) · {priced} priced · {len(stamps) - priced} unpriced · {eligible} eligible · {qualified} qualified.")
-    footer = "Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from freeze-time stamps in data/automation/ledger.json — identical derivation on every run; a paper record, not placed bets."
+    footer = "Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets."
     if show_draft:
         footer += " The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles."
     lines.extend(["", footer])
@@ -965,7 +968,7 @@ def _plain_latest(report: dict) -> str:
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)", *factor_lines])
         lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.")
-    lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
+    lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -1016,7 +1019,7 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
         lines.append("Window positions are from fetched history before kickoff, not official tables; † buckets are small-n noise until they grow.")
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
-    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])
+    lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])
     return "\n".join(lines) + "\n"
 
 

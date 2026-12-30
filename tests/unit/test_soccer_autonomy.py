@@ -261,7 +261,13 @@ def test_live_explicit_all_sports_writes_human_readable_picks(tmp_path, monkeypa
     monkeypatch.setattr(runner, "datetime", _FixedDateTime)
     now = FIXED_NOW
     target = date(2026, 12, 27)
-    client = FakeClient(generic_events(target), now, {sport: sports_history(sport, target) for sport in ("nba", "nfl", "nhl")})
+    histories = {sport: sports_history(sport, target) for sport in ("nba", "nfl", "nhl")}
+    for rows in histories.values():
+        # Priced scoreboard odds: an unpriced winner pick at T-9h now waits
+        # for a price instead of freezing (see test_price_waiting.py).
+        future = next(row for row in rows if row["id"].endswith("-future"))
+        future["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -200}}, "away": {"close": {"odds": 170}}}}]
+    client = FakeClient(generic_events(target), now, histories)
     args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 2, "sports": "all"}
     report, ok = run(**args)
     assert ok, report["errors"]
@@ -1185,15 +1191,17 @@ def test_ticket_document_renders_overflow_tickets_and_draft():
 
 
 def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
+    # 13:30Z is inside the final two hours before the 15:00Z kickoff, where
+    # price waiting ends and an unpriced pick freezes rather than being lost.
     class _Dec29DateTime(datetime):
         @classmethod
         def now(cls, tz=None):
-            moment = datetime(2026, 12, 29, 6, tzinfo=UTC)
+            moment = datetime(2026, 12, 29, 13, 30, tzinfo=UTC)
             return moment.astimezone(tz) if tz else moment.replace(tzinfo=None)
 
     monkeypatch.setattr(runner, "datetime", _Dec29DateTime)
     target = date(2026, 12, 29)
-    now29 = datetime(2026, 12, 29, 6, tzinfo=UTC)
+    now29 = datetime(2026, 12, 29, 13, 30, tzinfo=UTC)
     history = sports_history("nba", target)
     client = FakeClient(generic_events(target), now29, {"nba": history})
     report, ok = run(action="auto", target=target, days=1, leagues="all", mode="live", state_path=tmp_path / "ledger.json", output=tmp_path / "reports", now=now29, client=client, workers=1, sports="nba")
@@ -1280,7 +1288,10 @@ def test_legacy_winner_record_keeps_issuance_version_after_model_bump(tmp_path, 
     monkeypatch.setattr(runner, "datetime", _FixedDateTime)
     now = FIXED_NOW
     target = date(2026, 12, 27)
-    client = FakeClient(generic_events(target), now, {"nba": sports_history("nba", target)})
+    history = sports_history("nba", target)
+    future = next(row for row in history if row["id"] == "nba-future")
+    future["competitions"][0]["odds"] = [{"provider": {"displayName": "DraftKings"}, "moneyline": {"home": {"close": {"odds": -200}}, "away": {"close": {"odds": 170}}}}]
+    client = FakeClient(generic_events(target), now, {"nba": history})
     args = {"action": "auto", "target": target, "days": 1, "leagues": "all", "mode": "live", "state_path": tmp_path / "ledger.json", "output": tmp_path / "reports", "now": now, "client": client, "workers": 1, "sports": "nba"}
     report, ok = run(**args)
     assert ok and len(report["predictions"]) == 1
