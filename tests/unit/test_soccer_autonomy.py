@@ -382,7 +382,7 @@ def test_each_winner_sport_has_its_own_brain_spec():
     assert specs["nfl"].margin_scale > specs["nba"].margin_scale > specs["nhl"].margin_scale
     assert specs["nfl"].rest_elo_per_day == 0.0 < specs["nhl"].rest_elo_per_day < specs["nba"].rest_elo_per_day
     assert specs["nfl"].points_prior > specs["nba"].points_prior == specs["nhl"].points_prior
-    assert sports_model.MODEL_VERSION == "espn-winner-v2"
+    assert sports_model.MODEL_VERSION == "winner-model"
 
 
 def test_dynamic_form_blend_moves_probability_toward_recent_results():
@@ -495,7 +495,7 @@ def test_ticket_stamp_gates_ev_ece_market_and_suspension():
     moment = datetime(2026, 12, 29, 6, tzinfo=UTC)
     good = _Calibration(_Curve(True, 0.02))
     stamp = runner._ticket_stamp(fixture, selection, "nba", moment, good, False)
-    assert stamp["qualifies"] and stamp["rule"] == "ticket-v1" and stamp["ev"] == pytest.approx(0.4) and stamp["ece_pp"] == pytest.approx(2.0)
+    assert stamp["qualifies"] and stamp["rule"] == "ticket-standard" and stamp["ev"] == pytest.approx(0.4) and stamp["ece_pp"] == pytest.approx(2.0)
     assert stamp["priced"] is True and stamp["max_per_league"] == 2 and stamp["decimal"] == pytest.approx(2.0)
     assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(True, 0.07)), False)["eligible"]
     assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(False, 0.02)), False)["qualifies"]
@@ -515,7 +515,7 @@ def test_derive_ticket_ranks_by_ev_caps_and_settles(monkeypatch):
     from factory321.automation.presentation import derive_ticket
 
     def row(fixture_id, ev, decimal, result):
-        return {"league": "espn:nba", "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "ticket": {"rule": "ticket-v1", "ev": ev, "decimal": decimal, "qualifies": True, "eligible": True, "max_legs": 4}}
+        return {"league": "espn:nba", "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "ticket": {"rule": "ticket-standard", "ev": ev, "decimal": decimal, "qualifies": True, "eligible": True, "max_legs": 4}}
 
     rows = [row("a", 0.10, 2.0, "win"), row("b", 0.30, 1.5, "win"), row("c", 0.20, 2.0, "loss"), row("d", 0.05, 3.0, "win"), row("e", 0.40, 1.4, "win")]
     ticket = derive_ticket(rows)
@@ -528,13 +528,13 @@ def test_derive_ticket_ranks_by_ev_caps_and_settles(monkeypatch):
     voided = derive_ticket(void_rows)
     assert voided["status"] == "won" and voided["combined_odds"] == pytest.approx(6.0)
     assert derive_ticket([row("x", 0.5, 2.0, "win") | {"ticket": {"qualifies": False}}]) is None
-    monkeypatch.setattr(runner, "TICKET_RULES", ({"version": "ticket-v2", "effective_from": "2026-12-30", "min_ev": 0.99, "max_legs": 1, "max_ece_pp": 0.1, "markets": ()},))
+    monkeypatch.setattr(runner, "TICKET_RULES", ({"version": "ticket-future", "effective_from": "2026-12-30", "min_ev": 0.99, "max_legs": 1, "max_ece_pp": 0.1, "markets": ()},))
     assert derive_ticket(rows) == ticket
 
 
 def test_metrics_tickets_suspension_and_eligibility_counts():
     def row(index):
-        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "loss", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "ev": 0.2, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4}}
+        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "loss", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-standard", "ev": 0.2, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4}}
     metrics = runner._metrics({"fixtures": {f"f{index}": row(index) for index in range(20)}})
     assert metrics["tickets"]["settled"] == 20
     assert metrics["tickets"]["flat_roi_units"] == pytest.approx(-20.0)
@@ -547,7 +547,7 @@ def test_derive_ticket_applies_stamped_per_league_cap():
     from factory321.automation.presentation import derive_ticket
 
     def row(fixture_id, league, ev):
-        return {"league": league, "fixture_id": fixture_id, "market": "1x2", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "win", "ticket": {"rule": "ticket-v1", "ev": ev, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4, "max_per_league": 2}}
+        return {"league": league, "fixture_id": fixture_id, "market": "1x2", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "win", "ticket": {"rule": "ticket-standard", "ev": ev, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4, "max_per_league": 2}}
 
     rows = [row("a", "soccer:eng.2", 0.40), row("b", "soccer:eng.2", 0.30), row("c", "soccer:eng.2", 0.20), row("d", "espn:nba", 0.10)]
     ticket = derive_ticket(rows)
@@ -557,7 +557,7 @@ def test_derive_ticket_applies_stamped_per_league_cap():
 
 def test_ticket_suspension_uses_per_ticket_average():
     def row(index, result):
-        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "ev": 0.2, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4}}
+        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-standard", "ev": 0.2, "decimal": 2.0, "qualifies": True, "eligible": True, "max_legs": 4}}
 
     bad_run = {f"f{index}": row(index, "loss") for index in range(19)} | {"fw": row(19, "win")}
     metrics = runner._metrics({"fixtures": bad_run})
@@ -784,22 +784,52 @@ def test_auto_ticket_combined_odds_without_tickets_is_labelled_not_a_ticket():
                 "home": f"{fixture_id} Home", "away": f"{fixture_id} Away", "probability": 0.6, "baseline": 0.5, "edge": 0.1,
                 "result": "pending", "kickoff_utc": "2026-12-29T18:00:00+00:00", "issued_at": "2026-12-29T08:00:00+00:00",
                 "odds": {"decimal": decimal, "book": "DraftKings"},
-                "ticket": {"rule": "ticket-v1", "priced": True, "decimal": decimal, "ev": -0.1, "eligible": False, "qualifies": False, "suspended": False, "max_legs": 4, "max_per_league": 2, "max_tickets": 4}}
+                "ticket": {"rule": "ticket-standard", "priced": True, "decimal": decimal, "ev": -0.1, "eligible": False, "qualifies": False, "suspended": False, "max_legs": 4, "max_per_league": 2, "max_tickets": 4}}
 
     report = {"action": "auto", "sports": ["soccer"], "league_filter": "all", "as_of": "2026-12-29T08:00:00+00:00", "no_predictions": [], "warnings": [], "errors": []}
     text = _auto_ticket([row("a", 2.0), row("b", 3.0)], date(2026, 12, 29), report)
     assert "Combined odds: 6.000" in text and "not a ticket" in text
 
 
+def test_legacy_model_labels_normalize_without_orphaning_current_evidence(tmp_path):
+    def record(league, fixture_id, market, selection, model_version, issuance=None):
+        row = {"league": league, "fixture_id": fixture_id, "home": "Alpha", "away": "Beta",
+               "kickoff_utc": "2026-12-27T15:00:00+00:00", "market": market, "selection": selection,
+               "probability": 0.6, "baseline": 0.5, "result": "win", "model_version": model_version}
+        if issuance is not None:
+            row["model_version_at_issuance"] = issuance
+        return row
+
+    fixtures = {
+        # Issued under the previous labels for the SAME current models:
+        # must normalize to current and stay current-model evidence.
+        "espn:999:s1": record("espn:999", "s1", "1x2", "1", "soccer-dynamic-v2"),
+        "espn:nba:w1": record("espn:nba", "w1", "winner", "home", "espn-winner-v2", issuance="espn-winner-v2"),
+        # Genuinely older issuance under the current labels: normalized to
+        # current model_version but issuance stays legacy -> non-current.
+        "espn:999:s2": record("espn:999", "s2", "1x2", "1", "soccer-dynamic-v2", issuance="soccer-dynamic"),
+        "espn:nba:w2": record("espn:nba", "w2", "winner", "home", "espn-winner-v2", issuance="espn-winner"),
+    }
+    path = tmp_path / "ledger.json"
+    path.write_text(json.dumps({"schema_version": runner.STATE_VERSION, "fixtures": fixtures}))
+    loaded = load_state(path)["fixtures"]
+    assert loaded["espn:999:s1"]["model_version"] == "soccer-model"
+    assert loaded["espn:nba:w1"]["model_version"] == "winner-model"
+    assert loaded["espn:nba:w1"]["model_version_at_issuance"] == "winner-model"
+    assert _is_current_model(loaded["espn:999:s1"]) and _is_current_model(loaded["espn:nba:w1"])
+    assert not _is_current_model(loaded["espn:999:s2"]) and not _is_current_model(loaded["espn:nba:w2"])
+    assert loaded["espn:999:s2"]["model_version_at_issuance"] == "soccer-dynamic"
+
+
 def test_ticket_eligibility_counts_unpriced_attempts():
     def row(index):
-        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False, "max_legs": 4}}
+        return {"league": "espn:nba", "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "model_version": sports_model.MODEL_VERSION, "kickoff_utc": f"2026-12-{index + 1:02d}T15:00:00+00:00", "ticket": {"rule": "ticket-standard", "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False, "max_legs": 4}}
 
     metrics = runner._metrics({"fixtures": {f"f{index}": row(index) for index in range(3)}})
     assert metrics["ticket_eligibility"]["nba:winner"] == {"priced": 0, "unpriced": 3, "eligible": 0, "qualified": 0}
 
 
-def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
+def test_ticket_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     class _Dec29DateTime(datetime):
         @classmethod
         def now(cls, tz=None):
@@ -817,10 +847,10 @@ def test_ticket_v1_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     assert ok and len(report["predictions"]) == 1
     record = next(iter(json.loads((tmp_path / "ledger.json").read_text())["fixtures"].values()))
     stamp = record["ticket"]
-    assert stamp["rule"] == "ticket-v1" and stamp["effective_from"] == "2026-12-29" and stamp["max_tickets"] == 4
+    assert stamp["rule"] == "ticket-standard" and stamp["effective_from"] == "2026-12-29" and stamp["max_tickets"] == 4
     assert stamp["ev"] > 0.05 and stamp["decimal"] == pytest.approx(1.5)
     picks = next((tmp_path / "reports").glob("PICKS_????-??-??.txt")).read_text()
-    assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-v1): 1 leg" in picks
+    assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-standard): 1 leg" in picks
     assert (tmp_path / "reports" / "PICKS_2026-12-29_TICKET.txt").exists()
 
 
@@ -828,12 +858,12 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     from factory321.automation.presentation import ticket_document
 
     def row(fixture_id, home, away, ev, decimal, result, kickoff):
-        return {"league": "espn:nba", "league_name": "NBA", "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": home, "away": away, "probability": 0.6, "baseline": 0.5, "result": result, "kickoff_utc": kickoff, "issued_at": "2026-12-29T06:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}}
+        return {"league": "espn:nba", "league_name": "NBA", "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": home, "away": away, "probability": 0.6, "baseline": 0.5, "result": result, "kickoff_utc": kickoff, "issued_at": "2026-12-29T06:00:00+00:00", "ticket": {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}}
 
     day = date(2026, 12, 29)
     rows = [row("a", "Alpha", "Beta", 0.30, 2.0, "win", "2026-12-29T20:00:00+00:00"), row("b", "Gamma", "Delta", 0.10, 1.5, "pending", "2026-12-29T22:00:00+00:00")]
     document = ticket_document(rows, day)
-    assert "321 AUTO TICKET" in document and "TICKET (ticket-v1): 2 legs" in document
+    assert "321 AUTO TICKET" in document and "TICKET (ticket-standard): 2 legs" in document
     assert "@2.000 (DraftKings)" in document and "Alpha vs Beta" in document
     assert "Result: OPEN" in document
     assert "2 priced · 0 unpriced · 2 eligible · 2 qualified" in document
@@ -853,7 +883,7 @@ def test_ticket_document_shows_draft_ticket_before_freeze():
     from factory321.automation.presentation import ticket_document
 
     def stamp(ev, decimal, qualifies):
-        return {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": qualifies, "max_legs": 4, "max_per_league": 2, "suspended": False}
+        return {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": qualifies, "max_legs": 4, "max_per_league": 2, "suspended": False}
 
     def provisional(fixture_id, home, away, kickoff, ev=0.30, decimal=2.0, qualifies=True):
         return {"league": "espn:nba", "league_name": "NBA", "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": home, "away": away, "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": kickoff, "day": "2026-12-29", "provisional": True, "ticket": stamp(ev, decimal, qualifies)}
@@ -861,8 +891,8 @@ def test_ticket_document_shows_draft_ticket_before_freeze():
     day = date(2026, 12, 29)
     report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("a", "Alpha", "Beta", "2026-12-29T20:00:00+00:00")]}
     document = ticket_document([], day, {"status": "no_picks"}, report)
-    assert "DRAFT TICKET (ticket-v1)" in document
-    assert "TICKET (DRAFT ticket-v1): 1 leg" in document
+    assert "DRAFT TICKET (ticket-standard)" in document
+    assert "TICKET (DRAFT ticket-standard): 1 leg" in document
     assert "PROVISIONAL (not frozen)" in document and "@2.000 (DraftKings)" in document
     assert "Only frozen stamps settle; a draft never settles" in document
     assert "no frozen picks for this date (no qualifying" not in document
@@ -870,8 +900,8 @@ def test_ticket_document_shows_draft_ticket_before_freeze():
     frozen = {**provisional("b", "Gamma", "Delta", "2026-12-29T18:00:00+00:00"), "issued_at": "2026-12-29T04:00:00+00:00"}
     del frozen["provisional"]
     mixed = ticket_document([frozen], day, None, report)
-    assert "TICKET (ticket-v1): 1 leg" in mixed and "TICKET (DRAFT ticket-v1): 2 legs" in mixed
-    draft_lines = [line for line in mixed.splitlines() if line.startswith("TICKET (DRAFT ticket-v1): 2 legs")]
+    assert "TICKET (ticket-standard): 1 leg" in mixed and "TICKET (DRAFT ticket-standard): 2 legs" in mixed
+    draft_lines = [line for line in mixed.splitlines() if line.startswith("TICKET (DRAFT ticket-standard): 2 legs")]
     assert draft_lines and "EV not shown (draft)" in draft_lines[0] and "EV +" not in draft_lines[0]
     none_report = {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": [provisional("c", "Epsilon", "Zeta", "2026-12-29T22:00:00+00:00", ev=0.01, decimal=1.5, qualifies=False)]}
     document = ticket_document([], day, {"status": "no_picks"}, none_report)
@@ -882,7 +912,7 @@ def test_derive_tickets_partitions_overflow_only():
     from factory321.automation.presentation import derive_ticket, derive_tickets
 
     def row(index, league, ev, max_tickets=4):
-        stamp = {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
+        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
         if max_tickets is not None:
             stamp["max_tickets"] = max_tickets
         return {"league": league, "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-29T20:00:00+00:00", "ticket": stamp}
@@ -907,14 +937,14 @@ def test_derive_tickets_partitions_overflow_only():
     # ALL legs, never the top-EV leg's alone (F-4).
     mixed = [row(0, "espn:nba", 0.9), row(1, "espn:nhl", 0.8), row(2, "espn:nfl", 0.7)]
     for item in mixed[1:]:
-        item["ticket"].update({"rule": "ticket-v2", "max_legs": 2, "max_per_league": 1, "max_tickets": 1})
+        item["ticket"].update({"rule": "ticket-strict", "max_legs": 2, "max_per_league": 1, "max_tickets": 1})
     mixed_tickets = derive_tickets(mixed)
     assert len(mixed_tickets) == 1 and len(mixed_tickets[0]["legs"]) == 2
 
 
 def test_ticket_aggregate_counts_overflow_tickets():
     def row(index, league, result, max_tickets=4):
-        stamp = {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.3, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
+        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.3, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
         if max_tickets is not None:
             stamp["max_tickets"] = max_tickets
         return {"league": league, "fixture_id": f"f{index}", "sport": "nba", "market": "winner", "selection": "home", "probability": 0.6, "baseline": 0.5, "result": result, "kickoff_utc": "2026-12-29T20:00:00+00:00", "ticket": stamp}
@@ -934,7 +964,7 @@ def test_ticket_document_renders_overflow_tickets_and_draft():
     from factory321.automation.presentation import ticket_document
 
     def row(fixture_id, league, league_name, ev, decimal, kickoff):
-        return {"league": league, "league_name": league_name, "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": f"{fixture_id} Home", "away": f"{fixture_id} Away", "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": kickoff, "issued_at": "2026-12-29T06:00:00+00:00", "ticket": {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+        return {"league": league, "league_name": league_name, "fixture_id": fixture_id, "sport": "nba", "market": "winner", "selection": "home", "home": f"{fixture_id} Home", "away": f"{fixture_id} Away", "probability": 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": kickoff, "issued_at": "2026-12-29T06:00:00+00:00", "ticket": {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
 
     day = date(2026, 12, 29)
     rows = [
@@ -945,14 +975,14 @@ def test_ticket_document_renders_overflow_tickets_and_draft():
         row("e", "espn:nfl", "NFL", 0.10, 1.6, "2026-12-29T19:00:00+00:00"),
     ]
     document = ticket_document(rows, day)
-    assert "TICKET (ticket-v1): 4 legs" in document and "TICKET 2 (ticket-v1): 1 leg" in document
+    assert "TICKET (ticket-standard): 4 legs" in document and "TICKET 2 (ticket-standard): 1 leg" in document
     assert document.count("Result: OPEN") == 2
     assert "5 qualified" in document
     provisional = [{**item, "day": "2026-12-29", "provisional": True} for item in rows]
     for item in provisional:
         del item["issued_at"]
     draft = ticket_document([], day, {"status": "no_picks"}, {"as_of": "2026-12-29T05:00:00+00:00", "no_predictions": provisional})
-    assert "TICKET (DRAFT ticket-v1): 4 legs" in draft and "TICKET 2 (DRAFT ticket-v1): 1 leg" in draft
+    assert "TICKET (DRAFT ticket-standard): 4 legs" in draft and "TICKET 2 (DRAFT ticket-standard): 1 leg" in draft
 
 
 def test_ticket_none_line_when_no_price_captured(tmp_path, monkeypatch):
@@ -1047,7 +1077,7 @@ def test_sport_discovery_warns_when_scoreboard_parses_to_zero_fixtures():
     assert any("no fixtures parsed" in warning and "season-rejected 1" in warning for warning in data.warnings)
 
 
-def test_v1_winner_record_keeps_issuance_version_after_model_bump(tmp_path, monkeypatch):
+def test_legacy_winner_record_keeps_issuance_version_after_model_bump(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "datetime", _FixedDateTime)
     now = FIXED_NOW
     target = date(2026, 12, 27)

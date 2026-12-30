@@ -272,7 +272,7 @@ def test_auto_ticket_shows_provisional_picks_alongside_frozen():
 
 
 def test_auto_ticket_shows_draft_ticket_headline_before_freeze():
-    stamp = {"rule": "ticket-v1", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.2, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
+    stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": 0.2, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "suspended": False}
     report = {"action": "predict", "sports": ["soccer"], "no_predictions": [{
         "league": "espn:999", "league_name": "Northland First Division", "fixture_id": "2003",
         "home": "Third", "away": "Fourth", "kickoff_utc": "2026-12-27T18:00:00Z", "day": "2026-12-27",
@@ -282,7 +282,7 @@ def test_auto_ticket_shows_draft_ticket_headline_before_freeze():
         "result": "pending", "ticket": stamp,
     }]}
     text = _auto_ticket([], date(2026, 12, 27), report)
-    assert "TICKET (DRAFT ticket-v1): 1 leg" in text
+    assert "TICKET (DRAFT ticket-standard): 1 leg" in text
     assert "@2.000 (DraftKings)" in text and "EV +20.0%" in text
     assert "provisional legs are not frozen; only frozen stamps settle" in text
 
