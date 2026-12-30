@@ -337,7 +337,6 @@ TICKET_RULES = (
     # EV remains stamped for accounting/ROI, never as the gate.
     {"version": "ticket-hitrate", "effective_from": "2026-12-30", "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
-STAMP_SCHEMA_VERSION = 2
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
 # flat 1u tickets lose at most 1.0u each, so an absolute -20u bound at 20
@@ -428,7 +427,7 @@ def _stamp_adjustment_pp(selection) -> float | None:
 
 
 def _stamp_rest_evidence(form_evidence: dict | None, context: dict | None) -> dict:
-    """Rest/form evidence for schema v2 stamps (evidence only, never gated).
+    """Rest/form evidence for ticket stamps (evidence only, never gated).
 
     Rest days prefer the freeze context stamp (all sports, fractional days
     since the previous finished game in the fetched window); the US model
@@ -508,11 +507,10 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "eligible": eligible,
         "qualifies": bool(priced and eligible and gate_passes and not suspended),
         "suspended": suspended,
-        # Schema v2 evidence (factor programme Phase 0): recorded at freeze,
-        # read by nothing in derivation. _capture_missing_price updates this
-        # dict in place, so these freeze-time fields ride through a later
-        # price capture untouched and are never recomputed.
-        "stamp_schema_version": STAMP_SCHEMA_VERSION,
+        # Factor evidence (Phase 0): recorded at freeze, read by nothing
+        # in derivation. _capture_missing_price updates this dict in place,
+        # so these freeze-time fields ride through a later price capture
+        # untouched and are never recomputed.
         "adjustment_pp": _stamp_adjustment_pp(selection),
         **_stamp_rest_evidence(form_evidence, context),
     }

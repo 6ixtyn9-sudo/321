@@ -1,6 +1,6 @@
 """Phase 0 factor-programme instrumentation.
 
-Schema-v2 ticket stamps record the calibration haircut (adjustment_pp,
+Ticket stamps record the calibration haircut (adjustment_pp,
 calibrated - raw, negative = haircut) and rest/form evidence at freeze.
 Derivation must never read them: these tests pin the stamp contents, the
 sign convention, None-vs-0.0 semantics, price-capture preservation, and
@@ -67,11 +67,10 @@ def test_stamp_adjustment_pp_falls_back_to_raw_probability():
     assert _stamp(bare)["adjustment_pp"] is None
 
 
-def test_stamp_schema_v2_rest_evidence_from_context():
+def test_stamp_rest_evidence_from_context():
     selection = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.70)
     context = {"history_finished_games": 51, "home": {"rest_days": 4.0}, "away": {"rest_days": 7.0}}
     stamp = _stamp(selection, context=context)
-    assert stamp["stamp_schema_version"] == 2
     assert stamp["rest_days_home"] == pytest.approx(4.0)
     assert stamp["rest_days_away"] == pytest.approx(7.0)
     assert stamp["rest_delta_days"] == pytest.approx(-3.0)
@@ -79,7 +78,7 @@ def test_stamp_schema_v2_rest_evidence_from_context():
     assert stamp["form_status"] == "partial_history"
 
 
-def test_stamp_schema_v2_rest_evidence_from_form_and_defaults():
+def test_stamp_rest_evidence_from_form_and_defaults():
     selection = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.70)
     form = {"rest_elo": -4.0, "blend_weight": 0.35, "rest_days_home": 1, "rest_days_away": 3}
     stamp = _stamp(selection, form_evidence=form)
@@ -92,9 +91,8 @@ def test_stamp_schema_v2_rest_evidence_from_form_and_defaults():
     context = {"history_finished_games": 9, "home": {"rest_days": 4.0}, "away": {"rest_days": 7.0}}
     mixed = _stamp(selection, form_evidence=form, context=context)
     assert mixed["rest_days_home"] == pytest.approx(4.0) and mixed["rest_elo"] == pytest.approx(-4.0)
-    # Nothing recorded: schema v2 present, evidence None (never 0 days).
+    # Nothing recorded: evidence fields present but None (never 0 days).
     bare = _stamp(selection)
-    assert bare["stamp_schema_version"] == 2
     assert bare["rest_days_home"] is None and bare["rest_delta_days"] is None
     assert bare["rest_elo"] is None and bare["blend_weight"] is None and bare["form_status"] is None
 
@@ -124,7 +122,7 @@ def test_price_capture_preserves_freeze_evidence_fields():
     # Freeze-time evidence is never recomputed at capture time.
     assert record["ticket"]["adjustment_pp"] == pytest.approx(-5.8)
     assert record["ticket"]["rest_days_home"] == 1 and record["ticket"]["rest_elo"] == pytest.approx(-4.0)
-    assert record["ticket"]["stamp_schema_version"] == 2 and record["ticket"]["form_status"] == "ok"
+    assert record["ticket"]["form_status"] == "ok"
 
 
 def test_sports_model_form_carries_explicit_rest_days():
@@ -171,17 +169,17 @@ def test_shadow_flags_leave_derivation_byte_identical():
 
     rows = [
         _legacy_row("deep", 0.617, 2.0, {"adjustment_pp": -6.0, "rest_days_home": 1.0, "rest_days_away": 3.0}),
-        _legacy_row("v1", 0.70, 2.0, {}),  # schema v1: no adjustment/rest fields
+        _legacy_row("legacy", 0.70, 2.0, {}),  # older stamp: no adjustment/rest fields
     ]
     plain = derive_tickets(rows)
     shadow_log: list[dict] = []
     shadowed = derive_tickets(rows, shadow_log)
     assert shadowed == plain and len(plain) == 1
-    assert [entry["fixture_id"] for entry in shadow_log] == ["deep", "v1"]
+    assert [entry["fixture_id"] for entry in shadow_log] == ["deep", "legacy"]
     deep = shadow_log[0]["flags"]
     assert deep["haircut_deep"] is True and deep["haircut_positive"] is False
     assert deep["rest_disadvantage"] is True and deep["rest_advantage"] is False
-    # v1 stamps: flags are None (not recorded), never False.
+    # Older stamps: flags are None (not recorded), never False.
     assert all(value is None for value in shadow_log[1]["flags"].values())
     # Direct helper: away-backed rest advantage mirrors the sign.
     flags = compute_shadow_flags({"adjustment_pp": 6.0, "rest_days_home": 1.0, "rest_days_away": 3.0}, backed_home=False)
