@@ -514,6 +514,12 @@ def extract_goalie_facts(payload: object) -> dict:
     return sides
 
 
+def _is_number_one(starter_id: str, team_goalies: set[str], appearances: Counter) -> bool:
+    """True when the starter's prior appearances tie or lead his team's pool."""
+    pool = set(team_goalies) | {starter_id}
+    return appearances.get(starter_id, 0) >= max(appearances.get(goalie, 0) for goalie in pool)
+
+
 def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
     """Oracle goalie ablation on finished NHL fixtures (kill-first).
 
@@ -533,6 +539,14 @@ def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
     pre-registered prediction from the external review is a null
     result (delta in [-0.0003, +0.0007]); only a shocking capped-arm
     win reopens the stamped-verification path.
+
+    "Number one" is the team's games-played leader *as of that game*,
+    reconstructed chronologically from this benchmark's own boxscores
+    (appearances with TOI > 0 in earlier fetched games): finished
+    summaries carry no season-GP block (that subtree exists only
+    pre-game), and fetch-time GP would leak the future. The dataset
+    begins at the season's first games, so prior-appearance counts
+    are complete within it.
     """
     rows = sorted(
         (row for row in fixtures if row.status == "finished" and row.score is not None and league_sport(row.league) == "nhl"),
@@ -542,12 +556,8 @@ def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
     counts = {"fixtures": len(rows), "excluded_fetch": 0, "excluded_ambiguous": 0, "excluded_forecast": 0, "n": 0}
     sources: Counter = Counter()
 
-    def is_number_one(side: dict) -> bool | None:
-        starter = next((goalie for goalie in side["goalies"] if goalie["id"] == side["starter_id"]), None)
-        if starter is None or starter["gp"] is None:
-            return None
-        gps = [goalie["gp"] for goalie in side["goalies"] if goalie["gp"] is not None]
-        return bool(gps) and starter["gp"] == max(gps)
+    appearances: Counter = Counter()
+    team_goalies: dict[str, set[str]] = defaultdict(set)
 
     for fixture in rows:
         payload = fetch_payload(fixture)
@@ -556,8 +566,16 @@ def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
             continue
         facts = extract_goalie_facts(payload)
         home, away = facts["home"], facts["away"]
-        home_one, away_one = is_number_one(home), is_number_one(away)
-        if home["ambiguous"] or away["ambiguous"] or home["starter_id"] is None or away["starter_id"] is None or home_one is None or away_one is None:
+        home_one = _is_number_one(home["starter_id"], team_goalies[fixture.home], appearances) if home["starter_id"] else False
+        away_one = _is_number_one(away["starter_id"], team_goalies[fixture.away], appearances) if away["starter_id"] else False
+        # This game now counts toward every played goalie's appearances,
+        # whatever happens below (forecast availability must not rewrite GP).
+        for side_facts, team in ((home, fixture.home), (away, fixture.away)):
+            for goalie in side_facts["goalies"]:
+                team_goalies[team].add(goalie["id"])
+                if goalie["minutes"] is not None and goalie["minutes"] > 0:
+                    appearances[goalie["id"]] += 1
+        if home["ambiguous"] or away["ambiguous"] or home["starter_id"] is None or away["starter_id"] is None:
             counts["excluded_ambiguous"] += 1
             continue
         value = sports_model.forecast(fixture, rows)
@@ -604,6 +622,7 @@ def oracle_ablation(fixtures: list[Fixture], fetch_payload) -> dict:
         closed = True
     return {
         "promotion_bar": ORACLE_PROMOTION_BAR,
+        "gp_definition": "number one = most prior appearances (TOI > 0) for the team in earlier benchmark boxscores, as of that game",
         **counts,
         "extraction_sources": dict(sources),
         "arms": arms,
