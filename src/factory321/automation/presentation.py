@@ -408,7 +408,7 @@ def _draft_block_lines(rows: list[dict], provisional: list[dict]) -> list[str]:
     draft_none = _draft_none_line(provisional)
     return [draft_none, ""] if draft_none else []
 
-def _build_ticket(legs: list[dict], index: int) -> dict:
+def _build_ticket(legs: list[dict], index: int, strategy: str | None = None) -> dict:
     """One ticket dict from its selected (ranked) leg rows."""
     league_counts: dict[str, int] = {}
     for row in legs:
@@ -426,6 +426,7 @@ def _build_ticket(legs: list[dict], index: int) -> dict:
     model_probability = prod(float(row["probability"]) for row in live) if live else 0.0
     return {
         "index": index,
+        "strategy": strategy,
         "rule": legs[0]["ticket"].get("rule"),
         "league_counts": league_counts,
         "legs": [{"league": row.get("league", ""), "league_name": row.get("league_name") or row.get("league", ""), "fixture_id": row.get("fixture_id", ""), "selection": row.get("selection", ""), "decimal": row["ticket"]["decimal"], "ev": row["ticket"]["ev"], "result": row.get("result")} for row in legs],
@@ -449,24 +450,30 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
     most the stamped max_legs with at most max_per_league legs from one
     league *per ticket*; legs that overflow a filled ticket carry into
     the next, up to the stamped max_tickets. No leg enters any ticket
-    without passing the stamped gate — overflow partitions qualifiers, it
-    never relaxes the gate. Stamps frozen before overflow existed carry no
-    max_tickets and derive exactly one ticket, as before.
+    without passing the stamped gate — partitioning qualifiers never
+    relaxes the gate, whichever strategy a slot applies. Stamps frozen
+    before overflow existed carry no max_tickets and derive exactly one
+    ticket, as before.
 
-    Legs stamped with sport_strength (the settled-evidence strength of
-    their sport at freeze) are ranked strongest-sport-first, then EV,
-    and each ticket holds a single sport — that of its highest-ranked
-    leg — with the remaining sports overflowing into later tickets, so
-    the first ticket is never diluted with legs from a weaker sport.
-    The strongest sport's legs are additionally split into several
-    tickets chunked at the stamped max_per_league (its winner sports
-    are single-league, so they stay at that cap rather than fragmenting
-    further), consuming the stamped max_tickets budget before weaker
-    sports get a slot: more, smaller settled 1u samples where the
-    evidence is strongest, with the gate and every stamped cap exactly
-    as frozen — splitting partitions qualifiers, it never adds legs.
+    Days stamped with sport_strength (the settled-evidence strength of
+    each leg's sport at freeze) fill their ticket slots with distinct
+    strategies, one per slot, each drawing only from the qualifiers the
+    earlier slots left behind:
+
+    - ``anchor`` — the strongest stamped sport's core chunk (strength
+      then EV, chunked at the per-league cap): the lowest-variance
+      ticket, never diluted with legs from a weaker sport.
+    - ``builder`` — the highest remaining EVs across all sports
+      compounded into a fuller ticket: higher combined odds, lower
+      hit rate.
+    - ``price`` — the longest-priced remaining legs first: the
+      high-odds slot, accepting the weakest EVs of the qualified pool.
+    - ``overflow`` — any remaining slots keep the previous behaviour:
+      single-sport chunks in strength+EV order.
+
     Stamps frozen before sport_strength existed carry no strength and
-    derive exactly as they did when frozen: EV-ranked, sports mixed.
+    derive exactly as they did when frozen (``legacy``): EV-ranked,
+    sports mixed, one strategy for every slot.
     """
     legs = [row for row in rows if ((stamp := row.get("ticket") or {}).get("qualifies") and stamp.get("ev") is not None)]
     if not legs:
@@ -476,11 +483,18 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
         value = (row.get("ticket") or {}).get("sport_strength")
         return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
+    def _ev(row: dict) -> float:
+        return float(row["ticket"]["ev"])
+
+    def _decimal(row: dict) -> float:
+        value = (row.get("ticket") or {}).get("decimal")
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0.0
+
     stamped_strength = any(_strength(row) is not None for row in legs)
     if stamped_strength:
-        legs.sort(key=lambda row: (-(_strength(row) if _strength(row) is not None else float("-inf")), -float(row["ticket"]["ev"])))
+        legs.sort(key=lambda row: (-(_strength(row) if _strength(row) is not None else float("-inf")), -_ev(row)))
     else:
-        legs.sort(key=lambda row: -float(row["ticket"]["ev"]))
+        legs.sort(key=lambda row: -_ev(row))
 
     def _stamped_cap(key: str, default):
         # Caps are the most restrictive values ANY leg was stamped with —
@@ -492,35 +506,68 @@ def derive_tickets(rows: list[dict]) -> list[dict]:
     max_legs = _stamped_cap("max_legs", len(legs))
     max_per_league = _stamped_cap("max_per_league", None)
     max_tickets = _stamped_cap("max_tickets", 1)
-    # Strongest-sport split: the day's strongest stamped sport (the
-    # first leg after ranking) chunks into tickets of at most the
-    # stamped per-league cap, ahead of every weaker sport. Unstamped
-    # days keep the single filled-ticket behaviour above.
-    strongest_sport = legs[0].get("sport") if stamped_strength else None
-    split_chunk = int(max_per_league) if stamped_strength and max_per_league else None
-    tickets: list[dict] = []
-    remaining = list(legs)
-    while remaining and len(tickets) < max_tickets:
+
+    def _fill(ranked: list[dict], limit: int, sport=None):
+        """Greedy fill in ranked order honouring the stamped caps."""
         selected: list[dict] = []
         deferred: list[dict] = []
         cap_counts: dict[str, int] = {}
-        selected_sport = None
-        sport_locked = False
-        for row in remaining:
+        for row in ranked:
             league = row.get("league", "")
-            limit = min(split_chunk, max_legs) if split_chunk and sport_locked and selected_sport == strongest_sport else max_legs
-            if len(selected) >= limit or (max_per_league and cap_counts.get(league, 0) >= int(max_per_league)) or (stamped_strength and sport_locked and row.get("sport") != selected_sport):
+            if len(selected) >= limit or (max_per_league and cap_counts.get(league, 0) >= int(max_per_league)) or (sport is not None and row.get("sport") != sport):
                 deferred.append(row)
                 continue
-            if not sport_locked:
-                selected_sport = row.get("sport")
-                sport_locked = True
             cap_counts[league] = cap_counts.get(league, 0) + 1
             selected.append(row)
+        return selected, deferred
+
+    if not stamped_strength:
+        # Legacy derivation (pre-strength stamps): EV-ranked, sports
+        # mixed, reproduced exactly as frozen.
+        tickets: list[dict] = []
+        remaining = list(legs)
+        while remaining and len(tickets) < max_tickets:
+            selected, remaining = _fill(remaining, max_legs)
+            if not selected:
+                break
+            tickets.append(_build_ticket(selected, len(tickets) + 1, "legacy"))
+        return tickets
+
+    # Stamped-strength days: one strategy per ticket slot, each drawing
+    # only from the qualifiers the earlier slots left behind.
+    ranked = list(legs)
+    pool = list(ranked)
+    tickets = []
+
+    def _take(ranked_pool: list[dict], limit: int, strategy: str, sport=None) -> None:
+        if not pool or len(tickets) >= max_tickets:
+            return
+        selected, _deferred = _fill(ranked_pool, limit, sport=sport)
         if not selected:
+            return
+        tickets.append(_build_ticket(selected, len(tickets) + 1, strategy))
+        taken = {id(row) for row in selected}
+        pool[:] = [row for row in pool if id(row) not in taken]
+
+    # Slot 1 — anchor: the strongest stamped sport's core chunk.
+    strongest_sport = ranked[0].get("sport")
+    split_chunk = int(max_per_league) if max_per_league else max_legs
+    _take([row for row in pool if row.get("sport") == strongest_sport], min(split_chunk, max_legs), "anchor")
+    # Slot 2 — builder: highest remaining EVs across sports, filled.
+    _take(sorted(pool, key=lambda row: -_ev(row)), max_legs, "builder")
+    # Slot 3 — price: longest-priced remaining legs first.
+    _take(sorted(pool, key=lambda row: -_decimal(row)), max_legs, "price")
+    # Remaining slots — overflow: single-sport chunks in strength+EV
+    # order, the strongest remaining sport chunked at the per-league cap.
+    while pool and len(tickets) < max_tickets:
+        pool_ids = {id(row) for row in pool}
+        ordered = [row for row in ranked if id(row) in pool_ids]
+        sport = ordered[0].get("sport")
+        limit = min(split_chunk, max_legs) if sport == strongest_sport else max_legs
+        before = len(tickets)
+        _take(ordered, limit, "overflow", sport=sport)
+        if len(tickets) == before:
             break
-        tickets.append(_build_ticket(selected, len(tickets) + 1))
-        remaining = deferred
     return tickets
 
 
@@ -538,7 +585,8 @@ def _format_ticket_headline(ticket: dict, *, draft: bool = False) -> str:
     ev_text = "not shown (draft)" if draft else f"{ticket['ev']:+.1%}" if ticket["ev"] is not None else "—"
     index = int(ticket.get("index") or 1)
     label = f"TICKET ({ticket['rule']})" if index == 1 else f"TICKET {index} ({ticket['rule']})"
-    ticket_line = f"{label}: {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper)"
+    strategy_text = f" · strategy: {ticket['strategy']}" if ticket.get("strategy") else ""
+    ticket_line = f"{label}: {len(ticket['legs'])} {leg_word} · combined odds {combined_text} · model {ticket['model_probability']:.1%} · EV {ev_text} · flat 1u (paper){strategy_text}"
     league_names = {leg["league"]: leg.get("league_name") or leg["league"] for leg in ticket["legs"]}
     concentrated = ", ".join(f"{count}× {league_names.get(league, league)}" for league, count in sorted(ticket.get("league_counts", {}).items(), key=lambda item: -item[1]) if count > 1)
     return f"{ticket_line} · concentration: {concentrated}" if concentrated else ticket_line
