@@ -285,6 +285,48 @@ def test_oracle_ablation_zero_effect_when_number_ones_always_start():
     assert result["extraction_sources"] == {"minutes": result["n"] * 2}
 
 
+def test_is_number_one_uses_prior_appearances_with_ties():
+    appearances = goalie_probe.Counter({"h1": 10, "h2": 3})
+    assert goalie_probe._is_number_one("h1", {"h1", "h2"}, appearances) is True
+    assert goalie_probe._is_number_one("h2", {"h1", "h2"}, appearances) is False
+    tied = goalie_probe.Counter({"h1": 5, "h2": 5})
+    assert goalie_probe._is_number_one("h2", {"h1", "h2"}, tied) is True
+    assert goalie_probe._is_number_one("h9", {"h1"}, tied) is False
+
+
+def boxscore_only_payload(home_id, away_id):
+    """Finished-summary shape with NO pre-game goalies block (live shape):
+    season GP must come from reconstructed prior appearances, not payload."""
+
+    def team(team_id, home_away, goalie_id):
+        return {
+            "team": {"id": team_id},
+            "homeAway": home_away,
+            "players": [{
+                "team": {"id": team_id},
+                "statistics": [{
+                    "name": "goalies",
+                    "keys": ["saves", "timeOnIce"],
+                    "labels": ["SV", "TOI"],
+                    "athletes": [{"athlete": {"id": goalie_id}, "stats": ["30", "59:42"]}],
+                }],
+            }],
+        }
+
+    home, away = team("H", "home", home_id), team("A", "away", away_id)
+    return {"boxscore": {"teams": [home | {"players": []}, away | {"players": []}], "players": home["players"] + away["players"]}}
+
+
+def test_oracle_runs_on_boxscore_only_payloads():
+    fixtures = [nhl_game(i, "Alpha", "Beta") if i % 2 else nhl_game(i, "Beta", "Alpha") for i in range(75)]
+    result = goalie_probe.oracle_ablation(fixtures, lambda fixture: boxscore_only_payload("h1", "a1"))
+    assert result["n"] >= 30
+    assert result["excluded_ambiguous"] == 0
+    assert result["arms"]["oracle_capped"]["mean_brier_delta"] == 0.0
+    assert result["extraction_sources"] == {"minutes": result["n"] * 2}
+    assert result["gp_definition"].startswith("number one = most prior appearances")
+
+
 def test_oracle_ablation_reports_arms_and_exclusions():
     fixtures = [nhl_game(i, "Alpha", "Beta") if i % 2 else nhl_game(i, "Beta", "Alpha") for i in range(75)]
 
