@@ -15,7 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
-from . import sports_model
+from . import segments, sports_model
 from .calibration import (
     MARKETS,
     SELECTIONS,
@@ -167,6 +167,7 @@ def load_state(path: Path) -> dict:
     required = {"league", "fixture_id", "home", "away", "kickoff_utc", "market", "selection", "probability", "baseline", "result"}
     valid_results = {"pending", "hold", "win", "loss", "void"}
     dropped_records: list[str] = []
+    dropped_prior_records: list[str] = []
     for key, record in list(data["fixtures"].items()):
         if not isinstance(record, dict) or not required.issubset(record) or key != f"{record['league']}:{record['fixture_id']}":
             raise ValueError(f"invalid prediction ledger record: {key}")
@@ -197,6 +198,7 @@ def load_state(path: Path) -> dict:
         if sport == "soccer" and record.get("model_version") != MODEL_VERSION:
             if not (_prior_dynamic_soccer_label(record.get("model_version")) and isinstance(record.get("form"), dict) and isinstance(record.get("selection_evidence"), dict)):
                 dropped_records.append(key)
+                dropped_prior_records.append(key)
                 del data["fixtures"][key]
                 continue
             record.setdefault("model_version_at_issuance", record.get("model_version"))
@@ -240,6 +242,8 @@ def load_state(path: Path) -> dict:
         data["ticket_days"] = tickets
     if dropped_records:
         data["_dropped_records"] = dropped_records
+    if dropped_prior_records:
+        data["_dropped_prior_records"] = dropped_prior_records
     return data
 
 
@@ -393,14 +397,18 @@ def _stamp_adjustment_pp(selection) -> float | None:
 
     Sign convention fixed by the stamp schema (factor programme F1): the
     calibration block's ``adjustment_pp`` is already (final - raw) * 100.
-    ``None`` when neither the stamped info nor a raw probability exists —
-    never 0.0, which would falsely claim "curve left it unchanged".
+    ``None`` when no calibration block was applied — never 0.0, which
+    would falsely claim "curve left it unchanged" when no curve existed
+    (models that set raw == probability by construction must not stamp a
+    fabricated zero; adjustment segments additionally require the
+    stamped curve ECE to be present).
     """
     info = getattr(selection, "calibration", None)
-    if isinstance(info, dict):
-        stamped = _stamp_number(info.get("adjustment_pp"))
-        if stamped is not None:
-            return round(stamped, 3)
+    if not isinstance(info, dict):
+        return None
+    stamped = _stamp_number(info.get("adjustment_pp"))
+    if stamped is not None:
+        return round(stamped, 3)
     raw = _stamp_number(getattr(selection, "raw_probability", None))
     probability = _stamp_number(getattr(selection, "probability", None))
     if raw is None or probability is None:
@@ -411,22 +419,33 @@ def _stamp_adjustment_pp(selection) -> float | None:
 def _stamp_rest_evidence(form_evidence: dict | None, context: dict | None) -> dict:
     """Rest/form evidence for ticket stamps (evidence only, never gated).
 
-    Rest days prefer the freeze context stamp (all sports, fractional days
-    since the previous finished game in the fetched window); the US model
-    form dict is the fallback and the sole source for rest_elo/blend_weight.
-    Missing evidence is None, never 0 days.
+    Rest days are integer calendar days since the team's previous finished
+    game — the same semantics as the US model's rest term — whichever path
+    (freeze context stamp for all sports, or US model form dict) supplied
+    them, so bucket membership never depends on the data path. The raw
+    fractional value stays in the context stamp untouched. ``rest_elo``,
+    ``blend_weight`` and an ``ok`` form status come only from the US model
+    form dict (identified by its ``rest_elo`` key; the soccer form dict
+    carries a different blend and must not claim US semantics). Missing
+    evidence is None, never 0 days.
     """
+
+    def _rest_day_int(value) -> int | None:
+        number = _stamp_number(value)
+        return math.floor(number) if number is not None else None
+
     form = form_evidence if isinstance(form_evidence, dict) else {}
     ctx = context if isinstance(context, dict) else {}
     ctx_home = ctx.get("home") if isinstance(ctx.get("home"), dict) else {}
     ctx_away = ctx.get("away") if isinstance(ctx.get("away"), dict) else {}
-    rest_home = _stamp_number(ctx_home.get("rest_days"))
+    rest_home = _rest_day_int(ctx_home.get("rest_days"))
     if rest_home is None:
-        rest_home = _stamp_number(form.get("rest_days_home"))
-    rest_away = _stamp_number(ctx_away.get("rest_days"))
+        rest_home = _rest_day_int(form.get("rest_days_home"))
+    rest_away = _rest_day_int(ctx_away.get("rest_days"))
     if rest_away is None:
-        rest_away = _stamp_number(form.get("rest_days_away"))
-    if form:
+        rest_away = _rest_day_int(form.get("rest_days_away"))
+    us_form = "rest_elo" in form
+    if us_form:
         form_status = "ok"
     elif ctx.get("history_finished_games"):
         form_status = "partial_history"
@@ -435,11 +454,11 @@ def _stamp_rest_evidence(form_evidence: dict | None, context: dict | None) -> di
     else:
         form_status = None
     return {
-        "rest_days_home": round(rest_home, 2) if rest_home is not None else None,
-        "rest_days_away": round(rest_away, 2) if rest_away is not None else None,
-        "rest_delta_days": round(rest_home - rest_away, 2) if rest_home is not None and rest_away is not None else None,
-        "rest_elo": _stamp_number(form.get("rest_elo")),
-        "blend_weight": _stamp_number(form.get("blend_weight")),
+        "rest_days_home": rest_home,
+        "rest_days_away": rest_away,
+        "rest_delta_days": (rest_home - rest_away) if rest_home is not None and rest_away is not None else None,
+        "rest_elo": _stamp_number(form.get("rest_elo")) if us_form else None,
+        "blend_weight": _stamp_number(form.get("blend_weight")) if us_form else None,
         "form_status": form_status,
     }
 
@@ -450,6 +469,14 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     The attempt is stamped even when no price was captured (priced=False,
     decimal/ev None): an absent stamp must never leave "the odds feed gave
     nothing" indistinguishable from "the pick was never assessed".
+
+    Stamp schema policy (additive only): fields may be added freely, but
+    existing fields are never removed, renamed, or semantically changed.
+    New semantics get a new descriptively-named field. An absent field
+    (older stamps) must mean the same downstream as the field's None
+    default; if a future field cannot satisfy that, it needs its own
+    presence marker. Era detection is therefore by field presence plus
+    the issue timestamp, never by an ordinal schema marker.
     """
     odds = _selection_odds(fixture, selection)
     priced = odds is not None
@@ -556,6 +583,10 @@ def _selection_odds(fixture: Fixture, selection) -> dict | None:
 # realistic chance to freeze at all. A pick that still freezes unpriced
 # can capture a price at a later pre-deadline scan (see
 # ``_capture_missing_price``); its selection and probability never change.
+# Note the effective price-capture stop (120 minutes before kickoff) is
+# earlier than the 60-minute freeze deadline, so information arriving
+# inside the final two hours (e.g. confirmed starters) can never enter
+# a stamp or a captured price.
 _PRICABLE_MARKETS = ("winner", "1x2", "double_chance")
 PRICE_WAIT_NOT_BEFORE_MINUTES = 120
 PRICE_WAIT_DEFAULT_SCAN_INTERVAL = timedelta(hours=3)
@@ -622,6 +653,12 @@ def _with_summary_odds(client, fixture: Fixture, selection, mode: str, cache: di
     return replace(fixture, odds={**odds, "source": "summary_pickcenter"}) if odds else fixture
 
 
+_PRICE_CAPTURE_KEYS = frozenset({
+    "priced", "priced_at_freeze", "price_captured_at", "book", "decimal",
+    "derived", "ev", "eligible", "qualifies",
+})
+
+
 def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client, mode: str, cache: dict) -> bool:
     """Fill an unpriced frozen stamp from a later pre-deadline price.
 
@@ -671,17 +708,26 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         gate_passes = ev >= rule["min_ev"]
     else:
         gate_passes = False
-    stamp.update(
-        priced=True,
-        priced_at_freeze=False,
-        price_captured_at=utc_text(now),
-        book=odds["book"],
-        decimal=odds["decimal"],
-        derived=bool(odds.get("derived")),
-        ev=round(ev, 6),
-        eligible=eligible,
-        qualifies=bool(eligible and gate_passes and not stamp.get("suspended")) if rule else False,
-    )
+    updates = {
+        "priced": True,
+        "priced_at_freeze": False,
+        "price_captured_at": utc_text(now),
+        "book": odds["book"],
+        "decimal": odds["decimal"],
+        "derived": bool(odds.get("derived")),
+        "ev": round(ev, 6),
+        "eligible": eligible,
+        "qualifies": bool(eligible and gate_passes and not stamp.get("suspended")) if rule else False,
+    }
+    # Guard: capture may only ever add price evidence. Freeze-time fields
+    # (selection, probabilities, adjustment/rest evidence, rule, issue
+    # time) are immutable — if a future edit puts anything else in this
+    # dict, capture refuses instead of silently rewriting the stamp.
+    # Capture-once is already enforced above (priced stamps return False),
+    # so the first captured price is the freeze price and never rotates.
+    if not set(updates) <= _PRICE_CAPTURE_KEYS:
+        return False
+    stamp.update(updates)
     record["odds"] = {**odds, "captured_at": utc_text(now)}
     return True
 
@@ -915,10 +961,10 @@ def _context_stamp(rows, fixture, sport: str) -> dict:
 
 
 def _factor_backed_side(record: dict) -> str | None:
-    selection = str(record.get("selection", ""))
-    if record.get("market") == "winner":
-        return selection if selection in ("home", "away") else None
-    return {"1": "home", "1X": "home", "2": "away", "X2": "away"}.get(selection)
+    # Single source of truth lives in segments.backed_side (shared with
+    # the derivation shadow flags); kept as a named wrapper for the
+    # census band helpers below.
+    return segments.backed_side(record)
 
 
 def _factor_context_side(record: dict, side: str | None) -> dict | None:
@@ -1117,9 +1163,19 @@ def _factor_buckets(records) -> dict:
                 "win_rate": round(win_rate, 4),
                 "mean_probability": round(mean_probability, 4),
                 "delta_pp": round((win_rate - mean_probability) * 100, 1),
+                # Same collecting rule as the pre-registered segments:
+                # counts are always recorded, deltas render only at
+                # n >= MIN_N_DISPLAY (presentation enforces the hiding;
+                # the values stay in metrics.json for audit).
+                "display": f"collecting (n={len(rows)})" if len(rows) < segments.MIN_N_DISPLAY else "active",
             })
         sections.append({"title": title, "buckets": section_buckets})
-    return {"settled": len(settled), "sections": sections}
+    return {
+        "settled": len(settled),
+        "sections": sections,
+        "segments": segments.segment_metrics(records),
+        "rest_coverage": segments.rest_stamp_coverage(records),
+    }
 
 
 def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False, context: dict | None = None, sport_strengths: dict | None = None) -> dict:
@@ -1521,6 +1577,9 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     dropped_records = state.pop("_dropped_records", []) if isinstance(state, dict) else []
     if dropped_records:
         report["warnings"].append(f"ledger load dropped {len(dropped_records)} non-conforming record(s): {', '.join(str(key) for key in dropped_records)}")
+    dropped_prior_records = state.pop("_dropped_prior_records", []) if isinstance(state, dict) else []
+    if dropped_prior_records:
+        report["warnings"].append(f"ledger load excluded {len(dropped_prior_records)} prior-model record(s) lacking attribution evidence: {', '.join(str(key) for key in dropped_prior_records)}")
     directory_snapshot = None
     directory = []
     directory_source = "espn"
@@ -1598,6 +1657,13 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         report["discovery"]["fallback_active"] = False
         report["discovery"]["history_available"] = espn_data.history_available
         report["discovery"]["sports"] = espn_data.sport_coverage
+        # Archive visibility at scan time, per league: the evidence that
+        # makes a future "form evidence missing" anomaly answerable from
+        # logs instead of archaeology (factor programme section 2c).
+        report["discovery"]["finished_rows_by_league"] = {
+            key: sum(row.status == "finished" for row in rows)
+            for key, rows in espn_data.rows.items()
+        }
     if directory_snapshot:
         raw = output / "raw" / "directory.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
@@ -1849,6 +1915,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             fixtures = fixtures_by_league.get(league.key)
             if fixtures:
                 report["benchmark"][league.key] = sports_model.benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache) if league_sport(league.key) in SPORTS else benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache)
+        us_fixtures = [fixture for league in selected if league_sport(league.key) in SPORTS for fixture in (fixtures_by_league.get(league.key) or [])]
+        report["rest_ablation"] = sports_model.rest_ablation(us_fixtures)
     if action != "benchmark":
         for row in state["fixtures"].values():
             if row.get("result") not in {"pending", "hold"} or league_sport(row["league"]) not in coverage_sports:
@@ -1893,7 +1961,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     # No duplicate latest.json: the in-memory report is rendered to
     # latest.txt/latest.md below, and the ledger remains the single durable
     # machine-readable record (benchmark.json keeps walk-forward results).
-    atomic_json(output / "benchmark.json", report["benchmark"])
+    atomic_json(output / "benchmark.json", {**report["benchmark"], **({"rest_ablation": report["rest_ablation"]} if action == "benchmark" else {})})
     (output / "latest.md").write_text(_markdown(report), encoding="utf-8")
     _write_ticket(output / "latest.txt", _plain_latest(report))
     return report, not report["errors"]

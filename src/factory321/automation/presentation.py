@@ -13,6 +13,7 @@ from datetime import date, datetime
 from math import prod
 
 from .calibration import COMBO_MARKETS
+from .segments import MIN_N_DISPLAY, backed_side
 from .source import SAST, team_matches
 from .sports import SPORTS, league_sport, sport_label
 
@@ -463,13 +464,14 @@ class ShadowFlags:
 
 
 def _backed_home(row: dict) -> bool | None:
-    """True/False when the row backs a single side's venue, else None."""
-    selection = row.get("selection")
-    if selection == "home" or selection == "1" or selection == "1X":
-        return True
-    if selection == "away" or selection == "2" or selection == "X2":
-        return False
-    return None
+    """True/False when the row backs a single side's venue, else None.
+
+    Delegates to ``segments.backed_side`` — the single source of truth
+    shared with the factor census, so shadow flags and metrics can
+    never disagree on which side a pick backs.
+    """
+    side = backed_side(row)
+    return None if side is None else side == "home"
 
 
 def compute_shadow_flags(stamp: dict, backed_home: bool | None) -> ShadowFlags:
@@ -1142,26 +1144,55 @@ def _plain_latest(report: dict) -> str:
     factor_lines = _factor_lines(report["metrics"])
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED FROZEN PICKS)", *factor_lines])
-        lines.append("Bucket deltas are actual win% minus mean model probability; † buckets have <10 picks and are noise until they grow. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.")
+        lines.append("Bucket deltas are actual win% minus mean model probability; buckets under n=30 show counts only (collecting) — deltas there are noise until n≥30, reviewable at n≥50. Window positions come from fetched history before kickoff, not official tables; with this many buckets some extremes are expected by chance.")
     lines.extend(["", "Odds are a single book's ESPN-published prices captured at freeze (or by a later pre-deadline price capture, stamped price_captured_at in the ledger) where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. Model probabilities are not guarantees; no sport is claimed optimal."])
     return "\n".join(lines).rstrip() + "\n"
 
 
 
 def _factor_lines(metrics: dict) -> list[str]:
-    """Render the factor buckets _metrics() computed over settled picks."""
-    sections = ((metrics or {}).get("factors") or {}).get("sections") or []
+    """Render the factor buckets _metrics() computed over settled picks.
+
+    Counts always render; win-rate deltas are suppressed below
+    ``MIN_N_DISPLAY`` settled picks (the segment registry's collecting
+    rule, applied to the exploratory census buckets too) so small-n
+    noise never presents as a finding.
+    """
+    factors = (metrics or {}).get("factors") or {}
+    sections = factors.get("sections") or []
     lines: list[str] = []
     for section in sections:
         lines.append(f"{section['title']}:")
         for bucket in section["buckets"]:
-            marker = " †" if bucket["picks"] < 10 else ""
-            lines.append(
-                f"  {bucket['label']}: n={bucket['picks']} W{bucket['wins']}/L{bucket['losses']} "
-                f"win {bucket['win_rate']:.1%} vs model {bucket['mean_probability']:.1%} (delta {bucket['delta_pp']:+.1f}pp){marker}"
-            )
+            counts = f"n={bucket['picks']} W{bucket['wins']}/L{bucket['losses']}"
+            if bucket["picks"] < MIN_N_DISPLAY:
+                lines.append(f"  {bucket['label']}: {counts} (collecting — delta hidden until n≥{MIN_N_DISPLAY})")
+            else:
+                lines.append(
+                    f"  {bucket['label']}: {counts} "
+                    f"win {bucket['win_rate']:.1%} vs model {bucket['mean_probability']:.1%} (delta {bucket['delta_pp']:+.1f}pp)"
+                )
         if not section["buckets"]:
             lines.append("  no settled picks yet")
+    segment_rows = factors.get("segments") or []
+    if segment_rows:
+        lines.append("Pre-registered segments:")
+        for segment in segment_rows:
+            counts = f"n={segment['n']} W{segment['wins']}/L{segment['losses']}"
+            if segment["delta_pp"] is None:
+                lines.append(f"  {segment['title']} [{segment['id']}]: {counts} ({segment['display']})")
+            else:
+                lines.append(
+                    f"  {segment['title']} [{segment['id']}]: {counts} "
+                    f"win {segment['hit_rate']:.1%} vs model {segment['mean_probability']:.1%} "
+                    f"(delta {segment['delta_pp']:+.1f}pp, σ {segment['sigma_pp']:.1f}pp) [{segment['display']}]"
+                )
+    coverage = factors.get("rest_coverage") or {}
+    if coverage.get("settled"):
+        lines.append(
+            f"Rest stamp coverage: {coverage['with_rest_days']}/{coverage['settled']} settled picks "
+            f"carry rest_days ({coverage['coverage']:.0%})"
+        )
     return lines
 
 def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
@@ -1191,7 +1222,7 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
     factor_lines = _factor_lines(metrics)
     if factor_lines:
         lines.extend(["", "FACTOR CENSUS (SETTLED PICKS)", *factor_lines])
-        lines.append("Window positions are from fetched history before kickoff, not official tables; † buckets are small-n noise until they grow.")
+        lines.append("Window positions are from fetched history before kickoff, not official tables; buckets under n=30 show counts only (collecting) — deltas there are small-n noise until n≥30, reviewable at n≥50.")
     if calibration:
         lines.extend(["", "PROBABILITY CALIBRATION", *_calibration_lines({"calibration": calibration})])
     lines.extend(["", "Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. ROI is a hypothetical flat 1-unit stake per ticket (and per priced pick above), not placed bets. This is an analytical record, not a betting or profit claim."])

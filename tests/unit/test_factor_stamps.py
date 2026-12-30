@@ -59,10 +59,15 @@ def test_stamp_adjustment_pp_uses_calibration_info_and_fixed_sign():
     assert _stamp(selection)["adjustment_pp"] == pytest.approx(1.273)
 
 
-def test_stamp_adjustment_pp_falls_back_to_raw_probability():
-    selection = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.758)
+def test_stamp_adjustment_pp_fallback_requires_calibration_block():
+    # Calibration block present but without a stamped adjustment: derive
+    # from (probability - raw_probability).
+    selection = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.758, calibration={})
     assert _stamp(selection)["adjustment_pp"] == pytest.approx(-5.8)
-    # No raw/calibration evidence (synthetic selections): None, never 0.0.
+    # No calibration block at all: None even when raw == probability —
+    # never a fabricated 0.0 claiming a curve existed and changed nothing.
+    uncalibrated = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.70)
+    assert _stamp(uncalibrated)["adjustment_pp"] is None
     bare = SimpleNamespace(market="winner", selection="home", probability=0.70)
     assert _stamp(bare)["adjustment_pp"] is None
 
@@ -95,6 +100,24 @@ def test_stamp_rest_evidence_from_form_and_defaults():
     bare = _stamp(selection)
     assert bare["rest_days_home"] is None and bare["rest_delta_days"] is None
     assert bare["rest_elo"] is None and bare["blend_weight"] is None and bare["form_status"] is None
+
+
+def test_rest_days_are_path_independent_integers_and_soccer_form_neutral():
+    selection = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.70)
+    fractional = _stamp(selection, context={"history_finished_games": 9, "home": {"rest_days": 1.4}, "away": {"rest_days": 0.5}})
+    integer = _stamp(selection, form_evidence={"rest_elo": 4.0, "blend_weight": 0.35, "rest_days_home": 1, "rest_days_away": 0})
+    for key in ("rest_days_home", "rest_days_away", "rest_delta_days"):
+        assert fractional[key] == integer[key]
+    assert fractional["rest_days_home"] == 1 and fractional["rest_delta_days"] == 1
+    # Soccer form dicts carry their own blend semantics (no rest_elo key):
+    # they must not stamp US form status or US blend/rest_elo values.
+    soccer = _stamp(
+        selection,
+        form_evidence={"blend_weight": 0.3, "home": {}, "away": {}},
+        context={"history_finished_games": 9, "home": {"rest_days": 2.0}, "away": {"rest_days": 2.0}},
+    )
+    assert soccer["form_status"] == "partial_history"
+    assert soccer["rest_elo"] is None and soccer["blend_weight"] is None
 
 
 def test_price_capture_preserves_freeze_evidence_fields():
@@ -187,3 +210,73 @@ def test_shadow_flags_leave_derivation_byte_identical():
     # Booleans/garbage are not numeric evidence.
     flags = compute_shadow_flags({"adjustment_pp": True, "rest_days_home": "x", "rest_days_away": 3.0}, backed_home=True)
     assert flags.haircut_deep is None and flags.rest_advantage is None
+
+
+def test_capture_is_once_only_and_never_rotates_price():
+    import copy
+
+    kickoff = datetime(2026, 12, 30, 15, tzinfo=UTC)
+    unpriced = Fixture("espn:nba", "f1", "Strong", "Weak", date(2026, 12, 30), kickoff, "scheduled", None, odds=None)
+    selection = SimpleNamespace(market="winner", selection="home", probability=0.70, raw_probability=0.758, calibration={"adjustment_pp": -5.8})
+    stamp = runner._ticket_stamp(unpriced, selection, "nba", MOMENT, _Calibration(), False)
+    record = {
+        "league": "espn:nba", "fixture_id": "f1", "sport": "nba", "market": "winner",
+        "selection": "home", "probability": 0.70, "result": "pending",
+        "kickoff_utc": "2026-12-30T15:00:00Z", "freeze_deadline_utc": "2026-12-30T14:00:00Z",
+        "ticket": stamp,
+    }
+    before = copy.deepcopy(stamp)
+    priced = _fixture(kickoff=kickoff)
+    assert runner._capture_missing_price(record, priced, datetime(2026, 12, 30, 13, 0, tzinfo=UTC), None, "fixture", {}) is True
+    # Everything except the price-capture keys is freeze evidence: unchanged.
+    frozen_before = {k: v for k, v in before.items() if k not in runner._PRICE_CAPTURE_KEYS}
+    frozen_after = {k: v for k, v in record["ticket"].items() if k not in runner._PRICE_CAPTURE_KEYS}
+    assert frozen_after == frozen_before
+    # A second scan with a different price must not rotate the first capture.
+    repriced = _fixture(kickoff=kickoff, odds={"book": "DraftKings", "home": 1.5, "away": 2.5})
+    assert runner._capture_missing_price(record, repriced, datetime(2026, 12, 30, 13, 30, tzinfo=UTC), None, "fixture", {}) is False
+    assert record["ticket"]["decimal"] == pytest.approx(2.0)
+
+
+def test_derivation_keys_off_stamp_fields_not_rule_label():
+    from factory321.automation.presentation import derive_tickets
+
+    ev_row = _legacy_row("ev-regime", 0.60, 2.0, {"rule": "ticket-legacy"})
+    hitrate_row = _legacy_row("hitrate-regime", 0.60, 2.0, {
+        "rule": "ticket-legacy", "min_ev": None, "min_probability": 0.65,
+        "cover_multiple": 2.5, "ev": -0.4, "qualifies": False,
+    })
+    tickets = derive_tickets([ev_row, hitrate_row])
+    assert [leg["fixture_id"] for leg in tickets[0]["legs"]] == ["ev-regime"]
+    # Identical stamp fields under a different label derive identically.
+    relabelled = _legacy_row("ev-regime", 0.60, 2.0, {"rule": "ticket-hitrate"})
+    assert derive_tickets([relabelled])[0]["legs"] == tickets[0]["legs"]
+
+
+def test_backed_home_classification_fails_safe_on_unknown_codes():
+    from factory321.automation.presentation import _backed_home
+
+    expected = {
+        "home": True, "1": True, "1X": True,
+        "away": False, "2": False, "X2": False,
+        "X": None, "12": None, "Over 2.5": None, "Under 2.5": None,
+        "Yes": None, "No": None, "1 & Over 2.5": None, "something-new": None,
+    }
+    for code, want in expected.items():
+        assert _backed_home({"selection": code}) is want, code
+
+
+def test_load_state_counts_prior_model_exclusions(tmp_path):
+    import json as _json
+
+    record = {
+        "league": "espn:999", "fixture_id": "s1", "home": "Alpha", "away": "Beta",
+        "kickoff_utc": "2026-12-27T15:00:00+00:00", "market": "1x2", "selection": "1",
+        "probability": 0.6, "baseline": 0.5, "result": "win", "model_version": "soccer-dynamic",
+    }
+    path = tmp_path / "ledger.json"
+    path.write_text(_json.dumps({"schema_version": runner.STATE_VERSION, "fixtures": {"espn:999:s1": record}}))
+    loaded = runner.load_state(path)
+    assert loaded["fixtures"] == {}
+    assert loaded["_dropped_records"] == ["espn:999:s1"]
+    assert loaded["_dropped_prior_records"] == ["espn:999:s1"]
