@@ -1047,6 +1047,7 @@ def test_first_ticket_is_strongest_sport_only_and_legacy_stamps_stay_mixed():
     stamped = [row("lakers", "nba", "espn:nba", 0.396, 10.6176), row("ducks", "nhl", "espn:nhl", 0.154, -2.0078), row("mavs", "nba", "espn:nba", 0.262, 10.6176)]
     tickets = derive_tickets(stamped)
     assert legs(tickets) == [["lakers", "mavs"], ["ducks"]]
+    assert [ticket["strategy"] for ticket in tickets] == ["anchor", "builder"]
     assert tickets[0]["status"] == "won"
     # Stamped sport strength outranks raw EV across sports.
     upset = [row("wild", "nhl", "espn:nhl", 0.90, -2.0), row("steady", "soccer", "espn:eng.2", 0.06, 1.0311)]
@@ -1059,13 +1060,14 @@ def test_first_ticket_is_strongest_sport_only_and_legacy_stamps_stay_mixed():
     legacy = [row("lakers", "nba", "espn:nba", 0.396), row("ducks", "nhl", "espn:nhl", 0.154), row("mavs", "nba", "espn:nba", 0.262)]
     legacy_tickets = derive_tickets(legacy)
     assert len(legacy_tickets) == 1 and legs(legacy_tickets) == [["lakers", "mavs", "ducks"]]
+    assert legacy_tickets[0]["strategy"] == "legacy"
 
 
-def test_strongest_sport_splits_into_multiple_tickets_before_weaker_sports():
+def test_ticket_slots_use_distinct_strategies_on_stamped_days():
     from factory321.automation.presentation import derive_tickets
 
-    def row(fixture_id, sport, league, ev, strength=None):
-        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}
+    def row(fixture_id, sport, league, ev, strength=None, decimal=2.0):
+        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}
         if strength is not None:
             stamp["sport_strength"] = strength
         return {"league": league, "sport": sport, "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.62, "result": "pending", "ticket": stamp}
@@ -1073,24 +1075,70 @@ def test_strongest_sport_splits_into_multiple_tickets_before_weaker_sports():
     def legs(tickets):
         return [[leg["fixture_id"] for leg in ticket["legs"]] for ticket in tickets]
 
-    # One ticket is not enough: six strongest-sport (soccer) qualifiers
-    # split into three league-cap-sized tickets before the weaker NHL
-    # legs get the remaining slot — same gate, same stamped caps.
+    def strategies(tickets):
+        return [ticket["strategy"] for ticket in tickets]
+
+    # Slot 1 (anchor) keeps the strongest sport's core chunk; slot 2
+    # (builder) compounds the best remaining EVs across sports into a
+    # fuller ticket; slot 3 (price) takes the longest-priced legs left.
+    # Same gate, same stamped caps — strategies partition qualifiers.
     soccer = [row(f"s{index}", "soccer", f"eng.{index // 2}", 0.30 - index * 0.01, 1.0311) for index in range(6)]
     nhl = [row(f"h{index}", "nhl", "espn:nhl", 0.09 - index * 0.01, -2.0078) for index in range(2)]
-    assert legs(derive_tickets(soccer + nhl)) == [["s0", "s1"], ["s2", "s3"], ["s4", "s5"], ["h0", "h1"]]
-    # Winner sports are single-league: the split chunk is the per-league
-    # cap itself, so NBA stays in 2-leg tickets and never fragments.
+    tickets = derive_tickets(soccer + nhl)
+    assert legs(tickets) == [["s0", "s1"], ["s2", "s3", "s4", "s5"], ["h0", "h1"]]
+    assert strategies(tickets) == ["anchor", "builder", "price"]
+    # Winner sports are single-league: the anchor chunk is the per-league
+    # cap itself, so NBA anchors at 2 legs and the builder fills the rest.
     nba = [row(f"n{index}", "nba", "espn:nba", 0.30 - index * 0.01, 10.6176) for index in range(4)]
-    assert legs(derive_tickets(nba)) == [["n0", "n1"], ["n2", "n3"]]
-    # The stamped max_tickets cap still binds: eight strongest-sport
-    # qualifiers consume all four slots, weaker legs are truncated.
+    nba_tickets = derive_tickets(nba)
+    assert legs(nba_tickets) == [["n0", "n1"], ["n2", "n3"]]
+    assert strategies(nba_tickets) == ["anchor", "builder"]
+    # The stamped max_tickets cap still binds the slot count, but the
+    # builder/price slots absorb pool overflow instead of truncating:
+    # eight soccer qualifiers plus NHL fit three strategy tickets.
     many_soccer = [row(f"s{index}", "soccer", f"eng.{index // 2}", 0.30 - index * 0.01, 1.0311) for index in range(8)]
     capped = derive_tickets(many_soccer + nhl)
-    assert len(capped) == 4 and legs(capped) == [["s0", "s1"], ["s2", "s3"], ["s4", "s5"], ["s6", "s7"]]
-    # Unstamped legs never split: the same soccer pool fills max_legs.
+    assert len(capped) == 3 and legs(capped) == [["s0", "s1"], ["s2", "s3", "s4", "s5"], ["s6", "s7", "h0", "h1"]]
+    assert strategies(capped) == ["anchor", "builder", "price"]
+    # Unstamped legs never take strategies: the same soccer pool fills
+    # max_legs under the legacy derivation, exactly as frozen.
     legacy = [row(f"s{index}", "soccer", f"eng.{index // 2}", 0.30 - index * 0.01) for index in range(6)]
-    assert legs(derive_tickets(legacy)) == [["s0", "s1", "s2", "s3"], ["s4", "s5"]]
+    legacy_tickets = derive_tickets(legacy)
+    assert legs(legacy_tickets) == [["s0", "s1", "s2", "s3"], ["s4", "s5"]]
+    assert strategies(legacy_tickets) == ["legacy", "legacy"]
+
+
+def test_price_slot_takes_longest_prices_and_builder_highest_evs():
+    from factory321.automation.presentation import derive_tickets
+
+    def row(fixture_id, sport, league, ev, decimal, strength):
+        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False, "sport_strength": strength}
+        return {"league": league, "sport": sport, "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.62, "result": "pending", "ticket": stamp}
+
+    rows = [
+        row("a1", "soccer", "eng.1", 0.30, 1.5, 5.0),
+        row("a2", "soccer", "eng.1", 0.28, 1.6, 5.0),
+        row("b1", "nba", "espn:nba", 0.40, 2.0, 1.0),
+        row("b2", "nhl", "espn:nhl", 0.35, 3.0, 0.5),
+        row("b4", "soccer", "eng.2", 0.25, 1.3, 5.0),
+        row("b5", "soccer", "eng.2", 0.20, 2.5, 5.0),
+        row("b3", "nba", "espn:nba", 0.10, 1.4, 1.0),
+        row("b6", "nhl", "espn:nhl", 0.08, 4.0, 0.5),
+        row("b7", "nfl", "espn:nfl", 0.06, 5.0, 0.1),
+    ]
+    tickets = derive_tickets(rows)
+    assert [ticket["strategy"] for ticket in tickets] == ["anchor", "builder", "price"]
+    assert [[leg["fixture_id"] for leg in ticket["legs"]] for ticket in tickets] == [["a1", "a2"], ["b1", "b2", "b4", "b5"], ["b7", "b6", "b3"]]
+    # The builder compounds to far higher odds than the anchor core.
+    assert tickets[0]["combined_odds"] == pytest.approx(2.4)
+    assert tickets[1]["combined_odds"] == pytest.approx(19.5)
+    assert tickets[2]["combined_odds"] == pytest.approx(28.0)
+    # No leg is ever reused across strategy slots.
+    placed = [leg["fixture_id"] for ticket in tickets for leg in ticket["legs"]]
+    assert sorted(placed) == sorted(row["fixture_id"] for row in rows)
+    # A stamped max_tickets of 1 derives only the anchor slot.
+    single = [dict(row, ticket={**row["ticket"], "max_tickets": 1}) for row in rows]
+    assert [ticket["strategy"] for ticket in derive_tickets(single)] == ["anchor"]
 
 
 def test_ticket_aggregate_counts_overflow_tickets():
