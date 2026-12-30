@@ -1,7 +1,7 @@
 321 AUTO TICKET
 ===============
 Ticket date: 2026-12-30 (SAST kickoff date)
-Rule: ticket-standard · ticket-v1 · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze
+Rule: ticket-standard · ticket-legacy · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze
 Decision frozen at: 2026-12-29 14:18 SAST
 Latest selection frozen at: 2026-12-30 10:17 SAST
 
@@ -15,7 +15,7 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 
 Result: OPEN · awaiting settlement (paper)
 
-TICKET 2 (ticket-v1): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · strategy: builder · concentration: 2× NBA
+TICKET 2 (ticket-legacy): 3 legs · combined odds 8.438 · model 24.1% · EV +103.3% · flat 1u (paper) · strategy: builder · concentration: 2× NBA
 Combined odds: 8.438 · Model probability: 24.1% · Ticket EV: +103.3%
 
 LEGS (ranked from freeze-time stamps)

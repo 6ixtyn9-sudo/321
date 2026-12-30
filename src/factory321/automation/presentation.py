@@ -453,7 +453,7 @@ class ShadowFlags:
     Computed from freeze stamps for metrics/benchmark callers only.
     Derivation NEVER reads these: with or without a shadow log the derived
     tickets are byte-identical (tested). ``None`` means the evidence was
-    not recorded (v1 stamps predating schema v2) — never False.
+    not recorded (stamps from before these fields existed) — never False.
     """
 
     haircut_deep: bool | None

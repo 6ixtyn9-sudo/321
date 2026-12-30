@@ -859,34 +859,36 @@ def test_auto_ticket_combined_odds_without_tickets_is_labelled_not_a_ticket():
     assert "Combined odds: 6.000" in text and "not a ticket" in text
 
 
-def test_legacy_model_labels_normalize_without_orphaning_current_evidence(tmp_path):
-    def record(league, fixture_id, market, selection, model_version, issuance=None):
+def test_predecessor_model_labels_retained_as_prior_evidence(tmp_path):
+    def record(league, fixture_id, market, selection, model_version, issuance=None, **extra):
         row = {"league": league, "fixture_id": fixture_id, "home": "Alpha", "away": "Beta",
                "kickoff_utc": "2026-12-27T15:00:00+00:00", "market": market, "selection": selection,
                "probability": 0.6, "baseline": 0.5, "result": "win", "model_version": model_version}
         if issuance is not None:
             row["model_version_at_issuance"] = issuance
+        row.update(extra)
         return row
 
     fixtures = {
-        # Issued under the previous labels for the SAME current models:
-        # must normalize to current and stay current-model evidence.
-        "espn:999:s1": record("espn:999", "s1", "1x2", "1", "soccer-dynamic-v2"),
-        "espn:nba:w1": record("espn:nba", "w1", "winner", "home", "espn-winner-v2", issuance="espn-winner-v2"),
-        # Genuinely older issuance under the current labels: normalized to
-        # current model_version but issuance stays legacy -> non-current.
-        "espn:999:s2": record("espn:999", "s2", "1x2", "1", "soccer-dynamic-v2", issuance="soccer-dynamic"),
-        "espn:nba:w2": record("espn:nba", "w2", "winner", "home", "espn-winner-v2", issuance="espn-winner"),
+        # Issued under predecessor labels: retained as published evidence,
+        # issuance stamped with the predecessor label, never re-attributed
+        # to the current model. (Soccer predecessors also need their form
+        # and selection evidence to survive the prior-model gate.)
+        "espn:999:s1": record("espn:999", "s1", "1x2", "1", "soccer-dynamic", form={}, selection_evidence={}),
+        "espn:nba:w1": record("espn:nba", "w1", "winner", "home", "espn-winner"),
+        # Current labels with predecessor issuance: stay non-current.
+        "espn:999:s2": record("espn:999", "s2", "1x2", "1", "soccer-model", issuance="soccer-dynamic"),
+        "espn:nba:w2": record("espn:nba", "w2", "winner", "home", "winner-model", issuance="espn-winner"),
     }
     path = tmp_path / "ledger.json"
     path.write_text(json.dumps({"schema_version": runner.STATE_VERSION, "fixtures": fixtures}))
     loaded = load_state(path)["fixtures"]
     assert loaded["espn:999:s1"]["model_version"] == "soccer-model"
+    assert loaded["espn:999:s1"]["model_version_at_issuance"] == "soccer-dynamic"
     assert loaded["espn:nba:w1"]["model_version"] == "winner-model"
-    assert loaded["espn:nba:w1"]["model_version_at_issuance"] == "winner-model"
-    assert _is_current_model(loaded["espn:999:s1"]) and _is_current_model(loaded["espn:nba:w1"])
+    assert loaded["espn:nba:w1"]["model_version_at_issuance"] == "espn-winner"
+    assert not _is_current_model(loaded["espn:999:s1"]) and not _is_current_model(loaded["espn:nba:w1"])
     assert not _is_current_model(loaded["espn:999:s2"]) and not _is_current_model(loaded["espn:nba:w2"])
-    assert loaded["espn:999:s2"]["model_version_at_issuance"] == "soccer-dynamic"
 
 
 def test_ticket_eligibility_counts_unpriced_attempts():
