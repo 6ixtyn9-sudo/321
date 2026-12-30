@@ -15,7 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
-from . import sports_model
+from . import segments, sports_model
 from .calibration import (
     MARKETS,
     SELECTIONS,
@@ -961,10 +961,10 @@ def _context_stamp(rows, fixture, sport: str) -> dict:
 
 
 def _factor_backed_side(record: dict) -> str | None:
-    selection = str(record.get("selection", ""))
-    if record.get("market") == "winner":
-        return selection if selection in ("home", "away") else None
-    return {"1": "home", "1X": "home", "2": "away", "X2": "away"}.get(selection)
+    # Single source of truth lives in segments.backed_side (shared with
+    # the derivation shadow flags); kept as a named wrapper for the
+    # census band helpers below.
+    return segments.backed_side(record)
 
 
 def _factor_context_side(record: dict, side: str | None) -> dict | None:
@@ -1163,9 +1163,19 @@ def _factor_buckets(records) -> dict:
                 "win_rate": round(win_rate, 4),
                 "mean_probability": round(mean_probability, 4),
                 "delta_pp": round((win_rate - mean_probability) * 100, 1),
+                # Same collecting rule as the pre-registered segments:
+                # counts are always recorded, deltas render only at
+                # n >= MIN_N_DISPLAY (presentation enforces the hiding;
+                # the values stay in metrics.json for audit).
+                "display": f"collecting (n={len(rows)})" if len(rows) < segments.MIN_N_DISPLAY else "active",
             })
         sections.append({"title": title, "buckets": section_buckets})
-    return {"settled": len(settled), "sections": sections}
+    return {
+        "settled": len(settled),
+        "sections": sections,
+        "segments": segments.segment_metrics(records),
+        "rest_coverage": segments.rest_stamp_coverage(records),
+    }
 
 
 def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False, context: dict | None = None, sport_strengths: dict | None = None) -> dict:
@@ -1905,6 +1915,8 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
             fixtures = fixtures_by_league.get(league.key)
             if fixtures:
                 report["benchmark"][league.key] = sports_model.benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache) if league_sport(league.key) in SPORTS else benchmark(fixtures, as_of_day=now.astimezone(SAST).date(), observations=observations, calibration_cache=cache)
+        us_fixtures = [fixture for league in selected if league_sport(league.key) in SPORTS for fixture in (fixtures_by_league.get(league.key) or [])]
+        report["rest_ablation"] = sports_model.rest_ablation(us_fixtures)
     if action != "benchmark":
         for row in state["fixtures"].values():
             if row.get("result") not in {"pending", "hold"} or league_sport(row["league"]) not in coverage_sports:
@@ -1949,7 +1961,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     # No duplicate latest.json: the in-memory report is rendered to
     # latest.txt/latest.md below, and the ledger remains the single durable
     # machine-readable record (benchmark.json keeps walk-forward results).
-    atomic_json(output / "benchmark.json", report["benchmark"])
+    atomic_json(output / "benchmark.json", {**report["benchmark"], **({"rest_ablation": report["rest_ablation"]} if action == "benchmark" else {})})
     (output / "latest.md").write_text(_markdown(report), encoding="utf-8")
     _write_ticket(output / "latest.txt", _plain_latest(report))
     return report, not report["errors"]

@@ -21,6 +21,7 @@ soccer combos.
 from __future__ import annotations
 
 import math
+import random
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
@@ -60,6 +61,7 @@ class WinnerSpec:
     max_form_blend: float
     rest_elo_per_day: float
     points_prior: float
+    rest_cap_days: int = 2
 
 
 # NBA: 82 games, games every night or two, deep margin information,
@@ -171,7 +173,8 @@ def _rest_elo(rows: list[Fixture], reference: date, home: str, away: str, spec: 
     home_days, away_days = _rest_days(rows, reference, home, away)
     if home_days is None or away_days is None:
         return 0.0
-    return max(-2, min(2, home_days - away_days)) * spec.rest_elo_per_day
+    cap = spec.rest_cap_days
+    return max(-cap, min(cap, home_days - away_days)) * spec.rest_elo_per_day
 
 
 def _baseline(rows: list[Fixture], reference: date, sport: str) -> dict[str, float]:
@@ -318,7 +321,7 @@ def combo_candidate(value: Forecast, sport: str) -> dict | None:
     return best
 
 
-def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None) -> Forecast | None:
+def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | None = None, calibration: Calibration | None = None, spec: WinnerSpec | None = None) -> Forecast | None:
     sport = league_sport(fixture.league)
     if sport not in SPORTS:
         raise ValueError(f"winner model does not support sport: {sport}")
@@ -330,7 +333,9 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
     home, away = _team(fixture, "home"), _team(fixture, "away")
     if min(games.get(home, 0), games.get(away, 0)) < SPORTS[sport].min_team_games:
         return None
-    spec = SPECS[sport]
+    # ``spec`` override exists for the rest ablation harness (and tests);
+    # production callers pass nothing and get the registered spec.
+    spec = spec or SPECS[sport]
     home_rating = ratings.get(home, 1500.0)
     away_rating = ratings.get(away, 1500.0)
     form_ratings, form_games = _form_ratings(rows, reference, sport)
@@ -472,3 +477,130 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
         result[key]["wins"] = record["wins"]
         result[key]["hit_rate"] = round(record["wins"] / record["n"], 4) if record["n"] else None
     return result
+
+
+REST_ABLATION_MIN_INTERESTING_BRIER_DELTA = 0.0015
+REST_ABLATION_BOOTSTRAP_ITERATIONS = 2000
+REST_ABLATION_BOOTSTRAP_SEED = 13
+REST_ABLATION_SPORTS = ("nba", "nhl")
+REST_ABLATION_MIN_N = 30
+
+
+def _winner_brier(probabilities: dict[str, float], score: tuple[int, int]) -> float:
+    return sum((probability - int(winner_outcome(selection, score))) ** 2 for selection, probability in probabilities.items())
+
+
+def _cluster_bootstrap_ci(diffs_by_day: dict[date, list[float]], rng: random.Random) -> tuple[float, float]:
+    """Mean-difference CI resampling whole days (fixtures sharing a day
+    share rest conditions and slate-wide shocks, so they are not
+    independent observations)."""
+    days = sorted(diffs_by_day)
+    means: list[float] = []
+    for _ in range(REST_ABLATION_BOOTSTRAP_ITERATIONS):
+        sample: list[float] = []
+        for _ in range(len(days)):
+            sample.extend(diffs_by_day[rng.choice(days)])
+        means.append(sum(sample) / len(sample))
+    means.sort()
+    low = means[int(0.025 * len(means))]
+    high = means[min(len(means) - 1, int(0.975 * len(means)))]
+    return low, high
+
+
+def _ablation_arm(diffs_by_day: dict[date, list[float]], rng: random.Random) -> dict:
+    flat = [value for day in sorted(diffs_by_day) for value in diffs_by_day[day]]
+    if not flat:
+        return {"mean_brier_delta": None, "ci95": None}
+    low, high = _cluster_bootstrap_ci(diffs_by_day, rng)
+    return {
+        "mean_brier_delta": round(sum(flat) / len(flat), 6),
+        "ci95": [round(low, 6), round(high, 6)],
+    }
+
+
+def rest_ablation(fixtures: Iterable[Fixture]) -> dict:
+    """Walk-forward rest-term ablation (pre-registered, PR-2026-12-30-02).
+
+    Three arms per sport on the same finished fixtures, raw winner
+    probabilities, paired per-fixture Brier differences against the
+    registered spec: ``baseline`` (registered cap), ``rest_off``
+    (``rest_elo_per_day=0``) and ``rest_cap3`` (cap widened from 2 to
+    3 days). CIs come from a day-cluster bootstrap (seeded, 2000
+    resamples). The rest row of the factor matrix flips only under
+    the pre-registered rule: ``rest_off`` worsening Brier by at least
+    ``REST_ABLATION_MIN_INTERESTING_BRIER_DELTA`` with its CI excluding
+    0 in BOTH sports, or ``rest_cap3`` improving it by at least that
+    much with its CI excluding 0 in the NBA. Anything else leaves the
+    registered spec untouched — this harness never retunes on its own.
+    """
+    rows_by_sport: dict[str, list[Fixture]] = defaultdict(list)
+    for row in fixtures:
+        if row.status == "finished" and row.score is not None:
+            sport = league_sport(row.league)
+            if sport in REST_ABLATION_SPORTS:
+                rows_by_sport[sport].append(row)
+    sports: dict[str, dict] = {}
+    for sport in REST_ABLATION_SPORTS:
+        rows = sorted(rows_by_sport.get(sport, []), key=lambda row: (row.day, row.fixture_id))
+        base = SPECS[sport]
+        arms = {
+            "baseline": base,
+            "rest_off": replace(base, rest_elo_per_day=0.0),
+            "rest_cap3": replace(base, rest_cap_days=3),
+        }
+        diffs: dict[str, dict[date, list[float]]] = {"rest_off": defaultdict(list), "rest_cap3": defaultdict(list)}
+        n = 0
+        for fixture in rows:
+            assert fixture.score is not None
+            briers: dict[str, float] = {}
+            for name, spec in arms.items():
+                value = forecast(fixture, rows, spec=spec)
+                if value is None:
+                    break
+                briers[name] = _winner_brier(value.probabilities["winner"], fixture.score)
+            if len(briers) != len(arms):
+                continue
+            diffs["rest_off"][fixture.day].append(briers["rest_off"] - briers["baseline"])
+            diffs["rest_cap3"][fixture.day].append(briers["rest_cap3"] - briers["baseline"])
+            n += 1
+        rng = random.Random(REST_ABLATION_BOOTSTRAP_SEED)
+        sports[sport] = {
+            "n": n,
+            "arms": list(arms),
+            **{arm: _ablation_arm(diffs[arm], rng) for arm in ("rest_off", "rest_cap3")},
+        }
+
+    def worsens(arm_result: dict) -> bool:
+        return (
+            arm_result["mean_brier_delta"] is not None
+            and arm_result["ci95"] is not None
+            and arm_result["mean_brier_delta"] >= REST_ABLATION_MIN_INTERESTING_BRIER_DELTA
+            and arm_result["ci95"][0] > 0
+        )
+
+    def improves(arm_result: dict) -> bool:
+        return (
+            arm_result["mean_brier_delta"] is not None
+            and arm_result["ci95"] is not None
+            and arm_result["mean_brier_delta"] <= -REST_ABLATION_MIN_INTERESTING_BRIER_DELTA
+            and arm_result["ci95"][1] < 0
+        )
+
+    sufficient = {sport: sports[sport]["n"] >= REST_ABLATION_MIN_N for sport in REST_ABLATION_SPORTS}
+    both_rest_off_worse = all(worsens(sports[sport]["rest_off"]) for sport in REST_ABLATION_SPORTS) and all(sufficient.values())
+    cap3_better = improves(sports["nba"]["rest_cap3"]) and sufficient["nba"]
+    flip = both_rest_off_worse or cap3_better
+    if flip:
+        verdict = "flip_rest_row: rest term is load-bearing (see sports); human spec change still required"
+    elif not any(sufficient.values()):
+        verdict = "insufficient coverage: fewer than 30 forecastable finished fixtures per sport"
+    else:
+        verdict = "rest row unchanged: no arm met the pre-registered flip rule"
+    return {
+        "min_interesting_brier_delta": REST_ABLATION_MIN_INTERESTING_BRIER_DELTA,
+        "bootstrap_iterations": REST_ABLATION_BOOTSTRAP_ITERATIONS,
+        "bootstrap_seed": REST_ABLATION_BOOTSTRAP_SEED,
+        "sports": sports,
+        "flip_rest_row": flip,
+        "verdict": verdict,
+    }
