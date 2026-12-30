@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 22:10 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 22:29 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -149,12 +149,14 @@ nhl:winner_total: active | 540 fixtures, 2160 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-7 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+5 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Coventry City vs Brentford | pending | score — | ESPN has no full-time result yet
+Ipswich Town vs Chelsea | pending | score — | ESPN has no full-time result yet
 Fulham vs Arsenal | pending | score — | ESPN has no full-time result yet
 Crystal Palace vs AFC Bournemouth | pending | score — | ESPN has no full-time result yet
+Estoril vs Alverca | pending | score — | ESPN has no full-time result yet
 St Johnstone vs Heart of Midlothian | pending | score — | ESPN has no full-time result yet
 Rangers vs Dundee | pending | score — | ESPN has no full-time result yet
 Kilmarnock vs Falkirk | pending | score — | ESPN has no full-time result yet
@@ -163,11 +165,11 @@ Dundee United vs Celtic | pending | score — | ESPN has no full-time result yet
 COVERAGE / NO PREDICTION
 Discovered 14 leagues; selected 14; source espn.
 Slug boards: eng.1 18 events/18 parsed; esp.1 4 events/4 parsed; fra.1 5 events/5 parsed; ger.1 0 events/0 parsed; ita.1 5 events/5 parsed; uefa.champions 0 events/0 parsed.
-English Premier League: 161 fixtures; 153 finished; 3 scheduled.
+English Premier League: 161 fixtures; 153 finished; 1 scheduled.
 SPFL Premiership: 104 fixtures; 98 finished; 0 scheduled.
 A-League Men: 55 fixtures; 52 finished; 3 scheduled.
 A-League Women: 44 fixtures; 42 finished; 2 scheduled.
-Liga Portugal: 108 fixtures; 107 finished; 1 scheduled.
+Liga Portugal: 108 fixtures; 107 finished; 0 scheduled.
 Liga FPD: 65 fixtures; 64 finished; 1 scheduled.
 Saudi Pro League: 115 fixtures; 109 finished; 6 scheduled.
 Taca de Portugal: 79 fixtures; 78 finished; 1 scheduled.
@@ -179,7 +181,7 @@ NFL: 241 fixtures; 240 finished; 1 scheduled.
 NHL: 653 fixtures; 636 finished; 17 scheduled.
 Newcastle United vs Nottingham Forest (English Premier League): not scheduled: live
 Manchester United vs Sunderland (English Premier League): not scheduled: live
-Aston Villa vs Liverpool (English Premier League): freeze cutoff passed (60 minutes before kickoff); no new pick
+Aston Villa vs Liverpool (English Premier League): not scheduled: live
 Leeds United vs Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 Hibernian vs St Mirren (SPFL Premiership): not scheduled: live
 Aberdeen vs Motherwell (SPFL Premiership): not scheduled: live
