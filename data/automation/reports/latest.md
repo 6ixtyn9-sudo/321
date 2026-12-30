@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 10:42 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 11:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -109,20 +109,20 @@ Last head-to-head meeting:
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `8abd566f35d6`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `7f0d0c3f92c4`
-- **A-League Men**: 55 fixtures parsed; 51 finished; 3 scheduled; snapshot `c5a5c0255b2d`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `6dcbdd30bc0f`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `a0dc882f536f`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `14c0393994f8`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `e67807acd612`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `2a6e450a8fd8`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `612f27fa968f`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `29c1af2a0f44`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `734fc95676ab`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `046333de2c98`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `2d338e48dc54`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `76887ceca3c4`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `62fefcd8e096`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `a964b1fd9d20`
+- **A-League Men**: 55 fixtures parsed; 51 finished; 3 scheduled; snapshot `81f7a1c94cdd`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `9088036f954d`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `636fba9af9f2`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `1a564eca3215`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `e8c6e13728b4`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `0416c39e38c2`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `4254810b3271`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `7f55be05d2cf`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `57b6a58d8e28`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `c30219d24019`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `8533453426c5`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `7b9ef35dbb0e`
 - Newcastle United – Nottingham Forest (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Manchester United – Sunderland (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Aston Villa – Liverpool (English Premier League): no market clears its probability, baseline-edge and evidence gates
