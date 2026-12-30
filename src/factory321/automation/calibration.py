@@ -588,7 +588,7 @@ class Calibration:
             if sport == "soccer":
                 from .model import MODEL_VERSION
                 # Soccer feedback belongs to the exact model that produced it.
-                # A model change (for example the top-band shrink in v2) must
+                # A model change (for example the top-band shrink) must
                 # not inherit reliability curves fitted to a different raw
                 # probability distribution.
                 if summary.get("soccer_model_version") != MODEL_VERSION:

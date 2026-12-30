@@ -332,7 +332,7 @@ def test_historical_observations_respect_the_as_of_day():
 
 
 # --------------------------------------------------------------------------
-# Soccer v2 shrink: top band pulled toward baseline, mid band untouched
+# Soccer top-band shrink: top band pulled toward baseline, mid band untouched
 # --------------------------------------------------------------------------
 
 
@@ -354,7 +354,7 @@ def test_forecast_raw_probabilities_are_shrunk_and_coherent():
     target = next(row for row in rows if row.fixture_id == "2001")
     value = model.forecast(target, rows, as_of_day=date(2026, 12, 26))
     assert value is not None
-    # Unshrunk, Alpha's home probability was ~0.85; v2 pulls it well below.
+    # Unshrunk, Alpha's home probability was ~0.85; the shrink pulls it well below.
     assert value.raw_probabilities["1x2"]["1"] < 0.70
     assert sum(value.raw_probabilities["1x2"].values()) == pytest.approx(1)
     # Derived double-chance stays coherent with the shrunk singles.
@@ -572,7 +572,7 @@ def test_legacy_soccer_picks_are_retained_tagged_not_deleted(tmp_path):
     record = loaded["fixtures"]["espn:999:2001"]
     assert record["model_version"] == model.MODEL_VERSION
     assert record["model_version_at_issuance"] == "soccer-dynamic"
-    # And their outcomes are excluded from v2 calibration feedback once settled.
+    # And their outcomes are excluded from current-model calibration feedback once settled.
     settled = {**record, "result": "win", "score": [2, 0], "settled_at": "2026-12-27T17:00:00+00:00"}
     assert frozen_observations([settled]) == []
 

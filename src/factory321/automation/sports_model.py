@@ -32,7 +32,7 @@ from .model import Forecast, Pick, prior_results
 from .source import SAST, Fixture, normalise_team
 from .sports import SPORTS, league_sport
 
-MODEL_VERSION = "espn-winner-v2"
+MODEL_VERSION = "winner-model"
 MODEL_STATUS = "experimental_unvalidated"
 MIN_LEAGUE = 30
 HALF_LIFE_DAYS = 120.0

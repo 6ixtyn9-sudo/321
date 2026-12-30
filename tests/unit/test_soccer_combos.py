@@ -66,8 +66,8 @@ def test_combo_outcomes_require_both_legs(market, selection, score, won):
 
 
 def test_model_labels_are_descriptive():
-    assert model.MODEL_VERSION == "soccer-dynamic-v2"
-    assert sports_model.MODEL_VERSION == "espn-winner-v2"
+    assert model.MODEL_VERSION == "soccer-model"
+    assert sports_model.MODEL_VERSION == "winner-model"
     assert CALIBRATION_VERSION == "reliability-full-band"
     assert runner.compatible_version("reliability-" + "a1.0")
     assert not runner.compatible_version("reliability-unknown")
@@ -253,8 +253,9 @@ def test_old_soccer_receipts_are_removed_without_touching_nba(tmp_path):
     path.write_text(json.dumps(state))
     loaded = runner.load_state(path)
     assert list(loaded["fixtures"]) == ["espn:nba:nba-1"]
-    # The NBA decision is untouched; only its provenance stamp is recorded.
-    assert loaded["fixtures"]["espn:nba:nba-1"] == {**nba, "model_version_at_issuance": sports_model.MODEL_VERSION}
+    # The NBA decision is untouched; as a current-model record it needs no
+    # issuance stamp for _is_current_model (model_version itself is current).
+    assert loaded["fixtures"]["espn:nba:nba-1"] == nba
     assert loaded["calibration"]["scopes"] == {"nba:winner": {}}
     assert loaded["calibration"]["restored_scopes"] == ["nba:winner"]
 
@@ -272,7 +273,7 @@ def test_descriptive_labels_migrate_without_rewriting_decisions(tmp_path):
     assert loaded["fixtures"]["espn:999:2001"]["selection"] == "1"
     assert loaded["fixtures"]["espn:nba:nba-1"]["selection"] == "home"
     # The frozen soccer decision is retained but tagged with the model that
-    # issued it; stale soccer no-pick evidence does not carry into v2.
+    # issued it; stale soccer no-pick evidence does not carry into the current model.
     assert loaded["fixtures"]["espn:999:2001"]["model_version_at_issuance"] == "soccer-dynamic-previous-label"
     assert loaded["ticket_days"] == {"2026-12-28": {"sports": ["nba"], "status": "no_picks"}}
 
@@ -293,7 +294,7 @@ def test_stale_soccer_calibration_is_invalidated_by_model_change(tmp_path):
     path.write_text(json.dumps({"schema_version": 1, "fixtures": {}, "calibration": summary}))
     loaded = runner.load_state(path)["calibration"]
     # Feedback fitted to the superseded soccer model must not be restored
-    # into soccer-dynamic-v2, whatever markets it covers.
+    # into the current soccer model, whatever markets it covers.
     assert "soccer_model_version" not in loaded
     assert loaded["version"] == CALIBRATION_VERSION
     assert loaded["restored_scopes"] == []

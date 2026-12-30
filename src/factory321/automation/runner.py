@@ -140,6 +140,17 @@ def _prior_dynamic_soccer_label(value: object) -> bool:
     )
 
 
+# Previous model labels for the SAME models under their current names.
+# load_state maps ledger records (and issuance tags) through this table
+# before any prior-model migration runs, so picks issued under the old
+# labels stay current-model evidence while genuinely older issuance tags
+# (predecessor labels, deliberately absent here) stay non-current.
+_LEGACY_MODEL_LABELS = {
+    "soccer-dynamic-v2": MODEL_VERSION,
+    "espn-winner-v2": sports_model.MODEL_VERSION,
+}
+
+
 def _valid_probability_value(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1 and math.isfinite(value)
 
@@ -190,6 +201,9 @@ def load_state(path: Path) -> dict:
             continue
         if record["market"] not in MARKETS.get(sport, ()) or record["selection"] not in SELECTIONS.get(record["market"], set()) or (sport in {"nba", "nhl"} and record["selection"] == "draw"):
             raise ValueError(f"invalid market/selection in prediction ledger record: {key}")
+        for _field in ("model_version", "model_version_at_issuance"):
+            if record.get(_field) in _LEGACY_MODEL_LABELS:
+                record[_field] = _LEGACY_MODEL_LABELS[record[_field]]
         if sport == "soccer" and record.get("model_version") != MODEL_VERSION:
             if not (_prior_dynamic_soccer_label(record.get("model_version")) and isinstance(record.get("form"), dict) and isinstance(record.get("selection_evidence"), dict)):
                 dropped_records.append(key)
@@ -200,8 +214,8 @@ def load_state(path: Path) -> dict:
         # Winner-model migration, mirroring the soccer path above: stamp the
         # issuing version BEFORE rewriting model_version, so _is_current_model
         # never re-attributes picks from an older winner model to the current
-        # one. (v1 records carry "espn-winner" with no trailing hyphen; the
-        # previous startswith("espn-winner-") test never fired at all.)
+        # one. (Earliest winner records carry "espn-winner" with no trailing
+        # hyphen; a previous startswith("espn-winner-") test never fired.)
         if sport in SPORTS and str(record.get("model_version", "")).startswith("espn-winner"):
             record.setdefault("model_version_at_issuance", record.get("model_version"))
             record["model_version"] = sports_model.MODEL_VERSION
@@ -212,6 +226,8 @@ def load_state(path: Path) -> dict:
         summary = compact_summary(data["calibration"])
         if compatible_version(summary.get("version")):
             summary["version"] = CALIBRATION_VERSION
+        if summary.get("soccer_model_version") in _LEGACY_MODEL_LABELS:
+            summary["soccer_model_version"] = _LEGACY_MODEL_LABELS[summary["soccer_model_version"]]
         scopes = summary.get("scopes", {})
         scopes = scopes if isinstance(scopes, dict) else {}
         if not any(isinstance(key, str) and key.startswith("soccer:") for key in scopes):
@@ -228,6 +244,8 @@ def load_state(path: Path) -> dict:
     if isinstance(data.get("ticket_days"), dict):
         tickets = {}
         for key, value in data["ticket_days"].items():
+            if value.get("soccer_model_version") in _LEGACY_MODEL_LABELS:
+                value["soccer_model_version"] = _LEGACY_MODEL_LABELS[value["soccer_model_version"]]
             if not value.get("sports") or "soccer" not in value["sports"] or value.get("soccer_model_version") == MODEL_VERSION:
                 tickets[key] = value
             # No-pick scan evidence from a superseded soccer model does not
@@ -306,7 +324,7 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
 # on/after its effective_from date, and the freeze-time stamp records the rule
 # version, so later changes can never rewrite a past ticket.
 TICKET_RULES = (
-    {"version": "ticket-v1", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
+    {"version": "ticket-standard", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
