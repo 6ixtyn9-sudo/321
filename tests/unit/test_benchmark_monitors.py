@@ -78,6 +78,8 @@ def fabricated_report():
                     "n": 551,
                     "mean_brier_delta_calibrated_minus_raw": -0.00044,
                     "ci95": [-0.0012, 0.0003],
+                    "bar_summed": 0.003,
+                    "selections_per_fixture": 2,
                     "review_triggered": False,
                 },
             }
