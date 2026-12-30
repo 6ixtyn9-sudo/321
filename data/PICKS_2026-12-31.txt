@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 8 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 03:17 SAST
+Provisional scan recorded at: 2026-12-30 04:17 SAST
 
 PROVISIONAL PICKS
 
@@ -33,9 +33,9 @@ Kickoff (SAST) | League | Match                                    | Selection  
 ───
 Kickoff (SAST) | League           | Match                                          | Selection                 | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
 ───────────────┼──────────────────┼────────────────────────────────────────────────┼───────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
-04:00 SAST     | Liga FPD         | Cartaginés vs Saprissa                         | Cartaginés or draw        | Model 77.0% | Baseline 69.0% | Edge +8.0 pp  | —          | 2026-12-30 16:00 SAST
-10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 76.0% | Baseline 60.5% | Edge +15.5 pp | —          | 2026-12-30 22:00 SAST
-19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw        | Model 85.0% | Baseline 69.5% | Edge +15.5 pp | —          | 2026-12-31 07:00 SAST
+04:00 SAST     | Liga FPD         | Cartaginés vs Saprissa                         | Cartaginés or draw        | Model 76.9% | Baseline 69.0% | Edge +7.9 pp  | —          | 2026-12-30 16:00 SAST
+10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 75.8% | Baseline 60.5% | Edge +15.3 pp | —          | 2026-12-30 22:00 SAST
+19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw        | Model 84.7% | Baseline 69.5% | Edge +15.2 pp | —          | 2026-12-31 07:00 SAST
 
 TICKET (DRAFT): none yet — 8 provisional pick(s) assessed · 2 priced · 2 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 
