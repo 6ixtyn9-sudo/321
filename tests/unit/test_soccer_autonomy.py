@@ -497,6 +497,10 @@ def test_ticket_stamp_gates_ev_ece_market_and_suspension():
     stamp = runner._ticket_stamp(fixture, selection, "nba", moment, good, False)
     assert stamp["qualifies"] and stamp["rule"] == "ticket-standard" and stamp["ev"] == pytest.approx(0.4) and stamp["ece_pp"] == pytest.approx(2.0)
     assert stamp["priced"] is True and stamp["max_per_league"] == 2 and stamp["decimal"] == pytest.approx(2.0)
+    assert stamp["sport_strength"] is None and stamp["sport_settled"] is None
+    strengthened = runner._ticket_stamp(fixture, selection, "nba", moment, good, False, sport_strengths={"nba": {"score": 10.6176, "settled": 17}})
+    assert strengthened["sport_strength"] == pytest.approx(10.6176) and strengthened["sport_settled"] == 17
+    assert runner._ticket_stamp(fixture, selection, "nhl", moment, good, False, sport_strengths={"nba": {"score": 1.0, "settled": 3}})["sport_strength"] is None
     assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(True, 0.07)), False)["eligible"]
     assert not runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve(False, 0.02)), False)["qualifies"]
     suspended = runner._ticket_stamp(fixture, selection, "nba", moment, good, True)
@@ -940,6 +944,62 @@ def test_derive_tickets_partitions_overflow_only():
         item["ticket"].update({"rule": "ticket-strict", "max_legs": 2, "max_per_league": 1, "max_tickets": 1})
     mixed_tickets = derive_tickets(mixed)
     assert len(mixed_tickets) == 1 and len(mixed_tickets[0]["legs"]) == 2
+
+
+def test_sport_strengths_shrink_small_samples_and_skip_unsettled():
+    def row(sport, result, probability):
+        return {"sport": sport, "result": result, "probability": probability}
+
+    fixtures = {}
+    for index in range(17):
+        fixtures[f"nba{index}"] = row("nba", "win" if index < 14 else "loss", 0.655)
+    for index in range(45):
+        fixtures[f"soccer{index}"] = row("soccer", "win" if index < 33 else "loss", 0.721)
+    fixtures["nhl0"] = row("nhl", "win", 0.621)
+    fixtures["nhl1"] = row("nhl", "loss", 0.621)
+    fixtures["nfl0"] = row("nfl", "win", 0.681)
+    fixtures["pending"] = row("nba", "pending", 0.9)
+    fixtures["noprob"] = {"sport": "nba", "result": "win"}
+    strengths = runner._sport_strengths({"fixtures": fixtures})
+    # Raw deltas: NFL +31.9pp (n=1) > NBA +16.9pp (n=17) > soccer +1.2pp
+    # (n=45) > NHL -12.1pp (n=2). Shrinkage keeps the one-pick sport from
+    # outranking the established one.
+    assert strengths["nba"]["settled"] == 17 and strengths["nba"]["score"] == pytest.approx(10.6, abs=0.1)
+    assert strengths["nba"]["score"] > strengths["nfl"]["score"] > strengths["soccer"]["score"] > strengths["nhl"]["score"]
+    assert strengths["nhl"]["score"] < 0 and strengths["nfl"]["settled"] == 1
+    assert runner._sport_strengths({"fixtures": {}}) == {}
+    assert runner._sport_strengths({}) == {}
+
+
+def test_first_ticket_is_strongest_sport_only_and_legacy_stamps_stay_mixed():
+    from factory321.automation.presentation import derive_tickets
+
+    def row(fixture_id, sport, league, ev, strength=None):
+        stamp = {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": 2.0, "ev": ev, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}
+        if strength is not None:
+            stamp["sport_strength"] = strength
+        return {"league": league, "sport": sport, "fixture_id": fixture_id, "market": "winner", "selection": "home", "probability": 0.62, "result": "win", "ticket": stamp}
+
+    def legs(tickets):
+        return [[leg["fixture_id"] for leg in ticket["legs"]] for ticket in tickets]
+
+    # The first ticket's shape: two NBA legs (strongest settled sport)
+    # diluted by an NHL leg (deeply negative sport) on raw EV alone.
+    stamped = [row("lakers", "nba", "espn:nba", 0.396, 10.6176), row("ducks", "nhl", "espn:nhl", 0.154, -2.0078), row("mavs", "nba", "espn:nba", 0.262, 10.6176)]
+    tickets = derive_tickets(stamped)
+    assert legs(tickets) == [["lakers", "mavs"], ["ducks"]]
+    assert tickets[0]["status"] == "won"
+    # Stamped sport strength outranks raw EV across sports.
+    upset = [row("wild", "nhl", "espn:nhl", 0.90, -2.0), row("steady", "soccer", "espn:eng.2", 0.06, 1.0311)]
+    assert legs(derive_tickets(upset)) == [["steady"], ["wild"]]
+    # An unstamped leg on a stamped day ranks below every stamped sport.
+    transitional = [row("old", "nhl", "espn:nhl", 0.90), row("new", "nba", "espn:nba", 0.06, 1.0)]
+    assert legs(derive_tickets(transitional)) == [["new"], ["old"]]
+    # Legacy stamps (no sport_strength) reproduce the mixed EV ticket
+    # exactly as frozen — historical derivation never changes.
+    legacy = [row("lakers", "nba", "espn:nba", 0.396), row("ducks", "nhl", "espn:nhl", 0.154), row("mavs", "nba", "espn:nba", 0.262)]
+    legacy_tickets = derive_tickets(legacy)
+    assert len(legacy_tickets) == 1 and legs(legacy_tickets) == [["lakers", "mavs", "ducks"]]
 
 
 def test_ticket_aggregate_counts_overflow_tickets():

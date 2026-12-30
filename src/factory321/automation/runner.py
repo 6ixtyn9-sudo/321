@@ -353,7 +353,45 @@ def _ticket_rule(day: date) -> dict | None:
     return active
 
 
-def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool) -> dict:
+_SPORT_STRENGTH_PRIOR_SETTLED = 10.0
+
+
+def _sport_strengths(state: dict) -> dict[str, dict]:
+    """Per-sport settled-evidence strength at freeze time (ticket stamps).
+
+    Strength is the settled hit-rate delta over the mean model
+    probability (percentage points; the same evidence base as the
+    by-sport metrics), shrunk by n/(n+prior) so a one-pick sport cannot
+    outrank an established one on noise: n=1 keeps ~9% of its raw delta,
+    n=17 keeps ~63%, n=45 keeps ~82%. Computed once per run from the
+    ledger as loaded and stamped onto every ticket attempt (None when
+    the sport has no settled evidence), so ticket derivation can build
+    its first ticket from the strongest sport without ever consulting
+    live state — a ticket diluted with a deeply negative sport (the
+    first ticket paired NBA legs at +16.9pp settled delta with an NHL
+    leg from a sport at -12pp) is exactly what this prevents.
+    """
+    settled: dict[str, list[dict]] = {}
+    for row in (state or {}).get("fixtures", {}).values():
+        if row.get("result") not in ("win", "loss"):
+            continue
+        probability = row.get("probability")
+        if not isinstance(probability, (int, float)) or isinstance(probability, bool):
+            continue
+        settled.setdefault(row.get("sport") or league_sport(row["league"]), []).append(row)
+    strengths: dict[str, dict] = {}
+    for sport, rows in settled.items():
+        wins = sum(row["result"] == "win" for row in rows)
+        delta_pp = (wins / len(rows) - sum(float(row["probability"]) for row in rows) / len(rows)) * 100
+        strengths[sport] = {
+            "score": round(delta_pp * len(rows) / (len(rows) + _SPORT_STRENGTH_PRIOR_SETTLED), 4),
+            "settled": len(rows),
+            "delta_pp": round(delta_pp, 4),
+        }
+    return strengths
+
+
+def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibration, suspended: bool, sport_strengths: dict | None = None) -> dict:
     """Gate evidence stamped at freeze for every pick; derivation reads only this.
 
     The attempt is stamped even when no price was captured (priced=False,
@@ -367,6 +405,7 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     ece = curve.expected_calibration_error if curve is not None else None
     ev = selection.probability * odds["decimal"] - 1 if priced else None
     eligible = bool(priced and rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
+    strength = (sport_strengths or {}).get(sport) or {}
     return {
         "rule": rule["version"] if rule else None,
         "effective_from": rule["effective_from"] if rule else None,
@@ -379,6 +418,8 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "decimal": odds["decimal"] if priced else None,
         "ev": round(ev, 6) if ev is not None else None,
         "ece_pp": round(ece * 100, 3) if ece is not None else None,
+        "sport_strength": strength.get("score"),
+        "sport_settled": strength.get("settled"),
         "calibration_active": bool(curve is not None and curve.active),
         "eligible": eligible,
         "qualifies": bool(priced and eligible and ev >= rule["min_ev"] and not suspended),
@@ -839,7 +880,7 @@ def _factor_buckets(records) -> dict:
     return {"settled": len(settled), "sections": sections}
 
 
-def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False, context: dict | None = None) -> dict:
+def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapshot, now: datetime, freeze_before_minutes: int = DEFAULT_FREEZE_BEFORE_MINUTES, calibration=None, ticket_suspended: bool = False, late_freeze: bool = False, context: dict | None = None, sport_strengths: dict | None = None) -> dict:
     if fixture.kickoff is None:
         raise ValueError("cannot freeze a fixture with no kickoff")
     deadline = fixture.kickoff - timedelta(minutes=freeze_before_minutes)
@@ -895,7 +936,7 @@ def _record(fixture: Fixture, league: League, selection, value, snapshot: Snapsh
     if odds_snapshot is not None:
         odds_snapshot["captured_at"] = utc_text(now)
         record["odds"] = odds_snapshot
-    record["ticket"] = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended)
+    record["ticket"] = _ticket_stamp(fixture, selection, league_sport(league.key), now, calibration, ticket_suspended, sport_strengths=sport_strengths)
     # Freeze-time table/form/rest context (evidence only; never feeds the
     # probability that was just frozen). Always stamped, like the ticket
     # attempt, so absence is a fact about the record's age, not its review.
@@ -1344,6 +1385,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
     if selected and not fixtures_by_league and action != "settle":
         report["errors"].append("No selected ESPN league data could be fetched or parsed")
     ticket_suspended = _ticket_suspended(state)
+    sport_strengths = _sport_strengths(state)
     previous_scan_at = None
     if action in {"auto", "predict"}:
         try:
@@ -1414,7 +1456,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                             # calibration), so the day ticket is known before freeze.
                             # Presentation-only: never persisted to the ledger and never
                             # settled; the pick is re-decided and re-stamped at freeze.
-                            row["ticket"] = _ticket_stamp(fixture, provisional_selection, sport, now, calibration, ticket_suspended)
+                            row["ticket"] = _ticket_stamp(fixture, provisional_selection, sport, now, calibration, ticket_suspended, sport_strengths=sport_strengths)
                             row["result"] = "pending"
                     report["no_predictions"].append(row)
                     continue
@@ -1436,7 +1478,7 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
                         row["combo_candidate"] = candidate
                     report["no_predictions"].append(row)
                     continue
-                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze, context=_context_stamp(fixtures, fixture, sport))
+                record = _record(fixture, league, selection, value, snapshot, now, freeze_before_minutes, calibration=calibration, ticket_suspended=ticket_suspended, late_freeze=late_freeze, context=_context_stamp(fixtures, fixture, sport), sport_strengths=sport_strengths)
                 state["fixtures"][fixture.key] = record
                 report["predictions"].append(record)
     if action in {"auto", "settle"}:
