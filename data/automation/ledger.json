@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-30T10:17:57Z",
+    "as_of": "2026-12-30T11:17:48Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -2137,7 +2137,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 1434,
-            "observed_error_pp": -0.0,
+            "observed_error_pp": 0.0,
             "observed_rank": 5,
             "probability_sum": 717.0,
             "range": [
@@ -2148,22 +2148,22 @@
             "wins": 717
           },
           {
-            "adjustment_pp": -5.489297,
-            "calibrated": 0.545107,
+            "adjustment_pp": -5.53094,
+            "calibrated": 0.544691,
             "calibrated_rank": 4,
-            "effective_observations": 1298.0,
+            "effective_observations": 1299.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.599769,
-            "n": 1298,
-            "observed_error_pp": -5.508484,
+            "mean_probability": 0.5998,
+            "n": 1299,
+            "observed_error_pp": -5.553521,
             "observed_rank": 4,
-            "probability_sum": 778.500122729991,
+            "probability_sum": 779.140236564366,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.544684,
+            "win_rate": 0.544265,
             "wins": 707
           },
           {
@@ -2243,18 +2243,18 @@
             "wins": 0
           }
         ],
-        "fixtures": 753,
+        "fixtures": 754,
         "market": "all",
         "market_counts": {
           "1x2": 2253,
-          "btts": 1502,
+          "btts": 1503,
           "double_chance": 2254,
           "over25": 1503
         },
-        "observations": 7512,
+        "observations": 7513,
         "restored": false,
         "sources": {
-          "frozen": 9,
+          "frozen": 10,
           "walk_forward": 7503
         },
         "sport": "soccer",
@@ -2377,22 +2377,22 @@
             "wins": 279
           },
           {
-            "adjustment_pp": -6.700508,
-            "calibrated": 0.532995,
+            "adjustment_pp": -6.835443,
+            "calibrated": 0.531646,
             "calibrated_rank": 2,
-            "effective_observations": 384.0,
+            "effective_observations": 385.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.594859,
-            "n": 384,
-            "observed_error_pp": -6.360936,
+            "mean_probability": 0.594977,
+            "n": 385,
+            "observed_error_pp": -6.510678,
             "observed_rank": 2,
-            "probability_sum": 228.425995409808,
+            "probability_sum": 229.066109244184,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.53125,
+            "win_rate": 0.52987,
             "wins": 204
           },
           {
@@ -2472,15 +2472,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 751,
+        "fixtures": 752,
         "market": "btts",
         "market_counts": {
-          "btts": 1502
+          "btts": 1503
         },
-        "observations": 1502,
+        "observations": 1503,
         "restored": false,
         "sources": {
-          "frozen": 1,
+          "frozen": 2,
           "walk_forward": 1501
         },
         "sport": "soccer",
@@ -4637,6 +4637,8 @@
         "version": 1
       },
       "edge": 0.184042,
+      "espn_event_id": "401892111",
+      "espn_league_id": "3906",
       "feature_cutoff": "2026-12-29T21:17:52Z",
       "fixture_id": "401892111",
       "form": {
@@ -4932,7 +4934,6 @@
         "home_venue": 4,
         "league": 50
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Brisbane Roar FC",
       "issued_at": "2026-12-29T21:17:52Z",
       "kickoff_confidence": "explicit_utc",
@@ -5029,8 +5030,11 @@
         "Raw model 64.0%; reliability adjustment -5.7 pp",
         "Calibration-adaptive probability gate: effective 56.4% versus nominal 62.0% for btts; the calibrated baseline-edge gate is unchanged."
       ],
-      "result": "pending",
-      "score": null,
+      "result": "loss",
+      "score": [
+        1,
+        3
+      ],
       "selection": "No",
       "selection_evidence": {
         "combo_candidates": [],
@@ -5090,8 +5094,9 @@
         ],
         "rule": "highest evidence-adjusted edge"
       },
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-30T11:17:48Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261230&limit=1000",
       "snapshot_sha256": "d61425bb40cee27803d83c1f6fb491aa8a70e45b46110c256e228cfed42fb8b3",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=3906",
@@ -36999,7 +37004,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-30T10:17:57Z",
+  "last_scan_at": "2026-12-30T11:17:48Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
