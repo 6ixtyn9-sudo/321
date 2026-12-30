@@ -443,6 +443,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
     selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
     raw_selected = {"model": 0.0, "raw": 0.0, "baseline": 0.0, "n": 0, "wins": 0}
     calibration_diffs: dict[date, list[float]] = defaultdict(list)
+    n_selections = 0
     for fixture in rows:
         assert fixture.score is not None
         value = forecast(fixture, rows)
@@ -452,6 +453,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
         if key not in cache:
             cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day, as_of=datetime.combine(fixture.day, time.min, SAST))
         calibrated = calibrated_forecast(value, sport, cache[key])
+        n_selections = len(value.probabilities["winner"])
         calibrated_brier = sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in calibrated.probabilities["winner"].items())
         raw_brier = sum((probability - int(winner_outcome(selection, fixture.score))) ** 2 for selection, probability in value.probabilities["winner"].items())
         totals["model"] += calibrated_brier
@@ -482,7 +484,8 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
         from .segments import CALIBRATION_HARM_MIN_N, CALIBRATION_HARM_MONITOR
 
         flat = [value for day in sorted(calibration_diffs) for value in calibration_diffs[day]]
-        bar = summed_min_interesting_brier_delta(2)
+        selections = n_selections or 2
+        bar = summed_min_interesting_brier_delta(selections)
         if not flat:
             return {
                 "id": CALIBRATION_HARM_MONITOR.id,
@@ -492,6 +495,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
                 "ci95": None,
                 "bar_summed": bar,
                 "bar_per_selection": MIN_INTERESTING_BRIER_DELTA_PER_SELECTION,
+                "selections_per_fixture": selections,
                 "brier_scale": BRIER_SCALE,
                 "min_n": CALIBRATION_HARM_MIN_N,
                 "review_triggered": False,
@@ -507,6 +511,7 @@ def benchmark(fixtures: Iterable[Fixture], as_of_day: date | None = None, observ
             "ci95": [round(low, 6), round(high, 6)],
             "bar_summed": bar,
             "bar_per_selection": MIN_INTERESTING_BRIER_DELTA_PER_SELECTION,
+            "selections_per_fixture": selections,
             "brier_scale": BRIER_SCALE,
             "min_n": CALIBRATION_HARM_MIN_N,
             "review_triggered": bool(mean >= bar and low > 0 and len(flat) >= CALIBRATION_HARM_MIN_N),
@@ -532,7 +537,10 @@ BRIER_SCALE = "summed over selections per fixture"
 
 
 def summed_min_interesting_brier_delta(selections: int) -> float:
-    """Per-selection promotion bar restated on the summed-Brier scale."""
+    """Per-selection promotion bar restated on the summed-Brier scale:
+    bar_summed = 0.0015 × selections_per_fixture — 0.003 for 2-selection
+    winner markets, 0.0045 for 3-selection 1x2, 0.006 for 4-selection
+    combos. Never compare a summed delta against the bare 0.0015."""
     return MIN_INTERESTING_BRIER_DELTA_PER_SELECTION * selections
 
 
@@ -678,6 +686,11 @@ def gate_calibration_replay(fixtures: Iterable[Fixture], gate: float = GATE_CALI
     source, so the two gated subsets differ — reported, not hidden.
     Full-population arms are the calibration monitor's paired delta;
     gated arms answer what the ticket product actually depends on.
+    Cross arms score one probability source on the other source's gated
+    subset — ``calibrated_gated_raw_scored`` is the decision-critical
+    fixed-subset line (raw scored on the picks calibration actually
+    makes); gated-vs-gated arms alone must never be read as the product
+    comparison, because their subsets differ.
     """
     rows_by_sport: dict[str, list[Fixture]] = defaultdict(list)
     for row in fixtures:
@@ -692,7 +705,7 @@ def gate_calibration_replay(fixtures: Iterable[Fixture], gate: float = GATE_CALI
         cache: dict[tuple[str, date], Calibration] = {}
         arms: dict[str, dict] = {
             name: {"n": 0, "wins": 0, "brier": 0.0}
-            for name in ("gated_calibrated", "gated_raw", "full_calibrated", "full_raw")
+            for name in ("gated_calibrated", "gated_raw", "calibrated_gated_raw_scored", "raw_gated_calibrated_scored", "full_calibrated", "full_raw")
         }
         for fixture in rows:
             assert fixture.score is not None
@@ -703,6 +716,20 @@ def gate_calibration_replay(fixtures: Iterable[Fixture], gate: float = GATE_CALI
             if key not in cache:
                 cache[key] = Calibration.fit(observations, sports=(sport,), before_day=fixture.day, as_of=datetime.combine(fixture.day, time.min, SAST))
             calibrated = calibrated_forecast(value, sport, cache[key])
+            cal_probs = calibrated.probabilities["winner"]
+            raw_probs = value.probabilities["winner"]
+            cal_favourite = max(cal_probs, key=lambda selection: cal_probs[selection])
+            raw_favourite = max(raw_probs, key=lambda selection: raw_probs[selection])
+            if cal_probs[cal_favourite] >= gate:
+                record = arms["calibrated_gated_raw_scored"]
+                record["n"] += 1
+                record["wins"] += int(winner_outcome(cal_favourite, fixture.score))
+                record["brier"] += _winner_brier(raw_probs, fixture.score)
+            if raw_probs[raw_favourite] >= gate:
+                record = arms["raw_gated_calibrated_scored"]
+                record["n"] += 1
+                record["wins"] += int(winner_outcome(raw_favourite, fixture.score))
+                record["brier"] += _winner_brier(cal_probs, fixture.score)
             for name, probabilities, gated in (
                 ("gated_calibrated", calibrated.probabilities["winner"], True),
                 ("gated_raw", value.probabilities["winner"], True),
@@ -729,5 +756,5 @@ def gate_calibration_replay(fixtures: Iterable[Fixture], gate: float = GATE_CALI
         "gate": gate,
         "brier_scale": BRIER_SCALE,
         "sports": sports,
-        "note": "gated arms select on their own probability source (calibrated vs raw subsets differ); full arms cover every forecastable fixture",
+        "note": "gated arms select on their own probability source (calibrated vs raw subsets differ); cross arms score the other source on the same gated subset (fixed-subset comparison); full arms cover every forecastable fixture",
     }
