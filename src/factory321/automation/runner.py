@@ -1952,18 +1952,20 @@ def run(*, action: str, target: date, days: int, leagues: str | list[League] = D
         # curves later; the full diagnostic pairwise tables stay in the
         # in-memory report and would bloat the append-only ledger.
         state["calibration"] = compact_summary(report["calibration"])
-        report["tickets"] = _dated_picks(output, state, target, days, report)
         if action in {"auto", "predict"}:
             state["last_scan_at"] = utc_text(now)
             if mode == "live" and "nhl" in sports:
                 # Evidence-only: inventories accumulate in ledger state
                 # for the pre-registered goalie bar; never affects picks.
+                # Runs before _dated_picks so this run's performance
+                # report carries the current probe status.
                 try:
                     report["goalie_probe"] = goalie_probe.collect_probe_events(state, fixtures_by_league.get("espn:nhl") or [], client, now)
                     report["metrics"]["goalie_probe"] = goalie_probe.metrics_summary(state)
                 except Exception as error:  # noqa: BLE001 — the probe must never break a prediction run
                     report["goalie_probe"] = {"error": f"{type(error).__name__}: {error}"}
                     report["warnings"].append(f"goalie probe failed (non-fatal): {error}")
+        report["tickets"] = _dated_picks(output, state, target, days, report)
         atomic_json(state_path, state)
         atomic_json(state_path.parent / "metrics.json", report["metrics"])
     output.mkdir(parents=True, exist_ok=True)
