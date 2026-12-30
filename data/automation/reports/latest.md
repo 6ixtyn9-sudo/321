@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 06:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 07:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -36,8 +36,6 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Dallas Mavericks – Miami Heat | **🟢 WON** | 115–99 | espn |
-| Oklahoma City Thunder – Milwaukee Bucks | **🟢 WON** | 116–104 | espn |
 | Portland Trail Blazers – Brooklyn Nets | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Sacramento Kings – Philadelphia 76ers | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Los Angeles Lakers – Houston Rockets | **⚪ PENDING** | — | ESPN has no full-time result yet |
@@ -106,20 +104,20 @@ Last head-to-head meeting:
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `ebf5757ffb7f`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `e718e9389adb`
-- **A-League Men**: 55 fixtures parsed; 51 finished; 4 scheduled; snapshot `607c27e4c419`
-- **A-League Women**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `603cf1d34dcf`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `8886dce7952b`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `08f5cececa13`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `63af14d72944`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `a04484dc389c`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `ec4304fe9016`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `28e8f12228a5`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `93616dfb78e4`
-- **NBA**: 506 fixtures parsed; 488 finished; 15 scheduled; snapshot `b5dbab8567e9`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `70233a914e91`
-- **NHL**: 653 fixtures parsed; 632 finished; 17 scheduled; snapshot `7e17bd0c0a2f`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `fcc8e097a184`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `4b3046abec5f`
+- **A-League Men**: 55 fixtures parsed; 51 finished; 4 scheduled; snapshot `5d24e03ba54e`
+- **A-League Women**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `caa26f72863a`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `9ecd22407126`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `fdea669c1af0`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `676cd9025c16`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `a2505d44cf2d`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `bb1ce6de3234`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `f16a37f865a4`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `39c5c46af83a`
+- **NBA**: 506 fixtures parsed; 488 finished; 15 scheduled; snapshot `577f4892cc84`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `75ac359b3553`
+- **NHL**: 653 fixtures parsed; 635 finished; 17 scheduled; snapshot `50c4c90418f7`
 - Coventry City – Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Newcastle United – Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 - Manchester United – Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet

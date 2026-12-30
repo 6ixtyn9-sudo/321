@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-30 06:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-30 07:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -152,8 +152,6 @@ PREDICTIONS
 2 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Dallas Mavericks vs Miami Heat | win | score 115–99 | espn
-Oklahoma City Thunder vs Milwaukee Bucks | win | score 116–104 | espn
 Portland Trail Blazers vs Brooklyn Nets | pending | score — | ESPN has no full-time result yet
 Sacramento Kings vs Philadelphia 76ers | pending | score — | ESPN has no full-time result yet
 Los Angeles Lakers vs Houston Rockets | pending | score — | ESPN has no full-time result yet
@@ -175,7 +173,7 @@ EFL League One: 230 fixtures; 221 finished; 9 scheduled.
 EFL League Two: 236 fixtures; 226 finished; 10 scheduled.
 NBA: 506 fixtures; 488 finished; 15 scheduled.
 NFL: 241 fixtures; 240 finished; 1 scheduled.
-NHL: 653 fixtures; 632 finished; 17 scheduled.
+NHL: 653 fixtures; 635 finished; 17 scheduled.
 Coventry City vs Brentford (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 Newcastle United vs Nottingham Forest (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
 Manchester United vs Sunderland (English Premier League): freeze opens 12 hours before kickoff (2026-12-30 09:30 SAST); not frozen yet
