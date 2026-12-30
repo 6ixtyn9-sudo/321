@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 8 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 08:17 SAST
+Provisional scan recorded at: 2026-12-30 08:37 SAST
 
 PROVISIONAL PICKS
 
@@ -27,7 +27,7 @@ ICE HOCKEY · NHL
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                       | Model       | Baseline       | Edge         | Price / EV                     | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────┼─────────────┼────────────────┼──────────────┼────────────────────────────────┼──────────────────────
-05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 60.7% | Baseline 52.7% | Edge +7.9 pp | @1.556 (DraftKings) · EV -5.6% | 2026-12-30 17:00 SAST
+05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 60.7% | Baseline 52.7% | Edge +7.9 pp | @1.571 (DraftKings) · EV -4.7% | 2026-12-30 17:00 SAST
 
 321
 ───
