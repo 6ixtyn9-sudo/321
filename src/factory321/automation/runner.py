@@ -324,7 +324,7 @@ def _espn(day: date, mode: str, fixture_dir: Path | None, client: Client | None,
 # on/after its effective_from date, and the freeze-time stamp records the rule
 # version, so later changes can never rewrite a past ticket.
 TICKET_RULES = (
-    {"version": "ticket-standard", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2")},
+    {"version": "ticket-standard", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
@@ -416,6 +416,7 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "priced": priced,
         "book": odds["book"] if priced else None,
         "decimal": odds["decimal"] if priced else None,
+        "derived": bool(priced and odds.get("derived")),
         "ev": round(ev, 6) if ev is not None else None,
         "ece_pp": round(ece * 100, 3) if ece is not None else None,
         "sport_strength": strength.get("score"),
@@ -428,21 +429,36 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
 
 
 def _selection_odds(fixture: Fixture, selection) -> dict | None:
-    """Freeze-time book price snapshot for moneyline-equivalent selections.
+    """Freeze-time price snapshot for moneyline-equivalent selections.
 
-    Only winner/1x2 selections map directly onto moneyline prices; combo and
-    total/BTTS legs have no single ESPN moneyline price and stay unpriced.
+    Winner/1x2 selections map directly onto the captured book
+    moneyline. Double-chance selections -- the majority of soccer
+    picks, with no quoted ESPN price of their own -- are priced by
+    devigging that same captured 1x2 moneyline proportionally (each
+    side's implied probability normalised by the book sum): the
+    derived price carries no margin, so EV against it is strictly
+    harder to clear than against any quoted double-chance price would
+    be. Derivation needs all three sides captured; anything less
+    stays unpriced, as do combo/total/BTTS legs. Derived snapshots are
+    stamped derived=True with the captured moneyline retained as
+    evidence, so a derived price is never mistaken for a book quote.
     """
+    quotes = fixture.odds or {}
+    moneyline = {key: round(float(quotes[key]), 4) for key in ("home", "away", "draw") if isinstance(quotes.get(key), (int, float)) and not isinstance(quotes.get(key), bool)}
+    if selection.market == "double_chance":
+        covered = {"1X": ("home", "draw"), "X2": ("draw", "away"), "12": ("home", "away")}.get(selection.selection)
+        if covered is None or any(side not in moneyline or moneyline[side] <= 1 for side in ("home", "away", "draw")):
+            return None
+        implied = {side: 1.0 / moneyline[side] for side in ("home", "away", "draw")}
+        derived = sum(implied.values()) / sum(implied[side] for side in covered)
+        return {"book": f"implied from captured 1x2 ({quotes.get('book') or 'ESPN book'})", "selection": selection.selection, "decimal": round(derived, 4), "moneyline": moneyline, "derived": True}
     if selection.market not in ("winner", "1x2"):
         return None
     side = {"home": "home", "away": "away", "1": "home", "X": "draw", "2": "away"}.get(selection.selection)
-    quotes = fixture.odds or {}
     price = quotes.get(side) if side else None
-    if side is None or not isinstance(price, (int, float)):
+    if side is None or not isinstance(price, (int, float)) or isinstance(price, bool):
         return None
-    moneyline = {key: round(float(quotes[key]), 4) for key in ("home", "away", "draw") if isinstance(quotes.get(key), (int, float))}
-    return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline}
-
+    return {"book": quotes.get("book") or "ESPN book", "selection": selection.selection, "decimal": round(float(price), 4), "moneyline": moneyline, "derived": False}
 
 # Freeze-time context stamps and settled-pick factor buckets: evidence
 # only (no probability ever reads the stamp). The stamp is derived from
@@ -1171,7 +1187,7 @@ def _picks_document(section: str, day: date, count: int, ledger_total: int, free
     lines = ["321 SPORTS PICKS", "================", "One file per SAST kickoff date; this file contains only the date below.", f"File date: {day.isoformat()} (SAST kickoff date)", f"Frozen picks for this date: {count}", f"Freeze policy: new picks open {_freeze_opens_window(freeze_opens_before_hours)} before kickoff and close {_freeze_window(freeze_before_minutes)} before kickoff; existing decisions never rotate."]
     if not ledger_total:
         lines.append(PICKS_RESET_NOTE)
-    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
+    lines.extend(["", section.rstrip(), "", "Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).", "Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.", "Filters affect new scans; current frozen picks stay visible. New distinct fixtures may be added only between freeze open and the freeze cutoff; existing decisions never change.", "Model probabilities are not guarantees; no sport is claimed optimal. Edge is model minus the prior league baseline, in percentage points.", "Status legend: 🟢 WON = graded win; 🔴 LOST = graded loss; ⚪ PENDING = no final; 🟡 HELD = source disagreement or ambiguity; ⚫ VOID = explicit cancellation/abandonment.", "Odds are a single book's ESPN-published prices captured at freeze where available (double-chance prices are implied by devigging the captured 1x2 moneyline, not quoted book prices; no closing line, so CLV is not measured); ROI is a hypothetical flat stake on priced records only, not placed bets. 321 soccer is regulation only; NBA, NFL and NHL winners include overtime."])
     return "\n".join(lines).rstrip() + "\n"
 
 

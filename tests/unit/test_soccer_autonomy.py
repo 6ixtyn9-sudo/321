@@ -540,6 +540,7 @@ def test_ticket_stamp_gates_ev_ece_market_and_suspension():
     stamp = runner._ticket_stamp(fixture, selection, "nba", moment, good, False)
     assert stamp["qualifies"] and stamp["rule"] == "ticket-standard" and stamp["ev"] == pytest.approx(0.4) and stamp["ece_pp"] == pytest.approx(2.0)
     assert stamp["priced"] is True and stamp["max_per_league"] == 2 and stamp["decimal"] == pytest.approx(2.0)
+    assert stamp["derived"] is False
     assert stamp["sport_strength"] is None and stamp["sport_settled"] is None
     strengthened = runner._ticket_stamp(fixture, selection, "nba", moment, good, False, sport_strengths={"nba": {"score": 10.6176, "settled": 17}})
     assert strengthened["sport_strength"] == pytest.approx(10.6176) and strengthened["sport_settled"] == 17
@@ -553,6 +554,20 @@ def test_ticket_stamp_gates_ev_ece_market_and_suspension():
     combo = SimpleNamespace(market="winner_total", selection="home & Over 226.5", probability=0.7)
     combo_stamp = runner._ticket_stamp(fixture, combo, "nba", moment, good, False)
     assert combo_stamp["priced"] is False and combo_stamp["decimal"] is None and combo_stamp["ev"] is None and not combo_stamp["qualifies"]
+    # Double-chance (the majority of soccer picks) has no quoted ESPN
+    # price; it is implied by devigging the captured 1x2 moneyline.
+    # Implied .5/.333/.333 (book 1.167): 1X devigged cover = .833 -> 1.40.
+    soccer_fixture = Fixture("espn:eng.1", "s1", "Strong", "Weak", date(2026, 12, 29), None, "scheduled", None, odds={"book": "DraftKings", "home": 2.0, "away": 3.0, "draw": 3.0})
+    dc_selection = SimpleNamespace(market="double_chance", selection="1X", probability=0.80)
+    dc_stamp = runner._ticket_stamp(soccer_fixture, dc_selection, "soccer", moment, good, False)
+    assert dc_stamp["priced"] is True and dc_stamp["derived"] is True and dc_stamp["eligible"] is True
+    assert dc_stamp["decimal"] == pytest.approx(1.4) and dc_stamp["ev"] == pytest.approx(0.12) and dc_stamp["qualifies"] is True
+    assert dc_stamp["book"] == "implied from captured 1x2 (DraftKings)"
+    assert runner._selection_odds(soccer_fixture, SimpleNamespace(market="double_chance", selection="X2"))["decimal"] == pytest.approx(1.75)
+    assert runner._selection_odds(soccer_fixture, SimpleNamespace(market="double_chance", selection="XX")) is None
+    # No captured draw -> no devig -> unpriced, never guessed.
+    no_draw = Fixture("espn:eng.1", "s2", "Strong", "Weak", date(2026, 12, 29), None, "scheduled", None, odds={"book": "DraftKings", "home": 2.0, "away": 3.0})
+    assert not runner._ticket_stamp(no_draw, dc_selection, "soccer", moment, good, False)["priced"]
     bare = Fixture("espn:nba", "f2", "Strong", "Weak", date(2026, 12, 29), None, "scheduled", None, odds=None)
     unpriced_stamp = runner._ticket_stamp(bare, selection, "nba", moment, good, False)
     assert unpriced_stamp["priced"] is False and unpriced_stamp["decimal"] is None and unpriced_stamp["ev"] is None and not unpriced_stamp["eligible"] and not unpriced_stamp["qualifies"]
@@ -914,6 +929,7 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     assert "@2.000 (DraftKings)" in document and "Alpha vs Beta" in document
     assert "Result: OPEN" in document
     assert "2 priced · 0 unpriced · 2 eligible · 2 qualified" in document
+    assert "leg gate: priced moneyline (winner/1x2 or derived double-chance)" in document
     won_rows = [row("b", "Gamma", "Delta", 0.10, 1.5, "win", "2026-12-29T22:00:00+00:00") if item["fixture_id"] == "b" else item for item in rows]
     assert "Result: WON · +2.000u" in ticket_document(won_rows, day)
     unpriced = [dict(item, ticket={**item["ticket"], "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False}) for item in rows]
@@ -922,7 +938,7 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     assert "no ticket stamps" in ticket_document(unstamped, day)
     non_moneyline = [dict(item, market="double_chance", ticket={**item["ticket"], "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False}) for item in rows]
     document = ticket_document(non_moneyline, day)
-    assert "markets with no moneyline price (double_chance)" in document
+    assert "unpriced (double_chance with no captured moneyline to price or derive from)" in document
     assert "odds feed returned no moneyline" not in document
 
 
