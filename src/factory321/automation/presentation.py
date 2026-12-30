@@ -565,7 +565,7 @@ def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
         if any(row.get("market") in ("winner", "1x2") for row in stamped_rows):
             return ["TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures."], []
         markets = ", ".join(sorted({str(row.get("market")) for row in stamped_rows}))
-        return [f"TICKET: none today — no priced picks today; all of today's assessed picks are in markets with no moneyline price ({markets}), so no leg could be assessed."], []
+        return [f"TICKET: none today — no priced picks today; all of today's assessed picks are unpriced ({markets} with no captured moneyline to price or derive from), so no leg could be assessed."], []
     return [], []
 
 
@@ -769,7 +769,7 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
     stamps = [row["ticket"] for row in rows if row.get("ticket")]
     rules = sorted({stamp.get("rule") for stamp in stamps if stamp.get("rule")})
     if rules:
-        lines.append(f"Rule: {' · '.join(rules)} · flat 1u (paper) · leg gate: priced moneyline (winner/1x2), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%")
+        lines.append(f"Rule: {' · '.join(rules)} · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), calibration-active market, ECE <= 5.0pp at freeze, EV >= +5%")
     attempts = sorted({row["issued_at"] for row in rows if row.get("issued_at")})
     if attempts:
         lines.append(f"Decision frozen at: {_ticket_stamp(attempts[0]) or attempts[0]}")

@@ -929,6 +929,7 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     assert "@2.000 (DraftKings)" in document and "Alpha vs Beta" in document
     assert "Result: OPEN" in document
     assert "2 priced · 0 unpriced · 2 eligible · 2 qualified" in document
+    assert "leg gate: priced moneyline (winner/1x2 or derived double-chance)" in document
     won_rows = [row("b", "Gamma", "Delta", 0.10, 1.5, "win", "2026-12-29T22:00:00+00:00") if item["fixture_id"] == "b" else item for item in rows]
     assert "Result: WON · +2.000u" in ticket_document(won_rows, day)
     unpriced = [dict(item, ticket={**item["ticket"], "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False}) for item in rows]
@@ -937,7 +938,7 @@ def test_ticket_document_renders_legs_result_and_gate_variants():
     assert "no ticket stamps" in ticket_document(unstamped, day)
     non_moneyline = [dict(item, market="double_chance", ticket={**item["ticket"], "priced": False, "decimal": None, "ev": None, "eligible": False, "qualifies": False}) for item in rows]
     document = ticket_document(non_moneyline, day)
-    assert "markets with no moneyline price (double_chance)" in document
+    assert "unpriced (double_chance with no captured moneyline to price or derive from)" in document
     assert "odds feed returned no moneyline" not in document
 
 
