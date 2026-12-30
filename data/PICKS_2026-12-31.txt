@@ -52,8 +52,8 @@ Kickoff (SAST) | League | Match                              | Selection        
 ───
 Kickoff (SAST) | League           | Match                                          | Selection                 | Model       | Baseline       | Edge          | Price / EV                                                 | Freeze opens         
 ───────────────┼──────────────────┼────────────────────────────────────────────────┼───────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────────────────────────────────┼──────────────────────
-10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 75.9% | Baseline 60.5% | Edge +15.4 pp | @1.240 (implied from captured 1x2 (DraftKings)) · EV -6.0% | 2026-12-30 22:00 SAST
-19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw        | Model 84.7% | Baseline 69.5% | Edge +15.2 pp | @1.214 (implied from captured 1x2 (DraftKings)) · EV +2.9% | 2026-12-31 07:00 SAST
+10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw | Model 75.9% | Baseline 60.5% | Edge +15.4 pp | @1.246 (implied from captured 1x2 (DraftKings)) · EV -5.5% | 2026-12-30 22:00 SAST
+19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw        | Model 84.7% | Baseline 69.5% | Edge +15.2 pp | @1.206 (implied from captured 1x2 (DraftKings)) · EV +2.1% | 2026-12-31 07:00 SAST
 
 TICKET (DRAFT): none yet — 4 provisional pick(s) assessed · 2 priced · 2 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 

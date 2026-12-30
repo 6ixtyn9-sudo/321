@@ -4,7 +4,7 @@ Ticket date: 2027-01-01 (SAST kickoff date)
 
 
 DRAFT TICKET (ticket-hitrate) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2026-12-30 18:17 SAST (this scan)
+Draft assessed at: 2026-12-30 19:17 SAST (this scan)
 TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.814 · model 43.9% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
 Combined odds: 2.814 · Model probability: 43.9% · Ticket EV: +23.6%
 
@@ -25,14 +25,14 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 76.1% | @1.262 (implied from captured 1x2 (DraftKings)) | -4.0% | PROVISIONAL (not frozen)
 17:00 | AFC Wimbledon vs Peterborough United | Peterborough United or draw | 76.0% | @1.486 (implied from captured 1x2 (DraftKings)) | +13.0% | PROVISIONAL (not frozen)
 
-TICKET 3 (DRAFT ticket-hitrate): 3 legs · combined odds 3.109 · model 41.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
-Combined odds: 3.109 · Model probability: 41.5% · Ticket EV: +29.0%
+TICKET 3 (DRAFT ticket-hitrate): 3 legs · combined odds 3.152 · model 41.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
+Combined odds: 3.152 · Model probability: 41.5% · Ticket EV: +30.8%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Wigan Athletic vs Bradford City | Bradford City or draw | 74.8% | @1.407 (implied from captured 1x2 (DraftKings)) | +5.3% | PROVISIONAL (not frozen)
 17:00 | Barnsley vs Notts County | Notts County or draw | 74.7% | @1.575 (implied from captured 1x2 (DraftKings)) | +17.7% | PROVISIONAL (not frozen)
-16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 74.2% | @1.403 (implied from captured 1x2 (DraftKings)) | +4.2% | PROVISIONAL (not frozen)
+16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 74.2% | @1.423 (implied from captured 1x2 (DraftKings)) | +5.6% | PROVISIONAL (not frozen)
 
 TICKET 4 (DRAFT ticket-hitrate): 3 legs · combined odds 2.892 · model 39.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 Combined odds: 2.892 · Model probability: 39.4% · Ticket EV: +14.0%

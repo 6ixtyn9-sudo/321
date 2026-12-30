@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-30 18:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-30 19:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -111,20 +111,20 @@ Last head-to-head meeting:
 ## Coverage / no prediction
 
 Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `e5f10433e725`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `c3073ed2518a`
-- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `b62806667692`
-- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `fa7971411bab`
-- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `891829f89392`
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `57e0815d2302`
-- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `bc0623de824d`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `46f6044ef7c2`
-- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `0f96f1ea0e69`
-- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `0670dd1cc291`
-- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `068eb73854a9`
-- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `eedbce4d8777`
-- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `18f6e36228e8`
-- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `c282d955136c`
+- **English Premier League**: 161 fixtures parsed; 153 finished; 8 scheduled; snapshot `81029939223e`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `8cd031c7440f`
+- **A-League Men**: 55 fixtures parsed; 52 finished; 3 scheduled; snapshot `c12caa3a683f`
+- **A-League Women**: 44 fixtures parsed; 42 finished; 2 scheduled; snapshot `6f2459d7eae4`
+- **Liga Portugal**: 108 fixtures parsed; 107 finished; 1 scheduled; snapshot `ced9093d4c95`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `efdb58ef0c42`
+- **Saudi Pro League**: 115 fixtures parsed; 109 finished; 6 scheduled; snapshot `fbcfebb307cf`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `ed6e99d2a097`
+- **EFL Championship**: 264 fixtures parsed; 252 finished; 12 scheduled; snapshot `940b80dd24da`
+- **EFL League One**: 230 fixtures parsed; 221 finished; 9 scheduled; snapshot `f0eb4b5c0ba0`
+- **EFL League Two**: 236 fixtures parsed; 226 finished; 10 scheduled; snapshot `07dfc20bd943`
+- **NBA**: 506 fixtures parsed; 491 finished; 15 scheduled; snapshot `bb1f4d9ada1f`
+- **NFL**: 241 fixtures parsed; 240 finished; 1 scheduled; snapshot `9e3a0c0ef701`
+- **NHL**: 653 fixtures parsed; 636 finished; 17 scheduled; snapshot `c1a38197a4ef`
 - Newcastle United – Nottingham Forest (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Manchester United – Sunderland (English Premier League): no market clears its probability, baseline-edge and evidence gates
 - Aston Villa – Liverpool (English Premier League): no market clears its probability, baseline-edge and evidence gates
@@ -134,7 +134,7 @@ Discovered **14** ESPN leagues; selected **14**; sports `321, Basketball · NBA,
 - Central Coast Mariners FC – Melbourne City FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-30 22:00 SAST); not frozen yet
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
-- Central Coast Mariners – Melbourne City (A-League Women): freeze opens 12 hours before kickoff (2026-12-30 19:15 SAST); not frozen yet
+- Central Coast Mariners – Melbourne City (A-League Women): no market clears its probability, baseline-edge and evidence gates
 - Newcastle Jets  – Wellington Phoenix (A-League Women): freeze opens 12 hours before kickoff (2026-12-31 20:00 SAST); not frozen yet
 - Al Ettifaq – Al Fayha (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 03:10 SAST); not frozen yet
 - Al Kholood – Al Hazem (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 05:10 SAST); not frozen yet

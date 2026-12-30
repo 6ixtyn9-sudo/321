@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 26 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-30 18:17 SAST
+Provisional scan recorded at: 2026-12-30 19:17 SAST
 
 PROVISIONAL PICKS
 
@@ -26,7 +26,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.186 (DraftKings) · EV -27.0% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 51.0% | Edge +10.6 pp | @1.190 (DraftKings) · EV -26.8% | 2026-12-31 15:15 SAST
 
 321
 ───
@@ -34,7 +34,7 @@ Kickoff (SAST) | League                 | Match                                 
 ───────────────┼────────────────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
 10:00 SAST     | A-League Men           | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 76.1% | Baseline 69.7% | Edge +6.4 pp  | @1.262 (implied from captured 1x2 (DraftKings)) · EV -4.0%  | 2026-12-31 22:00 SAST
 14:50 SAST     | Saudi Pro League       | Abha vs Al Fateh                            | Under 2.5 goals (0–2)                                 | Model 56.3% | Baseline 39.9% | Edge +16.5 pp | —                                                           | 2027-01-01 02:50 SAST
-16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                          | Al Ahli or draw                                       | Model 74.2% | Baseline 54.2% | Edge +20.0 pp | @1.403 (implied from captured 1x2 (DraftKings)) · EV +4.2%  | 2027-01-01 04:00 SAST
+16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                          | Al Ahli or draw                                       | Model 74.2% | Baseline 54.2% | Edge +20.0 pp | @1.423 (implied from captured 1x2 (DraftKings)) · EV +5.6%  | 2027-01-01 04:00 SAST
 17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth               | Birmingham City to win                                | Model 55.5% | Baseline 42.4% | Edge +13.1 pp | @1.769 (DraftKings) · EV -1.8%                              | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Bristol City vs West Ham United             | West Ham United or draw                               | Model 77.5% | Baseline 57.6% | Edge +19.9 pp | @1.223 (implied from captured 1x2 (DraftKings)) · EV -5.3%  | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Norwich City vs Lincoln City                | Norwich City or draw                                  | Model 84.5% | Baseline 71.3% | Edge +13.2 pp | @1.262 (implied from captured 1x2 (DraftKings)) · EV +6.6%  | 2027-01-01 05:00 SAST
@@ -58,7 +58,7 @@ Kickoff (SAST) | League                 | Match                                 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.814 · model 43.9% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
 TICKET 2 (DRAFT ticket-hitrate): 4 legs · combined odds 3.118 · model 34.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL Championship
-TICKET 3 (DRAFT ticket-hitrate): 3 legs · combined odds 3.109 · model 41.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
+TICKET 3 (DRAFT ticket-hitrate): 3 legs · combined odds 3.152 · model 41.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
 TICKET 4 (DRAFT ticket-hitrate): 3 legs · combined odds 2.892 · model 39.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
