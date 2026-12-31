@@ -828,9 +828,11 @@ def _cover_diagnostic(rows: list[dict]) -> tuple[float, float | None]:
     Diagnostic for the none-today lines: distinguishes a gate failure
     (no qualified legs) from a floor failure (qualified legs whose pool
     cannot reach the stamped cover_multiple within max_legs /
-    max_per_league caps). Brute force over subsets of the eligible
-    priced pool (the 40 largest prices; pool sizes in practice are
-    single digits).
+    max_per_league caps). Brute force over subsets of the qualified
+    priced pool — the same pool derivation sees (``qualifies`` and a
+    stamped EV; see ``_derive_tickets_impl``) — never the wider
+    eligible pool, whose unqualified legs must not inflate the figure.
+    (The 40 largest prices; pool sizes in practice are single digits.)
     """
     stamps = [row.get("ticket") or {} for row in rows]
 
@@ -846,7 +848,7 @@ def _cover_diagnostic(rows: list[dict]) -> tuple[float, float | None]:
     for row in rows:
         stamp = row.get("ticket") or {}
         decimal = stamp.get("decimal")
-        if stamp.get("eligible") and isinstance(decimal, (int, float)) and not isinstance(decimal, bool) and decimal > 1:
+        if stamp.get("qualifies") and stamp.get("ev") is not None and isinstance(decimal, (int, float)) and not isinstance(decimal, bool) and decimal > 1:
             pool.append((float(decimal), str(row.get("league", ""))))
     pool.sort(reverse=True)
     pool = pool[:40]
@@ -879,8 +881,10 @@ def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
             if not qualified_rows:
                 return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate ({_stamped_gate_text(rows)})."], []
             best, cover = _cover_diagnostic(rows)
-            if cover is not None:
+            if cover is not None and best < cover:
                 return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, {qualified_rows} qualified; qualified pool cannot reach the {cover:g}× cover floor within caps (max achievable {best:.3f}×; {_stamped_gate_text(rows)})."], []
+            if cover is not None:
+                return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, {qualified_rows} qualified; qualified pool reaches {best:.3f}× within caps but no ticket was built from it (builder fill; {_stamped_gate_text(rows)})."], []
             return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, {qualified_rows} qualified; no ticket could be built from the qualified pool within caps ({_stamped_gate_text(rows)})."], []
         stamped_rows = [row for row in rows if row.get("ticket")]
         if any(row.get("market") in ("winner", "1x2") for row in stamped_rows):
@@ -948,8 +952,10 @@ def _draft_none_line(provisional: list[dict]) -> str | None:
     qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
     if qualified:
         best, cover = _cover_diagnostic(provisional)
-        if cover is not None:
+        if cover is not None and best < cover:
             return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified; qualified pool cannot reach the {cover:g}× cover floor within caps (max achievable {best:.3f}×; each pick is re-decided and re-stamped at freeze)."
+        if cover is not None:
+            return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified; qualified pool reaches {best:.3f}× within caps but no ticket was built from it yet (builder fill; each pick is re-decided and re-stamped at freeze)."
         return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified; no ticket could be built from the qualified pool within caps yet (each pick is re-decided and re-stamped at freeze)."
     return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze)."
 
