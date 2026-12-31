@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 13 | pending 6 | held 0 | won 7 | lost 0 | void 0
+Frozen picks: 13 | pending 5 | held 0 | won 8 | lost 0 | void 0
 Decision frozen at: 2026-12-30 14:17 SAST
 Latest selection frozen at: 2026-12-31 12:28 SAST
 Combined odds: 24.943 (10/13 legs priced; all priced picks — not a ticket)
@@ -46,8 +46,8 @@ Kickoff (SAST) | League           | Match                                       
 04:00 SAST     | Liga FPD         | Cartaginés vs Saprissa                         | Cartaginés or draw         | Model 76.9% | Baseline 69.0% | Edge +8.0 pp  | 🟢 WON     | score 1–1 | espn | ID espn:4005:401955589 | raw 77.6%; calibration -0.7 pp
 10:00 SAST     | A-League Men     | Central Coast Mariners FC vs Melbourne City FC | Melbourne City FC or draw  | Model 75.9% | Baseline 60.5% | Edge +15.4 pp | 🟢 WON     | score 2–5 | espn | @1.246 implied from captured 1x2 (DraftKings) | ID espn:3906:401892110 | raw 78.2%; calibration -2.3 pp
 15:10 SAST     | Saudi Pro League | Al Ettifaq vs Al Fayha                         | Under 3.5 goals (0–3)      | Model 66.5% | Baseline 58.1% | Edge +8.4 pp  | 🟢 WON     | score 2–1 | espn | ID espn:21231:401900844 | raw 70.5%; calibration -4.0 pp
-17:10 SAST     | Saudi Pro League | Al Kholood vs Al Hazem                         | Over 2.5 goals (3 or more) | Model 67.1% | Baseline 59.9% | Edge +7.2 pp  | ⚪ PENDING | ESPN has no full-time result yet | ID espn:21231:401900842 | raw 71.7%; calibration -4.6 pp
-19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw         | Model 83.6% | Baseline 69.3% | Edge +14.3 pp | ⚪ PENDING | @1.207 implied from captured 1x2 (DraftKings) | ID espn:21231:401900843 | raw 85.7%; calibration -2.2 pp
+17:10 SAST     | Saudi Pro League | Al Kholood vs Al Hazem                         | Over 2.5 goals (3 or more) | Model 67.1% | Baseline 59.9% | Edge +7.2 pp  | 🟢 WON     | score 1–3 | espn | ID espn:21231:401900842 | raw 71.7%; calibration -4.6 pp
+19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun                       | Al Ittihad or draw         | Model 83.6% | Baseline 69.3% | Edge +14.3 pp | ⚪ PENDING | @1.207 implied from captured 1x2 (DraftKings) | ESPN has no full-time result yet | ID espn:21231:401900843 | raw 85.7%; calibration -2.2 pp
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
