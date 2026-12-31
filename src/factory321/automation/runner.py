@@ -317,10 +317,12 @@ TICKET_RULES = (
     {"version": "ticket-standard", "effective_from": "2026-12-29", "min_ev": 0.05, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
     # Hit-rate rule (2026-12-30): EV-gating selected the legs the book
     # disagreed with most — exactly where the model is most likely wrong.
-    # Legs now qualify on calibrated model probability (hit rate) alone;
-    # the ticket must still pay: combined odds at/above cover_multiple
-    # (a hit returns >= cover_multiple x stake) with at least two legs.
-    # EV remains stamped for accounting/ROI, never as the gate.
+    # Legs now qualify on model probability (hit rate) alone — calibrated
+    # probability, except NBA winner legs which gate on raw probability
+    # (see _ticket_stamp); the ticket must still pay: combined odds
+    # at/above cover_multiple (a hit returns >= cover_multiple x stake)
+    # with at least two legs, built as the best-EV subset reaching the
+    # cover. EV remains stamped for accounting/ROI, never as the gate.
     {"version": "ticket-hitrate", "effective_from": "2026-12-30", "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
@@ -487,11 +489,26 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     ece = curve.expected_calibration_error if curve is not None else None
     ev = selection.probability * odds["decimal"] - 1 if priced else None
     eligible = bool(priced and rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
-    # Qualification gate is rule-shaped: hit-rate rules gate on calibrated
-    # model probability and never consult EV; EV rules gate on EV as before.
+    # Qualification gate is rule-shaped: hit-rate rules gate on model
+    # probability and never consult EV; EV rules gate on EV as before.
+    # NBA winner legs gate on the RAW probability: the persisted gate x
+    # calibration replay (benchmark.json) shows calibration degrades
+    # NBA selection — the raw-gated subset won 70.59% (n=102) against
+    # 65.32% (n=173) for the calibrated gate, and raw scores better
+    # than calibrated on the calibrated gate's own picks. The stamp
+    # records which probability gated (``gate_source``; absent on older
+    # stamps, which always meant calibrated) so late price capture
+    # re-gates identically.
     min_probability = rule.get("min_probability") if rule else None
+    gate_source = "calibrated"
     if min_probability is not None:
-        gate_passes = selection.probability >= min_probability
+        gate_probability = selection.probability
+        if sport == "nba":
+            raw_probability = getattr(selection, "raw_probability", None)
+            if isinstance(raw_probability, (int, float)) and not isinstance(raw_probability, bool):
+                gate_probability = float(raw_probability)
+                gate_source = "raw"
+        gate_passes = gate_probability >= min_probability
     elif rule:
         gate_passes = ev is not None and ev >= rule["min_ev"]
     else:
@@ -502,6 +519,7 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "effective_from": rule["effective_from"] if rule else None,
         "min_ev": rule.get("min_ev") if rule else None,
         "min_probability": min_probability,
+        "gate_source": gate_source,
         "cover_multiple": rule.get("cover_multiple") if rule else None,
         "max_legs": rule["max_legs"] if rule else None,
         "max_per_league": rule.get("max_per_league") if rule else None,
@@ -703,9 +721,15 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         and stamp["ece_pp"] <= rule["max_ece_pp"]
     )
     # Same rule-shaped gate as _ticket_stamp: hit-rate rules re-gate on the
-    # frozen probability, EV rules on the captured price's EV.
+    # frozen probability (the raw probability when the stamp says so,
+    # as for NBA winner legs), EV rules on the captured price's EV.
     if rule and rule.get("min_probability") is not None:
-        gate_passes = float(probability) >= rule["min_probability"]
+        gate_probability = float(probability)
+        if stamp.get("gate_source") == "raw":
+            raw_probability = record.get("raw_probability")
+            if isinstance(raw_probability, (int, float)) and not isinstance(raw_probability, bool):
+                gate_probability = float(raw_probability)
+        gate_passes = gate_probability >= rule["min_probability"]
     elif rule:
         gate_passes = ev >= rule["min_ev"]
     else:

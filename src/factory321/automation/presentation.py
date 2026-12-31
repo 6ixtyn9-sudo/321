@@ -602,14 +602,18 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
     sports mixed, one strategy for every slot.
 
     Days whose stamps carry ``cover_multiple`` (ticket-hitrate) instead
-    qualify legs on model probability at freeze and derive hit-rate
-    first: legs are ranked by probability (never EV), added only until
-    combined odds reach the stamped floor, and a ticket needs at least
-    two legs. Slots are anchor (strongest sport, probability-first),
-    builder (all sports) and overflow — there is no longest-price slot
-    under this rule, since that is the EV/book-disagreement chase the
-    rule replaced. The floor is the most restrictive stamp of the day,
-    mirroring the caps; a pool that cannot reach it derives no ticket.
+    qualify legs on model probability at freeze (raw probability for
+    NBA winner legs; see the stamp's ``gate_source``) and derive
+    money-first: each slot takes the cover-reaching subset (at least
+    two legs, within caps) with the best combined EV multiple,
+    prod(probability x decimal) — the previous probability-first greedy
+    fill could strand a cover-reachable pool and bought legs regardless
+    of their price edge, multiplying the book's margin into the
+    ticket. Slots are anchor (strongest sport), builder (all sports)
+    and overflow — there is no longest-price slot under this rule,
+    since that is the book-disagreement chase on price alone. The
+    floor is the most restrictive stamp of the day, mirroring the
+    caps; a pool that cannot reach it derives no ticket.
     """
     legs = [row for row in rows if ((stamp := row.get("ticket") or {}).get("qualifies") and stamp.get("ev") is not None)]
     if not legs:
@@ -658,11 +662,11 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
         return selected, deferred
 
     # Hit-rate days (ticket-hitrate stamps carry cover_multiple): legs were
-    # qualified on model probability, so build probability-first and add
-    # legs only until the ticket pays enough — combined odds at/above the
-    # stamped cover_multiple (the most restrictive stamp on the day) with
-    # at least two legs. A pool that cannot reach the floor under the caps
-    # derives no ticket that slot; EV is never consulted for ordering.
+    # qualified on model probability, so each slot takes the best-EV
+    # subset that pays enough — combined odds at/above the stamped
+    # cover_multiple (the most restrictive stamp on the day) with at
+    # least two legs. A pool that cannot reach the floor under the caps
+    # derives no ticket that slot.
     cover_values = [float(stamp["cover_multiple"]) for row in legs if isinstance((stamp := row.get("ticket") or {}).get("cover_multiple"), (int, float)) and not isinstance(stamp.get("cover_multiple"), bool)]
     if cover_values:
         cover = max(cover_values)
@@ -671,27 +675,55 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
             value = row.get("probability")
             return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0.0
 
-        def _fill_until_cover(ranked_pool: list[dict], sport=None) -> list[dict]:
-            selected: list[dict] = []
-            cap_counts: dict[str, int] = {}
-            combined = 1.0
-            for row in ranked_pool:
+        def _best_cover_subset(pool_rows: list[dict], sport=None) -> list[dict]:
+            """Cover-reaching subset with the best combined EV multiple.
+
+            Money objective (ticket-hitrate): among subsets of 2..max_legs
+            legs honouring the per-league cap whose combined odds reach
+            the cover floor, choose the one maximizing
+            prod(probability * decimal) — the ticket's EV multiple (joint
+            probability x combined odds). Ties break on higher joint
+            probability, then fewer legs, then leg identity, so derivation
+            stays deterministic. The candidate pool is bounded to the 24
+            highest per-leg EV contributions so the exhaustive search
+            stays trivial at any realistic pool size (pools are single
+            digits in practice).
+            """
+            candidates: list[dict] = []
+            for row in pool_rows:
                 if sport is not None and row.get("sport") != sport:
                     continue
-                league = row.get("league", "")
-                if max_per_league and cap_counts.get(league, 0) >= int(max_per_league):
-                    continue
-                if len(selected) >= max_legs:
-                    break
                 decimal = _decimal(row)
-                if decimal <= 1.0:
+                probability = _probability(row)
+                if decimal <= 1.0 or probability <= 0.0:
                     continue
-                selected.append(row)
-                cap_counts[league] = cap_counts.get(league, 0) + 1
-                combined *= decimal
-                if len(selected) >= 2 and combined >= cover:
-                    break
-            return selected if len(selected) >= 2 and combined >= cover else []
+                candidates.append(row)
+            candidates.sort(key=lambda row: (-(_probability(row) * _decimal(row)), -_probability(row), str(row.get("fixture_id", ""))))
+            candidates = candidates[:24]
+            if len(candidates) < 2:
+                return []
+            best: list[dict] = []
+            best_ev = best_joint = -1.0
+            best_ids: tuple[str, ...] = ()
+            for size in range(2, min(max_legs, len(candidates)) + 1):
+                for combo in combinations(candidates, size):
+                    if max_per_league and max(Counter(row.get("league", "") for row in combo).values()) > int(max_per_league):
+                        continue
+                    combined = prod(_decimal(row) for row in combo)
+                    if combined < cover:
+                        continue
+                    joint = prod(_probability(row) for row in combo)
+                    ev_multiple = joint * combined
+                    ids = tuple(sorted(str(row.get("fixture_id", "")) for row in combo))
+                    tied_ev = abs(ev_multiple - best_ev) <= 1e-12
+                    tied_joint = abs(joint - best_joint) <= 1e-12
+                    if (
+                        ev_multiple > best_ev + 1e-12
+                        or (tied_ev and joint > best_joint + 1e-12)
+                        or (tied_ev and tied_joint and best and (size < len(best) or (size == len(best) and ids < best_ids)))
+                    ):
+                        best, best_ev, best_joint, best_ids = list(combo), ev_multiple, joint, ids
+            return sorted(best, key=lambda row: (-_probability(row), str(row.get("fixture_id", ""))))
 
         by_probability = sorted(legs, key=lambda row: (-_probability(row), -(_strength(row) if _strength(row) is not None else float("-inf")), -_ev(row)))
         pool = list(legs)
@@ -702,7 +734,7 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
                 return False
             pool_ids = {id(row) for row in pool}
             ordered = [row for row in by_probability if id(row) in pool_ids]
-            selected = _fill_until_cover(ordered, sport=sport)
+            selected = _best_cover_subset(ordered, sport=sport)
             if not selected:
                 return False
             hitrate_tickets.append(_build_ticket(selected, len(hitrate_tickets) + 1, strategy))
@@ -715,13 +747,13 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
         else:
             strongest_sport = by_probability[0].get("sport")
         # Slot 1 — anchor: strongest stamped sport (else the top leg's
-        # sport), probability-first, only as many legs as the floor needs.
+        # sport), best-EV cover-reaching subset within that sport only.
         _take_hitrate("anchor", sport=strongest_sport)
-        # Slot 2 — builder: remaining legs across sports, probability-first.
+        # Slot 2 — builder: best-EV cover-reaching subset across sports.
         _take_hitrate("builder")
-        # Remaining slots — overflow: keep compounding the best remaining
-        # hit rates until the floor is met or the caps/pool run out. There
-        # is deliberately no longest-price slot under this rule.
+        # Remaining slots — overflow: keep taking the best remaining
+        # EV subsets until the floor cannot be met or caps/pool run
+        # out. There is deliberately no longest-price slot under this rule.
         while pool and len(hitrate_tickets) < max_tickets:
             if not _take_hitrate("overflow"):
                 break
@@ -815,7 +847,8 @@ def _stamped_gate_text(rows: list[dict]) -> str:
     if probabilities:
         cover = max(_values("cover_multiple"), default=0.0)
         floor = f"; ticket combined odds >= {cover:g}x" if cover else ""
-        return f"model probability >= {min(probabilities):.0%}, calibration-active market, ECE <= 5.0pp at freeze{floor}"
+        source = " (raw probability gates NBA winner legs)" if any(stamp.get("gate_source") == "raw" for stamp in stamps) else ""
+        return f"model probability >= {min(probabilities):.0%}{source}, calibration-active market, ECE <= 5.0pp at freeze{floor}"
     evs = _values("min_ev")
     if evs:
         return f"EV >= {min(evs):+.0%}, calibration-active market, ECE <= 5.0pp at freeze"
