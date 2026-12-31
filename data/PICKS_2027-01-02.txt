@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 55 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 12:28 SAST
+Provisional scan recorded at: 2026-12-31 13:18 SAST
 
 PROVISIONAL PICKS
 
@@ -78,17 +78,17 @@ Kickoff (SAST) | League                 | Match                                 
 20:00 SAST     | Ligue 2                | Clermont Foot vs Pau                                 | Pau or draw                                    | Model 78.0% | Baseline 58.1% | Edge +19.9 pp | @1.410 (implied from captured 1x2 (DraftKings)) · EV +10.0% | 2027-01-02 08:00 SAST
 20:00 SAST     | Ligue 2                | Grenoble vs Sochaux                                  | Under 2.5 goals (0–2)                          | Model 58.3% | Baseline 47.3% | Edge +10.9 pp | —                                                           | 2027-01-02 08:00 SAST
 20:00 SAST     | Ligue 2                | Montpellier vs Guingamp                              | Montpellier or draw                            | Model 75.8% | Baseline 65.5% | Edge +10.3 pp | @1.350 (implied from captured 1x2 (DraftKings)) · EV +2.4%  | 2027-01-02 08:00 SAST
-20:00 SAST     | Ligue 2                | Rodez Aveyron vs Red Star FC 93                      | Red Star FC 93 or draw                         | Model 74.5% | Baseline 58.1% | Edge +16.3 pp | @1.579 (implied from captured 1x2 (DraftKings)) · EV +17.5% | 2027-01-02 08:00 SAST
+20:00 SAST     | Ligue 2                | Rodez Aveyron vs Red Star FC 93                      | Red Star FC 93 or draw                         | Model 74.5% | Baseline 58.1% | Edge +16.3 pp | @1.563 (implied from captured 1x2 (DraftKings)) · EV +16.4% | 2027-01-02 08:00 SAST
 22:00 SAST     | LALIGA                 | Espanyol vs Barcelona                                | Barcelona or draw                              | Model 79.9% | Baseline 60.7% | Edge +19.2 pp | @1.073 (implied from captured 1x2 (DraftKings)) · EV -14.3% | 2027-01-02 10:00 SAST
 22:00 SAST     | Ligue 1                | Lorient vs AJ Auxerre                                | Lorient or draw                                | Model 79.3% | Baseline 64.3% | Edge +14.9 pp | @1.235 (implied from captured 1x2 (DraftKings)) · EV -2.1%  | 2027-01-02 10:00 SAST
 22:00 SAST     | Ligue 1                | Toulouse vs Angers                                   | Toulouse or draw                               | Model 80.1% | Baseline 64.3% | Edge +15.7 pp | @1.188 (implied from captured 1x2 (DraftKings)) · EV -4.8%  | 2027-01-02 10:00 SAST
 22:00 SAST     | Ligue 1                | Troyes vs Stade Rennais                              | Over 2.5 goals (3 or more)                     | Model 62.5% | Baseline 50.5% | Edge +12.1 pp | —                                                           | 2027-01-02 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 7.720 · model 33.5% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× National League
-TICKET 2 (DRAFT ticket-hitrate): 4 legs · combined odds 3.812 · model 41.9% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× Saudi Pro League
-TICKET 3 (DRAFT ticket-hitrate): 4 legs · combined odds 3.840 · model 37.9% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× National League
-TICKET 4 (DRAFT ticket-hitrate): 4 legs · combined odds 3.341 · model 39.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× LALIGA 2
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.643 · model 33.5% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.304 · model 31.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.225 · model 28.9% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.481 · model 39.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

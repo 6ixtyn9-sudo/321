@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 28 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 12:28 SAST
+Provisional scan recorded at: 2026-12-31 13:18 SAST
 
 PROVISIONAL PICKS
 
@@ -20,7 +20,7 @@ Kickoff (SAST) | League | Match                                      | Selection
 ───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | @1.151 (DraftKings) · EV -23.5% | 2026-12-31 15:00 SAST
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | @1.746 (DraftKings) · EV +11.9% | 2026-12-31 15:00 SAST
-04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | @2.060 (DraftKings) · EV +32.0% | 2026-12-31 16:00 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | @2.100 (DraftKings) · EV +34.5% | 2026-12-31 16:00 SAST
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────
@@ -58,9 +58,10 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 83.9% | Baseline 69.7% | Edge +14.2 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.0%  | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 4.477 · model 35.1% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
-TICKET 2 (DRAFT ticket-hitrate): 4 legs · combined odds 3.276 · model 41.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
-TICKET 3 (DRAFT ticket-hitrate): 4 legs · combined odds 2.959 · model 32.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 8.889 · model 24.5% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.870 · model 30.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.487 · model 28.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.601 · model 28.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

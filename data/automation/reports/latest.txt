@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 12:28 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 13:18 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -88,7 +88,7 @@ soccer:1x2_btts: active | 1308 fixtures, 7848 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 1310 fixtures, 13083 selection-outcome observations | frozen 19, walk-forward 13064 | markets: 1x2 3924, over25 2617, btts 2616, double_chance 3926
   Bands: 0% n=0; raw; 10% 13/70 (18.6% observed), mean raw 14.0%, gap +4.5 pp → 17.5% (+7.5 pp; obs rank 9, adj rank 9); 20% 296/1409 (21.0% observed), mean raw 20.6%, gap +0.5 pp → 21.0% (+1.0 pp; obs rank 8, adj rank 8); 30% 514/1636 (31.4% observed), mean raw 30.2%, gap +1.2 pp → 31.4% (+1.4 pp; obs rank 7, adj rank 7)
-  Bands: 40% 1007/2261 (44.5% observed), mean raw 40.0%, gap +4.5 pp → 44.5% (+4.5 pp; obs rank 6, adj rank 6); 50% 1164/2328 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1254/2262 (55.4% observed), mean raw 60.0%, gap -4.6 pp → 55.5% (-4.5 pp; obs rank 4, adj rank 4); 70% 1123/1636 (68.6% observed), mean raw 69.8%, gap -1.1 pp → 68.7% (-1.3 pp; obs rank 3, adj rank 3)
+  Bands: 40% 1007/2261 (44.5% observed), mean raw 40.0%, gap +4.5 pp → 44.5% (+4.5 pp; obs rank 6, adj rank 6); 50% 1164/2328 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1254/2262 (55.4% observed), mean raw 60.0%, gap -4.6 pp → 55.5% (-4.5 pp; obs rank 4, adj rank 4); 70% 1123/1636 (68.6% observed), mean raw 69.8%, gap -1.1 pp → 68.7% (-1.3 pp; obs rank 3, adj rank 3)
   Bands: 80% 1116/1412 (79.0% observed), mean raw 79.4%, gap -0.4 pp → 79.0% (-1.0 pp; obs rank 2, adj rank 2); 90% 56/69 (81.2% observed), mean raw 86.0%, gap -4.8 pp → 82.3% (-7.7 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.0 pp | max direct-band gap: 4.8 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-2.4 pp); < adjusted (-3.5 pp); 20% < 30% observed (-10.4 pp); < adjusted (-10.4 pp); 30% < 40% observed (-13.1 pp); < adjusted (-13.1 pp)
@@ -154,7 +154,7 @@ PREDICTIONS
 7 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Central Coast Mariners FC vs Melbourne City FC | win | score 2–5 | espn
+No frozen picks were due for settlement.
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
@@ -163,7 +163,7 @@ Liga FPD: 65 fixtures; 65 finished; 0 scheduled.
 A-League Men: 57 fixtures; 53 finished; 4 scheduled.
 A-League Women: 47 fixtures; 43 finished; 4 scheduled.
 Saudi Pro League: 117 fixtures; 108 finished; 9 scheduled.
-Taca de Portugal: 79 fixtures; 78 finished; 1 scheduled.
+Taca de Portugal: 79 fixtures; 78 finished; 0 scheduled.
 English Premier League: 168 fixtures; 160 finished; 8 scheduled.
 EFL Championship: 256 fixtures; 244 finished; 12 scheduled.
 EFL League One: 226 fixtures; 214 finished; 12 scheduled.
@@ -197,7 +197,7 @@ Al Nassr vs Al Hilal (Saudi Pro League): freeze opens 12 hours before kickoff (2
 Al Faisaly vs Al Riyadh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 03:30 SAST); not frozen yet
 Al Diriyah vs Al Shabab (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 04:55 SAST); not frozen yet
 Al Qadsiah vs Al Khaleej (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 06:30 SAST); not frozen yet
-Felgueiras 1932 vs Estrela (Taca de Portugal): freeze cutoff passed (60 minutes before kickoff); no new pick
+Felgueiras 1932 vs Estrela (Taca de Portugal): not scheduled: live
 Leeds United vs Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 Brighton & Hove Albion vs Manchester United (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 02:30 SAST); not frozen yet
 Sunderland vs Hull City (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet

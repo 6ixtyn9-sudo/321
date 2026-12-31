@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-31 12:28 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-31 13:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -41,9 +41,7 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 ## Settlement
 
-| Fixture | Result | Score | Source |
-|---|---|---|---|
-| Central Coast Mariners FC – Melbourne City FC | **🟢 WON** | 2–5 | espn |
+No frozen picks were due for settlement.
 
 ## Factor census (settled picks)
 
@@ -138,29 +136,29 @@ Rest stamp coverage: 2/86 settled picks carry rest_days (2%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **Liga FPD**: 65 fixtures parsed; 65 finished; 0 scheduled; snapshot `6db4f8ab67b3`
-- **A-League Men**: 57 fixtures parsed; 53 finished; 4 scheduled; snapshot `9e3eabd8a040`
-- **A-League Women**: 47 fixtures parsed; 43 finished; 4 scheduled; snapshot `b8b6bd035a0b`
-- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `daaea45cfa0c`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `9ba42592c2f7`
-- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `7a61f3916a22`
-- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `bebf6a12d267`
-- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `e759ce8f0356`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `0b38fe71104e`
-- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `1beac8fdc5f5`
-- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `6a5488e3b5fa`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `491c04bfefc3`
-- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `936eae315ef3`
-- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `d9ac22a280ec`
-- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `41f1477366f9`
-- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `d581bbfffd4a`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `9651f33ef326`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `38ff3176f401`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `d80f0670388d`
-- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `262a9e96e80d`
-- **NBA**: 513 fixtures parsed; 497 finished; 16 scheduled; snapshot `59581d65d67a`
-- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `a84628e3b37f`
-- **NHL**: 656 fixtures parsed; 641 finished; 15 scheduled; snapshot `d3f33ecdae10`
+- **Liga FPD**: 65 fixtures parsed; 65 finished; 0 scheduled; snapshot `081b4c23d2f8`
+- **A-League Men**: 57 fixtures parsed; 53 finished; 4 scheduled; snapshot `71b5c592efe2`
+- **A-League Women**: 47 fixtures parsed; 43 finished; 4 scheduled; snapshot `35126cbcac43`
+- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `255f33af01b5`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 0 scheduled; snapshot `e4ed500b391d`
+- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `2d4791366379`
+- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `4d2c88b7cba4`
+- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `0b7c60f6aba4`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `a3c484e89311`
+- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `39a35fd18f22`
+- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `daaf9150a94d`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `4e6c6924c108`
+- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `dde507c1097f`
+- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `124530dab464`
+- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `f935d77c7014`
+- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `435ab541ec4f`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `296fbc5fddcf`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `657d6396f261`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `e66755c7184f`
+- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `6cadaff60350`
+- **NBA**: 513 fixtures parsed; 497 finished; 16 scheduled; snapshot `c0a3eebfb02c`
+- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `c689662d625a`
+- **NHL**: 656 fixtures parsed; 641 finished; 15 scheduled; snapshot `7d36f9cd9a64`
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
@@ -176,7 +174,7 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Al Faisaly – Al Riyadh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 03:30 SAST); not frozen yet
 - Al Diriyah – Al Shabab (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 04:55 SAST); not frozen yet
 - Al Qadsiah – Al Khaleej (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 06:30 SAST); not frozen yet
-- Felgueiras 1932 – Estrela (Taca de Portugal): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Felgueiras 1932 – Estrela (Taca de Portugal): not scheduled: live
 - Leeds United – Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 - Brighton & Hove Albion – Manchester United (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 02:30 SAST); not frozen yet
 - Sunderland – Hull City (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
@@ -280,7 +278,7 @@ Live accuracy basis: settled frozen picks only (86 settled, 35 from the current 
 -   Observed rank inversions (all pairs): none among eligible bands.
 - soccer:all: active | 1310 fixtures, 13083 selection-outcome observations | frozen 19, walk-forward 13064 | markets: 1x2 3924, over25 2617, btts 2616, double_chance 3926
 -   Bands: 0% n=0; raw; 10% 13/70 (18.6% observed), mean raw 14.0%, gap +4.5 pp → 17.5% (+7.5 pp; obs rank 9, adj rank 9); 20% 296/1409 (21.0% observed), mean raw 20.6%, gap +0.5 pp → 21.0% (+1.0 pp; obs rank 8, adj rank 8); 30% 514/1636 (31.4% observed), mean raw 30.2%, gap +1.2 pp → 31.4% (+1.4 pp; obs rank 7, adj rank 7)
--   Bands: 40% 1007/2261 (44.5% observed), mean raw 40.0%, gap +4.5 pp → 44.5% (+4.5 pp; obs rank 6, adj rank 6); 50% 1164/2328 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1254/2262 (55.4% observed), mean raw 60.0%, gap -4.6 pp → 55.5% (-4.5 pp; obs rank 4, adj rank 4); 70% 1123/1636 (68.6% observed), mean raw 69.8%, gap -1.1 pp → 68.7% (-1.3 pp; obs rank 3, adj rank 3)
+-   Bands: 40% 1007/2261 (44.5% observed), mean raw 40.0%, gap +4.5 pp → 44.5% (+4.5 pp; obs rank 6, adj rank 6); 50% 1164/2328 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1254/2262 (55.4% observed), mean raw 60.0%, gap -4.6 pp → 55.5% (-4.5 pp; obs rank 4, adj rank 4); 70% 1123/1636 (68.6% observed), mean raw 69.8%, gap -1.1 pp → 68.7% (-1.3 pp; obs rank 3, adj rank 3)
 -   Bands: 80% 1116/1412 (79.0% observed), mean raw 79.4%, gap -0.4 pp → 79.0% (-1.0 pp; obs rank 2, adj rank 2); 90% 56/69 (81.2% observed), mean raw 86.0%, gap -4.8 pp → 82.3% (-7.7 pp; obs rank 1, adj rank 1); 100% n=0; raw
 -   Full-band ECE (descriptive): 2.0 pp | max direct-band gap: 4.8 pp | supported bands: 9/11.
 -   Adjacent ranks: 10% < 20% observed (-2.4 pp); < adjusted (-3.5 pp); 20% < 30% observed (-10.4 pp); < adjusted (-10.4 pp); 30% < 40% observed (-13.1 pp); < adjusted (-13.1 pp)
