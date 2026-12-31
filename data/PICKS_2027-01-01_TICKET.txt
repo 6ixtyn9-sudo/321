@@ -7,45 +7,45 @@ Latest selection frozen at: 2026-12-31 22:18 SAST
 
 
 DRAFT TICKET (ticket-hitrate-cover) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2026-12-31 23:18 SAST (this scan)
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
-Combined odds: 6.694 · Model probability: 29.8% · Ticket EV: +99.6%
+Draft assessed at: 2027-01-01 00:18 SAST (this scan)
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
+Combined odds: 6.694 · Model probability: 29.6% · Ticket EV: +98.3%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | Wrexham vs Bolton Wanderers | Wrexham or Bolton Wanderers (no draw) | 79.3% | @1.367 (implied from captured 1x2 (DraftKings)) | +8.3% | PROVISIONAL (not frozen)
-17:00 | Blackpool vs Doncaster Rovers | Doncaster Rovers or draw | 78.2% | @1.470 (implied from captured 1x2 (DraftKings)) | +14.9% | PROVISIONAL (not frozen)
-17:00 | Barnsley vs Notts County | Notts County or draw | 75.2% | @1.557 (implied from captured 1x2 (DraftKings)) | +17.0% | PROVISIONAL (not frozen)
+17:00 | Wrexham vs Bolton Wanderers | Wrexham or Bolton Wanderers (no draw) | 78.9% | @1.367 (implied from captured 1x2 (DraftKings)) | +7.8% | PROVISIONAL (not frozen)
+17:00 | Blackpool vs Doncaster Rovers | Doncaster Rovers or draw | 77.8% | @1.470 (implied from captured 1x2 (DraftKings)) | +14.5% | PROVISIONAL (not frozen)
+17:00 | Barnsley vs Notts County | Notts County or draw | 75.3% | @1.557 (implied from captured 1x2 (DraftKings)) | +17.3% | PROVISIONAL (not frozen)
 04:00 | Phoenix Suns vs New York Knicks | Match winner: Phoenix Suns | 64.1% | @2.140 (DraftKings) | +37.1% | ⚪ PENDING
 
 TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.077 · model 25.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
-Combined odds: 7.077 · Model probability: 25.1% · Ticket EV: +77.9%
+Combined odds: 7.077 · Model probability: 25.1% · Ticket EV: +77.5%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | AFC Wimbledon vs Peterborough United | Peterborough United or draw | 77.7% | @1.472 (implied from captured 1x2 (DraftKings)) | +14.4% | PROVISIONAL (not frozen)
-17:00 | Wigan Athletic vs Bradford City | Bradford City or draw | 76.1% | @1.414 (implied from captured 1x2 (DraftKings)) | +7.7% | PROVISIONAL (not frozen)
-16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 75.9% | @1.417 (implied from captured 1x2 (DraftKings)) | +7.5% | PROVISIONAL (not frozen)
-17:00 | Colchester United vs Rotherham United | Colchester United to win | 56.0% | @2.400 (DraftKings) | +34.3% | PROVISIONAL (not frozen)
+17:00 | Wigan Athletic vs Bradford City | Bradford City or draw | 77.4% | @1.414 (implied from captured 1x2 (DraftKings)) | +9.4% | PROVISIONAL (not frozen)
+17:00 | AFC Wimbledon vs Peterborough United | Peterborough United or draw | 76.8% | @1.472 (implied from captured 1x2 (DraftKings)) | +13.0% | PROVISIONAL (not frozen)
+16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 76.0% | @1.417 (implied from captured 1x2 (DraftKings)) | +7.7% | PROVISIONAL (not frozen)
+17:00 | Colchester United vs Rotherham United | Colchester United to win | 55.5% | @2.400 (DraftKings) | +33.3% | PROVISIONAL (not frozen)
 
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.395 · model 28.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
-Combined odds: 5.395 · Model probability: 28.2% · Ticket EV: +51.9%
-
-LEGS (draft: frozen legs as marked; provisional legs not frozen)
-Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-22:00 | Leeds United vs Everton | Leeds United or draw | 83.9% | @1.263 (implied from captured 1x2 (DraftKings)) | +6.0% | PROVISIONAL (not frozen)
-17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.6% | @1.243 (implied from captured 1x2 (DraftKings)) | +3.9% | PROVISIONAL (not frozen)
-19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.7% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.2% | PROVISIONAL (not frozen)
-17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.2% | @2.400 (DraftKings) | +32.5% | PROVISIONAL (not frozen)
-
-TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.620 · model 28.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-Combined odds: 3.620 · Model probability: 28.8% · Ticket EV: +4.3%
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.395 · model 28.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+Combined odds: 5.395 · Model probability: 28.4% · Ticket EV: +53.0%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 79.9% | @1.209 (implied from captured 1x2 (DraftKings)) | -3.4% | PROVISIONAL (not frozen)
+22:00 | Leeds United vs Everton | Leeds United or draw | 84.2% | @1.263 (implied from captured 1x2 (DraftKings)) | +6.4% | PROVISIONAL (not frozen)
+17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.8% | @1.243 (implied from captured 1x2 (DraftKings)) | +4.1% | PROVISIONAL (not frozen)
+19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | PROVISIONAL (not frozen)
+17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.1% | @2.400 (DraftKings) | +32.3% | PROVISIONAL (not frozen)
+
+TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.620 · model 29.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+Combined odds: 3.620 · Model probability: 29.2% · Ticket EV: +5.7%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.4% | @1.209 (implied from captured 1x2 (DraftKings)) | -2.8% | PROVISIONAL (not frozen)
 10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 77.9% | @1.266 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
-18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.2% | @1.355 (implied from captured 1x2 (DraftKings)) | -2.2% | PROVISIONAL (not frozen)
+18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | PROVISIONAL (not frozen)
 03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | ⚪ PENDING
 
 
