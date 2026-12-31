@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 55 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 19:18 SAST
+Provisional scan recorded at: 2026-12-31 20:17 SAST
 
 PROVISIONAL PICKS
 
@@ -29,7 +29,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                         | Selection                          | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
 ───────────────┼────────┼───────────────────────────────────────────────┼────────────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
-23:30 SAST     | NFL    | Jacksonville Jaguars vs Washington Commanders | Match winner: Jacksonville Jaguars | Model 60.3% | Baseline 50.9% | Edge +9.4 pp | @1.323 (DraftKings) · EV -20.2% | 2027-01-02 11:30 SAST
+23:30 SAST     | NFL    | Jacksonville Jaguars vs Washington Commanders | Match winner: Jacksonville Jaguars | Model 60.3% | Baseline 50.9% | Edge +9.4 pp | @1.321 (DraftKings) · EV -20.3% | 2027-01-02 11:30 SAST
 
 321
 ───
@@ -57,7 +57,7 @@ Kickoff (SAST) | League                 | Match                                 
 17:00 SAST     | English Premier League | Nottingham Forest vs Fulham                          | Nottingham Forest or draw                      | Model 77.9% | Baseline 69.7% | Edge +8.1 pp  | @1.294 (implied from captured 1x2 (DraftKings)) · EV +0.8%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | AFC Fylde vs Boreham Wood                            | Boreham Wood or draw                           | Model 73.0% | Baseline 54.3% | Edge +18.8 pp | @1.298 (implied from captured 1x2 (DraftKings)) · EV -5.2%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | AFC Hornchurch vs Hartlepool United                  | Hartlepool United or draw                      | Model 79.2% | Baseline 54.3% | Edge +25.0 pp | @1.537 (implied from captured 1x2 (DraftKings)) · EV +21.8% | 2027-01-02 05:00 SAST
-17:00 SAST     | National League        | Boston United vs Eastleigh                           | Eastleigh or draw                              | Model 75.8% | Baseline 54.3% | Edge +21.5 pp | @1.798 (implied from captured 1x2 (DraftKings)) · EV +36.2% | 2027-01-02 05:00 SAST
+17:00 SAST     | National League        | Boston United vs Eastleigh                           | Eastleigh or draw                              | Model 75.8% | Baseline 54.3% | Edge +21.5 pp | @1.704 (implied from captured 1x2 (DraftKings)) · EV +29.1% | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Carlisle United vs Solihull Moors                    | Carlisle United or draw                        | Model 79.4% | Baseline 64.7% | Edge +14.7 pp | @1.198 (implied from captured 1x2 (DraftKings)) · EV -4.9%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Sutton United vs Harrogate Town                      | Harrogate Town or draw                         | Model 78.6% | Baseline 54.3% | Edge +24.3 pp | @1.391 (implied from captured 1x2 (DraftKings)) · EV +9.4%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Tamworth vs Gateshead                                | Tamworth or draw                               | Model 76.3% | Baseline 64.7% | Edge +11.6 pp | @1.260 (implied from captured 1x2 (DraftKings)) · EV -3.9%  | 2027-01-02 05:00 SAST
@@ -85,7 +85,7 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | Ligue 1                | Troyes vs Stade Rennais                              | Over 2.5 goals (3 or more)                     | Model 62.6% | Baseline 50.5% | Edge +12.1 pp | —                                                           | 2027-01-02 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.375 · model 33.5% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.990 · model 33.5% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
 TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.304 · model 31.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.808 · model 39.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× National League
 TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 4.678 · model 29.3% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× LALIGA 2

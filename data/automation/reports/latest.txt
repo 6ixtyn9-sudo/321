@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 19:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 20:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -154,7 +154,6 @@ PREDICTIONS
 8 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Al Kholood vs Al Hazem | win | score 1–3 | espn
 Al Ittihad vs Al Taawoun | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
@@ -180,7 +179,7 @@ Ligue 2: 105 fixtures; 99 finished; 6 scheduled.
 National League: 242 fixtures; 230 finished; 12 scheduled.
 SPFL Championship: 84 fixtures; 79 finished; 5 scheduled.
 Indian Football League: 42 fixtures; 41 finished; 1 scheduled.
-NBA: 513 fixtures; 497 finished; 16 scheduled.
+NBA: 513 fixtures; 497 finished; 15 scheduled.
 NFL: 242 fixtures; 240 finished; 2 scheduled.
 NHL: 656 fixtures; 641 finished; 15 scheduled.
 Auckland FC vs Adelaide United FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
@@ -188,7 +187,7 @@ Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hour
 Wellington Phoenix vs Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
 Sydney FC vs Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
 Central Coast Mariners vs Melbourne City (A-League Women): not scheduled: finished
-Newcastle Jets  vs Wellington Phoenix (A-League Women): freeze opens 12 hours before kickoff (2026-12-31 20:00 SAST); not frozen yet
+Newcastle Jets  vs Wellington Phoenix (A-League Women): insufficient prior league or venue samples (30 league, 3 per venue)
 Sydney FC  vs Brisbane Roar (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 19:50 SAST); not frozen yet
 Canberra United  vs Melbourne Victory  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 20:00 SAST); not frozen yet
 Western Sydney  vs Adelaide United  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 21:00 SAST); not frozen yet
