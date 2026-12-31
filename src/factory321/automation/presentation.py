@@ -311,8 +311,10 @@ def _benchmark_extra_lines(report: dict) -> list[str]:
         monitor = data.get("calibration_monitor") if isinstance(data, dict) else None
         if monitor:
             state = "REVIEW TRIGGERED" if monitor.get("review_triggered") else "monitoring"
+            bar = monitor.get("bar_summed")
+            bar_text = f"{bar:g}" if isinstance(bar, (int, float)) and not isinstance(bar, bool) else bar
             lines.append(
-                f"Calibration monitor {monitor.get('id')} {monitor.get('scope')}: calibrated−raw Δ {fmt(monitor.get('mean_brier_delta_calibrated_minus_raw'), monitor.get('ci95'))} · n={monitor.get('n')} · bar {monitor.get('bar_summed')} ({monitor.get('selections_per_fixture')} selections/fixture) · {state}"
+                f"Calibration monitor {monitor.get('id')} {monitor.get('scope')}: calibrated−raw Δ {fmt(monitor.get('mean_brier_delta_calibrated_minus_raw'), monitor.get('ci95'))} · n={monitor.get('n')} · bar {bar_text} ({monitor.get('selections_per_fixture')} selections/fixture) · {state}"
             )
     replay = report.get("gate_calibration_replay") or {}
     for sport, data in (replay.get("sports") or {}).items():
