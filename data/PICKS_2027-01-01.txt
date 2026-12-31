@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 28 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 09:21 SAST
+Provisional scan recorded at: 2026-12-31 10:17 SAST
 
 PROVISIONAL PICKS
 
@@ -32,7 +32,7 @@ Kickoff (SAST) | League | Match                                  | Selection    
 ───
 Kickoff (SAST) | League                 | Match                                       | Selection                                             | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
 ───────────────┼────────────────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
-10:00 SAST     | A-League Men           | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.9% | Baseline 70.3% | Edge +7.5 pp  | @1.262 (implied from captured 1x2 (DraftKings)) · EV -1.8%  | 2026-12-31 22:00 SAST
+10:00 SAST     | A-League Men           | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.9% | Baseline 70.3% | Edge +7.5 pp  | @1.265 (implied from captured 1x2 (DraftKings)) · EV -1.5%  | 2026-12-31 22:00 SAST
 14:50 SAST     | Saudi Pro League       | Abha vs Al Fateh                            | Under 2.5 goals (0–2)                                 | Model 58.2% | Baseline 40.1% | Edge +18.1 pp | —                                                           | 2027-01-01 02:50 SAST
 16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                          | Al Ahli or draw                                       | Model 75.9% | Baseline 54.5% | Edge +21.4 pp | @1.423 (implied from captured 1x2 (DraftKings)) · EV +8.0%  | 2027-01-01 04:00 SAST
 17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth               | Birmingham City to win                                | Model 58.1% | Baseline 42.3% | Edge +15.8 pp | @1.769 (DraftKings) · EV +2.7%                              | 2027-01-01 05:00 SAST
@@ -58,9 +58,9 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 83.9% | Baseline 69.7% | Edge +14.2 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.0%  | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.816 · model 43.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL Championship
-TICKET 2 (DRAFT ticket-hitrate): 3 legs · combined odds 2.549 · model 47.9% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-TICKET 3 (DRAFT ticket-hitrate): 4 legs · combined odds 3.701 · model 33.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
+TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 4.477 · model 35.1% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
+TICKET 2 (DRAFT ticket-hitrate): 4 legs · combined odds 3.276 · model 41.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
+TICKET 3 (DRAFT ticket-hitrate): 4 legs · combined odds 2.959 · model 32.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-31 09:21 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-31 10:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -26,18 +26,22 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**3 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**5 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-31 10:00 | A-League Men | Central Coast Mariners FC – Melbourne City FC | Melbourne City FC or draw | 75.9% | 60.5% | +15.4 pp | **⚪ PENDING** |
 | 2026-12-31 17:10 | Saudi Pro League | Al Kholood – Al Hazem | Over 2.5 goals (3 or more) | 67.1% | 59.9% | +7.2 pp | **⚪ PENDING** |
 | 2026-12-31 19:00 | Saudi Pro League | Al Ittihad – Al Taawoun | Al Ittihad or draw | 83.6% | 69.3% | +14.3 pp | **⚪ PENDING** |
+| 2026-12-31 22:00 | NBA | Atlanta Hawks – Milwaukee Bucks | Match winner: Atlanta Hawks | 78.0% | 51.1% | +26.9 pp | **⚪ PENDING** |
+| 2026-12-31 22:00 | NBA | Cleveland Cavaliers – LA Clippers | Match winner: Cleveland Cavaliers | 69.6% | 51.1% | +18.4 pp | **⚪ PENDING** |
+| 2026-12-31 22:00 | NBA | Indiana Pacers – Orlando Magic | Match winner: Indiana Pacers | 61.4% | 51.1% | +10.2 pp | **⚪ PENDING** |
 
 
 ## Settlement
 
-No frozen picks were due for settlement.
+| Fixture | Result | Score | Source |
+|---|---|---|---|
+| Central Coast Mariners FC – Melbourne City FC | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Factor census (settled picks)
 
@@ -132,29 +136,29 @@ Rest stamp coverage: 1/85 settled picks carry rest_days (1%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **Liga FPD**: 65 fixtures parsed; 65 finished; 0 scheduled; snapshot `2388159ebc2f`
-- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `aae4f1927ccd`
-- **A-League Women**: 47 fixtures parsed; 43 finished; 4 scheduled; snapshot `0c6e9679c065`
-- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `d9184c338dcd`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `a55b7e2687cd`
-- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `23d503b52bb4`
-- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `7432690b7335`
-- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `636aad275499`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `c98082c951e4`
-- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `f941901674c6`
-- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `03f9cb824433`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `745f31bc9729`
-- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `e226c181d4a8`
-- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `474d2d44494e`
-- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `0dae728d1358`
-- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `68a9e4b56ff2`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `95969d2c1f6f`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `9905abb8926b`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `26eb239c4f3a`
-- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `96d2f3b17c00`
-- **NBA**: 513 fixtures parsed; 497 finished; 16 scheduled; snapshot `93c9e0a5e908`
-- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `fb5ce4d70f5d`
-- **NHL**: 656 fixtures parsed; 641 finished; 15 scheduled; snapshot `f71e752f1251`
+- **Liga FPD**: 65 fixtures parsed; 65 finished; 0 scheduled; snapshot `43bb23c96fa2`
+- **A-League Men**: 57 fixtures parsed; 52 finished; 4 scheduled; snapshot `e959e807d624`
+- **A-League Women**: 47 fixtures parsed; 43 finished; 4 scheduled; snapshot `bff419ab995d`
+- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `c7a1bd75b2e9`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `b1fe6988c006`
+- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `f091f6832c67`
+- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `2ee2f8010138`
+- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `d7cc02da83b2`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `e2a6a465ebb4`
+- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `2fd5417bbd1e`
+- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `b59d21950f09`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `157bffe5fee7`
+- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `abad1ecafb75`
+- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `cd9b1cd09342`
+- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `c5cab993ac02`
+- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `76b895a46f77`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `1de0d89ec6b6`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `752e30a6f016`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `463d9e01816d`
+- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `6a8357ed1fe9`
+- **NBA**: 513 fixtures parsed; 497 finished; 16 scheduled; snapshot `2fc889b11e52`
+- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `cbbf4b9fc895`
+- **NHL**: 656 fixtures parsed; 641 finished; 15 scheduled; snapshot `63fa467eee02`
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
@@ -205,13 +209,13 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Plymouth Argyle – Luton Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 - Cambridge United – Mansfield Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 - York City – Salford City (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
-- … 98 additional no-prediction entries are omitted from this text report.
+- … 95 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 88 · won 64 · lost 21 · pending/held 3 · void 0.
+Frozen picks: 91 · won 64 · lost 21 · pending/held 6 · void 0.
 Live accuracy basis: settled frozen picks only (85 settled, 34 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration

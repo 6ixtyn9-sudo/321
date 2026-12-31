@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 09:21 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 10:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -21,7 +21,7 @@ data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
-2026-12-31 | frozen | 8 frozen pick(s) | data/PICKS_2026-12-31.txt
+2026-12-31 | frozen | 11 frozen pick(s) | data/PICKS_2026-12-31.txt
 2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
 2027-01-02 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-02.txt
 
@@ -152,16 +152,16 @@ nhl:winner_total: active | 552 fixtures, 2208 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-3 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+5 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-No frozen picks were due for settlement.
+Central Coast Mariners FC vs Melbourne City FC | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
 Slug boards: eng.1 17 events/17 parsed; esp.1 9 events/9 parsed; fra.1 9 events/9 parsed; ger.1 0 events/0 parsed; ita.1 10 events/10 parsed; uefa.champions 0 events/0 parsed.
 Liga FPD: 65 fixtures; 65 finished; 0 scheduled.
-A-League Men: 57 fixtures; 52 finished; 5 scheduled.
+A-League Men: 57 fixtures; 52 finished; 4 scheduled.
 A-League Women: 47 fixtures; 43 finished; 4 scheduled.
 Saudi Pro League: 117 fixtures; 108 finished; 9 scheduled.
 Taca de Portugal: 79 fixtures; 78 finished; 1 scheduled.
@@ -233,10 +233,10 @@ Stockport County vs Burton Albion (EFL League One): freeze opens 12 hours before
 Plymouth Argyle vs Luton Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 Cambridge United vs Mansfield Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 York City vs Salford City (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
-98 additional no-prediction entries are omitted from this text report.
+95 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 88 | won 64 | lost 21 | pending/held 3 | void 0.
+Frozen picks: 91 | won 64 | lost 21 | pending/held 6 | void 0.
 Hit rate: 0.7529 | model Brier: 0.17721 | raw model Brier: 0.18387 | baseline Brier: 0.22524 | model_better.
 Basis: 85 settled frozen pick(s) (34 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
