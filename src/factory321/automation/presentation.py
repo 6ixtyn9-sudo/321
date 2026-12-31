@@ -106,14 +106,17 @@ def _pick_label(row: dict) -> str:
     if market == "double_chance":
         return {"1X": f"{row['home']} or draw", "X2": f"{row['away']} or draw", "12": f"{row['home']} or {row['away']} (no draw)"}.get(selection, selection)
     if market == "over25":
-        return "Over 2.5 goals (3 or more)" if selection == "Over 2.5" else "Under 2.5 goals (0–2)"
+        from .model import _totals_leg
+
+        kind, line = _totals_leg(selection)
+        return f"Over {line:g} goals ({int(line) + 1} or more)" if kind == "Over" else f"Under {line:g} goals (0–{int(line)})"
     if market == "btts":
         return "Both teams to score: yes" if selection == "Yes" else "Both teams to score: no"
     if market in {"1x2_over25", "1x2_btts"}:
-        from .model import combo_parts
+        from .model import _totals_leg, combo_parts
         result, leg = combo_parts(market, selection)
         result_label = {"1": f"{row['home']} to win", "X": "Draw", "2": f"{row['away']} to win"}[result]
-        leg_label = ("Over 2.5 goals" if leg == "Over 2.5" else "Under 2.5 goals") if market == "1x2_over25" else ("BTTS Yes" if leg == "Yes" else "BTTS No")
+        leg_label = (f"Over {_totals_leg(leg)[1]:g} goals" if leg.startswith("Over") else f"Under {_totals_leg(leg)[1]:g} goals") if market == "1x2_over25" else ("BTTS Yes" if leg == "Yes" else "BTTS No")
         return f"{result_label} + {leg_label}"
     return f"{market}: {selection}"
 
@@ -191,7 +194,7 @@ def _combo_note(rows: list[dict]) -> str | None:
     soccer = [row for row in rows if (row.get("sport") or league_sport(row["league"])) == "soccer"]
     if not soccer:
         return None
-    prefix = "Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS."
+    prefix = "Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS."
     selected = sum(row.get("market") in COMBO_MARKETS for row in soccer)
     if selected:
         return f"{prefix} Frozen combo picks: {selected}."

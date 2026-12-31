@@ -9,7 +9,6 @@ from datetime import date, datetime, time
 
 from .calibration import (
     COMBO_MARKETS,
-    COMBO_SELECTIONS,
     Calibration,
     Observation,
     historical_observations,
@@ -262,28 +261,78 @@ def _result(home: int, away: int) -> str:
 def combo_parts(market: str, selection: str) -> tuple[str, str]:
     if market not in COMBO_MARKETS:
         raise ValueError(f"unknown combo market {market!r}")
-    if selection in COMBO_SELECTIONS[market]:
-        return tuple(selection.split(" & "))
+    if " & " in selection:
+        # Exact labels carry the derived line ("1 & Over 3.5"): parse by shape.
+        result_raw, leg = (part.strip() for part in selection.split(" & ", 1))
+        result = {"1": "1", "home": "1", "homewin": "1", "x": "X", "draw": "X", "2": "2", "away": "2", "awaywin": "2"}.get(result_raw.lower())
+        if result is not None and market == "1x2_btts" and leg in {"Yes", "No"}:
+            return result, leg
+        if result is not None and market == "1x2_over25":
+            try:
+                _totals_leg(leg)
+            except ValueError:
+                pass
+            else:
+                return result, leg
+    # Alias inputs without a carried line are ambiguous for totals combos
+    # (the line is derived per league); only BTTS aliases remain fuzzy.
+    if market != "1x2_btts":
+        raise ValueError(f"unknown selection {selection!r} for {market}")
     compact = "".join(character for character in selection.lower() if character.isalnum())
-    for candidate in COMBO_SELECTIONS[market]:
+    for candidate in (f"{result} & {goal}" for result in RESULTS for goal in ("Yes", "No")):
         result, leg = candidate.split(" & ")
         names = {"1": ("1", "home", "homewin"), "X": ("x", "draw"), "2": ("2", "away", "awaywin")}[result]
         aliases = set()
         for name in names:
             aliases.add(name + "".join(character for character in leg.lower() if character.isalnum()))
-            if market == "1x2_over25":
-                aliases.add(name + ("over" if leg.startswith("Over") else "under"))
-            else:
-                aliases.add(name + "btts" + leg.lower())
+            aliases.add(name + "btts" + leg.lower())
         if compact in aliases:
             return result, leg
     raise ValueError(f"unknown selection {selection!r} for {market}")
 
 
-def _score_combo(market: str, home: int, away: int) -> str:
+def _totals_line(mean_total: float) -> float:
+    """Derived soccer total line: mean goals floored to .5 (never pushes)."""
+    return math.floor(mean_total) + 0.5
+
+
+def _reference_total_line(rows: list[Fixture], reference: date) -> float:
+    """Point-in-time line from the league's recency-weighted mean total goals.
+
+    No universal constant: most leagues land on 2.5, high-scoring ones
+    on 3.5, defensive ones on 1.5 — the same .5-floored convention as
+    the winner_total reference line. Raises on an empty history;
+    forecasts require >= MIN_LEAGUE rows, so that path is unreachable.
+    """
+    weighted = 0.0
+    weight_sum = 0.0
+    for row in rows:
+        assert row.score is not None
+        weight = _weight(row.day, reference)
+        weighted += weight * (row.score[0] + row.score[1])
+        weight_sum += weight
+    if not weight_sum:
+        raise ValueError("cannot derive a totals line without scored history")
+    return _totals_line(weighted / weight_sum)
+
+
+def _totals_leg(selection: str) -> tuple[str, float]:
+    """Parse an Over/Under totals label ("Over 3.5") into (kind, line)."""
+    kind, _, line_text = selection.partition(" ")
+    try:
+        line = float(line_text)
+    except ValueError:
+        raise ValueError(f"unknown totals selection {selection!r}") from None
+    if kind not in {"Over", "Under"} or line <= 0 or round(line * 2) % 2 == 0 or abs(line * 2 - round(line * 2)) > 1e-9:
+        raise ValueError(f"unknown totals selection {selection!r}")
+    return kind, line
+
+
+def _score_combo(market: str, home: int, away: int, total_line: float) -> str:
     result = _result(home, away)
     if market == "1x2_over25":
-        return f"{result} & {'Over 2.5' if home + away >= 3 else 'Under 2.5'}"
+        leg = f"Over {total_line:g}" if home + away > total_line else f"Under {total_line:g}"
+        return f"{result} & {leg}"
     if market == "1x2_btts":
         return f"{result} & {'Yes' if home and away else 'No'}"
     raise ValueError(f"unknown combo market {market!r}")
@@ -293,7 +342,7 @@ def joint_distribution(market: str, values: dict[str, float], singles: dict[str,
     """Preserve joint evidence while fitting calibrated 1X2 and goal marginals."""
     if market not in COMBO_MARKETS:
         raise ValueError(f"unknown combo market {market!r}")
-    selections = COMBO_SELECTIONS[market]
+    selections = [f"{leg} & {goal}" for leg in RESULTS for goal in binary]
     result = {selection: max(0.0, values.get(selection, 0.0)) for selection in selections}
     if not sum(result.values()):
         return {selection: singles[leg] * binary[goal] for selection in selections for leg, goal in [combo_parts(market, selection)]}
@@ -333,51 +382,55 @@ def joint_distribution(market: str, values: dict[str, float], singles: dict[str,
     return result
 
 
-def _matrix_probabilities(matrix: list[list[float]]) -> dict[str, dict[str, float]]:
+def _matrix_probabilities(matrix: list[list[float]], total_line: float) -> dict[str, dict[str, float]]:
     win = sum(matrix[h][a] for h in range(MAX_GOALS + 1) for a in range(MAX_GOALS + 1) if h > a)
     draw = sum(matrix[k][k] for k in range(MAX_GOALS + 1))
     loss = sum(matrix[h][a] for h in range(MAX_GOALS + 1) for a in range(MAX_GOALS + 1) if h < a)
-    over = sum(matrix[h][a] for h in range(MAX_GOALS + 1) for a in range(MAX_GOALS + 1) if h + a >= 3)
+    over = sum(matrix[h][a] for h in range(MAX_GOALS + 1) for a in range(MAX_GOALS + 1) if h + a > total_line)
     btts = sum(matrix[h][a] for h in range(1, MAX_GOALS + 1) for a in range(1, MAX_GOALS + 1))
-    probabilities = {"1x2": {"1": win, "X": draw, "2": loss}, "double_chance": {"1X": win + draw, "X2": draw + loss, "12": win + loss}, "over25": {"Over 2.5": over, "Under 2.5": 1 - over}, "btts": {"Yes": btts, "No": 1 - btts}}
+    probabilities = {"1x2": {"1": win, "X": draw, "2": loss}, "double_chance": {"1X": win + draw, "X2": draw + loss, "12": win + loss}, "over25": {f"Over {total_line:g}": over, f"Under {total_line:g}": 1 - over}, "btts": {"Yes": btts, "No": 1 - btts}}
+    legs_by_market = {"1x2_over25": (f"Over {total_line:g}", f"Under {total_line:g}"), "1x2_btts": ("Yes", "No")}
     for market in COMBO_MARKETS:
-        probabilities[market] = {selection: 0.0 for selection in COMBO_SELECTIONS[market]}
+        probabilities[market] = {f"{result} & {leg}": 0.0 for result in RESULTS for leg in legs_by_market[market]}
         for h in range(MAX_GOALS + 1):
             for a in range(MAX_GOALS + 1):
-                probabilities[market][_score_combo(market, h, a)] += matrix[h][a]
+                probabilities[market][_score_combo(market, h, a, total_line)] += matrix[h][a]
     return probabilities
 
 
-def _probabilities(home: float, away: float, rho: float) -> dict[str, dict[str, float]]:
-    return _matrix_probabilities(_matrix(home, away, rho))
 
 
-def _league_baseline(rows: list[Fixture], reference: date) -> dict[str, dict[str, float]]:
+def _league_baseline(rows: list[Fixture], reference: date, total_line: float) -> dict[str, dict[str, float]]:
     # Smoothed empirical league frequencies, not a bookmaker or a claimed edge.
+    line = total_line
+    combo_selections = {
+        "1x2_over25": [f"{result} & {goal}" for result in RESULTS for goal in (f"Over {line:g}", f"Under {line:g}")],
+        "1x2_btts": [f"{result} & {goal}" for result in RESULTS for goal in ("Yes", "No")],
+    }
     counts = {"1": 1.0, "X": 1.0, "2": 1.0, "over": 1.0, "under": 1.0, "yes": 1.0, "no": 1.0}
-    joint = {market: {selection: 0.0 for selection in COMBO_SELECTIONS[market]} for market in COMBO_MARKETS}
+    joint = {market: {selection: 0.0 for selection in combo_selections[market]} for market in COMBO_MARKETS}
     for row in rows:
         assert row.score is not None
         home, away = row.score
         weight = _weight(row.day, reference)
         counts["1" if home > away else "X" if home == away else "2"] += weight
-        counts["over" if home + away >= 3 else "under"] += weight
+        counts["over" if home + away > line else "under"] += weight
         counts["yes" if home and away else "no"] += weight
         for market in COMBO_MARKETS:
-            joint[market][_score_combo(market, home, away)] += weight
+            joint[market][_score_combo(market, home, away, line)] += weight
     total = counts["1"] + counts["X"] + counts["2"]
     home, draw, away = (counts[key] / total for key in ("1", "X", "2"))
     over = counts["over"] / (counts["over"] + counts["under"])
     btts = counts["yes"] / (counts["yes"] + counts["no"])
-    baseline = {"1x2": {"1": home, "X": draw, "2": away}, "double_chance": {"1X": home + draw, "X2": draw + away, "12": home + away}, "over25": {"Over 2.5": over, "Under 2.5": 1 - over}, "btts": {"Yes": btts, "No": 1 - btts}}
+    baseline = {"1x2": {"1": home, "X": draw, "2": away}, "double_chance": {"1X": home + draw, "X2": draw + away, "12": home + away}, "over25": {f"Over {line:g}": over, f"Under {line:g}": 1 - over}, "btts": {"Yes": btts, "No": 1 - btts}}
     for market, binary_market in (("1x2_over25", "over25"), ("1x2_btts", "btts")):
-        prior = {selection: baseline["1x2"][leg] * baseline[binary_market][goal] for selection in COMBO_SELECTIONS[market] for leg, goal in [combo_parts(market, selection)]}
-        values = {selection: joint[market][selection] + FORM_PRIOR * prior[selection] for selection in COMBO_SELECTIONS[market]}
+        prior = {selection: baseline["1x2"][leg] * baseline[binary_market][goal] for selection in combo_selections[market] for leg, goal in [combo_parts(market, selection)]}
+        values = {selection: joint[market][selection] + FORM_PRIOR * prior[selection] for selection in combo_selections[market]}
         baseline[market] = joint_distribution(market, values, baseline["1x2"], baseline[binary_market])
     return baseline
 
 
-def _form_sample(rows: list[Fixture], team: str, side: str, reference: date, venue: bool = False) -> dict | None:
+def _form_sample(rows: list[Fixture], team: str, side: str, reference: date, venue: bool = False, *, total_line: float) -> dict | None:
     selected = []
     seen = set()
     for row in sorted(rows, key=lambda item: (item.day, item.kickoff.timestamp() if item.kickoff and item.kickoff.tzinfo else 0, item.fixture_id), reverse=True):
@@ -406,7 +459,7 @@ def _form_sample(rows: list[Fixture], team: str, side: str, reference: date, ven
         result = "wins" if own > opponent else "draws" if own == opponent else "losses"
         counts[result] += 1
         matches.append({"fixture_id": row.fixture_id, "day": row.day.isoformat(), "opponent": row.away if role == "home" else row.home, "role": role, "home": own if side == "home" else opponent, "away": opponent if side == "home" else own, "weight": weight})
-        for key, value in {result: 1, "over25": int(own + opponent >= 3), "btts": int(bool(own and opponent)), "scored": int(bool(own)), "conceded": int(bool(opponent)), "goals_for": own, "goals_against": opponent}.items():
+        for key, value in {result: 1, "over25": int(own + opponent > total_line), "btts": int(bool(own and opponent)), "scored": int(bool(own)), "conceded": int(bool(opponent)), "goals_for": own, "goals_against": opponent}.items():
             values[key] += weight * value
     rates = {key: value / effective for key, value in values.items()}
     return {"games": len(selected), "effective_games": effective, "counts": counts, **rates, "matches": matches}
@@ -446,9 +499,9 @@ def _form_matrix(samples: dict, base: list[list[float]]) -> list[list[float]]:
     return [[value / total for value in row] for row in combined] if total else base
 
 
-def _form(fixture: Fixture, rows: list[Fixture], reference: date, baseline: dict[str, dict[str, float]], rate: float, base: list[list[float]]) -> dict:
+def _form(fixture: Fixture, rows: list[Fixture], reference: date, baseline: dict[str, dict[str, float]], rate: float, base: list[list[float]], total_line: float) -> dict:
     home, away = normalise_team(fixture.home), normalise_team(fixture.away)
-    samples = {"home": {"recent": _form_sample(rows, home, "home", reference), "venue": None if fixture.neutral_site else _form_sample(rows, home, "home", reference, venue=True)}, "away": {"recent": _form_sample(rows, away, "away", reference), "venue": None if fixture.neutral_site else _form_sample(rows, away, "away", reference, venue=True)}}
+    samples = {"home": {"recent": _form_sample(rows, home, "home", reference, total_line=total_line), "venue": None if fixture.neutral_site else _form_sample(rows, home, "home", reference, venue=True, total_line=total_line)}, "away": {"recent": _form_sample(rows, away, "away", reference, total_line=total_line), "venue": None if fixture.neutral_site else _form_sample(rows, away, "away", reference, venue=True, total_line=total_line)}}
     recent = [team["recent"] for team in samples.values()]
     venues = [team["venue"] for team in samples.values()]
     confidence = 0.0
@@ -457,7 +510,7 @@ def _form(fixture: Fixture, rows: list[Fixture], reference: date, baseline: dict
         venue_coverage = min(1.0, min(sample["effective_games"] if sample else 0.0 for sample in venues) / 1.5)
         confidence = recent_coverage * (0.70 + 0.30 * venue_coverage)
     weight = MAX_FORM_BLEND * confidence
-    signal = _matrix_probabilities(_form_matrix(samples, base)) if weight else baseline
+    signal = _matrix_probabilities(_form_matrix(samples, base), total_line) if weight else baseline
     scoring_prior = 1 - math.exp(-rate)
     scoring = {f"{side}_{metric}": _form_metric(team, metric, scoring_prior) for side, team in samples.items() for metric in ("scored", "conceded")}
     goals = {f"{side}_{metric}": _form_metric(team, metric, rate) for side, team in samples.items() for metric in ("goals_for", "goals_against")}
@@ -541,9 +594,10 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
     away_rate = _clamp(rate * attack.get(away, 1.0) * defence.get(home, 1.0) / scale * (1.0 if fixture.neutral_site else away_adjust), 0.25, 3.8)
     rho = _rho(rows, reference, rate, factor, attack, defence)
     matrix = _matrix(home_rate, away_rate, rho)
-    base = _matrix_probabilities(matrix)
-    baseline = _league_baseline(rows, reference)
-    form = _form(fixture, rows, reference, baseline, rate, matrix)
+    total_line = _reference_total_line(rows, reference)
+    base = _matrix_probabilities(matrix, total_line)
+    baseline = _league_baseline(rows, reference, total_line)
+    form = _form(fixture, rows, reference, baseline, rate, matrix, total_line)
     raw = _shrink_top_band(_blend_form(base, form), baseline)
     probabilities = calibration.transform("soccer", raw) if calibration else raw
     return Forecast(probabilities, baseline, home_rate, away_rate, rho, len(rows), home_venue, away_venue, home_total, away_total, raw, calibration, form, base)
@@ -595,7 +649,13 @@ def _selection_bonus(value: Forecast, market: str, selection: str) -> tuple[floa
         if market == "1x2" and selection == "X" and min(_form_metric(form[side], "draws", draw) for side in ("home", "away")) >= 0.25:
             bonus += 0.025
             rule = "both teams have recent draw evidence"
-        if market in {"over25", "1x2_over25"} and (leg == "Over 2.5" and goals >= 2.8 or leg == "Under 2.5" and goals <= 2.15):
+        _totals_kind, _totals_line = "", 2.5
+        if market in {"over25", "1x2_over25"}:
+            try:
+                _totals_kind, _totals_line = _totals_leg(leg)
+            except ValueError:
+                pass
+        if (_totals_kind == "Over" and goals >= _totals_line + 0.3) or (_totals_kind == "Under" and goals <= _totals_line - 0.35):
             bonus += 0.025
             rule = "recent scoring pattern supports the goals leg"
         if market in {"btts", "1x2_btts"} and (leg == "Yes" and min(scoring.values()) >= 0.60 or leg == "No" and max(1 - scoring["home_scored"], 1 - scoring["away_scored"], 1 - scoring["home_conceded"], 1 - scoring["away_conceded"]) >= 0.60):
@@ -698,9 +758,8 @@ def outcome(market: str, selection: str, score: tuple[int, int]) -> bool:
             raise ValueError(f"unknown selection {selection!r}")
         return selection in ({"1X", "12"} if home > away else {"1X", "X2"} if home == away else {"X2", "12"})
     if market == "over25":
-        if selection not in {"Over 2.5", "Under 2.5"}:
-            raise ValueError(f"unknown selection {selection!r}")
-        return (home + away >= 3) if selection == "Over 2.5" else (home + away <= 2)
+        kind, line = _totals_leg(selection)
+        return (home + away > line) if kind == "Over" else (home + away < line)
     if market == "btts":
         if selection not in {"Yes", "No"}:
             raise ValueError(f"unknown selection {selection!r}")

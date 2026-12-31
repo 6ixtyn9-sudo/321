@@ -43,8 +43,9 @@ def forecast_value(combo, probability):
     }
     for market in COMBO_MARKETS:
         binary = probabilities["over25"] if market == "1x2_over25" else probabilities["btts"]
-        probabilities[market] = model.joint_distribution(market, {selection: probabilities["1x2"][leg] * binary[goal] for selection in COMBO_SELECTIONS[market] for leg, goal in [model.combo_parts(market, selection)]}, probabilities["1x2"], binary)
-        baseline[market] = {selection: 0.20 if selection.startswith("1 &") else 0.15 for selection in COMBO_SELECTIONS[market]}
+        selections = [f"{result} & {goal}" for result in ("1", "X", "2") for goal in binary]
+        probabilities[market] = model.joint_distribution(market, {selection: probabilities["1x2"][leg] * binary[goal] for selection in selections for leg, goal in [model.combo_parts(market, selection)]}, probabilities["1x2"], binary)
+        baseline[market] = {selection: 0.20 if selection.startswith("1 &") else 0.15 for selection in selections}
     selection = "1 & Over 2.5" if combo == "1x2_over25" else "1 & Yes"
     probabilities[combo][selection] = probability
     probabilities[combo]["1 & Under 2.5" if combo == "1x2_over25" else "1 & No"] = 0.65 - probability
@@ -74,8 +75,34 @@ def test_model_labels_are_descriptive():
 
 
 def test_combo_aliases_are_canonicalized():
-    assert model.combo_parts("1x2_over25", "Home & Over") == ("1", "Over 2.5")
+    assert model.combo_parts("1x2_over25", "Home & Over 2.5") == ("1", "Over 2.5")
+    assert model.combo_parts("1x2_over25", "Home & Over 3.5") == ("1", "Over 3.5")
+    with pytest.raises(ValueError):
+        model.combo_parts("1x2_over25", "Home & Over")  # no carried line: ambiguous once lines are derived
     assert model.combo_parts("1x2_btts", "Away & BTTS Yes") == ("2", "Yes")
+
+
+def test_soccer_totals_line_is_derived_from_league_history():
+    from types import SimpleNamespace
+
+    from factory321.automation.calibration import _valid_selection
+
+    reference = date(2026, 12, 27)
+
+    def rows(total):
+        return [SimpleNamespace(day=reference, score=(total - 1, 1)) for _ in range(40)]
+
+    assert model._reference_total_line(rows(3), reference) == 3.5
+    assert model._reference_total_line(rows(2), reference) == 2.5
+    assert model._reference_total_line(rows(1), reference) == 1.5
+    assert model.outcome("over25", "Over 3.5", (3, 1)) is True
+    assert model.outcome("over25", "Over 3.5", (2, 1)) is False
+    assert model.outcome("1x2_over25", "1 & Over 3.5", (3, 1)) is True
+    assert model.outcome("1x2_over25", "1 & Over 3.5", (2, 1)) is False
+    assert _valid_selection("soccer", "over25", "Over 3.5")
+    assert _valid_selection("soccer", "1x2_over25", "2 & Under 3.5")
+    assert not _valid_selection("soccer", "over25", "Over 3")
+    assert not _valid_selection("soccer", "over25", "Over 2.25")
 
 
 def test_picks_explain_when_no_combo_qualified():
@@ -94,12 +121,13 @@ def test_joint_probabilities_are_normalized_and_match_single_marginals():
     value = model.forecast(target(), history(), as_of_day=date(2026, 12, 26))
     for market, binary in (("1x2_over25", "over25"), ("1x2_btts", "btts")):
         for probabilities in (value.probabilities, value.baseline):
-            assert set(probabilities[market]) == set(COMBO_SELECTIONS[market])
+            expected = [f"{result} & {goal}" for result in ("1", "X", "2") for goal in probabilities[binary]]
+            assert set(probabilities[market]) == set(expected)
             assert sum(probabilities[market].values()) == pytest.approx(1)
             for result in ("1", "X", "2"):
-                assert sum(probabilities[market][selection] for selection in COMBO_SELECTIONS[market] if model.combo_parts(market, selection)[0] == result) == pytest.approx(probabilities["1x2"][result])
+                assert sum(probabilities[market][selection] for selection in expected if model.combo_parts(market, selection)[0] == result) == pytest.approx(probabilities["1x2"][result])
             for goal in probabilities[binary]:
-                assert sum(probabilities[market][selection] for selection in COMBO_SELECTIONS[market] if model.combo_parts(market, selection)[1] == goal) == pytest.approx(probabilities[binary][goal])
+                assert sum(probabilities[market][selection] for selection in expected if model.combo_parts(market, selection)[1] == goal) == pytest.approx(probabilities[binary][goal])
 
 
 @pytest.mark.parametrize(("market", "selection"), [("1x2_over25", "1 & Over 2.5"), ("1x2_btts", "1 & Yes")])

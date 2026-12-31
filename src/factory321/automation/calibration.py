@@ -59,7 +59,9 @@ BAND_WIDTH = 10
 BIN_COUNT = 100 // BAND_WIDTH + 1
 BOUNDARY_FADE_POWER = 4
 COMBO_MARKETS = ("1x2_over25", "1x2_btts")
-COMBO_SELECTIONS = {"1x2_over25": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Over 2.5", "Under 2.5")), "1x2_btts": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Yes", "No"))}
+# Totals-combo labels carry the derived line ("1 & Over 3.5") and are
+# validated by shape; only the line-free BTTS combo set is constant.
+COMBO_SELECTIONS = {"1x2_btts": tuple(f"{result} & {leg}" for result in ("1", "X", "2") for leg in ("Yes", "No"))}
 MARKETS = {
     "soccer": ("1x2", "double_chance", "over25", "btts", *COMBO_MARKETS),
     "nba": ("winner", "winner_total"),
@@ -68,7 +70,7 @@ MARKETS = {
 }
 SELECTIONS = {
     "1x2": {"1", "X", "2"}, "double_chance": {"1X", "X2", "12"},
-    "over25": {"Over 2.5", "Under 2.5"}, "btts": {"Yes", "No"},
+    "over25": set(), "btts": {"Yes", "No"},  # over25 labels carry the derived line; shape-validated below
     **{market: set(selections) for market, selections in COMBO_SELECTIONS.items()},
     "winner": {"home", "away", "draw"},
     # winner_total labels carry the forecast-time derived line (e.g.
@@ -178,11 +180,51 @@ def _valid_winner_total_selection(sport: str, selection: str) -> bool:
     return side == "draw" and sport == "nfl"
 
 
+def _valid_totals_leg(leg: str) -> bool:
+    """Shape check for totals labels carrying a derived line ("Over 3.5")."""
+    kind, sep, line_text = leg.partition(" ")
+    if not sep or kind not in {"Over", "Under"}:
+        return False
+    try:
+        line = float(line_text)
+    except ValueError:
+        return False
+    return line > 0 and round(line * 2) % 2 == 1 and abs(line * 2 - round(line * 2)) <= 1e-9
+
+
+def _combo_values_complete(market: str, values) -> bool:
+    """True when a combo dict holds the full results x legs cartesian set."""
+    if market == "1x2_btts":
+        return set(values) == set(COMBO_SELECTIONS[market])
+    if market != "1x2_over25":
+        return False
+    legs_by_result: dict[str, set[str]] = {}
+    for selection in values:
+        parts = selection.split(" & ")
+        if len(parts) != 2 or parts[0] not in {"1", "X", "2"} or not _valid_totals_leg(parts[1]):
+            return False
+        legs_by_result.setdefault(parts[0], set()).add(parts[1])
+    if set(legs_by_result) != {"1", "X", "2"}:
+        return False
+    leg_sets = list(legs_by_result.values())
+    return (
+        len(values) == 6
+        and all(legs == leg_sets[0] for legs in leg_sets)
+        and len(leg_sets[0]) == 2
+        and len({leg.split(None, 1)[1] for leg in leg_sets[0]}) == 1
+    )
+
+
 def _valid_selection(sport: str, market: str, selection: str) -> bool:
     if not (isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ())):
         return False
     if market == "winner_total":
         return sport in SPORTS and _valid_winner_total_selection(sport, selection)
+    if market == "over25":
+        return _valid_totals_leg(selection)
+    if market == "1x2_over25":
+        parts = selection.split(" & ")
+        return len(parts) == 2 and parts[0] in {"1", "X", "2"} and _valid_totals_leg(parts[1])
     return selection in SELECTIONS.get(market, set()) and not (sport in {"nba", "nhl"} and market == "winner" and selection == "draw")
 
 
@@ -772,9 +814,9 @@ class Calibration:
                     continue
                 values = probabilities[market]
                 curve = self.curve(sport, market)
-                if curve and curve.active and set(values) == set(COMBO_SELECTIONS[market]):
+                if curve and curve.active and _combo_values_complete(market, values):
                     values = self._distribution(curve, values)
-                if "1x2" in result and binary_market in result and set(values) == set(COMBO_SELECTIONS[market]):
+                if "1x2" in result and binary_market in result and _combo_values_complete(market, values):
                     values = joint_distribution(market, values, result["1x2"], result[binary_market])
                 result[market] = values
         if sport in SPORTS and "winner" in probabilities:
