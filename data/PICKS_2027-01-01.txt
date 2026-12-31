@@ -2,18 +2,18 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-01 (SAST kickoff date)
-Frozen picks for this date: 4
+Frozen picks for this date: 5
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-01 ===
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
-Scope: Basketball · NBA, American football · NFL | leagues: published frozen picks
+Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 4 | pending 4 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 5 | pending 5 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-31 15:17 SAST
-Latest selection frozen at: 2026-12-31 16:17 SAST
-Combined odds: 5.007 (4 legs priced; all priced picks — not a ticket)
-TICKET: none today — 4 priced, 4 eligible, 4 qualified (1 anchor, 3 filler); only 1 anchor leg(s) in the qualified pool — cover tickets need at least 3 (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
+Latest selection frozen at: 2026-12-31 22:18 SAST
+Combined odds: 6.338 (5 legs priced; all priced picks — not a ticket)
+TICKET: none today — 5 priced, 5 eligible, 5 qualified (2 anchor, 3 filler); only 2 anchor leg(s) in the qualified pool — cover tickets need at least 3 (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
 FROZEN PICKS
 
@@ -33,35 +33,42 @@ Kickoff (SAST) | League | Match                                  | Selection    
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | ⚪ PENDING | @1.159 DraftKings | ID espn:nfl:401873156 | raw 62.3%; calibration -0.8 pp
 
+321
+───
+321 model: not proven optimal.
+Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+Kickoff (SAST) | League       | Match                                       | Selection                                             | Model       | Baseline       | Edge         | Status   
+───────────────┼──────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
+10:00 SAST     | A-League Men | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.9% | Baseline 70.3% | Edge +7.5 pp | ⚪ PENDING | @1.266 implied from captured 1x2 (DraftKings) | ID espn:3906:401892108 | raw 78.6%; calibration -0.7 pp
+
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 321
 ───
-Kickoff (SAST) | League                 | Match                                       | Selection                                             | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
-───────────────┼────────────────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
-10:00 SAST     | A-League Men           | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.9% | Baseline 70.3% | Edge +7.5 pp  | @1.266 (implied from captured 1x2 (DraftKings)) · EV -1.4%  | 2026-12-31 22:00 SAST
-14:50 SAST     | Saudi Pro League       | Abha vs Al Fateh                            | Under 3.5 goals (0–3)                                 | Model 78.4% | Baseline 58.1% | Edge +20.3 pp | —                                                           | 2027-01-01 02:50 SAST
-16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                          | Al Ahli or draw                                       | Model 75.9% | Baseline 54.5% | Edge +21.4 pp | @1.417 (implied from captured 1x2 (DraftKings)) · EV +7.5%  | 2027-01-01 04:00 SAST
-17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth               | Birmingham City to win                                | Model 58.1% | Baseline 42.3% | Edge +15.8 pp | @1.769 (DraftKings) · EV +2.7%                              | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Bristol City vs West Ham United             | West Ham United to win                                | Model 58.9% | Baseline 28.8% | Edge +30.1 pp | @1.667 (DraftKings) · EV -1.9%                              | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Middlesbrough vs Preston North End          | Middlesbrough or Preston North End (no draw)          | Model 76.4% | Baseline 71.1% | Edge +5.3 pp  | @1.190 (implied from captured 1x2 (DraftKings)) · EV -9.1%  | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Norwich City vs Lincoln City                | Norwich City or draw                                  | Model 83.6% | Baseline 71.2% | Edge +12.4 pp | @1.243 (implied from captured 1x2 (DraftKings)) · EV +3.9%  | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Southampton vs Cardiff City                 | Over 2.5 goals (3 or more)                            | Model 62.3% | Baseline 52.2% | Edge +10.0 pp | —                                                           | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Swansea City vs Charlton Athletic           | Swansea City or draw                                  | Model 79.9% | Baseline 71.2% | Edge +8.8 pp  | @1.209 (implied from captured 1x2 (DraftKings)) · EV -3.4%  | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Wrexham vs Bolton Wanderers                 | Wrexham or Bolton Wanderers (no draw)                 | Model 79.3% | Baseline 71.1% | Edge +8.2 pp  | @1.367 (implied from captured 1x2 (DraftKings)) · EV +8.3%  | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League One         | AFC Wimbledon vs Peterborough United        | Peterborough United or draw                           | Model 77.7% | Baseline 59.9% | Edge +17.8 pp | @1.472 (implied from captured 1x2 (DraftKings)) · EV +14.4% | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League One         | Barnsley vs Notts County                    | Notts County or draw                                  | Model 75.2% | Baseline 59.9% | Edge +15.3 pp | @1.557 (implied from captured 1x2 (DraftKings)) · EV +17.0% | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League One         | Blackpool vs Doncaster Rovers               | Doncaster Rovers or draw                              | Model 78.2% | Baseline 59.9% | Edge +18.3 pp | @1.470 (implied from captured 1x2 (DraftKings)) · EV +14.9% | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League One         | Bromley vs Stevenage                        | Under 2.5 goals (0–2)                                 | Model 57.1% | Baseline 50.5% | Edge +6.6 pp  | —                                                           | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League One         | Wigan Athletic vs Bradford City             | Bradford City or draw                                 | Model 76.1% | Baseline 59.9% | Edge +16.2 pp | @1.414 (implied from captured 1x2 (DraftKings)) · EV +7.7%  | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League One         | Wycombe Wanderers vs Leicester City         | Over 2.5 goals (3 or more)                            | Model 58.6% | Baseline 49.5% | Edge +9.1 pp  | —                                                           | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League Two         | Accrington Stanley vs Shrewsbury Town       | Over 2.5 goals (3 or more)                            | Model 56.6% | Baseline 49.1% | Edge +7.4 pp  | —                                                           | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League Two         | Colchester United vs Rotherham United       | Colchester United to win                              | Model 56.0% | Baseline 47.3% | Edge +8.7 pp  | @2.400 (DraftKings) · EV +34.3%                             | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League Two         | Crewe Alexandra vs Oldham Athletic          | Crewe Alexandra to win                                | Model 55.2% | Baseline 47.3% | Edge +7.9 pp  | @2.400 (DraftKings) · EV +32.5%                             | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League Two         | Walsall vs Cheltenham Town                  | Walsall to win                                        | Model 58.8% | Baseline 47.3% | Edge +11.5 pp | @1.526 (DraftKings) · EV -10.3%                             | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL League Two         | York City vs Salford City                   | Over 2.5 goals (3 or more)                            | Model 55.5% | Baseline 49.1% | Edge +6.4 pp  | —                                                           | 2027-01-01 05:00 SAST
-18:30 SAST     | Saudi Pro League       | Al Nassr vs Al Hilal                        | Al Hilal or draw                                      | Model 72.2% | Baseline 54.5% | Edge +17.7 pp | @1.355 (implied from captured 1x2 (DraftKings)) · EV -2.2%  | 2027-01-01 06:30 SAST
-19:30 SAST     | EFL Championship       | Burnley vs Sheffield United                 | Sheffield United or draw                              | Model 72.7% | Baseline 57.7% | Edge +15.0 pp | @1.432 (implied from captured 1x2 (DraftKings)) · EV +4.2%  | 2027-01-01 07:30 SAST
-22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 83.9% | Baseline 69.7% | Edge +14.2 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.0%  | 2027-01-01 10:00 SAST
+Kickoff (SAST) | League                 | Match                                 | Selection                                    | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
+───────────────┼────────────────────────┼───────────────────────────────────────┼──────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
+14:50 SAST     | Saudi Pro League       | Abha vs Al Fateh                      | Under 3.5 goals (0–3)                        | Model 78.4% | Baseline 58.1% | Edge +20.3 pp | —                                                           | 2027-01-01 02:50 SAST
+16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                    | Al Ahli or draw                              | Model 75.9% | Baseline 54.5% | Edge +21.4 pp | @1.417 (implied from captured 1x2 (DraftKings)) · EV +7.5%  | 2027-01-01 04:00 SAST
+17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth         | Birmingham City to win                       | Model 58.1% | Baseline 42.3% | Edge +15.8 pp | @1.769 (DraftKings) · EV +2.7%                              | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Bristol City vs West Ham United       | West Ham United to win                       | Model 58.9% | Baseline 28.8% | Edge +30.1 pp | @1.667 (DraftKings) · EV -1.9%                              | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Middlesbrough vs Preston North End    | Middlesbrough or Preston North End (no draw) | Model 76.4% | Baseline 71.1% | Edge +5.3 pp  | @1.190 (implied from captured 1x2 (DraftKings)) · EV -9.1%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Norwich City vs Lincoln City          | Norwich City or draw                         | Model 83.6% | Baseline 71.2% | Edge +12.4 pp | @1.243 (implied from captured 1x2 (DraftKings)) · EV +3.9%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Southampton vs Cardiff City           | Over 2.5 goals (3 or more)                   | Model 62.3% | Baseline 52.2% | Edge +10.0 pp | —                                                           | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Swansea City vs Charlton Athletic     | Swansea City or draw                         | Model 79.9% | Baseline 71.2% | Edge +8.8 pp  | @1.209 (implied from captured 1x2 (DraftKings)) · EV -3.4%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Wrexham vs Bolton Wanderers           | Wrexham or Bolton Wanderers (no draw)        | Model 79.3% | Baseline 71.1% | Edge +8.2 pp  | @1.367 (implied from captured 1x2 (DraftKings)) · EV +8.3%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | AFC Wimbledon vs Peterborough United  | Peterborough United or draw                  | Model 77.7% | Baseline 59.9% | Edge +17.8 pp | @1.472 (implied from captured 1x2 (DraftKings)) · EV +14.4% | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Barnsley vs Notts County              | Notts County or draw                         | Model 75.2% | Baseline 59.9% | Edge +15.3 pp | @1.557 (implied from captured 1x2 (DraftKings)) · EV +17.0% | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Blackpool vs Doncaster Rovers         | Doncaster Rovers or draw                     | Model 78.2% | Baseline 59.9% | Edge +18.3 pp | @1.470 (implied from captured 1x2 (DraftKings)) · EV +14.9% | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Bromley vs Stevenage                  | Under 2.5 goals (0–2)                        | Model 57.1% | Baseline 50.5% | Edge +6.6 pp  | —                                                           | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Wigan Athletic vs Bradford City       | Bradford City or draw                        | Model 76.1% | Baseline 59.9% | Edge +16.2 pp | @1.414 (implied from captured 1x2 (DraftKings)) · EV +7.7%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League One         | Wycombe Wanderers vs Leicester City   | Over 2.5 goals (3 or more)                   | Model 58.6% | Baseline 49.5% | Edge +9.1 pp  | —                                                           | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Accrington Stanley vs Shrewsbury Town | Over 2.5 goals (3 or more)                   | Model 56.6% | Baseline 49.1% | Edge +7.4 pp  | —                                                           | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Colchester United vs Rotherham United | Colchester United to win                     | Model 56.0% | Baseline 47.3% | Edge +8.7 pp  | @2.400 (DraftKings) · EV +34.3%                             | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Crewe Alexandra vs Oldham Athletic    | Crewe Alexandra to win                       | Model 55.2% | Baseline 47.3% | Edge +7.9 pp  | @2.400 (DraftKings) · EV +32.5%                             | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | Walsall vs Cheltenham Town            | Walsall to win                               | Model 58.8% | Baseline 47.3% | Edge +11.5 pp | @1.526 (DraftKings) · EV -10.3%                             | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL League Two         | York City vs Salford City             | Over 2.5 goals (3 or more)                   | Model 55.5% | Baseline 49.1% | Edge +6.4 pp  | —                                                           | 2027-01-01 05:00 SAST
+18:30 SAST     | Saudi Pro League       | Al Nassr vs Al Hilal                  | Al Hilal or draw                             | Model 72.2% | Baseline 54.5% | Edge +17.7 pp | @1.355 (implied from captured 1x2 (DraftKings)) · EV -2.2%  | 2027-01-01 06:30 SAST
+19:30 SAST     | EFL Championship       | Burnley vs Sheffield United           | Sheffield United or draw                     | Model 72.7% | Baseline 57.7% | Edge +15.0 pp | @1.432 (implied from captured 1x2 (DraftKings)) · EV +4.2%  | 2027-01-01 07:30 SAST
+22:00 SAST     | English Premier League | Leeds United vs Everton               | Leeds United or draw                         | Model 83.9% | Baseline 69.7% | Edge +14.2 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.0%  | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
