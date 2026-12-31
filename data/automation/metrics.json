@@ -21,24 +21,24 @@
       "won": 2
     },
     "espn:21231": {
-      "baseline_brier": null,
-      "calibrated_model_brier": null,
-      "current_model_settled": 0,
+      "baseline_brier": 0.17571,
+      "calibrated_model_brier": 0.11232,
+      "current_model_settled": 1,
       "evidence": "settled_frozen_picks_only",
       "flat_roi": null,
       "flat_roi_staked": 0,
       "flat_roi_units": 0,
-      "hit_rate": null,
+      "hit_rate": 1.0,
       "issued": 3,
       "lost": 0,
-      "model_brier": null,
-      "pending": 3,
+      "model_brier": 0.11232,
+      "pending": 2,
       "priced_settled": 0,
-      "raw_model_brier": null,
-      "settled": 0,
+      "raw_model_brier": 0.08706,
+      "settled": 1,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 0
+      "won": 1
     },
     "espn:3901": {
       "baseline_brier": 0.10501,
@@ -383,24 +383,24 @@
       "won": 35
     },
     "over25": {
-      "baseline_brier": 0.23396,
-      "calibrated_model_brier": 0.21844,
-      "current_model_settled": 5,
+      "baseline_brier": 0.22425,
+      "calibrated_model_brier": 0.20075,
+      "current_model_settled": 6,
       "evidence": "settled_frozen_picks_only",
       "flat_roi": null,
       "flat_roi_staked": 0,
       "flat_roi_units": 0,
-      "hit_rate": 0.6,
+      "hit_rate": 0.6667,
       "issued": 7,
       "lost": 2,
-      "model_brier": 0.21844,
-      "pending": 2,
+      "model_brier": 0.20075,
+      "pending": 1,
       "priced_settled": 0,
-      "raw_model_brier": 0.23638,
-      "settled": 5,
+      "raw_model_brier": 0.21149,
+      "settled": 6,
       "verdict": "insufficient_sample",
       "void": 0,
-      "won": 3
+      "won": 4
     },
     "winner": {
       "baseline_brier": 0.2498,
@@ -485,44 +485,44 @@
       "won": 2
     },
     "soccer": {
-      "baseline_brier": 0.21219,
-      "calibrated_model_brier": 0.17999,
-      "current_model_settled": 21,
+      "baseline_brier": 0.21157,
+      "calibrated_model_brier": 0.17885,
+      "current_model_settled": 22,
       "evidence": "settled_frozen_picks_only",
       "flat_roi": 0.1073,
       "flat_roi_staked": 7,
       "flat_roi_units": 0.7514,
-      "hit_rate": 0.7241,
+      "hit_rate": 0.7288,
       "issued": 61,
       "lost": 16,
-      "model_brier": 0.17999,
-      "pending": 3,
+      "model_brier": 0.17885,
+      "pending": 2,
       "priced_settled": 7,
-      "raw_model_brier": 0.18533,
-      "settled": 58,
+      "raw_model_brier": 0.18366,
+      "settled": 59,
       "verdict": "model_better",
       "void": 0,
-      "won": 42
+      "won": 43
     }
   },
   "factors": {
     "rest_coverage": {
-      "coverage": 0.0233,
-      "settled": 86,
-      "with_rest_days": 2
+      "coverage": 0.0345,
+      "settled": 87,
+      "with_rest_days": 3
     },
     "sections": [
       {
         "buckets": [
           {
-            "delta_pp": 0.8,
+            "delta_pp": 1.3,
             "display": "active",
             "label": "soccer",
             "losses": 16,
-            "mean_probability": 0.7164,
-            "picks": 58,
-            "win_rate": 0.7241,
-            "wins": 42
+            "mean_probability": 0.7155,
+            "picks": 59,
+            "win_rate": 0.7288,
+            "wins": 43
           },
           {
             "delta_pp": 21.6,
@@ -600,14 +600,14 @@
             "wins": 35
           },
           {
-            "delta_pp": -0.1,
-            "display": "collecting (n=5)",
+            "delta_pp": 5.5,
+            "display": "collecting (n=6)",
             "label": "over25",
             "losses": 2,
-            "mean_probability": 0.6014,
-            "picks": 5,
-            "win_rate": 0.6,
-            "wins": 3
+            "mean_probability": 0.6119,
+            "picks": 6,
+            "win_rate": 0.6667,
+            "wins": 4
           },
           {
             "delta_pp": 17.2,
@@ -635,14 +635,14 @@
             "wins": 4
           },
           {
-            "delta_pp": 14.5,
-            "display": "collecting (n=26)",
+            "delta_pp": 15.2,
+            "display": "collecting (n=27)",
             "label": "model 60-70%",
             "losses": 6,
-            "mean_probability": 0.6238,
-            "picks": 26,
-            "win_rate": 0.7692,
-            "wins": 20
+            "mean_probability": 0.6253,
+            "picks": 27,
+            "win_rate": 0.7778,
+            "wins": 21
           },
           {
             "delta_pp": 10.1,
@@ -690,14 +690,14 @@
             "wins": 27
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Backed side"
@@ -705,14 +705,14 @@
       {
         "buckets": [
           {
-            "delta_pp": -15.6,
-            "display": "collecting (n=22)",
+            "delta_pp": -13.5,
+            "display": "collecting (n=23)",
             "label": "edge <10pp",
             "losses": 10,
-            "mean_probability": 0.7018,
-            "picks": 22,
-            "win_rate": 0.5455,
-            "wins": 12
+            "mean_probability": 0.7002,
+            "picks": 23,
+            "win_rate": 0.5652,
+            "wins": 13
           },
           {
             "delta_pp": 16.2,
@@ -740,14 +740,14 @@
       {
         "buckets": [
           {
-            "delta_pp": 1.5,
+            "delta_pp": 2.2,
             "display": "active",
             "label": "calibration <-2pp",
             "losses": 15,
-            "mean_probability": 0.6846,
-            "picks": 50,
-            "win_rate": 0.7,
-            "wins": 35
+            "mean_probability": 0.6842,
+            "picks": 51,
+            "win_rate": 0.7059,
+            "wins": 36
           },
           {
             "delta_pp": 4.9,
@@ -805,14 +805,14 @@
             "wins": 3
           },
           {
-            "delta_pp": 2.3,
+            "delta_pp": 2.8,
             "display": "active",
             "label": "unpriced",
             "losses": 19,
-            "mean_probability": 0.6931,
-            "picks": 67,
-            "win_rate": 0.7164,
-            "wins": 48
+            "mean_probability": 0.6927,
+            "picks": 68,
+            "win_rate": 0.7206,
+            "wins": 49
           }
         ],
         "title": "Price vs model"
@@ -840,14 +840,14 @@
             "wins": 8
           },
           {
-            "delta_pp": 4.2,
+            "delta_pp": 4.5,
             "display": "active",
             "label": "no context stamp",
             "losses": 20,
-            "mean_probability": 0.6882,
-            "picks": 74,
-            "win_rate": 0.7297,
-            "wins": 54
+            "mean_probability": 0.6879,
+            "picks": 75,
+            "win_rate": 0.7333,
+            "wins": 55
           }
         ],
         "title": "Opponent table position (window)"
@@ -885,14 +885,14 @@
             "wins": 1
           },
           {
-            "delta_pp": 4.2,
+            "delta_pp": 4.5,
             "display": "active",
             "label": "no context stamp",
             "losses": 20,
-            "mean_probability": 0.6882,
-            "picks": 74,
-            "win_rate": 0.7297,
-            "wins": 54
+            "mean_probability": 0.6879,
+            "picks": 75,
+            "win_rate": 0.7333,
+            "wins": 55
           }
         ],
         "title": "Backed table position (window)"
@@ -930,14 +930,14 @@
             "wins": 49
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Table-position gap"
@@ -985,14 +985,14 @@
             "wins": 49
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Motivation mismatch (window quartile)"
@@ -1040,14 +1040,14 @@
             "wins": 49
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Rest advantage (backed minus opponent)"
@@ -1085,14 +1085,14 @@
             "wins": 49
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Last-5 points advantage (backed minus opponent)"
@@ -1130,14 +1130,14 @@
             "wins": 49
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Season progress at freeze (backed)"
@@ -1195,14 +1195,14 @@
             "wins": 49
           },
           {
-            "delta_pp": -18.8,
-            "display": "collecting (n=12)",
+            "delta_pp": -14.8,
+            "display": "collecting (n=13)",
             "label": "no single backed team",
             "losses": 7,
-            "mean_probability": 0.6051,
-            "picks": 12,
-            "win_rate": 0.4167,
-            "wins": 5
+            "mean_probability": 0.6097,
+            "picks": 13,
+            "win_rate": 0.4615,
+            "wins": 6
           }
         ],
         "title": "Last head-to-head meeting"
@@ -1270,31 +1270,31 @@
         "wins": 2
       }
     ],
-    "settled": 86
+    "settled": 87
   },
   "goalie_probe": {
     "stored_events": 14,
     "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
-    "baseline_brier": 0.22443,
-    "calibrated_model_brier": 0.17583,
-    "current_model_settled": 35,
+    "baseline_brier": 0.22387,
+    "calibrated_model_brier": 0.1751,
+    "current_model_settled": 36,
     "evidence": "settled_frozen_picks_only",
     "flat_roi": 0.2578,
     "flat_roi_staked": 19,
     "flat_roi_units": 4.8974,
-    "hit_rate": 0.7558,
+    "hit_rate": 0.7586,
     "issued": 97,
     "lost": 21,
-    "model_brier": 0.17583,
-    "pending": 11,
+    "model_brier": 0.1751,
+    "pending": 10,
     "priced_settled": 19,
-    "raw_model_brier": 0.18228,
-    "settled": 86,
+    "raw_model_brier": 0.18119,
+    "settled": 87,
     "verdict": "model_better",
     "void": 0,
-    "won": 65
+    "won": 66
   },
   "ticket_eligibility": {
     "nba:winner": {
