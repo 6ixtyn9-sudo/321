@@ -969,11 +969,11 @@ def test_cover_diagnostic_pools_qualified_legs_only():
     assert "max achievable 1.500×" in headlines[0]
 
 
-def test_ticket_none_line_reachable_pool_stranded_by_fill():
-    # The diagnostic must not claim "cannot reach" when the qualified
-    # pool IS cover-reachable within caps but the probability-first
-    # greedy fill strands it (top-probability short-priced legs exhaust
-    # max_legs before the floor). Rendering only; derivation unchanged.
+def test_hitrate_builder_finds_best_ev_subset_when_greedy_would_strand():
+    # Money-first derivation: the old probability-first greedy stranded
+    # this pool (top-4 by probability are the 1.21 legs:
+    # 1.21^4 ≈ 2.14× < floor). The best-EV subset search must instead
+    # build the cover-reaching ticket with the best EV multiple.
     from factory321.automation.presentation import _ticket_headlines
 
     def row(index, decimal):
@@ -981,7 +981,16 @@ def test_ticket_none_line_reachable_pool_stranded_by_fill():
 
     rows = [row(0, 1.21), row(1, 1.21), row(2, 1.21), row(3, 1.21), row(4, 2.00), row(5, 2.00)]
     headlines, tickets = _ticket_headlines(rows)
-    assert tickets == []  # greedy top-4 product 1.21^4 ≈ 2.14× < floor
+    assert len(tickets) == 1
+    assert {leg["fixture_id"] for leg in tickets[0]["legs"]} == {"f0", "f1", "f4", "f5"}
+    assert tickets[0]["combined_odds"] == pytest.approx(1.21 * 1.21 * 2.00 * 2.00)
+    assert tickets[0]["ev"] == pytest.approx(0.99 * 0.98 * 0.95 * 0.94 * (1.21 * 1.21 * 2.00 * 2.00) - 1)
+    # The diagnostic's reachable-but-unbuilt branch remains for pools no
+    # ticket may be taken from (stamped max_tickets=0): it must not claim
+    # the pool cannot reach the floor.
+    capped = [{**item, "ticket": {**item["ticket"], "max_tickets": 0}} for item in rows]
+    headlines, tickets = _ticket_headlines(capped)
+    assert tickets == []
     assert "cannot reach" not in headlines[0]
     assert "no ticket was built" in headlines[0]
 

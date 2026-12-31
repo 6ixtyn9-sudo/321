@@ -395,6 +395,25 @@ def test_hitrate_stamp_gates_on_probability_not_ev():
     assert old_stamp["qualifies"] is False
 
 
+def test_hitrate_stamp_nba_gates_on_raw_probability():
+    # NBA winner legs gate on RAW probability (gate x calibration replay:
+    # raw-gated 70.59% hit vs cal-gated 65.32%); every other sport gates
+    # on calibrated probability as before. The stamp records the source.
+    moment = datetime(2026, 12, 30, 6, tzinfo=UTC)
+    fixture = Fixture("espn:nba", "h9", "Strong", "Weak", date(2026, 12, 30), None, "scheduled", None, odds={"book": "DraftKings", "home": 2.0, "away": 1.8})
+
+    def stamp(sport, probability, raw_probability):
+        selection = SimpleNamespace(market="winner", selection="home", probability=probability, raw_probability=raw_probability)
+        return runner._ticket_stamp(fixture, selection, sport, moment, _Calibration(_Curve()), False)
+
+    nba_stamp = stamp("nba", 0.62, 0.70)  # calibrated below the floor, raw above
+    assert nba_stamp["qualifies"] is True and nba_stamp["gate_source"] == "raw"
+    assert stamp("nba", 0.70, 0.60)["qualifies"] is False  # raw governs for NBA
+    soccer_stamp = stamp("soccer", 0.62, 0.70)
+    assert soccer_stamp["qualifies"] is False and soccer_stamp["gate_source"] == "calibrated"
+    assert stamp("soccer", 0.70, 0.60)["qualifies"] is True
+
+
 def _hitrate_row(fixture_id, probability, decimal, *, sport="nba", league="espn:nba", strength=10.0):
     return {
         "league": league, "league_name": league, "fixture_id": fixture_id, "sport": sport,
@@ -411,7 +430,7 @@ def _hitrate_row(fixture_id, probability, decimal, *, sport="nba", league="espn:
     }
 
 
-def test_hitrate_derivation_is_probability_first_and_meets_the_cover_floor():
+def test_hitrate_derivation_picks_best_ev_subset_meeting_cover_floor():
     from factory321.automation.presentation import derive_tickets
     rows = [
         _hitrate_row("a", 0.90, 1.30),
@@ -420,16 +439,18 @@ def test_hitrate_derivation_is_probability_first_and_meets_the_cover_floor():
         _hitrate_row("d", 0.75, 1.50),
     ]
     for row in rows:
-        row["ticket"]["max_per_league"] = 3  # isolate ordering/floor from the league cap
+        row["ticket"]["max_per_league"] = 3  # isolate subset choice from the league cap
     tickets = derive_tickets(rows)
     assert len(tickets) == 1
     ticket = tickets[0]
     assert ticket["strategy"] == "anchor"
-    # Probability order inside the anchor, only as many legs as the 2.5x
-    # floor needs (a*d = 1.95 < 2.5, +b reaches it); the EV king goes last.
+    # Best-EV cover-reaching subset of the anchor sport: all three NBA
+    # legs (a*d alone is 1.95 < 2.5; a*d*b has the best EV multiple on
+    # the slate), displayed probability-first.
     assert [leg["fixture_id"] for leg in ticket["legs"]] == ["a", "d", "b"]
     assert ticket["combined_odds"] == pytest.approx(1.30 * 1.50 * 3.00)
     assert ticket["combined_odds"] >= 2.5 and len(ticket["legs"]) >= 2
+    assert ticket["ev"] == pytest.approx(0.90 * 0.75 * 0.66 * (1.30 * 1.50 * 3.00) - 1)
 
 
 def test_hitrate_derivation_refuses_short_or_single_leg_tickets():
@@ -452,6 +473,21 @@ def test_ev_rule_days_still_derive_exactly_as_before():
     assert len(tickets) == 1 and tickets[0]["strategy"] == "legacy"
     assert [leg["fixture_id"] for leg in tickets[0]["legs"]] == ["high-ev", "low-ev"]
     assert tickets[0]["combined_odds"] == pytest.approx(6.0)
+
+
+def test_capture_missing_price_nba_raw_gate_uses_frozen_raw_probability():
+    priced_fixture = _fixture(odds={"book": "DraftKings", "home": 1.2, "away": 4.0}, kickoff=datetime(2026, 12, 30, 15, tzinfo=UTC))
+    moment = datetime(2026, 12, 30, 13, 0, tzinfo=UTC)
+    raw_stamp = {"rule": "ticket-hitrate", "min_ev": None, "min_probability": 0.65, "cover_multiple": 2.5, "gate_source": "raw"}
+    day = {"kickoff_utc": "2026-12-30T15:00:00Z", "freeze_deadline_utc": "2026-12-30T14:00:00Z"}
+
+    record = _record({**raw_stamp}, probability=0.62, raw_probability=0.70, **day)
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["qualifies"] is True
+
+    record = _record({**raw_stamp}, probability=0.70, raw_probability=0.60, **day)
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["priced"] is True and record["ticket"]["qualifies"] is False
 
 
 def test_capture_missing_price_hitrate_gate_uses_frozen_probability():
