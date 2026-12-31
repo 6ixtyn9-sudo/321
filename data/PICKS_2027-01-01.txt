@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 28 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 08:50 SAST
+Provisional scan recorded at: 2026-12-31 09:21 SAST
 
 PROVISIONAL PICKS
 
@@ -20,7 +20,7 @@ Kickoff (SAST) | League | Match                                      | Selection
 ───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | @1.151 (DraftKings) · EV -23.5% | 2026-12-31 15:00 SAST
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | @1.746 (DraftKings) · EV +11.9% | 2026-12-31 15:00 SAST
-04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | @2.110 (DraftKings) · EV +35.2% | 2026-12-31 16:00 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | @2.060 (DraftKings) · EV +32.0% | 2026-12-31 16:00 SAST
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────

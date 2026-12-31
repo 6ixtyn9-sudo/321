@@ -16,7 +16,7 @@ Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qu
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:double_chance: priced 8 · unpriced 3 · eligible 8 · qualified 4
 Ticket eligibility soccer:over25: priced 0 · unpriced 1 · eligible 0 · qualified 0
-NHL goalie probe: 9 pre-kickoff events stored · collecting: 9 pre-kickoff event(s) stored, no candidate yet
+NHL goalie probe: 13 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
 Basketball · NBA: 23 frozen | won 20 | lost 3 | pending/held 0 | void 0
 American football · NFL: 1 frozen | won 1 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0

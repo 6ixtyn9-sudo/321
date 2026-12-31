@@ -1273,8 +1273,8 @@
     "settled": 85
   },
   "goalie_probe": {
-    "stored_events": 9,
-    "verdict": "collecting: 9 pre-kickoff event(s) stored, no candidate yet"
+    "stored_events": 13,
+    "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
     "baseline_brier": 0.22524,

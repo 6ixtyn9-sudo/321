@@ -5,7 +5,7 @@ Rule: ticket-hitrate · ticket-standard · flat 1u (paper) · leg gate: priced m
 Decision frozen at: 2026-12-30 14:17 SAST
 Latest selection frozen at: 2026-12-31 07:18 SAST
 
-TICKET: none today — 6 priced, 6 eligible, 2 qualified; qualified pool cannot reach the 2.5× cover floor within caps (max achievable 3.335×; model probability >= 65%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
+TICKET: none today — 6 priced, 6 eligible, 2 qualified; qualified pool cannot reach the 2.5× cover floor within caps (max achievable 1.505×; model probability >= 65%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
 Gate census (this date): 8 pick(s) · 6 priced · 2 unpriced · 6 eligible · 2 qualified.
 

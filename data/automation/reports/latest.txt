@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 08:50 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 09:21 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -162,7 +162,7 @@ Discovered 23 leagues; selected 23; source espn.
 Slug boards: eng.1 17 events/17 parsed; esp.1 9 events/9 parsed; fra.1 9 events/9 parsed; ger.1 0 events/0 parsed; ita.1 10 events/10 parsed; uefa.champions 0 events/0 parsed.
 Liga FPD: 65 fixtures; 65 finished; 0 scheduled.
 A-League Men: 57 fixtures; 52 finished; 5 scheduled.
-A-League Women: 47 fixtures; 42 finished; 4 scheduled.
+A-League Women: 47 fixtures; 43 finished; 4 scheduled.
 Saudi Pro League: 117 fixtures; 108 finished; 9 scheduled.
 Taca de Portugal: 79 fixtures; 78 finished; 1 scheduled.
 English Premier League: 168 fixtures; 160 finished; 8 scheduled.
@@ -187,7 +187,7 @@ Auckland FC vs Adelaide United FC (A-League Men): freeze opens 12 hours before k
 Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 Wellington Phoenix vs Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
 Sydney FC vs Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
-Central Coast Mariners vs Melbourne City (A-League Women): not scheduled: live
+Central Coast Mariners vs Melbourne City (A-League Women): not scheduled: finished
 Newcastle Jets  vs Wellington Phoenix (A-League Women): freeze opens 12 hours before kickoff (2026-12-31 20:00 SAST); not frozen yet
 Sydney FC  vs Brisbane Roar (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 19:50 SAST); not frozen yet
 Canberra United  vs Melbourne Victory  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 20:00 SAST); not frozen yet
