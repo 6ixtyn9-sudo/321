@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-31T02:18:12Z",
+    "as_of": "2026-12-31T03:18:14Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -120,23 +120,23 @@
             "wins": 122
           },
           {
-            "adjustment_pp": 3.819095,
-            "calibrated": 0.638191,
+            "adjustment_pp": 4.0,
+            "calibrated": 0.64,
             "calibrated_rank": 3,
-            "effective_observations": 189.0,
+            "effective_observations": 190.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.597005,
-            "n": 189,
-            "observed_error_pp": 4.320687,
+            "mean_probability": 0.596958,
+            "n": 190,
+            "observed_error_pp": 4.514699,
             "observed_rank": 3,
-            "probability_sum": 112.833901150792,
+            "probability_sum": 113.422072532836,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.640212,
-            "wins": 121
+            "win_rate": 0.642105,
+            "wins": 122
           },
           {
             "adjustment_pp": -3.333333,
@@ -158,23 +158,23 @@
             "wins": 59
           },
           {
-            "adjustment_pp": 6.956522,
-            "calibrated": 0.869565,
+            "adjustment_pp": 7.5,
+            "calibrated": 0.875,
             "calibrated_rank": 1,
-            "effective_observations": 13.0,
+            "effective_observations": 14.0,
             "evidence": "direct",
             "label": 80,
-            "mean_probability": 0.768919,
-            "n": 13,
-            "observed_error_pp": 15.415835,
+            "mean_probability": 0.768011,
+            "n": 14,
+            "observed_error_pp": 16.056048,
             "observed_rank": 1,
-            "probability_sum": 9.995941411868,
+            "probability_sum": 10.752153294516,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": 0.923077,
-            "wins": 12
+            "win_rate": 0.928571,
+            "wins": 13
           },
           {
             "adjustment_pp": null,
@@ -215,15 +215,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 413,
+        "fixtures": 415,
         "market": "winner",
         "market_counts": {
-          "winner": 826
+          "winner": 828
         },
-        "observations": 826,
+        "observations": 828,
         "restored": false,
         "sources": {
-          "frozen": 20,
+          "frozen": 22,
           "walk_forward": 806
         },
         "sport": "nba",
@@ -1006,20 +1006,20 @@
             "adjustment_pp": 0.0,
             "calibrated": 0.5,
             "calibrated_rank": 3,
-            "effective_observations": 366.0,
+            "effective_observations": 368.0,
             "evidence": "direct",
             "label": 50,
             "mean_probability": 0.5,
-            "n": 366,
+            "n": 368,
             "observed_error_pp": 0.0,
             "observed_rank": 3,
-            "probability_sum": 183.0,
+            "probability_sum": 184.0,
             "range": [
               0.45,
               0.55
             ],
             "win_rate": 0.5,
-            "wins": 183
+            "wins": 184
           },
           {
             "adjustment_pp": -1.368078,
@@ -1117,16 +1117,16 @@
             "wins": 0
           }
         ],
-        "fixtures": 551,
+        "fixtures": 552,
         "market": "winner",
         "market_counts": {
-          "winner": 1102
+          "winner": 1104
         },
-        "observations": 1102,
+        "observations": 1104,
         "restored": false,
         "sources": {
           "frozen": 3,
-          "walk_forward": 1099
+          "walk_forward": 1101
         },
         "sport": "nhl",
         "status": "active"
@@ -1172,42 +1172,42 @@
             "wins": 53
           },
           {
-            "adjustment_pp": 1.247563,
-            "calibrated": 0.212476,
+            "adjustment_pp": 1.165049,
+            "calibrated": 0.21165,
             "calibrated_rank": 4,
-            "effective_observations": 503.0,
+            "effective_observations": 505.0,
             "evidence": "direct",
             "label": 20,
-            "mean_probability": 0.200761,
-            "n": 503,
-            "observed_error_pp": 1.196251,
+            "mean_probability": 0.200593,
+            "n": 505,
+            "observed_error_pp": 1.128809,
             "observed_rank": 4,
-            "probability_sum": 100.98285637299,
+            "probability_sum": 101.299512659593,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": 0.212724,
+            "win_rate": 0.211881,
             "wins": 107
           },
           {
-            "adjustment_pp": -2.540382,
-            "calibrated": 0.274596,
+            "adjustment_pp": -2.474378,
+            "calibrated": 0.275256,
             "calibrated_rank": 3,
-            "effective_observations": 671.0,
+            "effective_observations": 673.0,
             "evidence": "direct",
             "label": 30,
-            "mean_probability": 0.304506,
-            "n": 671,
-            "observed_error_pp": -3.028831,
+            "mean_probability": 0.304616,
+            "n": 673,
+            "observed_error_pp": -2.972778,
             "observed_rank": 3,
-            "probability_sum": 204.323453789937,
+            "probability_sum": 205.006797503334,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": 0.274218,
-            "wins": 184
+            "win_rate": 0.274889,
+            "wins": 185
           },
           {
             "adjustment_pp": -8.916155,
@@ -1343,15 +1343,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 551,
+        "fixtures": 552,
         "market": "winner_total",
         "market_counts": {
-          "winner_total": 2204
+          "winner_total": 2208
         },
-        "observations": 2204,
+        "observations": 2208,
         "restored": false,
         "sources": {
-          "walk_forward": 2204
+          "walk_forward": 2208
         },
         "sport": "nhl",
         "status": "active"
@@ -1838,7 +1838,7 @@
             "n": 3610,
             "observed_error_pp": 0.766013,
             "observed_rank": 6,
-            "probability_sum": 359.34692528249,
+            "probability_sum": 359.346925282489,
             "range": [
               0.05,
               0.15
@@ -2159,7 +2159,7 @@
             "n": 2266,
             "observed_error_pp": -4.391178,
             "observed_rank": 4,
-            "probability_sum": 1359.504084729167,
+            "probability_sum": 1359.504084729168,
             "range": [
               0.55,
               0.65
@@ -3967,6 +3967,612 @@
       "source_observed_at": "2026-12-27T16:19:52Z",
       "source_url": "https://www.espn.com/soccer/match/_/gameId/401913213",
       "sport": "soccer"
+    },
+    "espn:21231:401900842": {
+      "away": "Al Hazem",
+      "base_probabilities": {
+        "1x2": {
+          "1": 0.3833259493082537,
+          "2": 0.4090285708131585,
+          "X": 0.20764547987858786
+        },
+        "1x2_btts": {
+          "1 & No": 0.10443880439917257,
+          "1 & Yes": 0.27888714490908106,
+          "2 & No": 0.11302235456949662,
+          "2 & Yes": 0.2960062162436619,
+          "X & No": 0.01824500927138572,
+          "X & Yes": 0.18940047060720216
+        },
+        "1x2_over25": {
+          "1 & Over 2.5": 0.3195670694788833,
+          "1 & Under 2.5": 0.0637588798293704,
+          "2 & Over 2.5": 0.341932410107482,
+          "2 & Under 2.5": 0.06709616070567652,
+          "X & Over 2.5": 0.11864995544660656,
+          "X & Under 2.5": 0.08899552443198128
+        },
+        "btts": {
+          "No": 0.23570616824005486,
+          "Yes": 0.7642938317599451
+        },
+        "double_chance": {
+          "12": 0.7923545201214122,
+          "1X": 0.5909714291868415,
+          "X2": 0.6166740506917464
+        },
+        "over25": {
+          "Over 2.5": 0.7801494350329718,
+          "Under 2.5": 0.21985056496702815
+        }
+      },
+      "baseline": 0.598703,
+      "calibration": {
+        "adjustment_pp": -4.577755,
+        "adjustment_source": "direct_and_linked",
+        "applied": true,
+        "bin": 70,
+        "bin_observations": 304,
+        "bin_range": [
+          0.65,
+          0.75
+        ],
+        "calibrated_probability": 0.6707673617078729,
+        "calibrated_rank": 2,
+        "direct_calibrated_probability": 0.6712957038243479,
+        "effective_bin_observations": 304.0,
+        "evidence": "direct",
+        "fallback_scope": null,
+        "fixtures": 1308,
+        "linked_adjustment_pp": -0.052834,
+        "linked_scopes": [],
+        "observations": 2616,
+        "observed_rank": 1,
+        "raw_probability": 0.7165449166744928,
+        "restored": false,
+        "scope": "soccer:over25",
+        "status": "active",
+        "version": "reliability-full-band"
+      },
+      "context": {
+        "away": {
+          "drawn": 3,
+          "goal_difference": -8,
+          "goals_against": 25,
+          "goals_for": 17,
+          "last5": {
+            "drawn": 0,
+            "games": 5,
+            "goals_against": 15,
+            "goals_for": 10,
+            "lost": 4,
+            "points": 3,
+            "results": "LLWLL",
+            "won": 1
+          },
+          "lost": 7,
+          "name": "Al Hazem",
+          "played": 12,
+          "points": 9.0,
+          "position": 15,
+          "ppg": 0.75,
+          "ppg_position": 15,
+          "rest_days": 16.01,
+          "season_progress": 1.0,
+          "streak": {
+            "count": 2,
+            "result": "L"
+          },
+          "venue": {
+            "goals_against": 12,
+            "goals_for": 10,
+            "played": 6,
+            "points": 4
+          },
+          "won": 2
+        },
+        "basis": "fetched_history_window_before_kickoff",
+        "h2h": {
+          "away_wins": 0,
+          "draws": 0,
+          "home_wins": 0,
+          "last": null,
+          "meetings": 0
+        },
+        "history_finished_games": 108,
+        "home": {
+          "drawn": 3,
+          "goal_difference": -8,
+          "goals_against": 27,
+          "goals_for": 19,
+          "last5": {
+            "drawn": 2,
+            "games": 5,
+            "goals_against": 6,
+            "goals_for": 10,
+            "lost": 0,
+            "points": 11,
+            "results": "WWDDW",
+            "won": 3
+          },
+          "lost": 5,
+          "name": "Al Kholood",
+          "played": 12,
+          "points": 15.0,
+          "position": 9,
+          "ppg": 1.25,
+          "ppg_position": 9,
+          "rest_days": 15.03,
+          "season_progress": 1.0,
+          "streak": {
+            "count": 1,
+            "result": "W"
+          },
+          "venue": {
+            "goals_against": 12,
+            "goals_for": 6,
+            "played": 5,
+            "points": 7
+          },
+          "won": 4
+        },
+        "league_teams": 18,
+        "max_played": 12,
+        "version": 1
+      },
+      "edge": 0.072064,
+      "feature_cutoff": "2026-12-31T03:18:14Z",
+      "fixture_id": "401900842",
+      "form": {
+        "away": {
+          "recent": {
+            "btts": 0.8049412380133687,
+            "conceded": 1.0,
+            "counts": {
+              "draws": 0,
+              "losses": 3,
+              "wins": 1
+            },
+            "draws": 0.0,
+            "effective_games": 2.264900796427931,
+            "games": 4,
+            "goals_against": 2.993426133029548,
+            "goals_for": 1.9647675760039898,
+            "losses": 0.7680347324018758,
+            "matches": [
+              {
+                "away": 1,
+                "day": "2026-12-15",
+                "fixture_id": "401900851",
+                "home": 6,
+                "opponent": "Al Qadsiah",
+                "role": "home",
+                "weight": 0.6729500963161781
+              },
+              {
+                "away": 1,
+                "day": "2026-12-12",
+                "fixture_id": "401900861",
+                "home": 2,
+                "opponent": "Al Ettifaq",
+                "role": "away",
+                "weight": 0.6247836354113758
+              },
+              {
+                "away": 6,
+                "day": "2026-12-05",
+                "fixture_id": "401900865",
+                "home": 2,
+                "opponent": "Al Riyadh",
+                "role": "away",
+                "weight": 0.5253783193266097
+              },
+              {
+                "away": 0,
+                "day": "2026-11-28",
+                "fixture_id": "401900442",
+                "home": 1,
+                "opponent": "Al Nassr",
+                "role": "home",
+                "weight": 0.44178874537376744
+              }
+            ],
+            "over25": 0.8049412380133687,
+            "scored": 0.8049412380133687,
+            "wins": 0.23196526759812422
+          },
+          "venue": {
+            "btts": 1.0,
+            "conceded": 1.0,
+            "counts": {
+              "draws": 0,
+              "losses": 1,
+              "wins": 1
+            },
+            "draws": 0.0,
+            "effective_games": 1.1501619547379855,
+            "games": 2,
+            "goals_against": 2.0,
+            "goals_for": 3.2839319156852755,
+            "losses": 0.5432136168629449,
+            "matches": [
+              {
+                "away": 1,
+                "day": "2026-12-12",
+                "fixture_id": "401900861",
+                "home": 2,
+                "opponent": "Al Ettifaq",
+                "role": "away",
+                "weight": 0.6247836354113758
+              },
+              {
+                "away": 6,
+                "day": "2026-12-05",
+                "fixture_id": "401900865",
+                "home": 2,
+                "opponent": "Al Riyadh",
+                "role": "away",
+                "weight": 0.5253783193266097
+              }
+            ],
+            "over25": 1.0,
+            "scored": 1.0,
+            "wins": 0.4567863831370551
+          }
+        },
+        "blend_weight": 0.24681040200721516,
+        "confidence": 0.8227013400240506,
+        "goals": {
+          "away_goals_against": 1.8923514809234525,
+          "away_goals_for": 1.8487258497621215,
+          "expected_total": 3.4842650375579076,
+          "home_goals_against": 1.5077424566101283,
+          "home_goals_for": 1.7197102878201136
+        },
+        "half_life_days": 28.0,
+        "home": {
+          "recent": {
+            "btts": 1.0,
+            "conceded": 1.0,
+            "counts": {
+              "draws": 2,
+              "losses": 0,
+              "wins": 3
+            },
+            "draws": 0.41559874053757173,
+            "effective_games": 2.7948871607182726,
+            "games": 5,
+            "goals_against": 1.2180792254044337,
+            "goals_for": 1.9858625237507568,
+            "losses": 0.0,
+            "matches": [
+              {
+                "away": 1,
+                "day": "2026-12-16",
+                "fixture_id": "401900853",
+                "home": 2,
+                "opponent": "Al Fateh",
+                "role": "away",
+                "weight": 0.6898170601727025
+              },
+              {
+                "away": 2,
+                "day": "2026-12-11",
+                "fixture_id": "401900859",
+                "home": 2,
+                "opponent": "Al Hilal",
+                "role": "home",
+                "weight": 0.6095068271022377
+              },
+              {
+                "away": 1,
+                "day": "2026-12-07",
+                "fixture_id": "401900898",
+                "home": 1,
+                "opponent": "Abha",
+                "role": "away",
+                "weight": 0.5520447568369062
+              },
+              {
+                "away": 1,
+                "day": "2026-12-04",
+                "fixture_id": "401900863",
+                "home": 3,
+                "opponent": "Neom SC",
+                "role": "away",
+                "weight": 0.5125321059829373
+              },
+              {
+                "away": 1,
+                "day": "2026-11-27",
+                "fixture_id": "401900872",
+                "home": 2,
+                "opponent": "Al Khaleej",
+                "role": "home",
+                "weight": 0.4309864106234889
+              }
+            ],
+            "over25": 0.802480484866862,
+            "scored": 1.0,
+            "wins": 0.5844012594624283
+          },
+          "venue": {
+            "btts": 1.0,
+            "conceded": 1.0,
+            "counts": {
+              "draws": 1,
+              "losses": 0,
+              "wins": 1
+            },
+            "draws": 0.585786437626905,
+            "effective_games": 1.0404932377257265,
+            "games": 2,
+            "goals_against": 1.5857864376269049,
+            "goals_for": 2.0,
+            "losses": 0.0,
+            "matches": [
+              {
+                "away": 2,
+                "day": "2026-12-11",
+                "fixture_id": "401900859",
+                "home": 2,
+                "opponent": "Al Hilal",
+                "role": "home",
+                "weight": 0.6095068271022377
+              },
+              {
+                "away": 1,
+                "day": "2026-11-27",
+                "fixture_id": "401900872",
+                "home": 2,
+                "opponent": "Al Khaleej",
+                "role": "home",
+                "weight": 0.4309864106234889
+              }
+            ],
+            "over25": 1.0,
+            "scored": 1.0,
+            "wins": 0.4142135623730951
+          }
+        },
+        "neutral_site": false,
+        "probabilities": {
+          "1x2": {
+            "1": 0.4512507569746702,
+            "2": 0.33040471294747065,
+            "X": 0.21834453007785926
+          },
+          "1x2_btts": {
+            "1 & No": 0.09018810042495348,
+            "1 & Yes": 0.3610626565497168,
+            "2 & No": 0.07846106334110639,
+            "2 & Yes": 0.25194364960636423,
+            "X & No": 0.01266583795350888,
+            "X & Yes": 0.20567869212435036
+          },
+          "1x2_over25": {
+            "1 & Over 2.5": 0.3893030002457956,
+            "1 & Under 2.5": 0.061947756728874565,
+            "2 & Over 2.5": 0.2838259973020089,
+            "2 & Under 2.5": 0.04657871564546176,
+            "X & Over 2.5": 0.13425671864108724,
+            "X & Under 2.5": 0.08408781143677203
+          },
+          "btts": {
+            "No": 0.18131500171956927,
+            "Yes": 0.8186849982804307
+          },
+          "double_chance": {
+            "12": 0.7816554699221409,
+            "1X": 0.6695952870525295,
+            "X2": 0.5487492430253299
+          },
+          "over25": {
+            "Over 2.5": 0.807385716188891,
+            "Under 2.5": 0.192614283811109
+          }
+        },
+        "scoring": {
+          "away_conceded": 0.856204309190355,
+          "away_scored": 0.8208326904595408,
+          "home_conceded": 0.8615496032914747,
+          "home_scored": 0.8615496032914747
+        },
+        "window_days": 60,
+        "window_games": 5
+      },
+      "freeze_before_minutes": 60,
+      "freeze_deadline_sast": "2026-12-31 16:10 SAST",
+      "freeze_deadline_utc": "2026-12-31T14:10:00Z",
+      "history": {
+        "away_venue": 6,
+        "home_venue": 5,
+        "league": 108
+      },
+      "home": "Al Kholood",
+      "issued_at": "2026-12-31T03:18:14Z",
+      "kickoff_confidence": "explicit_utc",
+      "kickoff_sast": "2026-12-31 17:10 SAST",
+      "kickoff_utc": "2026-12-31T15:10:00Z",
+      "league": "espn:21231",
+      "league_name": "Saudi Pro League",
+      "league_path": "espn/21231",
+      "market": "over25",
+      "model_status": "not_proven_optimal",
+      "model_version": "soccer-model",
+      "neutral_site": false,
+      "original_kickoff_utc": "2026-12-31T15:10:00Z",
+      "probabilities": {
+        "1x2": {
+          "1": 0.3964173619719591,
+          "2": 0.38515633055749604,
+          "X": 0.2184263074705449
+        },
+        "1x2_btts": {
+          "1 & No": 0.16390105946922723,
+          "1 & Yes": 0.23251630250286112,
+          "2 & No": 0.165177977366009,
+          "2 & Yes": 0.21997835319168244,
+          "X & No": 0.056627349473806585,
+          "X & Yes": 0.1617989579964136
+        },
+        "1x2_over25": {
+          "1 & Over 2.5": 0.29011897133240977,
+          "1 & Under 2.5": 0.10629839063936264,
+          "2 & Over 2.5": 0.28009196450833596,
+          "2 & Under 2.5": 0.1050643660489925,
+          "X & Over 2.5": 0.10055642586712714,
+          "X & Under 2.5": 0.11786988160377199
+        },
+        "btts": {
+          "No": 0.38570638630904286,
+          "Yes": 0.6142936136909571
+        },
+        "double_chance": {
+          "12": 0.7815736925294552,
+          "1X": 0.614843669442504,
+          "X2": 0.6035826380280409
+        },
+        "over25": {
+          "Over 2.5": 0.6707673617078729,
+          "Under 2.5": 0.3292326382921271
+        }
+      },
+      "probability": 0.670767,
+      "raw_probabilities": {
+        "1x2": {
+          "1": 0.4000904983946647,
+          "2": 0.3896233848459699,
+          "X": 0.21028611675936543
+        },
+        "1x2_btts": {
+          "1 & No": 0.12966967285824677,
+          "1 & Yes": 0.27042082553645175,
+          "2 & No": 0.13344710454886413,
+          "2 & Yes": 0.2561762802971547,
+          "X & No": 0.023192921606641173,
+          "X & Yes": 0.18709319515264167
+        },
+        "1x2_over25": {
+          "1 & Over 2.5": 0.3119673380281911,
+          "1 & Under 2.5": 0.08812316036597066,
+          "2 & Over 2.5": 0.30332018322396154,
+          "2 & Under 2.5": 0.08630320162152824,
+          "X & Over 2.5": 0.10125739542234029,
+          "X & Under 2.5": 0.10902872133800827
+        },
+        "btts": {
+          "No": 0.28630969901375203,
+          "Yes": 0.7136903009862481
+        },
+        "double_chance": {
+          "12": 0.7897138832406346,
+          "1X": 0.6103766151540302,
+          "X2": 0.5999095016053353
+        },
+        "over25": {
+          "Over 2.5": 0.7165449166744928,
+          "Under 2.5": 0.2834550833255072
+        }
+      },
+      "raw_probability": 0.716545,
+      "reasons": [
+        "108 prior league results; home venue 5, away venue 6",
+        "Expected goals: home 2.03, away 2.10; 120-day decay and venue shrinkage",
+        "Recent form: home 5/5, away 4/5; matching venue 2/5 and 2/5; dynamic blend 24.7% (28-day decay).",
+        "Selection: recent scoring pattern supports the goals leg; form edge +20.9 pp.",
+        "Model 67.1% versus 59.9% prior league baseline; edge 7.2% (calibrated from historical outcomes; not proven optimal)",
+        "Raw model 71.7%; reliability adjustment -4.6 pp",
+        "Calibration-adaptive probability gate: effective 54.8% versus nominal 62.0% for over25; the calibrated baseline-edge gate is unchanged."
+      ],
+      "result": "pending",
+      "score": null,
+      "selection": "Over 2.5",
+      "selection_evidence": {
+        "combo_candidates": [],
+        "combo_forecasts": [
+          {
+            "baseline": 0.2176788297248169,
+            "edge": 0.062413134783519064,
+            "form_edge": 0.06614716757719202,
+            "market": "1x2_over25",
+            "nominal_threshold": 0.45,
+            "probability": 0.28009196450833596,
+            "qualifies": false,
+            "rank_score": 0.09548671857211508,
+            "rule": "component markets do not both support this combo",
+            "selection": "2 & Over 2.5",
+            "threshold": 0.4352272727272727
+          },
+          {
+            "baseline": 0.16595182441782755,
+            "edge": 0.05402652877385489,
+            "form_edge": 0.08599182518853668,
+            "market": "1x2_btts",
+            "nominal_threshold": 0.45,
+            "probability": 0.21997835319168244,
+            "qualifies": false,
+            "rank_score": 0.09702244136812323,
+            "rule": "component markets do not both support this combo",
+            "selection": "2 & Yes",
+            "threshold": 0.4189895470383276
+          }
+        ],
+        "form_edge": 0.20868260047558373,
+        "market_bonus": 0.025,
+        "mode": "recent_venue",
+        "rank_score": 0.19706424599456562,
+        "ranked_markets": [
+          {
+            "baseline": 0.5987031157133073,
+            "edge": 0.07206424599456562,
+            "form_edge": 0.20868260047558373,
+            "market": "over25",
+            "probability": 0.6707673617078729,
+            "rank_score": 0.19706424599456562,
+            "selection": "Over 2.5",
+            "threshold": 0.5475788504335815
+          }
+        ],
+        "rule": "recent scoring pattern supports the goals leg"
+      },
+      "settled_at": null,
+      "settlement_source": null,
+      "snapshot_sha256": "aebc30ffb7628da901063030ac3a609f7df566877bcd78dec16e0caf581b5202",
+      "snapshot_transport": "direct",
+      "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=21231",
+      "source_observed_at": "2026-12-31T03:18:22Z",
+      "source_url": "https://www.espn.com/soccer/match/_/gameId/401900842",
+      "sport": "soccer",
+      "ticket": {
+        "adjustment_pp": -4.578,
+        "blend_weight": null,
+        "book": null,
+        "calibration_active": true,
+        "cover_multiple": 2.5,
+        "decimal": null,
+        "derived": false,
+        "ece_pp": 4.783,
+        "effective_from": "2026-12-30",
+        "eligible": false,
+        "ev": null,
+        "form_status": "partial_history",
+        "max_legs": 4,
+        "max_per_league": 2,
+        "max_tickets": 4,
+        "min_ev": null,
+        "min_probability": 0.65,
+        "priced": false,
+        "qualifies": false,
+        "rest_days_away": 16,
+        "rest_days_home": 15,
+        "rest_delta_days": -1,
+        "rest_elo": null,
+        "rule": "ticket-hitrate",
+        "sport_settled": 56,
+        "sport_strength": -0.0366,
+        "suspended": false
+      }
     },
     "espn:3901:401878904": {
       "away": "Antwerp",
@@ -38002,6 +38608,8 @@
         "version": 1
       },
       "edge": 0.272648,
+      "espn_event_id": "401910220",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-30T12:17:41Z",
       "fixture_id": "401910220",
       "form": {
@@ -38020,7 +38628,6 @@
         "home_venue": 15,
         "league": 482
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Detroit Pistons",
       "issued_at": "2026-12-30T12:17:41Z",
       "kickoff_confidence": "explicit_utc",
@@ -38078,11 +38685,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 12); rest adjustment +4.0 Elo.",
         "Raw model 75.6%; reliability adjustment +2.2 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        115,
+        97
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-31T03:18:14Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=1000",
       "snapshot_sha256": "07a29ceed6b29aad3f82a5df167bb5080683f897e394474ab0e4510447fb70c9",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -38236,6 +38847,8 @@
         "version": 1
       },
       "edge": 0.109502,
+      "espn_event_id": "401910221",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-30T13:17:50Z",
       "fixture_id": "401910221",
       "form": {
@@ -38254,7 +38867,6 @@
         "home_venue": 16,
         "league": 482
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Toronto Raptors",
       "issued_at": "2026-12-30T13:17:50Z",
       "kickoff_confidence": "explicit_utc",
@@ -38312,11 +38924,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 13 / 12); rest adjustment -4.0 Elo.",
         "Raw model 58.8%; reliability adjustment +2.7 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        113,
+        100
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-31T03:18:14Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=1000",
       "snapshot_sha256": "5c4ce18c9df18fb852f3c2e4758892fa1e6a396735daa65fa3ba5db22a907bc6",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -39196,6 +39812,7 @@
         "home_venue": 17,
         "league": 625
       },
+      "hold_reason": "ESPN has no full-time result yet",
       "home": "Los Angeles Kings",
       "issued_at": "2026-12-30T15:18:02Z",
       "kickoff_confidence": "explicit_utc",
@@ -53324,7 +53941,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-31T02:18:12Z",
+  "last_scan_at": "2026-12-31T03:18:14Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
