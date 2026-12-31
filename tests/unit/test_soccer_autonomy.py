@@ -982,8 +982,11 @@ def test_cover_diagnostic_pools_qualified_legs_only():
         return {"league": league, "fixture_id": fixture_id, "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": 0.8 if qualifies else 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-hitrate", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.1, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": qualifies, "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
 
     rows = [row("a", "espn:3914", 1.20, True), row("b", "espn:3915", 1.25, True), row("c", "espn:3916", 2.40, False)]
-    best, cover = _cover_diagnostic(rows)
+    best, cover, anchors, fillers, min_anchors = _cover_diagnostic(rows)
     assert cover == 2.5 and best == pytest.approx(1.50)
+    # Legacy hit-rate qualifiers count as anchors (no anchor field stamped);
+    # no min_anchors stamps on the day, so the figure is unconstrained.
+    assert (anchors, fillers, min_anchors) == (2, 0, 0)
     headlines, tickets = _ticket_headlines(rows)
     assert tickets == []
     assert "2 qualified" in headlines[0]
@@ -1015,6 +1018,164 @@ def test_hitrate_builder_finds_best_ev_subset_when_greedy_would_strand():
     assert tickets == []
     assert "cannot reach" not in headlines[0]
     assert "no ticket was built" in headlines[0]
+
+
+def _cover_row(fixture_id, league, decimal, probability, *, anchor):
+    return {"league": league, "fixture_id": fixture_id, "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": probability, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-hitrate-cover", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.1, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "min_probability": 0.65, "filler_min_probability": 0.55, "min_anchors": 3, "anchor": anchor, "cover_multiple": 2.5, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+
+def test_cover_ticket_issues_with_three_anchors_and_a_filler():
+    # The observed failure mode: three 65%+ legs at ~1.25 only multiply to
+    # ~1.95x; one filler leg at the 55% tier tops the ticket over the floor.
+    from factory321.automation.presentation import _ticket_headlines
+
+    rows = [
+        _cover_row("a1", "espn:1", 1.25, 0.80, anchor=True),
+        _cover_row("a2", "espn:2", 1.25, 0.78, anchor=True),
+        _cover_row("a3", "espn:3", 1.25, 0.75, anchor=True),
+        _cover_row("f1", "espn:4", 1.60, 0.60, anchor=False),
+    ]
+    _headlines, tickets = _ticket_headlines(rows)
+    assert len(tickets) == 1
+    assert {leg["fixture_id"] for leg in tickets[0]["legs"]} == {"a1", "a2", "a3", "f1"}
+    assert tickets[0]["combined_odds"] == pytest.approx(1.25 ** 3 * 1.60)
+    assert tickets[0]["rule"] == "ticket-hitrate-cover"
+
+
+def test_cover_ticket_refused_below_three_anchors():
+    # A pool reaching the floor on two anchors plus fillers must not issue:
+    # the anchor count is a hard spine, not a scoring preference.
+    from factory321.automation.presentation import _ticket_headlines
+
+    rows = [
+        _cover_row("a1", "espn:1", 1.30, 0.80, anchor=True),
+        _cover_row("a2", "espn:2", 1.30, 0.78, anchor=True),
+        _cover_row("f1", "espn:3", 1.50, 0.60, anchor=False),
+        _cover_row("f2", "espn:4", 1.50, 0.58, anchor=False),
+    ]
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []  # unconstrained product 3.80x, but only 2 anchors
+    assert "(2 anchor, 2 filler)" in headlines[0]
+    assert "only 2 anchor leg(s)" in headlines[0] and "cover tickets need at least 3" in headlines[0]
+
+
+def test_cover_floor_line_reports_tiers_and_constrained_maximum():
+    from factory321.automation.presentation import _cover_diagnostic, _ticket_headlines
+
+    rows = [
+        _cover_row("a1", "espn:1", 1.21, 0.80, anchor=True),
+        _cover_row("a2", "espn:2", 1.21, 0.78, anchor=True),
+        _cover_row("a3", "espn:3", 1.21, 0.75, anchor=True),
+        _cover_row("f1", "espn:4", 1.21, 0.60, anchor=False),
+    ]
+    best, cover, anchors, fillers, min_anchors = _cover_diagnostic(rows)
+    assert (anchors, fillers, min_anchors) == (3, 1, 3)
+    assert cover == 2.5 and best == pytest.approx(1.21 ** 4)
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []
+    assert "(3 anchor, 1 filler)" in headlines[0]
+    assert "cannot reach the 2.5× cover floor within caps with at least 3 anchor legs" in headlines[0]
+    assert "max achievable 2.144×" in headlines[0]
+
+
+def test_cover_constraint_binds_before_the_ev_objective():
+    # Unconstrained, the best-EV cover subset is {a1, a2, b1, b2} (two
+    # anchors); with the anchor spine enforced the builder must take the
+    # third anchor instead of the second filler.
+    from factory321.automation.presentation import _ticket_headlines
+
+    rows = [
+        _cover_row("a1", "espn:1", 1.30, 0.90, anchor=True),
+        _cover_row("a2", "espn:2", 1.30, 0.90, anchor=True),
+        _cover_row("a3", "espn:3", 1.15, 0.66, anchor=True),
+        _cover_row("b1", "espn:4", 1.90, 0.64, anchor=False),
+        _cover_row("b2", "espn:5", 1.90, 0.64, anchor=False),
+    ]
+    _headlines, tickets = _ticket_headlines(rows)
+    assert len(tickets) == 1
+    assert {leg["fixture_id"] for leg in tickets[0]["legs"]} == {"a1", "a2", "a3", "b1"}
+    assert tickets[0]["combined_odds"] == pytest.approx(1.30 * 1.30 * 1.15 * 1.90, abs=1e-3)
+
+
+def test_cover_mixed_legacy_hitrate_legs_count_as_anchors():
+    # Stamps frozen under plain ticket-hitrate carry no anchor field;
+    # their qualifies already meant >= 65%, so they satisfy min_anchors
+    # on a mixed day and the ticket takes the cover rule's label.
+    from factory321.automation.presentation import _ticket_headlines
+
+    def legacy_hitrate(fixture_id, league, decimal, probability):
+        return {"league": league, "fixture_id": fixture_id, "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": probability, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-hitrate", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.1, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+    rows = [
+        legacy_hitrate("l1", "espn:1", 1.25, 0.80),
+        legacy_hitrate("l2", "espn:2", 1.25, 0.78),
+        _cover_row("a3", "espn:3", 1.25, 0.75, anchor=True),
+        _cover_row("f1", "espn:4", 1.30, 0.60, anchor=False),
+    ]
+    _headlines, tickets = _ticket_headlines(rows)
+    assert len(tickets) == 1
+    assert {leg["fixture_id"] for leg in tickets[0]["legs"]} == {"l1", "l2", "a3", "f1"}
+    assert tickets[0]["rule"] == "ticket-hitrate-cover"
+
+
+def test_cover_standard_era_legs_never_count_as_anchors():
+    # EV-rule stamps qualified on EV at unknown probability; they may sit
+    # in the pool but can never anchor a cover ticket.
+    from factory321.automation.presentation import _ticket_headlines
+
+    def standard(fixture_id, league, decimal):
+        return {"league": league, "fixture_id": fixture_id, "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": 0.80, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-standard", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.3, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "min_ev": 0.05, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+    rows = [
+        _cover_row("a1", "espn:1", 1.30, 0.80, anchor=True),
+        _cover_row("a2", "espn:2", 1.30, 0.78, anchor=True),
+        standard("s1", "espn:3", 1.60),
+        standard("s2", "espn:4", 1.60),
+    ]
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []  # product 4.33x, but the standard legs are not anchors
+    assert "only 2 anchor leg(s)" in headlines[0]
+
+
+def test_cover_no_legal_subset_when_caps_block_the_anchor_minimum():
+    # Three anchors in one league capped at two per ticket: no legal
+    # subset exists, so the none line must not invent a 1.000x maximum.
+    from factory321.automation.presentation import _cover_diagnostic, _ticket_headlines
+
+    rows = [
+        _cover_row("n1", "espn:nba", 1.25, 0.80, anchor=True),
+        _cover_row("n2", "espn:nba", 1.25, 0.78, anchor=True),
+        _cover_row("n3", "espn:nba", 1.25, 0.75, anchor=True),
+        _cover_row("f1", "espn:23", 1.90, 0.60, anchor=False),
+    ]
+    best, _cover, anchors, fillers, min_anchors = _cover_diagnostic(rows)
+    assert best is None and (anchors, fillers, min_anchors) == (3, 1, 3)
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []
+    assert "no subset within the caps carries at least 3 anchor legs" in headlines[0]
+    assert "max achievable 1.000" not in headlines[0]
+
+
+def test_cover_gate_text_and_census_name_the_tiers():
+    from factory321.automation.presentation import _stamped_gate_text, ticket_document
+
+    rows = [
+        _cover_row("a1", "espn:1", 1.25, 0.80, anchor=True),
+        _cover_row("a2", "espn:2", 1.25, 0.78, anchor=True),
+        _cover_row("f1", "espn:3", 1.60, 0.60, anchor=False),
+    ]
+    gate_text = _stamped_gate_text(rows)
+    assert "at least 3 legs model probability >= 65%" in gate_text
+    assert "other legs >= 55%" in gate_text and "ticket combined odds >= 2.5x" in gate_text
+    document = ticket_document(rows, date(2026, 12, 31))
+    assert "1 filler-eligible" in document
+    # Legacy hit-rate days keep the pre-cover census and gate wording.
+    legacy = [{**row, "ticket": {key: value for key, value in row["ticket"].items() if key not in ("anchor", "filler_min_probability", "min_anchors")}} for row in rows]
+    for row in legacy:
+        row["ticket"]["rule"] = "ticket-hitrate"
+    legacy_document = ticket_document(legacy, date(2026, 12, 31))
+    assert "filler-eligible" not in legacy_document
+    assert "model probability >= 65%" in _stamped_gate_text(legacy)
 
 
 def test_ticket_document_renders_legs_result_and_gate_variants():

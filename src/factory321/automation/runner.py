@@ -323,6 +323,15 @@ TICKET_RULES = (
     # with at least two legs, built as the best-EV subset reaching the
     # cover. EV remains stamped for accounting/ROI, never as the gate.
     {"version": "ticket-hitrate", "effective_from": "2026-12-30", "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
+    # Cover-legged hit-rate rule (2026-12-31, pre-registered): at the 65%
+    # gate, qualified legs price ~1.2x, so <=4 legs seldom reach the 2.5x
+    # cover (typical 4-leg pools multiply to ~2.1-2.3x) and tickets almost
+    # never issued. Legs may now qualify as fillers at >= 55% (raw for NBA
+    # winner legs, as anchors do); a ticket still needs >= 3 anchor legs
+    # at >= 65% and combined odds >= 2.5x within the same caps. Owner
+    # review checkpoint: at 10 issued cover-rule tickets, compare the hit
+    # rate against odds-implied rates before any further change.
+    {"version": "ticket-hitrate-cover", "effective_from": "2026-12-31", "min_probability": 0.65, "filler_min_probability": 0.55, "min_anchors": 3, "cover_multiple": 2.5, "max_legs": 4, "max_tickets": 4, "max_per_league": 2, "max_ece_pp": 5.0, "markets": ("winner", "1x2", "double_chance")},
 )
 TICKET_SUSPENSION_MIN_SETTLED = 20
 # The loss limit is an average per settled ticket, not an absolute total:
@@ -499,7 +508,9 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     # stamps, which always meant calibrated) so late price capture
     # re-gates identically.
     min_probability = rule.get("min_probability") if rule else None
+    filler_min_probability = rule.get("filler_min_probability") if rule else None
     gate_source = "calibrated"
+    anchor = False
     if min_probability is not None:
         gate_probability = selection.probability
         if sport == "nba":
@@ -507,7 +518,12 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
             if isinstance(raw_probability, (int, float)) and not isinstance(raw_probability, bool):
                 gate_probability = float(raw_probability)
                 gate_source = "raw"
-        gate_passes = gate_probability >= min_probability
+        anchor = gate_probability >= min_probability
+        # Cover-legged rules: legs below the anchor gate may still qualify
+        # as fillers at the lower filler gate; anchor stays stamped either
+        # way so derivation can count the >= min_anchors anchor legs a
+        # ticket needs. Plain hit-rate rules have no filler tier.
+        gate_passes = gate_probability >= (filler_min_probability if filler_min_probability is not None else min_probability)
     elif rule:
         gate_passes = ev is not None and ev >= rule["min_ev"]
     else:
@@ -518,6 +534,9 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "effective_from": rule["effective_from"] if rule else None,
         "min_ev": rule.get("min_ev") if rule else None,
         "min_probability": min_probability,
+        "filler_min_probability": filler_min_probability,
+        "min_anchors": rule.get("min_anchors") if rule else None,
+        "anchor": anchor,
         "gate_source": gate_source,
         "cover_multiple": rule.get("cover_multiple") if rule else None,
         "max_legs": rule["max_legs"] if rule else None,
@@ -674,7 +693,7 @@ def _with_summary_odds(client, fixture: Fixture, selection, mode: str, cache: di
 
 _PRICE_CAPTURE_KEYS = frozenset({
     "priced", "priced_at_freeze", "price_captured_at", "book", "decimal",
-    "derived", "ev", "eligible", "qualifies",
+    "derived", "ev", "eligible", "qualifies", "anchor",
 })
 
 
@@ -722,13 +741,18 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
     # Same rule-shaped gate as _ticket_stamp: hit-rate rules re-gate on the
     # frozen probability (the raw probability when the stamp says so,
     # as for NBA winner legs), EV rules on the captured price's EV.
+    # Cover-legged rules re-gate at the filler tier and re-stamp the
+    # anchor flag, exactly as at freeze.
+    anchor = None
     if rule and rule.get("min_probability") is not None:
         gate_probability = float(probability)
         if stamp.get("gate_source") == "raw":
             raw_probability = record.get("raw_probability")
             if isinstance(raw_probability, (int, float)) and not isinstance(raw_probability, bool):
                 gate_probability = float(raw_probability)
-        gate_passes = gate_probability >= rule["min_probability"]
+        anchor = gate_probability >= rule["min_probability"]
+        filler_min_probability = rule.get("filler_min_probability")
+        gate_passes = gate_probability >= (filler_min_probability if filler_min_probability is not None else rule["min_probability"])
     elif rule:
         gate_passes = ev >= rule["min_ev"]
     else:
@@ -744,6 +768,8 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         "eligible": eligible,
         "qualifies": bool(eligible and gate_passes and not stamp.get("suspended")) if rule else False,
     }
+    if anchor is not None:
+        updates["anchor"] = anchor
     # Guard: capture may only ever add price evidence. Freeze-time fields
     # (selection, probabilities, adjustment/rest evidence, rule, issue
     # time) are immutable — if a future edit puts anything else in this

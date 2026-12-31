@@ -484,10 +484,17 @@ def _build_ticket(legs: list[dict], index: int, strategy: str | None = None) -> 
     else:
         status, units = "won", (combined or 0.0) - 1
     model_probability = prod(float(row["probability"]) for row in live) if live else 0.0
+    # A ticket built under cover-legged stamps carries that rule's label
+    # even when a legacy-stamped leg tops the ranking; purely legacy
+    # tickets keep the top leg's stamped rule, as frozen.
+    cover_leg = next(
+        (row for row in legs if isinstance((row.get("ticket") or {}).get("min_anchors"), (int, float)) and not isinstance((row.get("ticket") or {}).get("min_anchors"), bool)),
+        None,
+    )
     return {
         "index": index,
         "strategy": strategy,
-        "rule": legs[0]["ticket"].get("rule"),
+        "rule": (cover_leg or legs[0])["ticket"].get("rule"),
         "league_counts": league_counts,
         "legs": [{"league": row.get("league", ""), "league_name": row.get("league_name") or row.get("league", ""), "fixture_id": row.get("fixture_id", ""), "selection": row.get("selection", ""), "decimal": row["ticket"]["decimal"], "ev": row["ticket"]["ev"], "result": row.get("result")} for row in legs],
         "combined_odds": round(combined, 4) if combined is not None else None,
@@ -619,6 +626,13 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
     since that is the book-disagreement chase on price alone. The
     floor is the most restrictive stamp of the day, mirroring the
     caps; a pool that cannot reach it derives no ticket.
+
+    Cover-legged days (ticket-hitrate-cover stamps also carry
+    ``min_anchors`` / ``filler_min_probability``) widen the pool with
+    filler legs stamped at the lower filler gate, but every subset must
+    still carry at least ``min_anchors`` anchor legs — the 65%-gated
+    legs remain the ticket's spine. Stamps without the field (all
+    legacy hit-rate days) derive unconstrained, exactly as frozen.
     """
     legs = [row for row in rows if ((stamp := row.get("ticket") or {}).get("qualifies") and stamp.get("ev") is not None)]
     if not legs:
@@ -675,6 +689,11 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
     cover_values = [float(stamp["cover_multiple"]) for row in legs if isinstance((stamp := row.get("ticket") or {}).get("cover_multiple"), (int, float)) and not isinstance(stamp.get("cover_multiple"), bool)]
     if cover_values:
         cover = max(cover_values)
+        # Cover-legged days (ticket-hitrate-cover qualifier stamps carry
+        # min_anchors): a ticket needs at least that many anchor legs;
+        # other legs may be fillers stamped at the lower filler gate.
+        # Legacy hit-rate days stamp no min_anchors and stay unconstrained.
+        min_anchors = _min_anchors([row.get("ticket") or {} for row in legs])
 
         def _probability(row: dict) -> float:
             value = row.get("probability")
@@ -684,8 +703,9 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
             """Cover-reaching subset with the best combined EV multiple.
 
             Money objective (ticket-hitrate): among subsets of 2..max_legs
-            legs honouring the per-league cap whose combined odds reach
-            the cover floor, choose the one maximizing
+            legs honouring the per-league cap (and, on cover-legged days,
+            carrying at least ``min_anchors`` anchor legs) whose combined
+            odds reach the cover floor, choose the one maximizing
             prod(probability * decimal) — the ticket's EV multiple (joint
             probability x combined odds). Ties break on higher joint
             probability, then fewer legs, then leg identity, so derivation
@@ -712,6 +732,8 @@ def _derive_tickets_impl(rows: list[dict]) -> list[dict]:
             best_ids: tuple[str, ...] = ()
             for size in range(2, min(max_legs, len(candidates)) + 1):
                 for combo in combinations(candidates, size):
+                    if min_anchors and sum(1 for row in combo if _ticket_anchor(row.get("ticket") or {})) < min_anchors:
+                        continue
                     if max_per_league and max(Counter(row.get("league", "") for row in combo).values()) > int(max_per_league):
                         continue
                     combined = prod(_decimal(row) for row in combo)
@@ -848,6 +870,17 @@ def _stamped_gate_text(rows: list[dict]) -> str:
     def _values(key: str) -> list[float]:
         return [float(stamp[key]) for stamp in stamps if isinstance(stamp.get(key), (int, float)) and not isinstance(stamp.get(key), bool)]
 
+    fillers = _values("filler_min_probability")
+    if fillers:
+        # Cover-legged day: name the tiered gate (the newer claim, as with
+        # mixed hit-rate days below) — anchors carry the ticket, fillers
+        # only top up the combined odds to the cover floor.
+        probabilities = _values("min_probability")
+        cover = max(_values("cover_multiple"), default=0.0)
+        floor = f"; ticket combined odds >= {cover:g}x" if cover else ""
+        source = " (raw probability gates NBA winner legs)" if any(stamp.get("gate_source") == "raw" for stamp in stamps) else ""
+        anchor_gate = f"{min(probabilities):.0%}" if probabilities else "the anchor gate"
+        return f"at least {_min_anchors(stamps)} legs model probability >= {anchor_gate}{source}, other legs >= {min(fillers):.0%}, calibration-active market, ECE <= 5.0pp at freeze{floor}"
     probabilities = _values("min_probability")
     if probabilities:
         cover = max(_values("cover_multiple"), default=0.0)
@@ -860,8 +893,40 @@ def _stamped_gate_text(rows: list[dict]) -> str:
     return "EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze"
 
 
-def _cover_diagnostic(rows: list[dict]) -> tuple[float, float | None]:
-    """(max achievable combined odds within stamped caps, cover floor).
+def _ticket_anchor(stamp: dict) -> bool:
+    """Whether a stamped leg counts as an anchor (>= min_probability) leg.
+
+    Cover-legged stamps carry the frozen ``anchor`` flag. Legacy hit-rate
+    stamps carry no such field, but their ``qualifies`` already meant the
+    leg cleared the probability gate, so they count as anchors; EV-rule
+    stamps (no ``min_probability``) never do — their legs qualified on EV
+    at unknown probability and must not anchor a cover ticket.
+    """
+    anchor = stamp.get("anchor")
+    if isinstance(anchor, bool):
+        return anchor
+    min_probability = stamp.get("min_probability")
+    return bool(stamp.get("qualifies")) and isinstance(min_probability, (int, float)) and not isinstance(min_probability, bool)
+
+
+def _min_anchors(stamps) -> int:
+    """Most restrictive stamped ``min_anchors`` among stamps (0 = none).
+
+    Only cover-legged stamps carry the field; legacy stamps return 0 and
+    derivation stays exactly as before. Callers pass the qualifier stamps
+    (mirroring how caps and the cover floor are read), except wording
+    helpers that describe the day as a whole.
+    """
+    values = [
+        int(stamp["min_anchors"])
+        for stamp in stamps
+        if isinstance(stamp.get("min_anchors"), (int, float)) and not isinstance(stamp.get("min_anchors"), bool)
+    ]
+    return max(values, default=0)
+
+
+def _cover_diagnostic(rows: list[dict]) -> tuple[float | None, float | None, int, int, int]:
+    """(max achievable odds, cover floor, anchors, fillers, min_anchors).
 
     Diagnostic for the none-today lines: distinguishes a gate failure
     (no qualified legs) from a floor failure (qualified legs whose pool
@@ -871,6 +936,12 @@ def _cover_diagnostic(rows: list[dict]) -> tuple[float, float | None]:
     stamped EV; see ``_derive_tickets_impl``) — never the wider
     eligible pool, whose unqualified legs must not inflate the figure.
     (The 40 largest prices; pool sizes in practice are single digits.)
+
+    Cover-legged days (qualifier stamps carrying ``min_anchors``) further
+    require that many anchor legs per subset, mirroring derivation; the
+    anchor/filler counts describe the pool so the none lines can say
+    which side of the cover rule failed. Legacy days report
+    ``min_anchors`` 0 and derive the figure exactly as before.
     """
     stamps = [row.get("ticket") or {} for row in rows]
 
@@ -882,21 +953,37 @@ def _cover_diagnostic(rows: list[dict]) -> tuple[float, float | None]:
     max_per_league = _cap("max_per_league", None)
     covers = [float(s["cover_multiple"]) for s in stamps if isinstance(s.get("cover_multiple"), (int, float)) and not isinstance(s.get("cover_multiple"), bool)]
     cover = max(covers) if covers else None
-    pool: list[tuple[float, str]] = []
+    qualifier_stamps = [
+        stamp for stamp in stamps if stamp.get("qualifies") and stamp.get("ev") is not None
+    ]
+    min_anchors = _min_anchors(qualifier_stamps)
+    pool: list[tuple[float, str, bool]] = []
     for row in rows:
         stamp = row.get("ticket") or {}
         decimal = stamp.get("decimal")
         if stamp.get("qualifies") and stamp.get("ev") is not None and isinstance(decimal, (int, float)) and not isinstance(decimal, bool) and decimal > 1:
-            pool.append((float(decimal), str(row.get("league", ""))))
+            pool.append((float(decimal), str(row.get("league", "")), _ticket_anchor(stamp)))
     pool.sort(reverse=True)
     pool = pool[:40]
+    anchors = sum(1 for _, _, anchor in pool if anchor)
+    fillers = len(pool) - anchors
     best = 1.0
+    found = False
     for size in range(2, min(max_legs, len(pool)) + 1):
         for combo in combinations(pool, size):
-            if max_per_league and max(Counter(league for _, league in combo).values()) > int(max_per_league):
+            if min_anchors and sum(1 for _, _, anchor in combo if anchor) < min_anchors:
                 continue
-            best = max(best, prod(decimal for decimal, _ in combo))
-    return best, cover
+            if max_per_league and max(Counter(league for _, league, _ in combo).values()) > int(max_per_league):
+                continue
+            found = True
+            best = max(best, prod(decimal for decimal, _, _ in combo))
+    if min_anchors and not found:
+        # No subset satisfies caps + anchor minimum at all (e.g. every
+        # anchor sits in one league capped below min_anchors): there is
+        # no achievable multiple to report, unlike legacy days where the
+        # 1.0 floor stands as before.
+        best = None
+    return best, cover, anchors, fillers, min_anchors
 
 
 def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
@@ -918,7 +1005,21 @@ def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
             qualified_rows = sum(1 for row in rows if (row.get("ticket") or {}).get("qualifies"))
             if not qualified_rows:
                 return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate ({_stamped_gate_text(rows)})."], []
-            best, cover = _cover_diagnostic(rows)
+            best, cover, anchors, fillers, min_anchors = _cover_diagnostic(rows)
+            if min_anchors:
+                # Cover-legged day: name the tier split and which side of
+                # the cover rule failed — anchor count or combined odds.
+                qualified_text = f"{qualified_rows} qualified ({anchors} anchor, {fillers} filler)"
+                counts_text = f"{len(priced_rows)} priced, {eligible_rows} eligible, {qualified_text}"
+                if anchors < min_anchors:
+                    return [f"TICKET: none today — {counts_text}; only {anchors} anchor leg(s) in the qualified pool — cover tickets need at least {min_anchors} ({_stamped_gate_text(rows)})."], []
+                if best is None:
+                    return [f"TICKET: none today — {counts_text}; no subset within the caps carries at least {min_anchors} anchor legs ({_stamped_gate_text(rows)})."], []
+                if cover is not None and best < cover:
+                    return [f"TICKET: none today — {counts_text}; qualified pool cannot reach the {cover:g}× cover floor within caps with at least {min_anchors} anchor legs (max achievable {best:.3f}×; {_stamped_gate_text(rows)})."], []
+                if cover is not None:
+                    return [f"TICKET: none today — {counts_text}; qualified pool reaches {best:.3f}× within caps with at least {min_anchors} anchor legs but no ticket was built from it (builder fill; {_stamped_gate_text(rows)})."], []
+                return [f"TICKET: none today — {counts_text}; no ticket could be built from the qualified pool within caps ({_stamped_gate_text(rows)})."], []
             if cover is not None and best < cover:
                 return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, {qualified_rows} qualified; qualified pool cannot reach the {cover:g}× cover floor within caps (max achievable {best:.3f}×; {_stamped_gate_text(rows)})."], []
             if cover is not None:
@@ -989,7 +1090,18 @@ def _draft_none_line(provisional: list[dict]) -> str | None:
     eligible = sum(1 for stamp in stamps if stamp.get("eligible"))
     qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
     if qualified:
-        best, cover = _cover_diagnostic(provisional)
+        best, cover, anchors, fillers, min_anchors = _cover_diagnostic(provisional)
+        if min_anchors:
+            counts_text = f"{len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified ({anchors} anchor, {fillers} filler)"
+            if anchors < min_anchors:
+                return f"TICKET (DRAFT): none yet — {counts_text}; only {anchors} anchor leg(s) in the qualified pool — cover tickets need at least {min_anchors} (each pick is re-decided and re-stamped at freeze)."
+            if best is None:
+                return f"TICKET (DRAFT): none yet — {counts_text}; no subset within the caps carries at least {min_anchors} anchor legs (each pick is re-decided and re-stamped at freeze)."
+            if cover is not None and best < cover:
+                return f"TICKET (DRAFT): none yet — {counts_text}; qualified pool cannot reach the {cover:g}× cover floor within caps with at least {min_anchors} anchor legs (max achievable {best:.3f}×; each pick is re-decided and re-stamped at freeze)."
+            if cover is not None:
+                return f"TICKET (DRAFT): none yet — {counts_text}; qualified pool reaches {best:.3f}× within caps with at least {min_anchors} anchor legs but no ticket was built from it yet (builder fill; each pick is re-decided and re-stamped at freeze)."
+            return f"TICKET (DRAFT): none yet — {counts_text}; no ticket could be built from the qualified pool within caps yet (each pick is re-decided and re-stamped at freeze)."
         if cover is not None and best < cover:
             return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified; qualified pool cannot reach the {cover:g}× cover floor within caps (max achievable {best:.3f}×; each pick is re-decided and re-stamped at freeze)."
         if cover is not None:
@@ -1196,8 +1308,16 @@ def ticket_document(rows: list[dict], day: date, empty: dict | None = None, repo
         priced = sum(1 for stamp in stamps if stamp.get("priced", stamp.get("decimal") is not None))
         eligible = sum(1 for stamp in stamps if stamp.get("eligible"))
         qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
+        # Filler segment only on cover-legged days (stamps carrying the
+        # filler gate): legacy days count qualified legs exactly as before.
+        fillers = sum(
+            1 for stamp in stamps
+            if stamp.get("qualifies") and not _ticket_anchor(stamp)
+            and isinstance(stamp.get("filler_min_probability"), (int, float)) and not isinstance(stamp.get("filler_min_probability"), bool)
+        )
+        filler_text = f" · {fillers} filler-eligible" if fillers else ""
         lines.append("")
-        lines.append(f"Gate census (this date): {len(rows)} pick(s) · {priced} priced · {len(stamps) - priced} unpriced · {eligible} eligible · {qualified} qualified.")
+        lines.append(f"Gate census (this date): {len(rows)} pick(s) · {priced} priced · {len(stamps) - priced} unpriced · {eligible} eligible · {qualified} qualified{filler_text}.")
     footer = "Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets."
     if show_draft:
         footer += " The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles."
