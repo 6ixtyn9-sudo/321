@@ -32,7 +32,7 @@ Kickoff (SAST) | League | Match                                     | Selection 
 321
 ───
 321 model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League          | Match                                | Selection                  | Model       | Baseline       | Edge          | Status
 ───────────────┼─────────────────┼──────────────────────────────────────┼────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
 08:00 SAST     | A-League Women  | Western Sydney  vs Canberra United   | Canberra United  or draw   | Model 75.0% | Baseline 65.2% | Edge +9.9 pp  | 🟢 WON  | score 1–2 | espn | ID espn:18992:401913213 | raw 77.3%; calibration -2.3 pp

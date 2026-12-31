@@ -41,7 +41,7 @@ Kickoff (SAST) | League | Match                                | Selection      
 321
 ───
 321 model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. Frozen combo picks: 2.
+Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS. Frozen combo picks: 2.
 Kickoff (SAST) | League                 | Match                               | Selection                                   | Model       | Baseline       | Edge          | Status
 ───────────────┼────────────────────────┼─────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
 07:50 SAST     | A-League Women         | Brisbane Roar vs Perth Glory        | Perth Glory or draw                         | Model 77.0% | Baseline 62.5% | Edge +14.5 pp | 🟢 WON  | score 0–1 | espn | ID espn:18992:401913211 | raw 78.2%; calibration -1.1 pp

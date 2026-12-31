@@ -25,7 +25,7 @@ Kickoff (SAST) | League | Match                                    | Selection  
 321
 ───
 321 model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League                 | Match                     | Selection        | Model       | Baseline       | Edge          | Status
 ───────────────┼────────────────────────┼───────────────────────────┼──────────────────┼─────────────┼────────────────┼───────────────┼───────
 19:30 SAST     | Belgian Pro League     | KAA Gent vs Antwerp       | KAA Gent or draw | Model 76.9% | Baseline 67.6% | Edge +9.3 pp  | 🟢 WON  | score 3–0 | espn | ID espn:3901:401878904 | raw 81.8%; calibration -4.9 pp

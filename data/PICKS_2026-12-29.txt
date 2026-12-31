@@ -44,7 +44,7 @@ Kickoff (SAST) | League | Match                                      | Selection
 321
 ───
 321 model: not proven optimal.
-Combo markets evaluated: 1X2 + Over/Under 2.5 and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
+Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
 Kickoff (SAST) | League                 | Match                                       | Selection                                   | Model       | Baseline       | Edge          | Status
 ───────────────┼────────────────────────┼─────────────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
 10:45 SAST     | A-League Men           | Melbourne Victory vs Wellington Phoenix     | Wellington Phoenix or draw                  | Model 75.6% | Baseline 61.5% | Edge +14.1 pp | 🟢 WON  | score 1–2 | espn | ID espn:3906:401892112 | raw 79.5%; calibration -3.9 pp
