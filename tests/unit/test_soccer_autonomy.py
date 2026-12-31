@@ -363,6 +363,28 @@ def test_winner_combo_outcome_and_copula():
     assert sports_model._copula_probability(0.0, None, 0.3, 0.0) == pytest.approx(0.25 + 0.304693 / (2 * 3.141592653589793), abs=2e-3)
 
 
+def test_winner_total_reference_line_is_derived_from_history():
+    # No hard-coded league constants: the reference line is the
+    # recency-weighted mean total floored to .5, computed point-in-time
+    # from the same history the total model uses. Same-day rows have
+    # weight 1.0, so the mean of 230/218/227 is exactly 225.0 -> 225.5.
+    from types import SimpleNamespace
+
+    from factory321.automation.calibration import _valid_selection
+
+    day = date(2026, 12, 1)
+    rows = [SimpleNamespace(day=day, score=score) for score in ((120, 110), (110, 108), (115, 112))]
+    assert sports_model._reference_total_line(rows, day, "nba") == 225.5
+    # Derived labels validate by shape; whole-number lines (push risk)
+    # and non-NFL draw combos do not.
+    assert _valid_selection("nba", "winner_total", "home & Over 225.5")
+    assert _valid_selection("nhl", "winner_total", "away & Under 5.5")
+    assert _valid_selection("nfl", "winner_total", "draw & Over 43.5")
+    assert not _valid_selection("nba", "winner_total", "home & Over 225")
+    assert not _valid_selection("nba", "winner_total", "draw & Over 225.5")
+    assert not _valid_selection("nba", "winner_total", "home & Over")
+
+
 def test_pick_can_return_winner_total_combo():
     probabilities = {
         "winner": {"home": 0.66, "away": 0.34},

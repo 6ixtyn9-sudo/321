@@ -14,11 +14,10 @@ class Sport:
     league_id: str
     min_team_games: int
     home_advantage: float
-    # Fixed reference total for winner x over/under combos, rounded to .5 so
-    # totals can never push. Approximate current league-average totals; the
-    # model mean/sd and baselines are re-estimated from live history each
-    # run, so the line is a reference point, not a forecast.
-    total_line: float | None = None
+    # No hard-coded total line: the winner_total reference line is derived
+    # point-in-time from recent league scoring in sports_model (recency-
+    # weighted mean total floored to .5, so totals can never push). The sd
+    # floor only guards degenerate histories.
     total_sd_floor: float = 0.0
 
 
@@ -29,9 +28,9 @@ class Sport:
 # ids to detect cross-sport leakage, never as an exact-match allowlist,
 # so the unverified nhl value is harmless.
 SPORTS = {
-    "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0, total_line=226.5, total_sd_floor=12.0),
-    "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0, total_line=43.5, total_sd_floor=7.0),
-    "nhl": Sport("nhl", "NHL", "hockey/nhl", "7", "7", 5, 45.0, total_line=5.5, total_sd_floor=1.0),
+    "nba": Sport("nba", "NBA", "basketball/nba", "40", "46", 5, 55.0, total_sd_floor=12.0),
+    "nfl": Sport("nfl", "NFL", "football/nfl", "20", "28", 3, 45.0, total_sd_floor=7.0),
+    "nhl": Sport("nhl", "NHL", "hockey/nhl", "7", "7", 5, 45.0, total_sd_floor=1.0),
 }
 # Presentation branding only (report/picks headings say 321). The identity
 # keys themselves ("soccer" in SUPPORTED_SPORTS/SPORT_ALIASES/league_sport,
