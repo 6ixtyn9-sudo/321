@@ -71,7 +71,9 @@ SELECTIONS = {
     "over25": {"Over 2.5", "Under 2.5"}, "btts": {"Yes", "No"},
     **{market: set(selections) for market, selections in COMBO_SELECTIONS.items()},
     "winner": {"home", "away", "draw"},
-    "winner_total": {f"{side} & {kind} {config.total_line:g}" for config in SPORTS.values() if config.total_line is not None for side in ("home", "away", "draw") for kind in ("Over", "Under")},
+    # winner_total labels carry the forecast-time derived line (e.g.
+    # "home & Over 227.5"); validated by shape in _valid_selection.
+    "winner_total": set(),
 }
 
 
@@ -156,13 +158,32 @@ def _timestamp(value: object) -> datetime | None:
     raise TypeError("timestamp must be an ISO string or datetime")
 
 
+def _valid_winner_total_selection(sport: str, selection: str) -> bool:
+    """Shape check for winner_total labels carrying a derived line.
+
+    Labels look like "home & Over 227.5": side & kind & a positive .5
+    line (integer totals can never push on a .5 line). Draw combos
+    exist only in the NFL, the only winner sport with draws.
+    """
+    try:
+        side, leg = (part.strip() for part in selection.split("&", 1))
+        kind, line_text = leg.split(None, 1)
+        line = float(line_text)
+    except (ValueError, AttributeError):
+        return False
+    if kind not in {"Over", "Under"} or line <= 0 or round(line * 2) % 2 == 0 or abs(line * 2 - round(line * 2)) > 1e-9:
+        return False
+    if side in {"home", "away"}:
+        return True
+    return side == "draw" and sport == "nfl"
+
+
 def _valid_selection(sport: str, market: str, selection: str) -> bool:
-    if not (isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ()) and selection in SELECTIONS.get(market, set()) and not (sport in {"nba", "nhl"} and market == "winner" and selection == "draw")):
+    if not (isinstance(sport, str) and isinstance(market, str) and isinstance(selection, str) and market in MARKETS.get(sport, ())):
         return False
     if market == "winner_total":
-        config = SPORTS.get(sport)
-        return config is not None and config.total_line is not None and selection.endswith(f" {config.total_line:g}")
-    return True
+        return sport in SPORTS and _valid_winner_total_selection(sport, selection)
+    return selection in SELECTIONS.get(market, set()) and not (sport in {"nba", "nhl"} and market == "winner" and selection == "draw")
 
 
 def _ranks(values: dict[int, float]) -> dict[int, int]:

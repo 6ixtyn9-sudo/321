@@ -9,7 +9,8 @@ a 17-game weekly football season, an 82-game basketball season with
 back-to-backs, and low-scoring hockey do not share the same statistics.
 
 Winner markets are joined with total-points over/under combos
-(``winner_total``) at each sport's fixed reference total line: the winner
+(``winner_total``) at a reference total line derived point-in-time from
+recent league scoring (recency-weighted mean total floored to .5): the winner
 probability comes from the blended ratings, the over probability from a
 normal total model around the teams' shrunk scoring expectations, and the
 joint from a Gaussian copula whose correlation is estimated from league
@@ -225,6 +226,16 @@ def _total_stats(rows: list[Fixture], reference: date, sport: str) -> tuple[floa
     return mean_total, math.sqrt(var_total), max(-0.5, min(0.7, rho))
 
 
+def _reference_line(mean_total: float) -> float:
+    """Reference total line from a mean total: floored to .5 (never pushes)."""
+    return math.floor(mean_total) + 0.5
+
+
+def _reference_total_line(rows: list[Fixture], reference: date, sport: str) -> float:
+    """Point-in-time reference line from the same weighted history as _total_stats."""
+    return _reference_line(_total_stats(rows, reference, sport)[0])
+
+
 def _copula_probability(lo: float | None, hi: float | None, rho: float, threshold: float) -> float:
     """P(lo < X < hi and Y > threshold) for standard normal (X, Y) with correlation rho."""
     if abs(rho) < 1e-12:
@@ -244,8 +255,7 @@ def _copula_probability(lo: float | None, hi: float | None, rho: float, threshol
 
 
 def _combo_baseline(rows: list[Fixture], reference: date, sport: str) -> dict[str, float]:
-    line = SPORTS[sport].total_line
-    assert line is not None
+    line = _reference_total_line(rows, reference, sport)
     suffix = f"{line:g}"
     sides = ("home", "away", "draw") if sport == "nfl" else ("home", "away")
     counts = {f"{side} & {kind} {suffix}": 1.0 for side in sides for kind in ("Over", "Under")}
@@ -260,9 +270,8 @@ def _combo_baseline(rows: list[Fixture], reference: date, sport: str) -> dict[st
 
 def _combo_probabilities(rows: list[Fixture], reference: date, sport: str, probabilities: dict[str, float], expected_total: float) -> dict[str, dict[str, float]]:
     config = SPORTS[sport]
-    line = config.total_line
-    assert line is not None
-    _, sd_total, rho = _total_stats(rows, reference, sport)
+    mean_total, sd_total, rho = _total_stats(rows, reference, sport)
+    line = _reference_line(mean_total)
     sd_total = max(sd_total, config.total_sd_floor)
     p_over = _ND.cdf((expected_total - line) / sd_total)
     p_home = probabilities["home"]
@@ -365,7 +374,7 @@ def forecast(fixture: Fixture, history: Iterable[Fixture], as_of_day: date | Non
     expected_away = _points(rows, away, reference, sport)
     raw = {"winner": probabilities}
     baselines = {"winner": baseline}
-    if SPORTS[sport].total_line is not None:
+    if sport in SPORTS:
         raw.update(_combo_probabilities(rows, reference, sport, probabilities, expected_home + expected_away))
         baselines["winner_total"] = _combo_baseline(rows, reference, sport)
     adjusted = calibration.transform(sport, raw) if calibration else raw
@@ -422,7 +431,7 @@ def pick(value: Forecast | None, calibration: Calibration | None = None, sport: 
     if form_evidence.get("blend_weight"):
         reasons.append(f"Dynamic recent-form blend {form_evidence['blend_weight']:.1%} ({form_evidence['window_days']}-day window, {form_evidence['half_life_days']:g}-day decay; recent games {form_evidence['home_recent_games']} / {form_evidence['away_recent_games']}); rest adjustment {form_evidence.get('rest_elo', 0.0):+.1f} Elo.")
     if market in WINNER_COMBO_MARKETS:
-        reasons.append(f"Winner combined with total points: expected total {value.expected_home + value.expected_away:.1f} versus line {SPORTS[sport].total_line:g}; joint probability from a Gaussian copula fitted to league history.")
+        reasons.append(f"Winner combined with total points: expected total {value.expected_home + value.expected_away:.1f} versus line {selection.rsplit(' ', 1)[-1]}; joint probability from a Gaussian copula fitted to league history.")
     if market in WINNER_COMBO_MARKETS and threshold < COMBO_MIN_PROBABILITY:
         reasons.append(f"Calibration-adaptive probability gate: effective {threshold:.1%} versus nominal {COMBO_MIN_PROBABILITY:.1%} for {market}; the calibrated baseline-edge gate is unchanged.")
     if adjusted:
