@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 55 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 01:17 SAST
+Provisional scan recorded at: 2026-12-31 02:17 SAST
 
 PROVISIONAL PICKS
 
@@ -53,8 +53,8 @@ Kickoff (SAST) | League                 | Match                                 
 17:00 SAST     | EFL League Two         | Northampton Town vs Bristol Rovers                   | Both teams to score: no                     | Model 58.5% | Baseline 43.4% | Edge +15.1 pp | —                                                           | 2027-01-02 05:00 SAST
 17:00 SAST     | English Premier League | Arsenal vs Ipswich Town                              | Arsenal to win + Over 2.5 goals             | Model 44.4% | Baseline 24.1% | Edge +20.3 pp | —                                                           | 2027-01-02 05:00 SAST
 17:00 SAST     | English Premier League | Brentford vs Crystal Palace                          | Brentford or draw                           | Model 80.7% | Baseline 69.7% | Edge +10.9 pp | @1.241 (implied from captured 1x2 (DraftKings)) · EV +0.1%  | 2027-01-02 05:00 SAST
-17:00 SAST     | English Premier League | Liverpool vs Coventry City                           | Liverpool to win                            | Model 61.5% | Baseline 39.3% | Edge +22.1 pp | @1.263 (DraftKings) · EV -22.4%                             | 2027-01-02 05:00 SAST
-17:00 SAST     | English Premier League | Nottingham Forest vs Fulham                          | Nottingham Forest or draw                   | Model 77.8% | Baseline 69.7% | Edge +8.1 pp  | @1.306 (implied from captured 1x2 (DraftKings)) · EV +1.6%  | 2027-01-02 05:00 SAST
+17:00 SAST     | English Premier League | Liverpool vs Coventry City                           | Liverpool to win                            | Model 61.5% | Baseline 39.3% | Edge +22.1 pp | @1.256 (DraftKings) · EV -22.8%                             | 2027-01-02 05:00 SAST
+17:00 SAST     | English Premier League | Nottingham Forest vs Fulham                          | Nottingham Forest or draw                   | Model 77.8% | Baseline 69.7% | Edge +8.1 pp  | @1.294 (implied from captured 1x2 (DraftKings)) · EV +0.7%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | AFC Fylde vs Boreham Wood                            | Boreham Wood or draw                        | Model 73.1% | Baseline 54.3% | Edge +18.8 pp | @1.298 (implied from captured 1x2 (DraftKings)) · EV -5.2%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | AFC Hornchurch vs Hartlepool United                  | Hartlepool United or draw                   | Model 79.2% | Baseline 54.3% | Edge +24.9 pp | @1.537 (implied from captured 1x2 (DraftKings)) · EV +21.8% | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Boston United vs Eastleigh                           | Eastleigh or draw                           | Model 75.7% | Baseline 54.3% | Edge +21.5 pp | @1.864 (implied from captured 1x2 (DraftKings)) · EV +41.2% | 2027-01-02 05:00 SAST

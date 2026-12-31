@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-31 01:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-31 02:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -26,11 +26,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**6 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**5 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-31 02:00 | NBA | Detroit Pistons – New Orleans Pelicans | Match winner: Detroit Pistons | 77.8% | 50.5% | +27.3 pp | **⚪ PENDING** |
 | 2026-12-31 02:30 | NBA | Toronto Raptors – Washington Wizards | Match winner: Toronto Raptors | 61.5% | 50.5% | +11.0 pp | **⚪ PENDING** |
 | 2026-12-31 03:00 | NBA | Chicago Bulls – Boston Celtics | Match winner: Boston Celtics | 63.4% | 48.9% | +14.5 pp | **⚪ PENDING** |
 | 2026-12-31 04:00 | Liga FPD | Cartaginés – Saprissa | Cartaginés or draw | 76.9% | 69.0% | +8.0 pp | **⚪ PENDING** |
@@ -40,7 +39,9 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 ## Settlement
 
-No frozen picks were due for settlement.
+| Fixture | Result | Score | Source |
+|---|---|---|---|
+| Detroit Pistons – New Orleans Pelicans | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Factor census (settled picks)
 
@@ -131,29 +132,29 @@ Rest stamp coverage: 0/80 settled picks carry rest_days (0%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `f64f8eb75a06`
-- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `e521cf9259f8`
-- **A-League Women**: 47 fixtures parsed; 42 finished; 5 scheduled; snapshot `ce2f8d302bb2`
-- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `6ae9a1a10e92`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `b61bbfca2d3f`
-- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `d28da5db0de1`
-- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `47f73619bf15`
-- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `b284669e75f0`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `d13d5306fc8b`
-- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `23cddba55dea`
-- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `b730b8defe84`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `f7171f909570`
-- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `72aea723afb8`
-- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `daac59a2313c`
-- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `fe767109d773`
-- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `148bd0690e89`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `3b26993f332e`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `d7fca9c69dd4`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `c5e0ad80a98d`
-- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `325cf98e2b30`
-- **NBA**: 513 fixtures parsed; 491 finished; 22 scheduled; snapshot `75254d6e7ec0`
-- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `8aa4e6cb39b8`
-- **NHL**: 655 fixtures parsed; 636 finished; 19 scheduled; snapshot `6c689cf132c6`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `c78b672f1cfd`
+- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `1c48b2f54ea0`
+- **A-League Women**: 47 fixtures parsed; 42 finished; 5 scheduled; snapshot `ba76083cefee`
+- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `e5a15d2dfcff`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `7904e4ee9183`
+- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `cb3ae37eb5de`
+- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `48f5270a7d73`
+- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `ae9d0fe6c96b`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `698f09f081f4`
+- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `de0dc31729ff`
+- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `d60ec899240a`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `192bb794c841`
+- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `bf3ba4f87fa8`
+- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `a3dfc22524cb`
+- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `024dd6592eae`
+- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `123b868199dc`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `561e577c652d`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `6ad8c1682fd4`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `597762ea3fde`
+- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `429f1a933dec`
+- **NBA**: 513 fixtures parsed; 491 finished; 21 scheduled; snapshot `95a886782842`
+- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `1303b499f8ab`
+- **NHL**: 656 fixtures parsed; 637 finished; 18 scheduled; snapshot `781ebc940b8f`
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet

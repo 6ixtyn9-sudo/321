@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 01:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 02:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -152,10 +152,10 @@ nhl:winner_total: active | 551 fixtures, 2204 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-6 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+5 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-No frozen picks were due for settlement.
+Detroit Pistons vs New Orleans Pelicans | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
@@ -180,9 +180,9 @@ Ligue 2: 105 fixtures; 99 finished; 6 scheduled.
 National League: 242 fixtures; 230 finished; 12 scheduled.
 SPFL Championship: 84 fixtures; 79 finished; 5 scheduled.
 Indian Football League: 42 fixtures; 41 finished; 1 scheduled.
-NBA: 513 fixtures; 491 finished; 22 scheduled.
+NBA: 513 fixtures; 491 finished; 21 scheduled.
 NFL: 242 fixtures; 240 finished; 2 scheduled.
-NHL: 655 fixtures; 636 finished; 19 scheduled.
+NHL: 656 fixtures; 637 finished; 18 scheduled.
 Auckland FC vs Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 Wellington Phoenix vs Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
