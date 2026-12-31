@@ -464,6 +464,10 @@ def test_workflow_is_autonomous_global_and_durable():
     # The duplicate latest.json report is no longer generated, so the
     # guarded add loop simply skips it.
     assert 'if [ -f "$file" ]' in persist["run"]
+    # Push-retry must discard unstaged runner leftovers before rebasing:
+    # a mid-run merge makes the first push stale, and git rebase refuses
+    # to run on the dirty tree the run leaves behind (benchmark-f8c03a9 loss).
+    assert "git restore ." in persist["run"] and persist["run"].index("git restore .") < persist["run"].index('git rebase "origin/')
 
 
 def test_active_workflow_persists_single_picks_file_and_summary():
