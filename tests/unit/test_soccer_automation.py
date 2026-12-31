@@ -455,7 +455,12 @@ def test_workflow_is_autonomous_global_and_durable():
     assert any("python -m pytest -q tests/unit tests/contract" in step.get("run", "") for step in steps)
     assert any(step.get("uses") == "actions/upload-artifact@v4" for step in steps)
     persist = next(step for step in steps if "git push origin" in step.get("run", ""))
-    assert "inputs.mode || 'live'" in persist["if"] and "inputs.action || 'auto'" in persist["if"]
+    assert "inputs.mode || 'live'" in persist["if"]
+    # Benchmark runs persist only benchmark.json, so the calibration
+    # monitor's evidence is durable in the repo; the no-ledger/no-picks
+    # guard for benchmark mode stands behind the ACTION_INPUT branch.
+    assert persist["env"]["ACTION_INPUT"] == "${{ inputs.action || 'auto' }}"
+    assert "benchmark.json" in persist["run"] and '"$ACTION_INPUT" = "benchmark"' in persist["run"]
     assert "data/PICKS*.txt" in persist["run"] and "auto_tickets_*.txt" not in persist["run"] and "picks_*.txt" not in persist["run"]
     # The duplicate latest.json report is no longer generated, so the
     # guarded add loop simply skips it.

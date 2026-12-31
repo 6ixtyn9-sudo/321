@@ -924,6 +924,26 @@ def test_ticket_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     assert (tmp_path / "reports" / "PICKS_2026-12-29_TICKET.txt").exists()
 
 
+def test_ticket_none_line_counts_qualified_pool_cover_unreachable():
+    # Regression (structural audit F-07): when qualified legs exist but the
+    # pool cannot reach the cover floor within caps, the none line must say
+    # so — it previously hardcoded "0 qualified; no leg cleared the gate",
+    # contradicting the gate census computed from the same stamps.
+    from factory321.automation.presentation import _draft_none_line, _ticket_headlines
+
+    def row(fixture_id, league, decimal):
+        return {"league": league, "fixture_id": fixture_id, "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": 0.8, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-hitrate", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.1, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+    rows = [row("a", "espn:3914", 1.21), row("b", "espn:3915", 1.25), row("c", "espn:3916", 1.16)]
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []  # best 3-leg product 1.754x < 2.5 floor
+    assert "3 qualified" in headlines[0] and "0 qualified" not in headlines[0]
+    assert "cannot reach the 2.5× cover floor" in headlines[0]
+    assert "max achievable 1.754×" in headlines[0]
+    draft = _draft_none_line(rows)
+    assert draft is not None and "3 qualified" in draft and "cannot reach" in draft
+
+
 def test_ticket_document_renders_legs_result_and_gate_variants():
     from factory321.automation.presentation import ticket_document
 
