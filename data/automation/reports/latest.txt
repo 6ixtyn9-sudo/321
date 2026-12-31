@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 22:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 23:18 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -88,7 +88,7 @@ soccer:1x2_btts: active | 1308 fixtures, 7848 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 1313 fixtures, 13086 selection-outcome observations | frozen 22, walk-forward 13064 | markets: 1x2 3924, over25 2619, btts 2616, double_chance 3927
   Bands: 0% n=0; raw; 10% 13/70 (18.6% observed), mean raw 14.0%, gap +4.5 pp → 17.5% (+7.5 pp; obs rank 9, adj rank 9); 20% 296/1409 (21.0% observed), mean raw 20.6%, gap +0.5 pp → 21.0% (+1.0 pp; obs rank 8, adj rank 8); 30% 514/1636 (31.4% observed), mean raw 30.2%, gap +1.2 pp → 31.4% (+1.4 pp; obs rank 7, adj rank 7)
-  Bands: 40% 1007/2261 (44.5% observed), mean raw 40.0%, gap +4.5 pp → 44.5% (+4.5 pp; obs rank 6, adj rank 6); 50% 1164/2328 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1254/2262 (55.4% observed), mean raw 60.0%, gap -4.6 pp → 55.5% (-4.5 pp; obs rank 4, adj rank 4); 70% 1125/1638 (68.7% observed), mean raw 69.8%, gap -1.1 pp → 68.7% (-1.3 pp; obs rank 3, adj rank 3)
+  Bands: 40% 1007/2261 (44.5% observed), mean raw 40.0%, gap +4.5 pp → 44.5% (+4.5 pp; obs rank 6, adj rank 6); 50% 1164/2328 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1254/2262 (55.4% observed), mean raw 60.0%, gap -4.6 pp → 55.5% (-4.5 pp; obs rank 4, adj rank 4); 70% 1125/1638 (68.7% observed), mean raw 69.8%, gap -1.1 pp → 68.7% (-1.3 pp; obs rank 3, adj rank 3)
   Bands: 80% 1116/1412 (79.0% observed), mean raw 79.4%, gap -0.4 pp → 79.0% (-1.0 pp; obs rank 2, adj rank 2); 90% 57/70 (81.4% observed), mean raw 86.0%, gap -4.5 pp → 82.5% (-7.5 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.0 pp | max direct-band gap: 4.6 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-2.4 pp); < adjusted (-3.5 pp); 20% < 30% observed (-10.4 pp); < adjusted (-10.4 pp); 30% < 40% observed (-13.1 pp); < adjusted (-13.1 pp)
@@ -151,12 +151,13 @@ nhl:winner_total: active | 552 fixtures, 2208 selection-outcome observations | f
   Observed rank inversions (all pairs): 40% 28.1% > 50% 27.3% (+0.8 pp; adjusted 28.6% vs 38.1%)
 
 PREDICTIONS
-6 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+5 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Atlanta Hawks vs Milwaukee Bucks | pending | score — | ESPN has no full-time result yet
 Cleveland Cavaliers vs LA Clippers | pending | score — | ESPN has no full-time result yet
 Indiana Pacers vs Orlando Magic | pending | score — | ESPN has no full-time result yet
+Minnesota Timberwolves vs Denver Nuggets | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
@@ -181,7 +182,7 @@ Ligue 2: 105 fixtures; 99 finished; 6 scheduled.
 National League: 242 fixtures; 230 finished; 12 scheduled.
 SPFL Championship: 84 fixtures; 79 finished; 5 scheduled.
 Indian Football League: 42 fixtures; 41 finished; 1 scheduled.
-NBA: 513 fixtures; 497 finished; 12 scheduled.
+NBA: 513 fixtures; 498 finished; 11 scheduled.
 NFL: 242 fixtures; 240 finished; 2 scheduled.
 NHL: 656 fixtures; 641 finished; 10 scheduled.
 Auckland FC vs Adelaide United FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
