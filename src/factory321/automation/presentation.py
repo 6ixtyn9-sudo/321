@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from datetime import date, datetime
+from itertools import combinations
 from math import prod
 
 from .calibration import COMBO_MARKETS
@@ -821,6 +822,43 @@ def _stamped_gate_text(rows: list[dict]) -> str:
     return "EV >= +5%, calibration-active market, ECE <= 5.0pp at freeze"
 
 
+def _cover_diagnostic(rows: list[dict]) -> tuple[float, float | None]:
+    """(max achievable combined odds within stamped caps, cover floor).
+
+    Diagnostic for the none-today lines: distinguishes a gate failure
+    (no qualified legs) from a floor failure (qualified legs whose pool
+    cannot reach the stamped cover_multiple within max_legs /
+    max_per_league caps). Brute force over subsets of the eligible
+    priced pool (the 40 largest prices; pool sizes in practice are
+    single digits).
+    """
+    stamps = [row.get("ticket") or {} for row in rows]
+
+    def _cap(key: str, default):
+        values = [int(s[key]) for s in stamps if isinstance(s.get(key), (int, float)) and not isinstance(s.get(key), bool)]
+        return min(values) if values else default
+
+    max_legs = _cap("max_legs", 4) or 4
+    max_per_league = _cap("max_per_league", None)
+    covers = [float(s["cover_multiple"]) for s in stamps if isinstance(s.get("cover_multiple"), (int, float)) and not isinstance(s.get("cover_multiple"), bool)]
+    cover = max(covers) if covers else None
+    pool: list[tuple[float, str]] = []
+    for row in rows:
+        stamp = row.get("ticket") or {}
+        decimal = stamp.get("decimal")
+        if stamp.get("eligible") and isinstance(decimal, (int, float)) and not isinstance(decimal, bool) and decimal > 1:
+            pool.append((float(decimal), str(row.get("league", ""))))
+    pool.sort(reverse=True)
+    pool = pool[:40]
+    best = 1.0
+    for size in range(2, min(max_legs, len(pool)) + 1):
+        for combo in combinations(pool, size):
+            if max_per_league and max(Counter(league for _, league in combo).values()) > int(max_per_league):
+                continue
+            best = max(best, prod(decimal for decimal, _ in combo))
+    return best, cover
+
+
 def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
     """(headlines, tickets) for a date's rows — the single source for the
     ticket lines embedded in PICKS files and the standalone ticket document.
@@ -837,7 +875,13 @@ def _ticket_headlines(rows: list[dict]) -> tuple[list[str], list[dict]]:
         priced_rows = [row for row in rows if (row.get("ticket") or {}).get("priced", (row.get("ticket") or {}).get("decimal") is not None)]
         if priced_rows:
             eligible_rows = sum(1 for row in priced_rows if (row.get("ticket") or {}).get("eligible"))
-            return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate ({_stamped_gate_text(rows)})."], []
+            qualified_rows = sum(1 for row in rows if (row.get("ticket") or {}).get("qualifies"))
+            if not qualified_rows:
+                return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, 0 qualified; no leg cleared the gate ({_stamped_gate_text(rows)})."], []
+            best, cover = _cover_diagnostic(rows)
+            if cover is not None:
+                return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, {qualified_rows} qualified; qualified pool cannot reach the {cover:g}× cover floor within caps (max achievable {best:.3f}×; {_stamped_gate_text(rows)})."], []
+            return [f"TICKET: none today — {len(priced_rows)} priced, {eligible_rows} eligible, {qualified_rows} qualified; no ticket could be built from the qualified pool within caps ({_stamped_gate_text(rows)})."], []
         stamped_rows = [row for row in rows if row.get("ticket")]
         if any(row.get("market") in ("winner", "1x2") for row in stamped_rows):
             return ["TICKET: none today — no price captured for any pick today; the odds feed returned no moneyline for these fixtures."], []
@@ -901,6 +945,12 @@ def _draft_none_line(provisional: list[dict]) -> str | None:
         return "TICKET (DRAFT): SUSPENDED — loss limit reached under the stamped rule; no new legs qualify (provisional assessment)."
     priced = sum(1 for stamp in stamps if stamp.get("priced", stamp.get("decimal") is not None))
     eligible = sum(1 for stamp in stamps if stamp.get("eligible"))
+    qualified = sum(1 for stamp in stamps if stamp.get("qualifies"))
+    if qualified:
+        best, cover = _cover_diagnostic(provisional)
+        if cover is not None:
+            return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified; qualified pool cannot reach the {cover:g}× cover floor within caps (max achievable {best:.3f}×; each pick is re-decided and re-stamped at freeze)."
+        return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · {qualified} qualified; no ticket could be built from the qualified pool within caps yet (each pick is re-decided and re-stamped at freeze)."
     return f"TICKET (DRAFT): none yet — {len(provisional)} provisional pick(s) assessed · {priced} priced · {eligible} eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze)."
 
 

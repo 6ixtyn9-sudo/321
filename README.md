@@ -45,7 +45,7 @@ NBA/NFL/NHL use separate dynamic winner brains (one per sport, including overtim
 
 ## GitHub Actions
 
-[`.github/workflows/soccer-automation.yml`](.github/workflows/soccer-automation.yml) runs every three hours at `17 */3 * * *` UTC (approximately 02:17, 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 and 23:17 SAST; GitHub may delay scheduled jobs). Scheduled and manual runs default to `auto`, live, all sports, all discovered leagues and three SAST dates starting today; pass the `sports` input (`soccer`, `nba`, `nfl`) to narrow a run. The workflow runs the ESPN tests and persists one picks file per kickoff date plus the ledger, metrics and diagnostic reports.
+[`.github/workflows/321-automation.yml`](.github/workflows/321-automation.yml) is dispatched hourly at minute :17 UTC by an external scheduler (cron-job.org `workflow_dispatch` calls); the committed workflow defines no GitHub `schedule:` trigger, so without that external dispatcher a fresh clone does not run unattended. Scheduled and manual runs default to `auto`, live, all sports, all discovered leagues and three SAST dates starting today; pass the `sports` input (`soccer`, `nba`, `nfl`) to narrow a run. The workflow runs the ESPN tests and persists one picks file per kickoff date plus the ledger, metrics and diagnostic reports.
 
 ## Tests
 

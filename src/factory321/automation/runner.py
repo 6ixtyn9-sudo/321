@@ -332,9 +332,11 @@ TICKET_SUSPENSION_MAX_UNITS_PER_SETTLED = -0.30
 TICKET_VERDICT_MIN_SETTLED = 30
 
 # GitHub Actions scheduled runs are best-effort and get dropped for hours
-# (observed 2026-12-28: scheduled slots missing for 16h). The workflow now
-# schedules hourly plus a staggered backup, so a gap beyond 4.5h means even
-# the redundant schedules were missed. When a scan
+# (observed 2026-12-28: scheduled slots missing for 16h). Runs are now
+# dispatched hourly at :17 UTC by an external scheduler (cron-job.org
+# workflow_dispatch; the committed workflow has no GitHub schedule
+# trigger), so a gap beyond 4.5h means several consecutive dispatches
+# were missed. When a scan
 # finally runs after such a gap, a pick whose freeze window opened and
 # closed during the gap may still freeze late — until 15 minutes before
 # kickoff, flagged in the ledger. Anything at/after kickoff is never frozen
