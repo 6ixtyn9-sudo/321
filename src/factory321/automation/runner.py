@@ -17,8 +17,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import goalie_probe, segments, sports_model
 from .calibration import (
-    MARKETS,
-    SELECTIONS,
+    _valid_selection,
     Calibration,
     compact_summary,
     compatible_version,
@@ -193,7 +192,7 @@ def load_state(path: Path) -> dict:
             dropped_records.append(key)
             del data["fixtures"][key]
             continue
-        if record["market"] not in MARKETS.get(sport, ()) or record["selection"] not in SELECTIONS.get(record["market"], set()) or (sport in {"nba", "nhl"} and record["selection"] == "draw"):
+        if not _valid_selection(sport, record["market"], record["selection"]):
             raise ValueError(f"invalid market/selection in prediction ledger record: {key}")
         if sport == "soccer" and record.get("model_version") != MODEL_VERSION:
             if not (_prior_dynamic_soccer_label(record.get("model_version")) and isinstance(record.get("form"), dict) and isinstance(record.get("selection_evidence"), dict)):
