@@ -3,10 +3,10 @@
 Ticket date: 2026-12-31 (SAST kickoff date)
 Rule: ticket-hitrate · ticket-standard · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), model probability >= 65% (raw probability gates NBA winner legs), calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x
 Decision frozen at: 2026-12-30 14:17 SAST
-Latest selection frozen at: 2026-12-31 10:17 SAST
+Latest selection frozen at: 2026-12-31 11:17 SAST
 
-TICKET: none today — 9 priced, 9 eligible, 4 qualified; qualified pool cannot reach the 2.5× cover floor within caps (max achievable 2.191×; model probability >= 65% (raw probability gates NBA winner legs), calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
+TICKET: none today — 10 priced, 10 eligible, 4 qualified; qualified pool cannot reach the 2.5× cover floor within caps (max achievable 2.191×; model probability >= 65% (raw probability gates NBA winner legs), calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
-Gate census (this date): 11 pick(s) · 9 priced · 2 unpriced · 9 eligible · 4 qualified.
+Gate census (this date): 12 pick(s) · 10 priced · 2 unpriced · 10 eligible · 4 qualified.
 
 Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets.

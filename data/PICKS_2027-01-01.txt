@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 28 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 10:45 SAST
+Provisional scan recorded at: 2026-12-31 11:17 SAST
 
 PROVISIONAL PICKS
 
@@ -26,7 +26,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | @1.172 (DraftKings) · EV -28.0% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | @1.171 (DraftKings) · EV -28.0% | 2026-12-31 15:15 SAST
 
 321
 ───
@@ -37,7 +37,7 @@ Kickoff (SAST) | League                 | Match                                 
 16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                          | Al Ahli or draw                                       | Model 75.9% | Baseline 54.5% | Edge +21.4 pp | @1.423 (implied from captured 1x2 (DraftKings)) · EV +8.0%  | 2027-01-01 04:00 SAST
 17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth               | Birmingham City to win                                | Model 58.1% | Baseline 42.3% | Edge +15.8 pp | @1.769 (DraftKings) · EV +2.7%                              | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Bristol City vs West Ham United             | West Ham United to win                                | Model 58.9% | Baseline 28.8% | Edge +30.0 pp | @1.625 (DraftKings) · EV -4.3%                              | 2027-01-01 05:00 SAST
-17:00 SAST     | EFL Championship       | Middlesbrough vs Preston North End          | Middlesbrough or Preston North End (no draw)          | Model 76.4% | Baseline 71.1% | Edge +5.3 pp  | @1.188 (implied from captured 1x2 (DraftKings)) · EV -9.2%  | 2027-01-01 05:00 SAST
+17:00 SAST     | EFL Championship       | Middlesbrough vs Preston North End          | Middlesbrough or Preston North End (no draw)          | Model 76.4% | Baseline 71.1% | Edge +5.3 pp  | @1.189 (implied from captured 1x2 (DraftKings)) · EV -9.2%  | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Norwich City vs Lincoln City                | Norwich City or draw                                  | Model 83.6% | Baseline 71.2% | Edge +12.4 pp | @1.262 (implied from captured 1x2 (DraftKings)) · EV +5.4%  | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Southampton vs Cardiff City                 | Over 2.5 goals (3 or more)                            | Model 63.0% | Baseline 52.2% | Edge +10.8 pp | —                                                           | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Swansea City vs Charlton Athletic           | Swansea City or draw                                  | Model 79.9% | Baseline 71.2% | Edge +8.7 pp  | @1.209 (implied from captured 1x2 (DraftKings)) · EV -3.4%  | 2027-01-01 05:00 SAST

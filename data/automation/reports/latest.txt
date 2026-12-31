@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 10:45 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 11:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -21,7 +21,7 @@ data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
-2026-12-31 | frozen | 11 frozen pick(s) | data/PICKS_2026-12-31.txt
+2026-12-31 | frozen | 12 frozen pick(s) | data/PICKS_2026-12-31.txt
 2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
 2027-01-02 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-02.txt
 
@@ -152,7 +152,7 @@ nhl:winner_total: active | 552 fixtures, 2208 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-5 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+6 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Central Coast Mariners FC vs Melbourne City FC | pending | score — | ESPN has no full-time result yet
@@ -233,10 +233,10 @@ Stockport County vs Burton Albion (EFL League One): freeze opens 12 hours before
 Plymouth Argyle vs Luton Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 Cambridge United vs Mansfield Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 York City vs Salford City (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
-95 additional no-prediction entries are omitted from this text report.
+94 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 91 | won 64 | lost 21 | pending/held 6 | void 0.
+Frozen picks: 92 | won 64 | lost 21 | pending/held 7 | void 0.
 Hit rate: 0.7529 | model Brier: 0.17721 | raw model Brier: 0.18387 | baseline Brier: 0.22524 | model_better.
 Basis: 85 settled frozen pick(s) (34 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
