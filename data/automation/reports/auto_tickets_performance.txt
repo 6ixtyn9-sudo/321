@@ -1,6 +1,6 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 87 | won 63 | lost 21 | pending/held 3 | void 0
+Frozen picks: 88 | won 63 | lost 21 | pending/held 4 | void 0
 Hit rate: 0.75 | model Brier: 0.17748 | raw model Brier: 0.18486 | baseline Brier: 0.22526
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +4.08u on 17u staked (+24.0%) · 17 priced settled of 84
@@ -14,13 +14,13 @@ Ticket eligibility nba:winner: priced 10 · unpriced 0 · eligible 10 · qualifi
 Ticket eligibility nhl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 1
 Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
-Ticket eligibility soccer:double_chance: priced 7 · unpriced 3 · eligible 7 · qualified 3
+Ticket eligibility soccer:double_chance: priced 8 · unpriced 3 · eligible 8 · qualified 4
 Ticket eligibility soccer:over25: priced 0 · unpriced 1 · eligible 0 · qualified 0
 NHL goalie probe: 9 pre-kickoff events stored · collecting: 9 pre-kickoff event(s) stored, no candidate yet
 Basketball · NBA: 23 frozen | won 20 | lost 3 | pending/held 0 | void 0
 American football · NFL: 1 frozen | won 1 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 1 | lost 2 | pending/held 1 | void 0
-321: 59 frozen | won 41 | lost 16 | pending/held 2 | void 0
+321: 60 frozen | won 41 | lost 16 | pending/held 3 | void 0
 
 FACTOR CENSUS (SETTLED PICKS)
 Sport:
@@ -130,7 +130,7 @@ soccer:double_chance: active | 1309 fixtures, 3925 selection-outcome observation
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:over25: active | 1308 fixtures, 2616 selection-outcome observations | frozen 5, walk-forward 2611
   Bands: 0% n=0; raw; 10% n=0; raw; 20% 7/21 (33.3% observed), mean raw 23.3%, gap +10.1 pp → 29.0% (+9.0 pp; obs rank 7, adj rank 7); 30% 103/304 (33.9% observed), mean raw 31.6%, gap +2.3 pp → 33.8% (+3.8 pp; obs rank 6, adj rank 6)
-  Bands: 40% 315/653 (48.2% observed), mean raw 40.0%, gap +8.2 pp → 48.1% (+8.1 pp; obs rank 5, adj rank 5); 50% 330/660 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 338/654 (51.7% observed), mean raw 60.0%, gap -8.3 pp → 51.8% (-8.2 pp; obs rank 3, adj rank 3); 70% 202/304 (66.4% observed), mean raw 68.4%, gap -2.0 pp → 66.6% (-3.4 pp; obs rank 1, adj rank 2)
+  Bands: 40% 315/653 (48.2% observed), mean raw 40.0%, gap +8.2 pp → 48.1% (+8.1 pp; obs rank 5, adj rank 5); 50% 330/660 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 338/654 (51.7% observed), mean raw 60.0%, gap -8.3 pp → 51.8% (-8.2 pp; obs rank 3, adj rank 3); 70% 202/304 (66.4% observed), mean raw 68.4%, gap -2.0 pp → 66.6% (-3.4 pp; obs rank 1, adj rank 2)
   Bands: 80% 13/20 (65.0% observed), mean raw 76.8%, gap -11.8 pp → 70.0% (-10.0 pp; obs rank 2, adj rank 1); 90% n=0; raw; 100% n=0; raw
   Full-band ECE (descriptive): 4.8 pp | max direct-band gap: 11.8 pp | supported bands: 7/11.
   Adjacent ranks: 20% < 30% observed (-0.5 pp); < adjusted (-4.7 pp); 30% < 40% observed (-14.4 pp); < adjusted (-14.4 pp); 40% < 50% observed (-1.8 pp); < adjusted (-1.9 pp)

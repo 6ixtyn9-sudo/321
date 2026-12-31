@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 06:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 07:18 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -21,7 +21,7 @@ data/PICKS_2026-12-30_TICKET.txt
 data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
-2026-12-31 | frozen | 7 frozen pick(s) | data/PICKS_2026-12-31.txt
+2026-12-31 | frozen | 8 frozen pick(s) | data/PICKS_2026-12-31.txt
 2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
 2027-01-02 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-02.txt
 
@@ -52,7 +52,7 @@ soccer:double_chance: active | 1309 fixtures, 3925 selection-outcome observation
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:over25: active | 1308 fixtures, 2616 selection-outcome observations | frozen 5, walk-forward 2611
   Bands: 0% n=0; raw; 10% n=0; raw; 20% 7/21 (33.3% observed), mean raw 23.3%, gap +10.1 pp → 29.0% (+9.0 pp; obs rank 7, adj rank 7); 30% 103/304 (33.9% observed), mean raw 31.6%, gap +2.3 pp → 33.8% (+3.8 pp; obs rank 6, adj rank 6)
-  Bands: 40% 315/653 (48.2% observed), mean raw 40.0%, gap +8.2 pp → 48.1% (+8.1 pp; obs rank 5, adj rank 5); 50% 330/660 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 338/654 (51.7% observed), mean raw 60.0%, gap -8.3 pp → 51.8% (-8.2 pp; obs rank 3, adj rank 3); 70% 202/304 (66.4% observed), mean raw 68.4%, gap -2.0 pp → 66.6% (-3.4 pp; obs rank 1, adj rank 2)
+  Bands: 40% 315/653 (48.2% observed), mean raw 40.0%, gap +8.2 pp → 48.1% (+8.1 pp; obs rank 5, adj rank 5); 50% 330/660 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 338/654 (51.7% observed), mean raw 60.0%, gap -8.3 pp → 51.8% (-8.2 pp; obs rank 3, adj rank 3); 70% 202/304 (66.4% observed), mean raw 68.4%, gap -2.0 pp → 66.6% (-3.4 pp; obs rank 1, adj rank 2)
   Bands: 80% 13/20 (65.0% observed), mean raw 76.8%, gap -11.8 pp → 70.0% (-10.0 pp; obs rank 2, adj rank 1); 90% n=0; raw; 100% n=0; raw
   Full-band ECE (descriptive): 4.8 pp | max direct-band gap: 11.8 pp | supported bands: 7/11.
   Adjacent ranks: 20% < 30% observed (-0.5 pp); < adjusted (-4.7 pp); 30% < 40% observed (-14.4 pp); < adjusted (-14.4 pp); 40% < 50% observed (-1.8 pp); < adjusted (-1.9 pp)
@@ -152,11 +152,9 @@ nhl:winner_total: active | 552 fixtures, 2208 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 
 PREDICTIONS
-2 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+3 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Cartaginés vs Saprissa | win | score 1–1 | espn
-Chicago Bulls vs Boston Celtics | win | score 100–115 | espn
 Los Angeles Kings vs Toronto Maple Leafs | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
@@ -164,7 +162,7 @@ Discovered 23 leagues; selected 23; source espn.
 Slug boards: eng.1 17 events/17 parsed; esp.1 9 events/9 parsed; fra.1 9 events/9 parsed; ger.1 0 events/0 parsed; ita.1 10 events/10 parsed; uefa.champions 0 events/0 parsed.
 Liga FPD: 65 fixtures; 65 finished; 0 scheduled.
 A-League Men: 57 fixtures; 52 finished; 5 scheduled.
-A-League Women: 47 fixtures; 42 finished; 5 scheduled.
+A-League Women: 47 fixtures; 42 finished; 4 scheduled.
 Saudi Pro League: 117 fixtures; 108 finished; 9 scheduled.
 Taca de Portugal: 79 fixtures; 78 finished; 1 scheduled.
 English Premier League: 168 fixtures; 160 finished; 8 scheduled.
@@ -182,20 +180,19 @@ Ligue 2: 105 fixtures; 99 finished; 6 scheduled.
 National League: 242 fixtures; 230 finished; 12 scheduled.
 SPFL Championship: 84 fixtures; 79 finished; 5 scheduled.
 Indian Football League: 42 fixtures; 41 finished; 1 scheduled.
-NBA: 513 fixtures; 494 finished; 16 scheduled.
+NBA: 513 fixtures; 496 finished; 16 scheduled.
 NFL: 242 fixtures; 240 finished; 2 scheduled.
-NHL: 656 fixtures; 639 finished; 15 scheduled.
+NHL: 656 fixtures; 640 finished; 15 scheduled.
 Auckland FC vs Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 Wellington Phoenix vs Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
 Sydney FC vs Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
-Central Coast Mariners vs Melbourne City (A-League Women): freeze cutoff passed (60 minutes before kickoff); no new pick
+Central Coast Mariners vs Melbourne City (A-League Women): not scheduled: live
 Newcastle Jets  vs Wellington Phoenix (A-League Women): freeze opens 12 hours before kickoff (2026-12-31 20:00 SAST); not frozen yet
 Sydney FC  vs Brisbane Roar (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 19:50 SAST); not frozen yet
 Canberra United  vs Melbourne Victory  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 20:00 SAST); not frozen yet
 Western Sydney  vs Adelaide United  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 21:00 SAST); not frozen yet
 Al Ettifaq vs Al Fayha (Saudi Pro League): no market clears its probability, baseline-edge and evidence gates
-Al Ittihad vs Al Taawoun (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 07:00 SAST); not frozen yet
 Abha vs Al Fateh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-01 02:50 SAST); not frozen yet
 Neom SC vs Al Ahli (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-01 04:00 SAST); not frozen yet
 Al Nassr vs Al Hilal (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-01 06:30 SAST); not frozen yet
@@ -235,10 +232,11 @@ AFC Wimbledon vs Peterborough United (EFL League One): freeze opens 12 hours bef
 Stockport County vs Burton Albion (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 Plymouth Argyle vs Luton Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 Cambridge United vs Mansfield Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
-99 additional no-prediction entries are omitted from this text report.
+York City vs Salford City (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
+98 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 87 | won 63 | lost 21 | pending/held 3 | void 0.
+Frozen picks: 88 | won 63 | lost 21 | pending/held 4 | void 0.
 Hit rate: 0.75 | model Brier: 0.17748 | raw model Brier: 0.18486 | baseline Brier: 0.22526 | model_better.
 Basis: 84 settled frozen pick(s) (33 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.

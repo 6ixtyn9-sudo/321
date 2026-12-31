@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 55 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 06:18 SAST
+Provisional scan recorded at: 2026-12-31 07:18 SAST
 
 PROVISIONAL PICKS
 
@@ -35,7 +35,7 @@ Kickoff (SAST) | League | Match                                         | Select
 ───
 Kickoff (SAST) | League                 | Match                                                | Selection                                   | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
 ───────────────┼────────────────────────┼──────────────────────────────────────────────────────┼─────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
-06:00 SAST     | A-League Men           | Wellington Phoenix vs Newcastle Jets                 | Wellington Phoenix to win                   | Model 58.9% | Baseline 38.6% | Edge +20.3 pp | @1.833 (DraftKings) · EV +8.0%                              | 2027-01-01 18:00 SAST
+06:00 SAST     | A-League Men           | Wellington Phoenix vs Newcastle Jets                 | Wellington Phoenix to win                   | Model 58.9% | Baseline 38.6% | Edge +20.3 pp | @1.909 (DraftKings) · EV +12.4%                             | 2027-01-01 18:00 SAST
 08:00 SAST     | A-League Women         | Canberra United  vs Melbourne Victory                | Under 2.5 goals (0–2)                       | Model 67.6% | Baseline 60.1% | Edge +7.5 pp  | —                                                           | 2027-01-01 20:00 SAST
 10:40 SAST     | A-League Men           | Sydney FC vs Brisbane Roar FC                        | Sydney FC or draw                           | Model 76.6% | Baseline 68.3% | Edge +8.3 pp  | @1.295 (implied from captured 1x2 (DraftKings)) · EV -0.8%  | 2027-01-01 22:40 SAST
 13:30 SAST     | Serie A                | Cagliari vs Genoa                                    | Under 2.5 goals (0–2)                       | Model 57.3% | Baseline 37.5% | Edge +19.9 pp | —                                                           | 2027-01-02 01:30 SAST
