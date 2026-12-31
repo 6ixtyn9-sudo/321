@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-31 02:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-31 03:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -26,12 +26,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**5 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**3 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2026-12-31 02:30 | NBA | Toronto Raptors – Washington Wizards | Match winner: Toronto Raptors | 61.5% | 50.5% | +11.0 pp | **⚪ PENDING** |
-| 2026-12-31 03:00 | NBA | Chicago Bulls – Boston Celtics | Match winner: Boston Celtics | 63.4% | 48.9% | +14.5 pp | **⚪ PENDING** |
 | 2026-12-31 04:00 | Liga FPD | Cartaginés – Saprissa | Cartaginés or draw | 76.9% | 69.0% | +8.0 pp | **⚪ PENDING** |
 | 2026-12-31 05:00 | NHL | Los Angeles Kings – Toronto Maple Leafs | Match winner: Los Angeles Kings | 60.7% | 52.7% | +7.9 pp | **⚪ PENDING** |
 | 2026-12-31 10:00 | A-League Men | Central Coast Mariners FC – Melbourne City FC | Melbourne City FC or draw | 75.9% | 60.5% | +15.4 pp | **⚪ PENDING** |
@@ -42,6 +40,8 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | Fixture | Result | Score | Source |
 |---|---|---|---|
 | Detroit Pistons – New Orleans Pelicans | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Toronto Raptors – Washington Wizards | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Chicago Bulls – Boston Celtics | **⚪ PENDING** | — | ESPN has no full-time result yet |
 
 ## Factor census (settled picks)
 
@@ -132,29 +132,29 @@ Rest stamp coverage: 0/80 settled picks carry rest_days (0%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `c78b672f1cfd`
-- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `1c48b2f54ea0`
-- **A-League Women**: 47 fixtures parsed; 42 finished; 5 scheduled; snapshot `ba76083cefee`
-- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `e5a15d2dfcff`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `7904e4ee9183`
-- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `cb3ae37eb5de`
-- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `48f5270a7d73`
-- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `ae9d0fe6c96b`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `698f09f081f4`
-- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `de0dc31729ff`
-- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `d60ec899240a`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `192bb794c841`
-- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `bf3ba4f87fa8`
-- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `a3dfc22524cb`
-- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `024dd6592eae`
-- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `123b868199dc`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `561e577c652d`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `6ad8c1682fd4`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `597762ea3fde`
-- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `429f1a933dec`
-- **NBA**: 513 fixtures parsed; 491 finished; 21 scheduled; snapshot `95a886782842`
-- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `1303b499f8ab`
-- **NHL**: 656 fixtures parsed; 637 finished; 18 scheduled; snapshot `781ebc940b8f`
+- **Liga FPD**: 65 fixtures parsed; 64 finished; 1 scheduled; snapshot `ee6ebea65869`
+- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `f8379b1158a5`
+- **A-League Women**: 47 fixtures parsed; 42 finished; 5 scheduled; snapshot `1ebe4a5bfa53`
+- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `955b6f489a68`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `597b2e3ce4c2`
+- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `958ed85a1534`
+- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `b8d9e0e0f54f`
+- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `53f11e981645`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `77fe2825dc1a`
+- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `f014d48ffb49`
+- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `0bde8438d162`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `07defc02a4e4`
+- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `2e25e9d74f04`
+- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `73d179a936e9`
+- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `5668057453c6`
+- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `f139f701b314`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `e4e677b77615`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `20d699622f22`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `c7e27d06eb25`
+- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `8211eb3eb8ee`
+- **NBA**: 513 fixtures parsed; 491 finished; 19 scheduled; snapshot `7ef69ebfe705`
+- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `c4d47eda831e`
+- **NHL**: 656 fixtures parsed; 637 finished; 17 scheduled; snapshot `3a7891b8b071`
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
@@ -164,7 +164,7 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Sydney FC  – Brisbane Roar (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 19:50 SAST); not frozen yet
 - Canberra United  – Melbourne Victory  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 20:00 SAST); not frozen yet
 - Western Sydney  – Adelaide United  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 21:00 SAST); not frozen yet
-- Al Ettifaq – Al Fayha (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 03:10 SAST); not frozen yet
+- Al Ettifaq – Al Fayha (Saudi Pro League): no market clears its probability, baseline-edge and evidence gates
 - Al Kholood – Al Hazem (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 05:10 SAST); not frozen yet
 - Al Ittihad – Al Taawoun (Saudi Pro League): freeze opens 12 hours before kickoff (2026-12-31 07:00 SAST); not frozen yet
 - Abha – Al Fateh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-01 02:50 SAST); not frozen yet

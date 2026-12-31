@@ -9,24 +9,24 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 29 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2026-12-31 02:17 SAST
+Provisional scan recorded at: 2026-12-31 03:18 SAST
 
 PROVISIONAL PICKS
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 BASKETBALL · NBA
 ────────────────
-Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Price / EV | Freeze opens         
-───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────┼──────────────────────
-03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.4% | Baseline 48.9% | Edge +17.5 pp | —          | 2026-12-31 15:00 SAST
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 63.9% | Baseline 51.1% | Edge +12.8 pp | —          | 2026-12-31 15:00 SAST
-04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 63.9% | Baseline 51.1% | Edge +12.8 pp | —          | 2026-12-31 16:00 SAST
+Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
+───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
+03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.4% | Baseline 48.9% | Edge +17.5 pp | @1.164 (DraftKings) · EV -22.7% | 2026-12-31 15:00 SAST
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 63.9% | Baseline 51.1% | Edge +12.8 pp | @1.730 (DraftKings) · EV +10.6% | 2026-12-31 15:00 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 63.9% | Baseline 51.1% | Edge +12.8 pp | —                               | 2026-12-31 16:00 SAST
 
 AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | @1.173 (DraftKings) · EV -27.9% | 2026-12-31 15:15 SAST
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | @1.174 (DraftKings) · EV -27.8% | 2026-12-31 15:15 SAST
 
 321
 ───
@@ -59,8 +59,8 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 84.1% | Baseline 69.7% | Edge +14.4 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.2%  | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.816 · model 44.0% · EV not shown (draft) · flat 1u (paper) · strategy: anchor · concentration: 2× EFL Championship
-TICKET 2 (DRAFT ticket-hitrate): 3 legs · combined odds 2.549 · model 47.8% · EV not shown (draft) · flat 1u (paper) · strategy: builder
+TICKET (DRAFT ticket-hitrate): 4 legs · combined odds 2.816 · model 44.0% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL Championship
+TICKET 2 (DRAFT ticket-hitrate): 3 legs · combined odds 2.549 · model 47.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 TICKET 3 (DRAFT ticket-hitrate): 4 legs · combined odds 3.701 · model 33.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).

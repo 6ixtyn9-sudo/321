@@ -23,8 +23,8 @@ EXPERIMENTAL — probability feedback active; not independently validated on liv
 Kickoff (SAST) | League | Match                                   | Selection                     | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼─────────────────────────────────────────┼───────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
 02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans | Match winner: Detroit Pistons | Model 77.8% | Baseline 50.5% | Edge +27.3 pp | ⚪ PENDING | @1.270 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910220 | raw 75.6%; calibration +2.2 pp
-02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors | Model 61.5% | Baseline 50.5% | Edge +11.0 pp | ⚪ PENDING | @1.341 DraftKings | ID espn:nba:401910221 | raw 58.8%; calibration +2.7 pp
-03:00 SAST     | NBA    | Chicago Bulls vs Boston Celtics         | Match winner: Boston Celtics  | Model 63.4% | Baseline 48.9% | Edge +14.5 pp | ⚪ PENDING | @1.167 DraftKings | ID espn:nba:401910222 | raw 59.8%; calibration +3.6 pp
+02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards   | Match winner: Toronto Raptors | Model 61.5% | Baseline 50.5% | Edge +11.0 pp | ⚪ PENDING | @1.341 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910221 | raw 58.8%; calibration +2.7 pp
+03:00 SAST     | NBA    | Chicago Bulls vs Boston Celtics         | Match winner: Boston Celtics  | Model 63.4% | Baseline 48.9% | Edge +14.5 pp | ⚪ PENDING | @1.167 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910222 | raw 59.8%; calibration +3.6 pp
 
 ICE HOCKEY · NHL
 ────────────────
@@ -49,7 +49,7 @@ Kickoff (SAST) | League | Match                              | Selection        
 ───────────────┼────────┼────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks   | Match winner: Atlanta Hawks       | Model 77.9% | Baseline 51.1% | Edge +26.7 pp | @1.235 (DraftKings) · EV -3.8%  | 2026-12-31 10:00 SAST
 22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers | Match winner: Cleveland Cavaliers | Model 69.5% | Baseline 51.1% | Edge +18.4 pp | @1.185 (DraftKings) · EV -17.6% | 2026-12-31 10:00 SAST
-22:00 SAST     | NBA    | Indiana Pacers vs Orlando Magic    | Match winner: Indiana Pacers      | Model 61.2% | Baseline 51.1% | Edge +10.1 pp | —                               | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Indiana Pacers vs Orlando Magic    | Match winner: Indiana Pacers      | Model 61.2% | Baseline 51.1% | Edge +10.1 pp | @1.719 (DraftKings) · EV +5.2%  | 2026-12-31 10:00 SAST
 
 321
 ───
@@ -58,7 +58,7 @@ Kickoff (SAST) | League           | Match                    | Selection        
 17:10 SAST     | Saudi Pro League | Al Kholood vs Al Hazem   | Over 2.5 goals (3 or more) | Model 67.4% | Baseline 59.9% | Edge +7.5 pp  | —                                                          | 2026-12-31 05:10 SAST
 19:00 SAST     | Saudi Pro League | Al Ittihad vs Al Taawoun | Al Ittihad or draw         | Model 83.7% | Baseline 69.3% | Edge +14.4 pp | @1.197 (implied from captured 1x2 (DraftKings)) · EV +0.2% | 2026-12-31 07:00 SAST
 
-TICKET (DRAFT): none yet — 5 provisional pick(s) assessed · 3 priced · 3 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
+TICKET (DRAFT): none yet — 5 provisional pick(s) assessed · 4 priced · 4 eligible · 0 qualified; no leg has cleared the gate yet (each pick is re-decided and re-stamped at freeze).
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
