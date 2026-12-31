@@ -175,6 +175,12 @@ jobs:
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF}"; then exit 0; fi
             git fetch origin "$GITHUB_REF"
+            # The run leaves regenerated reports unstaged in the tree
+            # (benchmark runs stage only benchmark.json), and git rebase
+            # refuses to run on a dirty tree — exactly the race this loop
+            # exists for (e.g. a PR merging mid-run). The committed
+            # artifacts are already safe in HEAD, so discard the rest.
+            git restore .
             git rebase "origin/${GITHUB_REF_NAME}"
           done
           exit 1
