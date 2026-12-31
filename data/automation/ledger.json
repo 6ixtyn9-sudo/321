@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-31T03:18:14Z",
+    "as_of": "2026-12-31T04:18:03Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -120,23 +120,23 @@
             "wins": 122
           },
           {
-            "adjustment_pp": 4.0,
-            "calibrated": 0.64,
+            "adjustment_pp": 4.179104,
+            "calibrated": 0.641791,
             "calibrated_rank": 3,
-            "effective_observations": 190.0,
+            "effective_observations": 191.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.596958,
-            "n": 190,
-            "observed_error_pp": 4.514699,
+            "mean_probability": 0.596965,
+            "n": 191,
+            "observed_error_pp": 4.701417,
             "observed_rank": 3,
-            "probability_sum": 113.422072532836,
+            "probability_sum": 114.020293245632,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.642105,
-            "wins": 122
+            "win_rate": 0.643979,
+            "wins": 123
           },
           {
             "adjustment_pp": -3.333333,
@@ -215,15 +215,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 415,
+        "fixtures": 416,
         "market": "winner",
         "market_counts": {
-          "winner": 828
+          "winner": 829
         },
-        "observations": 828,
+        "observations": 829,
         "restored": false,
         "sources": {
-          "frozen": 22,
+          "frozen": 23,
           "walk_forward": 806
         },
         "sport": "nba",
@@ -2187,23 +2187,23 @@
             "wins": 1108
           },
           {
-            "adjustment_pp": -1.27809,
-            "calibrated": 0.787219,
+            "adjustment_pp": -1.263158,
+            "calibrated": 0.787368,
             "calibrated_rank": 2,
-            "effective_observations": 1414.0,
+            "effective_observations": 1415.0,
             "evidence": "direct",
             "label": 80,
-            "mean_probability": 0.794414,
-            "n": 1414,
-            "observed_error_pp": -0.728498,
+            "mean_probability": 0.794401,
+            "n": 1415,
+            "observed_error_pp": -0.712166,
             "observed_rank": 2,
-            "probability_sum": 1123.30095852264,
+            "probability_sum": 1124.077147208026,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": 0.787129,
-            "wins": 1113
+            "win_rate": 0.787279,
+            "wins": 1114
           },
           {
             "adjustment_pp": -7.721519,
@@ -2244,18 +2244,18 @@
             "wins": 0
           }
         ],
-        "fixtures": 1308,
+        "fixtures": 1309,
         "market": "all",
         "market_counts": {
           "1x2": 3924,
           "btts": 2616,
-          "double_chance": 3924,
+          "double_chance": 3925,
           "over25": 2616
         },
-        "observations": 13080,
+        "observations": 13081,
         "restored": false,
         "sources": {
-          "frozen": 17,
+          "frozen": 18,
           "walk_forward": 13063
         },
         "sport": "soccer",
@@ -2642,23 +2642,23 @@
             "wins": 734
           },
           {
-            "adjustment_pp": -1.082621,
-            "calibrated": 0.789174,
+            "adjustment_pp": -1.067616,
+            "calibrated": 0.789324,
             "calibrated_rank": 2,
-            "effective_observations": 1394.0,
+            "effective_observations": 1395.0,
             "evidence": "direct",
             "label": 80,
-            "mean_probability": 0.794794,
-            "n": 1394,
-            "observed_error_pp": -0.569835,
+            "mean_probability": 0.794781,
+            "n": 1395,
+            "observed_error_pp": -0.553383,
             "observed_rank": 2,
-            "probability_sum": 1107.943499068027,
+            "probability_sum": 1108.719687753413,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": 0.789096,
-            "wins": 1100
+            "win_rate": 0.789247,
+            "wins": 1101
           },
           {
             "adjustment_pp": -7.721519,
@@ -2699,15 +2699,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 1308,
+        "fixtures": 1309,
         "market": "double_chance",
         "market_counts": {
-          "double_chance": 3924
+          "double_chance": 3925
         },
-        "observations": 3924,
+        "observations": 3925,
         "restored": false,
         "sources": {
-          "frozen": 9,
+          "frozen": 10,
           "walk_forward": 3915
         },
         "sport": "soccer",
@@ -2819,7 +2819,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 660,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 4,
             "probability_sum": 330.0,
             "range": [
@@ -25021,6 +25021,8 @@
         "version": 1
       },
       "edge": 0.079514,
+      "espn_event_id": "401955589",
+      "espn_league_id": "4005",
       "feature_cutoff": "2026-12-30T14:17:58Z",
       "fixture_id": "401955589",
       "form": {
@@ -25325,7 +25327,6 @@
         "home_venue": 7,
         "league": 64
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Cartaginés",
       "issued_at": "2026-12-30T14:17:58Z",
       "kickoff_confidence": "explicit_utc",
@@ -25421,8 +25422,11 @@
         "Model 76.9% versus 69.0% prior league baseline; edge 8.0% (calibrated from historical outcomes; not proven optimal)",
         "Raw model 77.6%; reliability adjustment -0.7 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        1,
+        1
+      ],
       "selection": "1X",
       "selection_evidence": {
         "combo_candidates": [],
@@ -25472,8 +25476,9 @@
         ],
         "rule": "draw protection for a modest favorite"
       },
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-31T04:18:03Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261230&limit=1000",
       "snapshot_sha256": "1aec9b1ed193449ab3773de4a8802d0a2c20b812c8ff1b9b726da1ca1205256e",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard#league=4005",
@@ -39086,6 +39091,8 @@
         "version": 1
       },
       "edge": 0.145436,
+      "espn_event_id": "401910222",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-30T22:18:06Z",
       "fixture_id": "401910222",
       "form": {
@@ -39107,7 +39114,6 @@
         "home_venue": 16,
         "league": 491
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Chicago Bulls",
       "issued_at": "2026-12-30T22:18:06Z",
       "kickoff_confidence": "explicit_utc",
@@ -39165,11 +39171,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 12); rest adjustment -4.0 Elo.",
         "Raw model 59.8%; reliability adjustment +3.6 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        100,
+        115
+      ],
       "selection": "away",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-31T04:18:03Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=1000",
       "snapshot_sha256": "67d399472d911be43fc45ab04dd57f472f45445457f85962d3f7aa39df31cd38",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -53941,7 +53951,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-31T03:18:14Z",
+  "last_scan_at": "2026-12-31T04:18:03Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
