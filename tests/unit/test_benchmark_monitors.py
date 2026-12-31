@@ -115,10 +115,23 @@ def test_benchmark_extra_lines_render_all_monitors():
     assert "Rest ablation verdict: rest row unchanged" in text
     assert "Goalie oracle" in text and "insufficient coverage" in text
     assert "Calibration monitor PR-2026-12-31-01 nhl:winner" in text
+    assert "bar 0.003 (2 selections/fixture)" in text
     assert "monitoring" in text
     assert "Gate×calibration replay nhl" in text
     assert "Gate×calibration fixed-subset nhl" in text
     assert "cal-gated picks scored raw" in text
+
+
+def test_monitor_bar_rendering_avoids_float_artifacts():
+    # 0.0015 * 3 selections reprs as 0.0045000000000000005; the rendered
+    # line must show the clean bar (spotted live on the NFL monitor,
+    # whose winner market tracks 3 selections).
+    report = fabricated_report()
+    report["benchmark"]["espn:nhl"]["calibration_monitor"]["bar_summed"] = 0.0015 * 3
+    report["benchmark"]["espn:nhl"]["calibration_monitor"]["selections_per_fixture"] = 3
+    text = "\n".join(presentation._benchmark_extra_lines(report))
+    assert "bar 0.0045 (3 selections/fixture)" in text
+    assert "0.0045000000000000005" not in text
 
 
 def test_benchmark_mode_suppresses_live_accuracy_sections(tmp_path):

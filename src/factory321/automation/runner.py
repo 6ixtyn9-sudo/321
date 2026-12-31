@@ -16,16 +16,16 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 from . import goalie_probe, segments, sports_model
+from .calibration import VERSION as CALIBRATION_VERSION
 from .calibration import (
-    _valid_selection,
     Calibration,
+    _valid_selection,
     compact_summary,
     compatible_version,
     frozen_observations,
     frozen_raw_probability,
     merge_observations,
 )
-from .calibration import VERSION as CALIBRATION_VERSION
 from .espn import EspnData, add_history, discover, raw_paths
 from .model import (
     MODEL_STATUS,
