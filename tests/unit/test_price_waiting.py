@@ -504,3 +504,65 @@ def test_capture_missing_price_hitrate_gate_uses_frozen_probability():
     record = _record({**hitrate_stamp}, probability=0.60, **day)
     assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
     assert record["ticket"]["priced"] is True and record["ticket"]["qualifies"] is False
+
+
+# ---------------------------------------------------------------------------
+# Cover-legged hit-rate tickets (ticket-hitrate-cover, 2026-12-31):
+# >= 3 anchor legs at >= 65%; other legs may qualify as fillers at >= 55%
+# ---------------------------------------------------------------------------
+
+def test_cover_stamp_tiers_anchor_filler_and_below():
+    moment = datetime(2026, 12, 31, 6, tzinfo=UTC)  # 08:00 SAST on the 31st
+    fixture = Fixture("espn:nba", "c1", "Strong", "Weak", date(2026, 12, 31), None, "scheduled", None, odds={"book": "DraftKings", "home": 1.6, "away": 2.4})
+
+    def stamp(probability, raw_probability=None):
+        selection = SimpleNamespace(market="winner", selection="home", probability=probability)
+        if raw_probability is not None:
+            selection.raw_probability = raw_probability
+        return runner._ticket_stamp(fixture, selection, "nba", moment, _Calibration(_Curve()), False)
+
+    anchor = stamp(0.70)
+    assert anchor["rule"] == "ticket-hitrate-cover"
+    assert anchor["filler_min_probability"] == 0.55 and anchor["min_anchors"] == 3 and anchor["cover_multiple"] == 2.5
+    assert anchor["qualifies"] is True and anchor["anchor"] is True
+    filler = stamp(0.60)
+    assert filler["qualifies"] is True and filler["anchor"] is False  # pool member, not an anchor
+    below = stamp(0.54)
+    assert below["qualifies"] is False and below["anchor"] is False
+    # Unpriced never qualifies, whatever the tier.
+    bare = Fixture("espn:nba", "c2", "Strong", "Weak", date(2026, 12, 31), None, "scheduled", None, odds=None)
+    selection = SimpleNamespace(market="winner", selection="home", probability=0.70)
+    unpriced = runner._ticket_stamp(bare, selection, "nba", moment, _Calibration(_Curve()), False)
+    assert unpriced["qualifies"] is False and unpriced["anchor"] is True
+    # NBA tiers gate on raw probability, fillers included.
+    assert stamp(0.70, raw_probability=0.60)["anchor"] is False
+    assert stamp(0.70, raw_probability=0.60)["qualifies"] is True
+    assert stamp(0.70, raw_probability=0.54)["qualifies"] is False
+
+
+def test_cover_rule_starts_on_its_effective_date():
+    fixture = Fixture("espn:nba", "c3", "Strong", "Weak", date(2026, 12, 31), None, "scheduled", None, odds={"book": "DraftKings", "home": 1.6, "away": 2.4})
+    eve = _stamp(fixture, 0.60, datetime(2026, 12, 30, 20, tzinfo=UTC))  # 22:00 SAST on the 30th
+    assert eve["rule"] == "ticket-hitrate" and eve["filler_min_probability"] is None and eve["min_anchors"] is None
+    assert eve["qualifies"] is False and eve["anchor"] is False  # plain hit-rate gate still applies
+    day = _stamp(fixture, 0.60, datetime(2026, 12, 31, 6, tzinfo=UTC))
+    assert day["rule"] == "ticket-hitrate-cover" and day["qualifies"] is True and day["anchor"] is False
+
+
+def test_capture_missing_price_cover_tiers():
+    priced_fixture = _fixture(odds={"book": "DraftKings", "home": 1.6, "away": 2.4}, kickoff=datetime(2026, 12, 31, 15, tzinfo=UTC))
+    moment = datetime(2026, 12, 31, 13, 0, tzinfo=UTC)
+    cover_stamp = {"rule": "ticket-hitrate-cover", "min_ev": None, "min_probability": 0.65, "filler_min_probability": 0.55, "min_anchors": 3, "cover_multiple": 2.5, "gate_source": "calibrated", "anchor": False}
+    day = {"kickoff_utc": "2026-12-31T15:00:00Z", "freeze_deadline_utc": "2026-12-31T14:00:00Z"}
+
+    record = _record({**cover_stamp}, probability=0.60, **day)  # filler tier
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["qualifies"] is True and record["ticket"]["anchor"] is False
+
+    record = _record({**cover_stamp}, probability=0.70, **day)  # anchor tier upgrades the flag
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["qualifies"] is True and record["ticket"]["anchor"] is True
+
+    record = _record({**cover_stamp}, probability=0.54, **day)  # below the filler gate
+    assert runner._capture_missing_price(record, priced_fixture, moment, None, "fixture", {}) is True
+    assert record["ticket"]["priced"] is True and record["ticket"]["qualifies"] is False and record["ticket"]["anchor"] is False
