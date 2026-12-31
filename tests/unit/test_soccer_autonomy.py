@@ -920,7 +920,10 @@ def test_ticket_stamp_on_air_and_none_today_line(tmp_path, monkeypatch):
     assert stamp["rule"] == "ticket-standard" and stamp["effective_from"] == "2026-12-29" and stamp["max_tickets"] == 4
     assert stamp["ev"] > 0.05 and stamp["decimal"] == pytest.approx(1.5)
     picks = next((tmp_path / "reports").glob("PICKS_????-??-??.txt")).read_text()
-    assert "TICKET: none today" in picks if not stamp["qualifies"] else "TICKET (ticket-standard): 1 leg" in picks
+    if stamp["qualifies"]:
+        assert "TICKET (ticket-standard): 1 leg" in picks
+    else:
+        assert "TICKET: none today" in picks
     assert (tmp_path / "reports" / "PICKS_2026-12-29_TICKET.txt").exists()
 
 
@@ -942,6 +945,45 @@ def test_ticket_none_line_counts_qualified_pool_cover_unreachable():
     assert "max achievable 1.754×" in headlines[0]
     draft = _draft_none_line(rows)
     assert draft is not None and "3 qualified" in draft and "cannot reach" in draft
+
+
+def test_cover_diagnostic_pools_qualified_legs_only():
+    # Regression: _cover_diagnostic must pool the same legs derivation
+    # sees (qualifies + stamped EV), not the wider eligible pool. With
+    # an eligible-but-unqualified long-priced leg present, the old
+    # eligible pooling reported "max achievable 2.880×" (and claimed
+    # the pool could not reach a floor it appeared to clear) while the
+    # qualified pool reaches only 1.500×.
+    from factory321.automation.presentation import _cover_diagnostic, _ticket_headlines
+
+    def row(fixture_id, league, decimal, qualifies):
+        return {"league": league, "fixture_id": fixture_id, "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": 0.8 if qualifies else 0.6, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-hitrate", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.1, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": qualifies, "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+    rows = [row("a", "espn:3914", 1.20, True), row("b", "espn:3915", 1.25, True), row("c", "espn:3916", 2.40, False)]
+    best, cover = _cover_diagnostic(rows)
+    assert cover == 2.5 and best == pytest.approx(1.50)
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []
+    assert "2 qualified" in headlines[0]
+    assert "cannot reach the 2.5× cover floor" in headlines[0]
+    assert "max achievable 1.500×" in headlines[0]
+
+
+def test_ticket_none_line_reachable_pool_stranded_by_fill():
+    # The diagnostic must not claim "cannot reach" when the qualified
+    # pool IS cover-reachable within caps but the probability-first
+    # greedy fill strands it (top-probability short-priced legs exhaust
+    # max_legs before the floor). Rendering only; derivation unchanged.
+    from factory321.automation.presentation import _ticket_headlines
+
+    def row(index, decimal):
+        return {"league": f"espn:{3914 + index}", "fixture_id": f"f{index}", "sport": "soccer", "market": "double_chance", "selection": "1X", "home": "Alpha", "away": "Beta", "probability": 0.99 - index * 0.01, "baseline": 0.5, "result": "pending", "kickoff_utc": "2026-12-31T20:00:00+00:00", "ticket": {"rule": "ticket-hitrate", "priced": True, "book": "DraftKings", "decimal": decimal, "ev": 0.1, "ece_pp": 2.0, "calibration_active": True, "eligible": True, "qualifies": True, "min_probability": 0.65, "cover_multiple": 2.5, "max_legs": 4, "max_per_league": 2, "max_tickets": 4, "suspended": False}}
+
+    rows = [row(0, 1.21), row(1, 1.21), row(2, 1.21), row(3, 1.21), row(4, 2.00), row(5, 2.00)]
+    headlines, tickets = _ticket_headlines(rows)
+    assert tickets == []  # greedy top-4 product 1.21^4 ≈ 2.14× < floor
+    assert "cannot reach" not in headlines[0]
+    assert "no ticket was built" in headlines[0]
 
 
 def test_ticket_document_renders_legs_result_and_gate_variants():
