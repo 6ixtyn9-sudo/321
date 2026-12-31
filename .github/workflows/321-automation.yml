@@ -151,16 +151,25 @@ jobs:
           retention-days: 30
 
       - name: Persist frozen predictions and settlement
-        if: ${{ always() && (inputs.mode || 'live') == 'live' && (inputs.action || 'auto') != 'benchmark' && steps.run.outcome != 'skipped' }}
+        if: ${{ always() && (inputs.mode || 'live') == 'live' && steps.run.outcome != 'skipped' }}
+        env:
+          ACTION_INPUT: ${{ inputs.action || 'auto' }}
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- ':(glob)data/PICKS*.txt'
-          for file in data/automation/ledger.json data/automation/metrics.json data/automation/reports/latest.txt data/automation/reports/latest.md data/automation/reports/auto_tickets_performance.txt; do
-            if [ -f "$file" ]; then git add -- "$file"; fi
-          done
+          if [ "$ACTION_INPUT" = "benchmark" ]; then
+            # Benchmark runs persist only their evidence artifact, so the
+            # calibration monitor's state is durable in the repo; the
+            # no-ledger/no-picks guard for benchmark mode stands.
+            if [ -f data/automation/reports/benchmark.json ]; then git add -- data/automation/reports/benchmark.json; fi
+          else
+            git add -A -- ':(glob)data/PICKS*.txt'
+            for file in data/automation/ledger.json data/automation/metrics.json data/automation/reports/latest.txt data/automation/reports/latest.md data/automation/reports/auto_tickets_performance.txt; do
+              if [ -f "$file" ]; then git add -- "$file"; fi
+            done
+          fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Update 321 predictions and settlement [skip ci]'
           for attempt in 1 2 3; do
