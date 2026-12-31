@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 17:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 18:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -155,7 +155,6 @@ PREDICTIONS
 
 SETTLEMENT
 Al Kholood vs Al Hazem | pending | score — | ESPN has no full-time result yet
-Al Ettifaq vs Al Fayha | win | score 2–1 | espn
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
@@ -183,7 +182,7 @@ Indian Football League: 42 fixtures; 41 finished; 1 scheduled.
 NBA: 513 fixtures; 497 finished; 16 scheduled.
 NFL: 242 fixtures; 240 finished; 2 scheduled.
 NHL: 656 fixtures; 641 finished; 15 scheduled.
-Auckland FC vs Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
+Auckland FC vs Adelaide United FC (A-League Men): no market clears its probability, baseline-edge and evidence gates
 Western Sydney Wanderers FC vs Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 Wellington Phoenix vs Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
 Sydney FC vs Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
