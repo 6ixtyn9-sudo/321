@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2026-12-31 07:18 SAST** · auto · live · horizon 3 day(s)
+Run: **2026-12-31 08:17 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -39,7 +39,7 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Los Angeles Kings – Toronto Maple Leafs | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Los Angeles Kings – Toronto Maple Leafs | **🟢 WON** | 3–2 | espn |
 
 ## Factor census (settled picks)
 
@@ -48,72 +48,74 @@ Sport:
   soccer: n=57 W41/L16 win 71.9% vs model 71.6% (delta +0.4pp)
   nba: n=23 W20/L3 (collecting — delta hidden until n≥30)
   nfl: n=1 W1/L0 (collecting — delta hidden until n≥30)
-  nhl: n=3 W1/L2 (collecting — delta hidden until n≥30)
+  nhl: n=4 W2/L2 (collecting — delta hidden until n≥30)
 Market:
   1x2: n=6 W2/L4 (collecting — delta hidden until n≥30)
   1x2_over25: n=2 W1/L1 (collecting — delta hidden until n≥30)
   btts: n=3 W1/L2 (collecting — delta hidden until n≥30)
   double_chance: n=41 W34/L7 win 82.9% vs model 76.6% (delta +6.4pp)
   over25: n=5 W3/L2 (collecting — delta hidden until n≥30)
-  winner: n=27 W22/L5 (collecting — delta hidden until n≥30)
+  winner: n=28 W23/L5 (collecting — delta hidden until n≥30)
 Model probability:
   model <60%: n=12 W4/L8 (collecting — delta hidden until n≥30)
-  model 60-70%: n=25 W19/L6 (collecting — delta hidden until n≥30)
+  model 60-70%: n=26 W20/L6 (collecting — delta hidden until n≥30)
   model 70-80%: n=42 W36/L6 win 85.7% vs model 75.9% (delta +9.8pp)
   model 80%+: n=5 W4/L1 (collecting — delta hidden until n≥30)
 Backed side:
-  home: n=44 W32/L12 win 72.7% vs model 68.5% (delta +4.2pp)
+  home: n=45 W33/L12 win 73.3% vs model 68.3% (delta +5.0pp)
   away: n=28 W26/L2 (collecting — delta hidden until n≥30)
   no single backed team: n=12 W5/L7 (collecting — delta hidden until n≥30)
 Edge over baseline:
-  edge <10pp: n=21 W11/L10 (collecting — delta hidden until n≥30)
+  edge <10pp: n=22 W12/L10 (collecting — delta hidden until n≥30)
   edge 10-20pp: n=48 W40/L8 win 83.3% vs model 67.3% (delta +16.1pp)
   edge 20pp+: n=15 W12/L3 (collecting — delta hidden until n≥30)
 Calibration adjustment:
-  calibration <-2pp: n=48 W33/L15 win 68.8% vs model 68.5% (delta +0.3pp)
+  calibration <-2pp: n=49 W34/L15 win 69.4% vs model 68.3% (delta +1.1pp)
   calibration -2..+2pp: n=25 W19/L6 (collecting — delta hidden until n≥30)
   calibration >+2pp: n=11 W11/L0 (collecting — delta hidden until n≥30)
 Price vs model:
-  model below price: n=12 W12/L0 (collecting — delta hidden until n≥30)
+  model below price: n=13 W13/L0 (collecting — delta hidden until n≥30)
   model 0-10pp above price: n=1 W0/L1 (collecting — delta hidden until n≥30)
   model >10pp above price: n=4 W3/L1 (collecting — delta hidden until n≥30)
   unpriced: n=67 W48/L19 win 71.6% vs model 69.3% (delta +2.3pp)
 Opponent table position (window):
   middle half: n=4 W3/L1 (collecting — delta hidden until n≥30)
-  bottom quartile: n=6 W6/L0 (collecting — delta hidden until n≥30)
+  bottom quartile: n=7 W7/L0 (collecting — delta hidden until n≥30)
   no context stamp: n=74 W54/L20 win 73.0% vs model 68.8% (delta +4.2pp)
 Backed table position (window):
   top quartile: n=4 W4/L0 (collecting — delta hidden until n≥30)
   middle half: n=6 W5/L1 (collecting — delta hidden until n≥30)
+  bottom quartile: n=1 W1/L0 (collecting — delta hidden until n≥30)
   no context stamp: n=74 W54/L20 win 73.0% vs model 68.8% (delta +4.2pp)
 Table-position gap:
-  backed 5+ places higher: n=6 W6/L0 (collecting — delta hidden until n≥30)
+  backed 5+ places higher: n=7 W7/L0 (collecting — delta hidden until n≥30)
   within 4 places: n=4 W3/L1 (collecting — delta hidden until n≥30)
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
   no single backed team: n=12 W5/L7 (collecting — delta hidden until n≥30)
 Motivation mismatch (window quartile):
   opponent in bottom quartile, backed not: n=6 W6/L0 (collecting — delta hidden until n≥30)
+  both in bottom quartile: n=1 W1/L0 (collecting — delta hidden until n≥30)
   neither in bottom quartile: n=4 W3/L1 (collecting — delta hidden until n≥30)
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
   no single backed team: n=12 W5/L7 (collecting — delta hidden until n≥30)
 Rest advantage (backed minus opponent):
   under -2: n=1 W1/L0 (collecting — delta hidden until n≥30)
-  -2..2: n=8 W7/L1 (collecting — delta hidden until n≥30)
+  -2..2: n=9 W8/L1 (collecting — delta hidden until n≥30)
   over 2: n=1 W1/L0 (collecting — delta hidden until n≥30)
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
   no single backed team: n=12 W5/L7 (collecting — delta hidden until n≥30)
 Last-5 points advantage (backed minus opponent):
-  -3..3: n=7 W6/L1 (collecting — delta hidden until n≥30)
+  -3..3: n=8 W7/L1 (collecting — delta hidden until n≥30)
   over 3: n=3 W3/L0 (collecting — delta hidden until n≥30)
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
   no single backed team: n=12 W5/L7 (collecting — delta hidden until n≥30)
 Season progress at freeze (backed):
   middle of window: n=1 W1/L0 (collecting — delta hidden until n≥30)
-  late window (0.8+): n=9 W8/L1 (collecting — delta hidden until n≥30)
+  late window (0.8+): n=10 W9/L1 (collecting — delta hidden until n≥30)
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
   no single backed team: n=12 W5/L7 (collecting — delta hidden until n≥30)
 Last head-to-head meeting:
-  backed won last meeting: n=4 W3/L1 (collecting — delta hidden until n≥30)
+  backed won last meeting: n=5 W4/L1 (collecting — delta hidden until n≥30)
   opponent won last meeting: n=1 W1/L0 (collecting — delta hidden until n≥30)
   last meeting drawn: n=1 W1/L0 (collecting — delta hidden until n≥30)
   never met in window: n=4 W4/L0 (collecting — delta hidden until n≥30)
@@ -122,39 +124,39 @@ Last head-to-head meeting:
 Pre-registered segments:
   Calibration haircut ≤−5pp (ticket picks) [PR-2026-12-30-01/deep]: n=0 W0/L0 (collecting (n=0))
   Calibration boost ≥+5pp (ticket picks) [PR-2026-12-30-01/positive]: n=0 W0/L0 (collecting (n=0))
-  Calibration haircut ≤−5pp (all picks) [PR-2026-12-30-01/all-deep]: n=25 W11/L14 (collecting (n=25))
+  Calibration haircut ≤−5pp (all picks) [PR-2026-12-30-01/all-deep]: n=26 W12/L14 (collecting (n=26))
   Backed team rest disadvantage ≥−1 day [PR-2026-12-30-02/rest-disadvantage]: n=0 W0/L0 (collecting (n=0))
   Backed team rest advantage ≥+1 day [PR-2026-12-30-02/rest-advantage]: n=1 W1/L0 (collecting (n=1))
-Rest stamp coverage: 1/84 settled picks carry rest_days (1%)
+Rest stamp coverage: 1/85 settled picks carry rest_days (1%)
 ```
 
 
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **Liga FPD**: 65 fixtures parsed; 65 finished; 0 scheduled; snapshot `43f9ca55f612`
-- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `31f59d9aba1c`
-- **A-League Women**: 47 fixtures parsed; 42 finished; 4 scheduled; snapshot `cecd2209ce17`
-- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `11f3346b8bd6`
-- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `910e180b2d47`
-- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `91c1672b5225`
-- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `107874b1e3a6`
-- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `cd5f997b8b2c`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `ed2cc4077b09`
-- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `4ad50ad80bb0`
-- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `f77537af741f`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `9bd0b50b54fd`
-- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `1e49f6016ea7`
-- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `cdb54dd6d0d4`
-- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `0efe49966f1a`
-- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `7e064ec3aeb8`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `b5cb2697fcc9`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `a1536e07e273`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `e1f0ca21b0b2`
-- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `7cfed5b7c4aa`
-- **NBA**: 513 fixtures parsed; 496 finished; 16 scheduled; snapshot `58a69bd163ee`
-- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `5b7ee66a5a18`
-- **NHL**: 656 fixtures parsed; 640 finished; 15 scheduled; snapshot `d2bde06137eb`
+- **Liga FPD**: 65 fixtures parsed; 65 finished; 0 scheduled; snapshot `d235f8a26b9d`
+- **A-League Men**: 57 fixtures parsed; 52 finished; 5 scheduled; snapshot `168a429fa82f`
+- **A-League Women**: 47 fixtures parsed; 42 finished; 4 scheduled; snapshot `8abd110e7de9`
+- **Saudi Pro League**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `fd2748584d9f`
+- **Taca de Portugal**: 79 fixtures parsed; 78 finished; 1 scheduled; snapshot `6d376bfc65d5`
+- **English Premier League**: 168 fixtures parsed; 160 finished; 8 scheduled; snapshot `305e2dc8258c`
+- **EFL Championship**: 256 fixtures parsed; 244 finished; 12 scheduled; snapshot `efceff3abe78`
+- **EFL League One**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `7685ff8fb31b`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `e4a47be0017d`
+- **LALIGA**: 146 fixtures parsed; 142 finished; 4 scheduled; snapshot `c4708ef646bf`
+- **Serie A**: 145 fixtures parsed; 140 finished; 5 scheduled; snapshot `bc25bf148897`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `993fed81ee7c`
+- **Ligue 1**: 113 fixtures parsed; 108 finished; 5 scheduled; snapshot `bf8f92af0b06`
+- **SPFL Premiership**: 108 fixtures parsed; 104 finished; 4 scheduled; snapshot `4fd7c5dbdd85`
+- **Liga Portugal**: 109 fixtures parsed; 108 finished; 1 scheduled; snapshot `2d904c287827`
+- **LALIGA 2**: 180 fixtures parsed; 176 finished; 4 scheduled; snapshot `10624e7e68a5`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `fb987ad1b649`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `7b6c48e5ef6f`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `e5721180c944`
+- **Indian Football League**: 42 fixtures parsed; 41 finished; 1 scheduled; snapshot `e1614a7af713`
+- **NBA**: 513 fixtures parsed; 497 finished; 16 scheduled; snapshot `77611814daaa`
+- **NFL**: 242 fixtures parsed; 240 finished; 2 scheduled; snapshot `dada6773bdbc`
+- **NHL**: 656 fixtures parsed; 641 finished; 15 scheduled; snapshot `d71c70d08e72`
 - Auckland FC – Adelaide United FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 18:00 SAST); not frozen yet
 - Western Sydney Wanderers FC – Macarthur FC (A-League Men): freeze opens 12 hours before kickoff (2026-12-31 22:00 SAST); not frozen yet
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
@@ -211,8 +213,8 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 88 · won 63 · lost 21 · pending/held 4 · void 0.
-Live accuracy basis: settled frozen picks only (84 settled, 33 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
+Frozen picks: 88 · won 64 · lost 21 · pending/held 3 · void 0.
+Live accuracy basis: settled frozen picks only (85 settled, 34 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration
 
@@ -318,13 +320,13 @@ Live accuracy basis: settled frozen picks only (84 settled, 33 from the current 
 -   Adjacent ranks: 30% < 40% observed (-6.0 pp); < adjusted (-6.8 pp)
 -   Pairwise comparisons: 10/55 eligible; full list omitted from this text report.
 -   Observed rank inversions (all pairs): 20% 28.0% > 30% 25.1% (+2.9 pp; adjusted 27.6% vs 25.3%)
-- nhl:winner: active | 552 fixtures, 1104 selection-outcome observations | frozen 3, walk-forward 1101
+- nhl:winner: active | 553 fixtures, 1105 selection-outcome observations | frozen 4, walk-forward 1101
 -   Bands: 0% n=0; raw; 10% n=0; raw; 20% 0/2 (0.0% observed), mean raw 24.7%, gap -24.7 pp; raw (insufficient band evidence); 30% 28/69 (40.6% observed), mean raw 32.0%, gap +8.6 pp → 39.2% (+9.2 pp; obs rank 5, adj rank 5)
--   Bands: 40% 123/297 (41.4% observed), mean raw 41.0%, gap +0.5 pp → 41.4% (+1.4 pp; obs rank 4, adj rank 4); 50% 184/368 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 3, adj rank 3); 60% 174/297 (58.6% observed), mean raw 59.0%, gap -0.5 pp → 58.6% (-1.4 pp; obs rank 2, adj rank 2); 70% 41/69 (59.4% observed), mean raw 68.0%, gap -8.6 pp → 60.8% (-9.2 pp; obs rank 1, adj rank 1)
+-   Bands: 40% 123/297 (41.4% observed), mean raw 41.0%, gap +0.5 pp → 41.4% (+1.4 pp; obs rank 4, adj rank 4); 50% 184/368 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 3, adj rank 3); 60% 174/297 (58.6% observed), mean raw 59.0%, gap -0.5 pp → 58.6% (-1.4 pp; obs rank 2, adj rank 2); 70% 42/70 (60.0% observed), mean raw 68.0%, gap -8.0 pp → 61.3% (-8.8 pp; obs rank 1, adj rank 1)
 -   Bands: 80% 2/2 (100.0% observed), mean raw 75.3%, gap +24.7 pp; raw (insufficient band evidence); 90% n=0; raw; 100% n=0; raw
 -   Full-band ECE (descriptive): 1.4 pp | max direct-band gap: 8.6 pp | supported bands: 5/11.
 -   Adjacent ranks: 30% < 40% observed (-0.8 pp); < adjusted (-2.1 pp); 40% < 50% observed (-8.6 pp); < adjusted (-8.6 pp); 50% < 60% observed (-8.6 pp); < adjusted (-8.6 pp)
--   Adjacent ranks: 60% < 70% observed (-0.8 pp); < adjusted (-2.1 pp)
+-   Adjacent ranks: 60% < 70% observed (-1.4 pp); < adjusted (-2.6 pp)
 -   Pairwise comparisons: 10/55 eligible; full list omitted from this text report.
 -   Observed rank inversions (all pairs): none among eligible bands.
 - nhl:winner_total: active | 552 fixtures, 2208 selection-outcome observations | frozen 0, walk-forward 2208 | live frozen evidence: none (replay only; not live accuracy)

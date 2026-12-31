@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2026-12-31T05:18:02Z",
+    "as_of": "2026-12-31T06:17:47Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -1041,23 +1041,23 @@
             "wins": 174
           },
           {
-            "adjustment_pp": -9.240506,
-            "calibrated": 0.607595,
+            "adjustment_pp": -8.75,
+            "calibrated": 0.6125,
             "calibrated_rank": 1,
-            "effective_observations": 69.0,
+            "effective_observations": 70.0,
             "evidence": "direct",
             "label": 70,
-            "mean_probability": 0.679873,
-            "n": 69,
-            "observed_error_pp": -8.566981,
+            "mean_probability": 0.67992,
+            "n": 70,
+            "observed_error_pp": -7.991968,
             "observed_rank": 1,
-            "probability_sum": 46.911216798223,
+            "probability_sum": 47.59437741062,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": 0.594203,
-            "wins": 41
+            "win_rate": 0.6,
+            "wins": 42
           },
           {
             "adjustment_pp": null,
@@ -1117,15 +1117,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 552,
+        "fixtures": 553,
         "market": "winner",
         "market_counts": {
-          "winner": 1104
+          "winner": 1105
         },
-        "observations": 1104,
+        "observations": 1105,
         "restored": false,
         "sources": {
-          "frozen": 3,
+          "frozen": 4,
           "walk_forward": 1101
         },
         "sport": "nhl",
@@ -1426,7 +1426,7 @@
             "n": 1025,
             "observed_error_pp": -0.802717,
             "observed_rank": 5,
-            "probability_sum": 299.227849316492,
+            "probability_sum": 299.227849316493,
             "range": [
               0.25,
               0.35
@@ -40442,6 +40442,8 @@
         "version": 1
       },
       "edge": 0.079323,
+      "espn_event_id": "401893034",
+      "espn_league_id": "7",
       "feature_cutoff": "2026-12-30T15:18:02Z",
       "fixture_id": "401893034",
       "form": {
@@ -40460,7 +40462,6 @@
         "home_venue": 17,
         "league": 625
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Los Angeles Kings",
       "issued_at": "2026-12-30T15:18:02Z",
       "kickoff_confidence": "explicit_utc",
@@ -40518,11 +40519,15 @@
         "Dynamic recent-form blend 30.0% (35-day window, 18-day decay; recent games 15 / 14); rest adjustment -4.0 Elo.",
         "Raw model 68.3%; reliability adjustment -7.7 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        3,
+        2
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2026-12-31T06:17:47Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261230&limit=1000",
       "snapshot_sha256": "b6e4711358fd53b8e76a3181dddc0de28af442642a33543e26e615642990e848",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard#league=nhl",
@@ -54589,7 +54594,7 @@
       }
     }
   },
-  "last_scan_at": "2026-12-31T05:18:02Z",
+  "last_scan_at": "2026-12-31T06:17:47Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

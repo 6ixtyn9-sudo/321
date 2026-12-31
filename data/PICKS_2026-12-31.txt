@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 8 | pending 4 | held 0 | won 4 | lost 0 | void 0
+Frozen picks: 8 | pending 3 | held 0 | won 5 | lost 0 | void 0
 Decision frozen at: 2026-12-30 14:17 SAST
 Latest selection frozen at: 2026-12-31 07:18 SAST
 Combined odds: 4.697 (6/8 legs priced; all priced picks — not a ticket)
@@ -29,9 +29,9 @@ Kickoff (SAST) | League | Match                                   | Selection   
 ICE HOCKEY · NHL
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                    | Selection                       | Model       | Baseline       | Edge         | Status   
-───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
-05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 60.7% | Baseline 52.7% | Edge +7.9 pp | ⚪ PENDING | @1.571 DraftKings | ESPN has no full-time result yet | ID espn:nhl:401893034 | raw 68.3%; calibration -7.7 pp
+Kickoff (SAST) | League | Match                                    | Selection                       | Model       | Baseline       | Edge         | Status
+───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────┼─────────────┼────────────────┼──────────────┼───────
+05:00 SAST     | NHL    | Los Angeles Kings vs Toronto Maple Leafs | Match winner: Los Angeles Kings | Model 60.7% | Baseline 52.7% | Edge +7.9 pp | 🟢 WON  | score 3–2 | espn | @1.571 DraftKings | ID espn:nhl:401893034 | raw 68.3%; calibration -7.7 pp
 
 321
 ───
@@ -49,7 +49,7 @@ BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks         | Match winner: Atlanta Hawks          | Model 78.0% | Baseline 51.1% | Edge +26.9 pp | @1.246 (DraftKings) · EV -2.8%  | 2026-12-31 10:00 SAST
+22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks         | Match winner: Atlanta Hawks          | Model 78.0% | Baseline 51.1% | Edge +26.9 pp | @1.236 (DraftKings) · EV -3.5%  | 2026-12-31 10:00 SAST
 22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers       | Match winner: Cleveland Cavaliers    | Model 69.6% | Baseline 51.1% | Edge +18.4 pp | @1.185 (DraftKings) · EV -17.5% | 2026-12-31 10:00 SAST
 22:00 SAST     | NBA    | Indiana Pacers vs Orlando Magic          | Match winner: Indiana Pacers         | Model 61.4% | Baseline 51.1% | Edge +10.2 pp | @1.704 (DraftKings) · EV +4.6%  | 2026-12-31 10:00 SAST
 23:00 SAST     | NBA    | Minnesota Timberwolves vs Denver Nuggets | Match winner: Minnesota Timberwolves | Model 60.0% | Baseline 51.1% | Edge +8.9 pp  | @2.100 (DraftKings) · EV +26.0% | 2026-12-31 11:00 SAST
