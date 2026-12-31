@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 08:17 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 08:50 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -155,7 +155,7 @@ PREDICTIONS
 3 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Los Angeles Kings vs Toronto Maple Leafs | win | score 3–2 | espn
+No frozen picks were due for settlement.
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
