@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2026-12-31 14:18 SAST | auto | live | horizon 3 day(s)
+Run: 2026-12-31 15:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -22,7 +22,7 @@ data/PICKS_2026-12-31_TICKET.txt
 data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
 2026-12-31 | frozen | 13 frozen pick(s) | data/PICKS_2026-12-31.txt
-2027-01-01 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-01.txt
+2027-01-01 | frozen | 3 frozen pick(s) | data/PICKS_2027-01-01.txt
 2027-01-02 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-02.txt
 
 MODEL STATUS
@@ -151,10 +151,10 @@ nhl:winner_total: active | 552 fixtures, 2208 selection-outcome observations | f
   Observed rank inversions (all pairs): 40% 28.1% > 50% 27.3% (+0.8 pp; adjusted 28.6% vs 38.1%)
 
 PREDICTIONS
-7 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+9 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-No frozen picks were due for settlement.
+Al Ettifaq vs Al Fayha | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
@@ -162,8 +162,8 @@ Slug boards: eng.1 17 events/17 parsed; esp.1 9 events/9 parsed; fra.1 9 events/
 Liga FPD: 65 fixtures; 65 finished; 0 scheduled.
 A-League Men: 57 fixtures; 53 finished; 4 scheduled.
 A-League Women: 47 fixtures; 43 finished; 4 scheduled.
-Saudi Pro League: 117 fixtures; 108 finished; 9 scheduled.
-Taca de Portugal: 79 fixtures; 78 finished; 0 scheduled.
+Saudi Pro League: 117 fixtures; 108 finished; 8 scheduled.
+Taca de Portugal: 79 fixtures; 79 finished; 0 scheduled.
 English Premier League: 168 fixtures; 160 finished; 8 scheduled.
 EFL Championship: 256 fixtures; 244 finished; 12 scheduled.
 EFL League One: 226 fixtures; 214 finished; 12 scheduled.
@@ -197,7 +197,7 @@ Al Nassr vs Al Hilal (Saudi Pro League): freeze opens 12 hours before kickoff (2
 Al Faisaly vs Al Riyadh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 03:30 SAST); not frozen yet
 Al Diriyah vs Al Shabab (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 04:55 SAST); not frozen yet
 Al Qadsiah vs Al Khaleej (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 06:30 SAST); not frozen yet
-Felgueiras 1932 vs Estrela (Taca de Portugal): not scheduled: live
+Felgueiras 1932 vs Estrela (Taca de Portugal): not scheduled: finished
 Leeds United vs Everton (English Premier League): freeze opens 12 hours before kickoff (2027-01-01 10:00 SAST); not frozen yet
 Brighton & Hove Albion vs Manchester United (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 02:30 SAST); not frozen yet
 Sunderland vs Hull City (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
@@ -232,10 +232,10 @@ Plymouth Argyle vs Luton Town (EFL League One): freeze opens 12 hours before kic
 Cambridge United vs Mansfield Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 York City vs Salford City (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
 Walsall vs Cheltenham Town (EFL League Two): freeze opens 12 hours before kickoff (2027-01-01 05:00 SAST); not frozen yet
-93 additional no-prediction entries are omitted from this text report.
+90 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 93 | won 65 | lost 21 | pending/held 7 | void 0.
+Frozen picks: 96 | won 65 | lost 21 | pending/held 10 | void 0.
 Hit rate: 0.7558 | model Brier: 0.17583 | raw model Brier: 0.18228 | baseline Brier: 0.22443 | model_better.
 Basis: 86 settled frozen pick(s) (35 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.

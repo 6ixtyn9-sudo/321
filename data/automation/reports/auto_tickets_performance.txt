@@ -1,6 +1,6 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 93 | won 65 | lost 21 | pending/held 7 | void 0
+Frozen picks: 96 | won 65 | lost 21 | pending/held 10 | void 0
 Hit rate: 0.7558 | model Brier: 0.17583 | raw model Brier: 0.18228 | baseline Brier: 0.22443
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +4.90u on 19u staked (+25.8%) · 19 priced settled of 86
@@ -10,15 +10,16 @@ Ice hockey · NHL priced ROI: -0.43u on 2u (-21.4%) · 2 priced settled
 321 priced ROI: +0.75u on 7u (+10.7%) · 7 priced settled
 Market double_chance priced ROI: +0.75u on 7u (+10.7%) · 7 priced settled
 Market winner priced ROI: +4.15u on 12u (+34.5%) · 12 priced settled
-Ticket eligibility nba:winner: priced 14 · unpriced 0 · eligible 14 · qualified 4
+Ticket eligibility nba:winner: priced 16 · unpriced 0 · eligible 16 · qualified 6
+Ticket eligibility nfl:winner: priced 1 · unpriced 0 · eligible 1 · qualified 1
 Ticket eligibility nhl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 1
 Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:double_chance: priced 8 · unpriced 3 · eligible 8 · qualified 4
 Ticket eligibility soccer:over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 NHL goalie probe: 14 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
-Basketball · NBA: 27 frozen | won 20 | lost 3 | pending/held 4 | void 0
-American football · NFL: 1 frozen | won 1 | lost 0 | pending/held 0 | void 0
+Basketball · NBA: 29 frozen | won 20 | lost 3 | pending/held 6 | void 0
+American football · NFL: 2 frozen | won 1 | lost 0 | pending/held 1 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0
 321: 61 frozen | won 42 | lost 16 | pending/held 3 | void 0
 
