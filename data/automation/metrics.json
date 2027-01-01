@@ -189,10 +189,10 @@
       "flat_roi_staked": 3,
       "flat_roi_units": 0.7008,
       "hit_rate": 0.75,
-      "issued": 8,
+      "issued": 9,
       "lost": 2,
       "model_brier": 0.1245,
-      "pending": 0,
+      "pending": 1,
       "priced_settled": 3,
       "raw_model_brier": 0.13806,
       "settled": 8,
@@ -371,10 +371,10 @@
       "flat_roi_staked": 8,
       "flat_roi_units": 0.9586,
       "hit_rate": 0.8372,
-      "issued": 54,
+      "issued": 55,
       "lost": 7,
       "model_brier": 0.14418,
-      "pending": 11,
+      "pending": 12,
       "priced_settled": 8,
       "raw_model_brier": 0.14125,
       "settled": 43,
@@ -493,10 +493,10 @@
       "flat_roi_staked": 8,
       "flat_roi_units": 0.9586,
       "hit_rate": 0.7377,
-      "issued": 83,
+      "issued": 84,
       "lost": 16,
       "model_brier": 0.1752,
-      "pending": 22,
+      "pending": 23,
       "priced_settled": 8,
       "raw_model_brier": 0.17929,
       "settled": 61,
@@ -1273,7 +1273,7 @@
     "settled": 97
   },
   "goalie_probe": {
-    "stored_events": 26,
+    "stored_events": 27,
     "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
@@ -1285,10 +1285,10 @@
     "flat_roi_staked": 28,
     "flat_roi_units": 5.7196,
     "hit_rate": 0.7629,
-    "issued": 119,
+    "issued": 120,
     "lost": 23,
     "model_brier": 0.17284,
-    "pending": 22,
+    "pending": 23,
     "priced_settled": 28,
     "raw_model_brier": 0.17764,
     "settled": 97,
@@ -1334,9 +1334,9 @@
       "unpriced": 2
     },
     "soccer:double_chance": {
-      "eligible": 19,
-      "priced": 19,
-      "qualified": 15,
+      "eligible": 20,
+      "priced": 20,
+      "qualified": 16,
       "unpriced": 3
     },
     "soccer:over25": {
@@ -1457,7 +1457,7 @@
       }
     ],
     "pending_by_rule": {
-      "ticket-hitrate-cover": 16
+      "ticket-hitrate-cover": 17
     },
     "phase": "render-only",
     "population": "qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged",

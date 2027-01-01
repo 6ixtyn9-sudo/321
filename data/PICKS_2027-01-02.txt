@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 56 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-01 09:18 SAST
+Provisional scan recorded at: 2027-01-01 10:18 SAST
 
 PROVISIONAL PICKS
 
@@ -29,7 +29,7 @@ AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                         | Selection                          | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
 ───────────────┼────────┼───────────────────────────────────────────────┼────────────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
-23:30 SAST     | NFL    | Jacksonville Jaguars vs Washington Commanders | Match winner: Jacksonville Jaguars | Model 60.4% | Baseline 50.9% | Edge +9.5 pp | @1.319 (DraftKings) · EV -20.3% | 2027-01-02 11:30 SAST
+23:30 SAST     | NFL    | Jacksonville Jaguars vs Washington Commanders | Match winner: Jacksonville Jaguars | Model 60.4% | Baseline 50.9% | Edge +9.5 pp | @1.317 (DraftKings) · EV -20.4% | 2027-01-02 11:30 SAST
 
 321
 ───
@@ -47,16 +47,16 @@ Kickoff (SAST) | League                 | Match                                 
 15:30 SAST     | Saudi Pro League       | Al Faisaly vs Al Riyadh                              | Al Faisaly or draw                             | Model 83.3% | Baseline 69.2% | Edge +14.1 pp | @1.384 (implied from captured 1x2 (DraftKings)) · EV +15.3% | 2027-01-02 03:30 SAST
 16:00 SAST     | Serie A                | Fiorentina vs Lazio                                  | Lazio or draw                                  | Model 78.0% | Baseline 53.7% | Edge +24.3 pp | @1.367 (implied from captured 1x2 (DraftKings)) · EV +6.6%  | 2027-01-02 04:00 SAST
 16:00 SAST     | Serie A                | Torino vs Venezia                                    | Torino or draw                                 | Model 79.3% | Baseline 68.1% | Edge +11.2 pp | @1.405 (implied from captured 1x2 (DraftKings)) · EV +11.4% | 2027-01-02 04:00 SAST
-16:55 SAST     | Saudi Pro League       | Al Diriyah vs Al Shabab                              | Al Shabab or draw                              | Model 79.2% | Baseline 55.0% | Edge +24.2 pp | @1.403 (implied from captured 1x2 (DraftKings)) · EV +11.1% | 2027-01-02 04:55 SAST
+16:55 SAST     | Saudi Pro League       | Al Diriyah vs Al Shabab                              | Al Shabab or draw                              | Model 79.2% | Baseline 55.0% | Edge +24.2 pp | @1.408 (implied from captured 1x2 (DraftKings)) · EV +11.4% | 2027-01-02 04:55 SAST
 17:00 SAST     | EFL League One         | Cambridge United vs Mansfield Town                   | Cambridge United or draw                       | Model 74.8% | Baseline 68.6% | Edge +6.2 pp  | @1.415 (implied from captured 1x2 (DraftKings)) · EV +5.9%  | 2027-01-02 05:00 SAST
 17:00 SAST     | EFL League One         | Plymouth Argyle vs Luton Town                        | Luton Town or draw                             | Model 79.7% | Baseline 60.9% | Edge +18.9 pp | @1.373 (implied from captured 1x2 (DraftKings)) · EV +9.5%  | 2027-01-02 05:00 SAST
-17:00 SAST     | EFL League One         | Stockport County vs Burton Albion                    | Stockport County to win                        | Model 60.3% | Baseline 39.1% | Edge +21.1 pp | @1.250 (DraftKings) · EV -24.7%                             | 2027-01-02 05:00 SAST
+17:00 SAST     | EFL League One         | Stockport County vs Burton Albion                    | Stockport County to win                        | Model 60.3% | Baseline 39.1% | Edge +21.1 pp | @1.263 (DraftKings) · EV -23.9%                             | 2027-01-02 05:00 SAST
 17:00 SAST     | EFL League Two         | Northampton Town vs Bristol Rovers                   | Both teams to score: no                        | Model 58.2% | Baseline 43.4% | Edge +14.8 pp | —                                                           | 2027-01-02 05:00 SAST
 17:00 SAST     | English Premier League | Arsenal vs Ipswich Town                              | Arsenal to win + Over 2.5 goals                | Model 44.1% | Baseline 24.1% | Edge +20.0 pp | —                                                           | 2027-01-02 05:00 SAST
 17:00 SAST     | English Premier League | Brentford vs Crystal Palace                          | Brentford or draw                              | Model 80.7% | Baseline 69.7% | Edge +11.0 pp | @1.223 (implied from captured 1x2 (DraftKings)) · EV -1.3%  | 2027-01-02 05:00 SAST
 17:00 SAST     | English Premier League | Liverpool vs Coventry City                           | Liverpool to win + Over 2.5 goals              | Model 41.8% | Baseline 24.1% | Edge +17.6 pp | —                                                           | 2027-01-02 05:00 SAST
 17:00 SAST     | English Premier League | Nottingham Forest vs Fulham                          | Nottingham Forest or draw                      | Model 77.4% | Baseline 69.7% | Edge +7.7 pp  | @1.293 (implied from captured 1x2 (DraftKings)) · EV +0.1%  | 2027-01-02 05:00 SAST
-17:00 SAST     | National League        | AFC Fylde vs Boreham Wood                            | Boreham Wood or draw                           | Model 73.2% | Baseline 54.3% | Edge +19.0 pp | @1.298 (implied from captured 1x2 (DraftKings)) · EV -5.0%  | 2027-01-02 05:00 SAST
+17:00 SAST     | National League        | AFC Fylde vs Boreham Wood                            | Boreham Wood or draw                           | Model 73.2% | Baseline 54.3% | Edge +19.0 pp | @1.299 (implied from captured 1x2 (DraftKings)) · EV -4.8%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | AFC Hornchurch vs Hartlepool United                  | Hartlepool United or draw                      | Model 78.9% | Baseline 54.3% | Edge +24.6 pp | @1.537 (implied from captured 1x2 (DraftKings)) · EV +21.2% | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Boston United vs Eastleigh                           | Eastleigh or draw                              | Model 75.7% | Baseline 54.3% | Edge +21.4 pp | @1.702 (implied from captured 1x2 (DraftKings)) · EV +28.8% | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Carlisle United vs Solihull Moors                    | Carlisle United or draw                        | Model 79.1% | Baseline 64.7% | Edge +14.4 pp | @1.210 (implied from captured 1x2 (DraftKings)) · EV -4.2%  | 2027-01-02 05:00 SAST
@@ -64,12 +64,12 @@ Kickoff (SAST) | League                 | Match                                 
 17:00 SAST     | National League        | Tamworth vs Gateshead                                | Tamworth or draw                               | Model 76.2% | Baseline 64.7% | Edge +11.5 pp | @1.268 (implied from captured 1x2 (DraftKings)) · EV -3.3%  | 2027-01-02 05:00 SAST
 17:00 SAST     | National League        | Woking vs Scunthorpe United                          | Woking or draw                                 | Model 80.4% | Baseline 64.7% | Edge +15.7 pp | @1.359 (implied from captured 1x2 (DraftKings)) · EV +9.2%  | 2027-01-02 05:00 SAST
 17:00 SAST     | SPFL Championship      | Greenock Morton vs Livingston                        | Livingston or draw                             | Model 76.0% | Baseline 51.2% | Edge +24.8 pp | @1.204 (implied from captured 1x2 (DraftKings)) · EV -8.6%  | 2027-01-02 05:00 SAST
-17:00 SAST     | SPFL Championship      | Inverness Caledonian Thistle vs Dunfermline Athletic | Dunfermline Athletic or draw                   | Model 74.9% | Baseline 51.2% | Edge +23.8 pp | @1.429 (implied from captured 1x2 (DraftKings)) · EV +7.1%  | 2027-01-02 05:00 SAST
+17:00 SAST     | SPFL Championship      | Inverness Caledonian Thistle vs Dunfermline Athletic | Dunfermline Athletic or draw                   | Model 74.9% | Baseline 51.2% | Edge +23.8 pp | @1.423 (implied from captured 1x2 (DraftKings)) · EV +6.7%  | 2027-01-02 05:00 SAST
 17:00 SAST     | SPFL Championship      | Queen's Park vs Ayr United                           | Ayr United or draw                             | Model 75.2% | Baseline 51.2% | Edge +24.0 pp | @1.269 (implied from captured 1x2 (DraftKings)) · EV -4.6%  | 2027-01-02 05:00 SAST
 17:00 SAST     | SPFL Championship      | Raith Rovers vs Arbroath                             | Raith Rovers or draw                           | Model 75.2% | Baseline 64.4% | Edge +10.8 pp | @1.204 (implied from captured 1x2 (DraftKings)) · EV -9.5%  | 2027-01-02 05:00 SAST
 17:00 SAST     | SPFL Championship      | Stenhousemuir vs Partick Thistle                     | Partick Thistle or draw                        | Model 79.3% | Baseline 51.2% | Edge +28.1 pp | @1.183 (implied from captured 1x2 (DraftKings)) · EV -6.2%  | 2027-01-02 05:00 SAST
 17:00 SAST     | SPFL Premiership       | Falkirk vs Hibernian                                 | Under 3.5 goals (0–3)                          | Model 75.3% | Baseline 61.4% | Edge +13.9 pp | —                                                           | 2027-01-02 05:00 SAST
-17:00 SAST     | SPFL Premiership       | Heart of Midlothian vs Kilmarnock                    | Heart of Midlothian to win                     | Model 62.0% | Baseline 43.5% | Edge +18.5 pp | @1.323 (DraftKings) · EV -18.0%                             | 2027-01-02 05:00 SAST
+17:00 SAST     | SPFL Premiership       | Heart of Midlothian vs Kilmarnock                    | Heart of Midlothian to win                     | Model 62.0% | Baseline 43.5% | Edge +18.5 pp | @1.333 (DraftKings) · EV -17.4%                             | 2027-01-02 05:00 SAST
 17:15 SAST     | LALIGA 2               | Girona vs CD Sabadell                                | Girona or draw                                 | Model 81.1% | Baseline 72.7% | Edge +8.4 pp  | @1.312 (implied from captured 1x2 (DraftKings)) · EV +6.4%  | 2027-01-02 05:15 SAST
 18:30 SAST     | Saudi Pro League       | Al Qadsiah vs Al Khaleej                             | Al Qadsiah or draw                             | Model 81.9% | Baseline 69.2% | Edge +12.7 pp | @1.141 (implied from captured 1x2 (DraftKings)) · EV -6.6%  | 2027-01-02 06:30 SAST
 19:00 SAST     | Serie A                | AS Roma vs Frosinone                                 | Over 3.5 goals (4 or more)                     | Model 55.4% | Baseline 35.4% | Edge +20.0 pp | —                                                           | 2027-01-02 07:00 SAST
@@ -79,17 +79,17 @@ Kickoff (SAST) | League                 | Match                                 
 20:00 SAST     | Ligue 2                | Clermont Foot vs Pau                                 | Pau or draw                                    | Model 77.9% | Baseline 58.1% | Edge +19.8 pp | @1.410 (implied from captured 1x2 (DraftKings)) · EV +9.9%  | 2027-01-02 08:00 SAST
 20:00 SAST     | Ligue 2                | Grenoble vs Sochaux                                  | Under 2.5 goals (0–2)                          | Model 58.3% | Baseline 47.3% | Edge +10.9 pp | —                                                           | 2027-01-02 08:00 SAST
 20:00 SAST     | Ligue 2                | Montpellier vs Guingamp                              | Montpellier or draw                            | Model 75.7% | Baseline 65.5% | Edge +10.2 pp | @1.350 (implied from captured 1x2 (DraftKings)) · EV +2.2%  | 2027-01-02 08:00 SAST
-20:00 SAST     | Ligue 2                | Rodez Aveyron vs Red Star FC 93                      | Red Star FC 93 or draw                         | Model 74.5% | Baseline 58.1% | Edge +16.4 pp | @1.563 (implied from captured 1x2 (DraftKings)) · EV +16.5% | 2027-01-02 08:00 SAST
+20:00 SAST     | Ligue 2                | Rodez Aveyron vs Red Star FC 93                      | Red Star FC 93 or draw                         | Model 74.5% | Baseline 58.1% | Edge +16.4 pp | @1.543 (implied from captured 1x2 (DraftKings)) · EV +15.0% | 2027-01-02 08:00 SAST
 22:00 SAST     | LALIGA                 | Espanyol vs Barcelona                                | Barcelona or draw                              | Model 79.9% | Baseline 60.7% | Edge +19.2 pp | @1.073 (implied from captured 1x2 (DraftKings)) · EV -14.3% | 2027-01-02 10:00 SAST
 22:00 SAST     | Ligue 1                | Lorient vs AJ Auxerre                                | Lorient or draw                                | Model 79.0% | Baseline 64.3% | Edge +14.6 pp | @1.235 (implied from captured 1x2 (DraftKings)) · EV -2.5%  | 2027-01-02 10:00 SAST
 22:00 SAST     | Ligue 1                | Toulouse vs Angers                                   | Toulouse or draw                               | Model 80.2% | Baseline 64.3% | Edge +15.8 pp | @1.188 (implied from captured 1x2 (DraftKings)) · EV -4.7%  | 2027-01-02 10:00 SAST
 22:00 SAST     | Ligue 1                | Troyes vs Stade Rennais                              | Over 2.5 goals (3 or more)                     | Model 62.7% | Baseline 50.5% | Edge +12.2 pp | —                                                           | 2027-01-02 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.980 · model 33.3% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
-TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.455 · model 30.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× Saudi Pro League
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 8.932 · model 26.0% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 4.222 · model 39.0% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× Saudi Pro League
 TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.659 · model 39.0% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× National League
-TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.622 · model 36.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.608 · model 36.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
