@@ -14,6 +14,7 @@ from itertools import combinations
 from math import prod
 
 from .calibration import COMBO_MARKETS
+from .lifecycle import tier_of
 from .segments import MIN_N_DISPLAY, backed_side
 from .source import SAST, team_matches
 from .sports import SPORTS, league_sport, sport_label
@@ -902,11 +903,9 @@ def _ticket_anchor(stamp: dict) -> bool:
     stamps (no ``min_probability``) never do — their legs qualified on EV
     at unknown probability and must not anchor a cover ticket.
     """
-    anchor = stamp.get("anchor")
-    if isinstance(anchor, bool):
-        return anchor
-    min_probability = stamp.get("min_probability")
-    return bool(stamp.get("qualifies")) and isinstance(min_probability, (int, float)) and not isinstance(min_probability, bool)
+    # Delegates to the canonical lifecycle resolution so derivation
+    # and the Phase 0 tier panel can never disagree about a leg's tier.
+    return tier_of(stamp) == "anchor"
 
 
 def _min_anchors(stamps) -> int:
@@ -1487,6 +1486,9 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
             lines.append(f"Market {market} priced ROI: {row.get('flat_roi_units', 0):+.2f}u on {row.get('flat_roi_staked', 0)}u ({market_roi}) · {row['priced_settled']} priced settled")
     for scope, row in sorted(metrics.get("ticket_eligibility", {}).items()):
         lines.append(f"Ticket eligibility {scope}: priced {row.get('priced', 0)} · unpriced {row.get('unpriced', 0)} · eligible {row.get('eligible', 0)} · qualified {row.get('qualified', 0)}")
+    tier_lines = metrics.get("tier_panel_lines") or []
+    if tier_lines:
+        lines.extend(["", *tier_lines])
     probe = metrics.get("goalie_probe") or {}
     if probe.get("verdict"):
         lines.append(f"NHL goalie probe: {probe.get('stored_events', 0)} pre-kickoff events stored · {probe['verdict']}")
