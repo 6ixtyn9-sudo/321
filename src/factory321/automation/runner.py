@@ -497,15 +497,6 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
     curve = calibration.curve(sport, selection.market) if calibration is not None else None
     ece = curve.expected_calibration_error if curve is not None else None
     ev = selection.probability * odds["decimal"] - 1 if priced else None
-    # Margin-free implied basis for the Phase 0 lifecycle panel
-    # (evidence only; derivation never reads it). Derived legs are
-    # margin-free by construction; direct legs devig against the full
-    # captured moneyline retained in the odds snapshot, or stay None.
-    implied_devig = devigged_implied(
-        market=selection.market, selection=selection.selection,
-        decimal=odds["decimal"] if priced else None,
-        derived=bool(priced and odds.get("derived")),
-        moneyline=odds.get("moneyline") if priced else None)
     eligible = bool(priced and rule and selection.market in rule["markets"] and curve is not None and curve.active and ece is not None and ece * 100 <= rule["max_ece_pp"])
     # Qualification gate is rule-shaped: hit-rate rules gate on model
     # probability and never consult EV; EV rules gate on EV as before.
@@ -556,7 +547,12 @@ def _ticket_stamp(fixture: Fixture, selection, sport: str, now: datetime, calibr
         "book": odds["book"] if priced else None,
         "decimal": odds["decimal"] if priced else None,
         "derived": bool(priced and odds.get("derived")),
-        "implied_devig": round(implied_devig, 6) if implied_devig is not None else None,
+        # Margin-free implied probability of the priced selection (1/decimal
+        # for derived legs; direct legs normalised against the captured
+        # moneyline). None when not devigable — the lifecycle tier panel
+        # excludes such legs rather than pooling a vig-biased number.
+        # Evidence-only: derivation never reads it.
+        "implied_devig": devigged_implied(odds) if priced else None,
         "ev": round(ev, 6) if ev is not None else None,
         "ece_pp": round(ece * 100, 3) if ece is not None else None,
         "sport_strength": strength.get("score"),
@@ -768,10 +764,6 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         gate_passes = ev >= rule["min_ev"]
     else:
         gate_passes = False
-    captured_implied_devig = devigged_implied(
-        market=record.get("market"), selection=record.get("selection"),
-        decimal=odds["decimal"], derived=bool(odds.get("derived")),
-        moneyline=odds.get("moneyline"))
     updates = {
         "priced": True,
         "priced_at_freeze": False,
@@ -779,7 +771,7 @@ def _capture_missing_price(record: dict, fixture: Fixture, now: datetime, client
         "book": odds["book"],
         "decimal": odds["decimal"],
         "derived": bool(odds.get("derived")),
-        "implied_devig": round(captured_implied_devig, 6) if captured_implied_devig is not None else None,
+        "implied_devig": devigged_implied(odds),
         "ev": round(ev, 6),
         "eligible": eligible,
         "qualifies": bool(eligible and gate_passes and not stamp.get("suspended")) if rule else False,
@@ -1431,61 +1423,52 @@ def _ticket_aggregate(records: list[dict]) -> dict:
     return {"issued": len(tickets), "settled": len(settled), "won": sum(ticket["status"] == "won" for ticket in tickets), "lost": sum(ticket["status"] == "lost" for ticket in tickets), "open": sum(ticket["status"] == "open" for ticket in tickets), "void": sum(ticket["status"] == "void" for ticket in tickets), "flat_roi_units": round(units, 4), "flat_roi_staked": len(settled), "flat_roi": round(units / len(settled), 4) if settled else None, "units_per_settled": round(units / len(settled), 4) if settled else None, "suspended": len(settled) >= TICKET_SUSPENSION_MIN_SETTLED and units <= TICKET_SUSPENSION_MAX_UNITS_PER_SETTLED * len(settled), "verdict": "insufficient_sample" if len(settled) < TICKET_VERDICT_MIN_SETTLED else ("positive" if units > 0 else "negative" if units < 0 else "tie")}
 
 
-def _lifecycle_panel_lines(records: list[dict]) -> list[str]:
-    """Phase 0 tier-panel evidence lines (render-only; acts on nothing).
+def _issued_ticket_evidence(records: list[dict]) -> list[dict]:
+    """Per-pool derived tickets attributed to the governing rule.
 
-    Issued-ticket attribution follows the stamps, not the calendar:
-    a pool's trailing-14d issuance is credited to the rule governing
-    the pool's LAST freeze (max ``issued_at`` among its stamped rows),
-    because a SAST kickoff day routinely freezes across a rule
-    boundary (e.g. the 2026-12-30 pool froze under two rules).
+    Render-only lifecycle evidence (Phase 0): which legs rode tickets and
+    under which rule, so the tier panel can render issued-leg statistics
+    and per-rule trailing issuance. Pools group by SAST kickoff date
+    (matching ``_ticket_aggregate`` so ticket counts agree), while the
+    governing rule is read from the pool's latest freeze date
+    (``issued_at``) — the rule that was active when the final derivation
+    pass ran, not the kickoff date's rule (rules changed mid-window once
+    already: the 2026-12-30 pool froze across the standard→hit-rate
+    boundary). Nothing gates, issues or suspends on this.
     """
-    now = datetime.now(SAST)
-    active = _ticket_rule(now.date())
-    active_rule = active["version"] if active else None
-    days: dict[str, list[dict]] = defaultdict(list)
-    for row in records:
-        kickoff = row.get("kickoff_utc")
-        if not kickoff:
-            continue
-        try:
-            day = datetime.fromisoformat(kickoff).astimezone(SAST).date().isoformat()
-        except ValueError:
-            continue
-        days[day].append(row)
-    window_start = (now.date() - timedelta(days=13)).isoformat()
-    issued_leg_ids: set[str] = set()
-    issuance: Counter = Counter()
-    for day, rows in days.items():
-        tickets = derive_tickets(rows)
-        if not tickets:
-            continue
-        for ticket in tickets:
-            for leg in ticket["legs"]:
-                if leg.get("fixture_id"):
-                    issued_leg_ids.add(leg["fixture_id"])
-        if day < window_start:
-            continue
-        stamped = [row for row in rows if (row.get("ticket") or {}).get("rule")]
-        if not stamped:
-            continue
-        pool_rule = max(stamped, key=lambda row: str(row.get("issued_at") or ""))["ticket"]["rule"]
-        issuance[pool_rule] += len(tickets)
-    known_rules = ["ticket-legacy", *[rule["version"] for rule in TICKET_RULES]]
-    priced_stamps_14d: Counter = Counter()
+    days: dict[date, list[dict]] = defaultdict(list)
     for row in records:
         stamp = row.get("ticket") or {}
-        rule = stamp.get("rule")
-        issued_at = str(row.get("issued_at") or "")
-        if rule in known_rules and issued_at[:10] >= window_start and (
-                stamp.get("priced") or isinstance(stamp.get("decimal"), (int, float))):
-            priced_stamps_14d[rule] += 1
-    panel = tier_panel(
-        records, now=now, active_rule=active_rule,
-        issued_leg_ids=issued_leg_ids,
-        issuance_by_rule={rule: issuance.get(rule, 0) for rule in known_rules},
-        priced_stamps_14d_by_rule=dict(priced_stamps_14d))
-    return panel["lines"]
+        if not stamp.get("priced") or not isinstance(stamp.get("decimal"), (int, float)):
+            continue
+        try:
+            day = datetime.fromisoformat(row["kickoff_utc"]).astimezone(SAST).date()
+        except (TypeError, ValueError):
+            continue
+        days[day].append(row)
+    issued: list[dict] = []
+    for day in sorted(days):
+        freeze_days = []
+        for row in days[day]:
+            try:
+                freeze_days.append(datetime.fromisoformat(str(row.get("issued_at"))).astimezone(SAST).date())
+            except (TypeError, ValueError):
+                freeze_days.append(day)
+        rule = _ticket_rule(max(freeze_days) if freeze_days else day)
+        for ticket in derive_tickets(days[day]):
+            issued.append({"date": day.isoformat(), "rule": rule["version"] if rule else None, "fixture_ids": [leg["fixture_id"] for leg in ticket["legs"]]})
+    return issued
+
+
+def _scan_now(state: dict):
+    """Ledger scan time as a datetime, when recorded (evidence-decay clock)."""
+    raw = state.get("last_scan_at")
+    if not raw:
+        return None
+    try:
+        return datetime.fromisoformat(str(raw))
+    except ValueError:
+        return None
 
 
 def _ticket_eligibility(records: list[dict]) -> dict:
@@ -1533,7 +1516,10 @@ def _metrics(state: dict) -> dict:
         by_league[row["league"]].append(row)
         by_market[row["market"]].append(row)
         by_sport[row.get("sport") or league_sport(row["league"])].append(row)
-    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records), "tier_panel_lines": _lifecycle_panel_lines(records), "factors": _factor_buckets(records), "goalie_probe": goalie_probe.metrics_summary(state)}
+    scan_now = _scan_now(state)
+    governing_day = (scan_now.astimezone(SAST).date() if isinstance(scan_now, datetime) and scan_now.tzinfo else date.today())
+    governing_rule = _ticket_rule(governing_day)
+    return {"overall": aggregate(records), "by_league": {key: aggregate(rows) for key, rows in sorted(by_league.items())}, "by_market": {key: aggregate(rows) for key, rows in sorted(by_market.items())}, "by_sport": {key: aggregate(rows) for key, rows in sorted(by_sport.items())}, "tickets": _ticket_aggregate(records), "ticket_eligibility": _ticket_eligibility(records), "factors": _factor_buckets(records), "goalie_probe": goalie_probe.metrics_summary(state), "tier_panel": tier_panel(records, _issued_ticket_evidence(records), scan_now, governing_rule["version"] if governing_rule else None)}
 
 
 
