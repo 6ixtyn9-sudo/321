@@ -35,7 +35,7 @@ qualified priced settled legs; tier per frozen anchor flag (legacy resolved); im
   issuance reference · ticket-standard (inactive rule): 0 ticket(s) issued in trailing 14 days
   awaiting settlement · ticket-hitrate-cover: 17 qualified priced legs not yet settled — tests cannot run until they settle
   statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only
-NHL goalie probe: 29 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
+NHL goalie probe: 30 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
 Basketball · NBA: 31 frozen | won 25 | lost 5 | pending/held 1 | void 0
 American football · NFL: 2 frozen | won 2 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0

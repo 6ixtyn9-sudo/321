@@ -6,14 +6,14 @@ Decision frozen at: 2027-01-01 12:17 SAST
 
 
 DRAFT TICKET (ticket-hitrate-cover) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2027-01-01 12:17 SAST (this scan)
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 9.581 · model 26.0% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
-Combined odds: 9.581 · Model probability: 26.0% · Ticket EV: +149.0%
+Draft assessed at: 2027-01-01 13:17 SAST (this scan)
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 9.213 · model 26.0% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× National League
+Combined odds: 9.213 · Model probability: 26.0% · Ticket EV: +139.4%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | AFC Hornchurch vs Hartlepool United | Hartlepool United or draw | 78.9% | @1.537 (implied from captured 1x2 (DraftKings)) | +21.2% | PROVISIONAL (not frozen)
-17:00 | Boston United vs Eastleigh | Eastleigh or draw | 75.7% | @1.826 (implied from captured 1x2 (DraftKings)) | +38.1% | PROVISIONAL (not frozen)
+17:00 | Boston United vs Eastleigh | Eastleigh or draw | 75.7% | @1.756 (implied from captured 1x2 (DraftKings)) | +32.8% | PROVISIONAL (not frozen)
 19:30 | AFC Bournemouth vs Aston Villa | Aston Villa or draw | 75.0% | @1.707 (implied from captured 1x2 (DraftKings)) | +28.0% | PROVISIONAL (not frozen)
 06:00 | Wellington Phoenix vs Newcastle Jets | Wellington Phoenix to win | 58.1% | @2.000 (DraftKings) | +16.2% | PROVISIONAL (not frozen)
 
