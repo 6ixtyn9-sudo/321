@@ -1,6 +1,6 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 126 | won 89 | lost 27 | pending/held 10 | void 0
+Frozen picks: 127 | won 89 | lost 27 | pending/held 11 | void 0
 Hit rate: 0.7672 | model Brier: 0.16728 | raw model Brier: 0.172 | baseline Brier: 0.22082
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +10.10u on 41u staked (+24.6%) · 41 priced settled of 116
@@ -19,7 +19,7 @@ Ticket eligibility soccer:1x2: priced 6 · unpriced 0 · eligible 6 · qualified
 Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:double_chance: priced 20 · unpriced 3 · eligible 20 · qualified 16
-Ticket eligibility soccer:over25: priced 0 · unpriced 8 · eligible 0 · qualified 0
+Ticket eligibility soccer:over25: priced 0 · unpriced 9 · eligible 0 · qualified 0
 
 TIER PANEL — RULE LIFECYCLE (RENDER-ONLY, PHASE 0)
 qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged
@@ -36,11 +36,11 @@ qualified priced settled legs; tier per frozen anchor flag (legacy resolved); im
   issuance reference · ticket-standard (inactive rule): 0 ticket(s) issued in trailing 14 days
   awaiting settlement · ticket-hitrate-cover: 10 qualified priced legs not yet settled — tests cannot run until they settle
   statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only
-NHL goalie probe: 31 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
+NHL goalie probe: 32 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
 Basketball · NBA: 35 frozen | won 25 | lost 5 | pending/held 5 | void 0
 American football · NFL: 2 frozen | won 2 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0
-321: 85 frozen | won 60 | lost 20 | pending/held 5 | void 0
+321: 86 frozen | won 60 | lost 20 | pending/held 6 | void 0
 
 FACTOR CENSUS (SETTLED PICKS)
 Sport:

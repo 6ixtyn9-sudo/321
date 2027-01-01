@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2027-01-01 19:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2027-01-01 20:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -32,7 +32,6 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2027-01-01 19:30 | EFL Championship | Burnley – Sheffield United | Sheffield United or draw | 72.9% | 57.6% | +15.3 pp | **⚪ PENDING** |
 | 2027-01-01 22:00 | English Premier League | Leeds United – Everton | Leeds United or draw | 84.3% | 69.7% | +14.5 pp | **⚪ PENDING** |
 | 2027-01-02 00:00 | NBA | Washington Wizards – San Antonio Spurs | Match winner: San Antonio Spurs | 66.5% | 48.8% | +17.7 pp | **⚪ PENDING** |
 | 2027-01-02 02:30 | NBA | Detroit Pistons – Orlando Magic | Match winner: Detroit Pistons | 62.0% | 51.2% | +10.8 pp | **⚪ PENDING** |
@@ -40,6 +39,7 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | 2027-01-02 03:00 | NBA | Milwaukee Bucks – Philadelphia 76ers | Match winner: Philadelphia 76ers | 64.9% | 48.8% | +16.1 pp | **⚪ PENDING** |
 | 2027-01-02 04:30 | NBA | Utah Jazz – Boston Celtics | Match winner: Boston Celtics | 66.4% | 48.8% | +17.6 pp | **⚪ PENDING** |
 | 2027-01-02 06:00 | A-League Men | Wellington Phoenix – Newcastle Jets | Wellington Phoenix to win | 58.1% | 37.8% | +20.3 pp | **⚪ PENDING** |
+| 2027-01-02 08:00 | A-League Women | Canberra United  – Melbourne Victory  | Under 2.5 goals (0–2) | 72.0% | 61.2% | +10.8 pp | **⚪ PENDING** |
 
 
 ## Settlement
@@ -47,23 +47,8 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | Fixture | Result | Score | Source |
 |---|---|---|---|
 | Al Nassr – Al Hilal | **⚪ PENDING** | — | ESPN has no full-time result yet |
-| Swansea City – Charlton Athletic | **🟢 WON** | 3–1 | espn |
-| Southampton – Cardiff City | **🟢 WON** | 2–1 | espn |
-| Norwich City – Lincoln City | **🟢 WON** | 3–0 | espn |
-| Bristol City – West Ham United | **🟢 WON** | 1–2 | espn |
-| Birmingham City – Portsmouth | **🟢 WON** | 2–1 | espn |
-| Wrexham – Bolton Wanderers | **🟢 WON** | 1–2 | espn |
-| Wycombe Wanderers – Leicester City | **🔴 LOST** | 0–2 | espn |
-| Wigan Athletic – Bradford City | **🟢 WON** | 1–1 | espn |
-| Bromley – Stevenage | **🔴 LOST** | 1–2 | espn |
-| Blackpool – Doncaster Rovers | **🟢 WON** | 2–2 | espn |
-| Barnsley – Notts County | **🟢 WON** | 1–2 | espn |
-| AFC Wimbledon – Peterborough United | **🟢 WON** | 0–3 | espn |
-| York City – Salford City | **🟢 WON** | 1–2 | espn |
-| Walsall – Cheltenham Town | **🟢 WON** | 3–2 | espn |
-| Crewe Alexandra – Oldham Athletic | **🔴 LOST** | 1–2 | espn |
+| Burnley – Sheffield United | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Colchester United – Rotherham United | **🟡 HELD** | — | ESPN explicitly reports postponed; waiting for reschedule |
-| Accrington Stanley – Shrewsbury Town | **🔴 LOST** | 1–0 | espn |
 
 ## Factor census (settled picks)
 
@@ -158,29 +143,29 @@ Rest stamp coverage: 32/116 settled picks carry rest_days (28%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **A-League Men**: 58 fixtures parsed; 55 finished; 3 scheduled; snapshot `22c447cf54b8`
-- **English Premier League**: 170 fixtures parsed; 160 finished; 10 scheduled; snapshot `d66afa8dd8d8`
-- **EFL Championship**: 252 fixtures parsed; 251 finished; 1 scheduled; snapshot `9a751679653a`
-- **A-League Women**: 47 fixtures parsed; 44 finished; 3 scheduled; snapshot `8b9661cc1d6f`
-- **Saudi Pro League**: 117 fixtures parsed; 113 finished; 3 scheduled; snapshot `94bbe0c3dffc`
-- **EFL League One**: 221 fixtures parsed; 218 finished; 3 scheduled; snapshot `4641838b7c45`
-- **EFL League Two**: 226 fixtures parsed; 222 finished; 2 scheduled; snapshot `38b37f3d9870`
-- **LALIGA**: 151 fixtures parsed; 142 finished; 9 scheduled; snapshot `df793edae97f`
-- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `820e0283d78c`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `497515275b2f`
-- **Ligue 1**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `0ec77a47c367`
-- **SPFL Premiership**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `b6fddb024ce0`
-- **Liga Portugal**: 111 fixtures parsed; 108 finished; 3 scheduled; snapshot `512721914a08`
-- **LALIGA 2**: 185 fixtures parsed; 176 finished; 9 scheduled; snapshot `7bddd5c8c2f1`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `41ef22fcbed8`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `37db47adcd7b`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `8970e22d4395`
-- **Indian Football League**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `63192719036f`
-- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `043c0cfc7027`
-- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `ad40f505ca94`
-- **NBA**: 522 fixtures parsed; 506 finished; 16 scheduled; snapshot `c3efe8e39a89`
-- **NFL**: 254 fixtures parsed; 241 finished; 13 scheduled; snapshot `9aec3ecddbab`
-- **NHL**: 669 fixtures parsed; 649 finished; 20 scheduled; snapshot `f904d2bbc9c3`
+- **A-League Men**: 58 fixtures parsed; 55 finished; 3 scheduled; snapshot `9c282e852efa`
+- **English Premier League**: 170 fixtures parsed; 160 finished; 10 scheduled; snapshot `2d88a72eec5a`
+- **EFL Championship**: 252 fixtures parsed; 251 finished; 0 scheduled; snapshot `c3a808a72b87`
+- **A-League Women**: 47 fixtures parsed; 44 finished; 3 scheduled; snapshot `536c5d5c7f46`
+- **Saudi Pro League**: 117 fixtures parsed; 113 finished; 3 scheduled; snapshot `ca380229e0f1`
+- **EFL League One**: 221 fixtures parsed; 218 finished; 3 scheduled; snapshot `25601a23b566`
+- **EFL League Two**: 226 fixtures parsed; 222 finished; 2 scheduled; snapshot `54ded644490b`
+- **LALIGA**: 151 fixtures parsed; 142 finished; 9 scheduled; snapshot `baf0bab938c9`
+- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `25c4281d57c2`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `7ad2302a1770`
+- **Ligue 1**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `4fd88aa775ff`
+- **SPFL Premiership**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `3a3108aa754e`
+- **Liga Portugal**: 111 fixtures parsed; 108 finished; 3 scheduled; snapshot `86dff75768fe`
+- **LALIGA 2**: 185 fixtures parsed; 176 finished; 9 scheduled; snapshot `1353bbde253d`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `2d4ca2ecfd1f`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `ca049cf3b01e`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `479286ce59a4`
+- **Indian Football League**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `fab175bfb829`
+- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `497cf4377e8f`
+- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `57036281b75c`
+- **NBA**: 522 fixtures parsed; 506 finished; 16 scheduled; snapshot `856ab3d84801`
+- **NFL**: 254 fixtures parsed; 241 finished; 13 scheduled; snapshot `a89cde1960c3`
+- **NHL**: 669 fixtures parsed; 649 finished; 20 scheduled; snapshot `41f19bd63487`
 - Auckland FC – Adelaide United FC (A-League Men): not scheduled: finished
 - Sydney FC – Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
 - Melbourne Victory – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-02 20:00 SAST); not frozen yet
@@ -199,8 +184,7 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Watford – Queens Park Rangers (EFL Championship): not scheduled: finished
 - West Bromwich Albion – Stoke City (EFL Championship): not scheduled: finished
 - Newcastle Jets  – Wellington Phoenix (A-League Women): not scheduled: finished
-- Sydney FC  – Brisbane Roar (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 19:50 SAST); not frozen yet
-- Canberra United  – Melbourne Victory  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 20:00 SAST); not frozen yet
+- Sydney FC  – Brisbane Roar (A-League Women): no market clears its probability, baseline-edge and evidence gates
 - Western Sydney  – Adelaide United  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 21:00 SAST); not frozen yet
 - Al Faisaly – Al Riyadh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 03:30 SAST); not frozen yet
 - Al Diriyah – Al Shabab (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 04:55 SAST); not frozen yet
@@ -231,13 +215,14 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Fiorentina – Lazio (Serie A): freeze opens 12 hours before kickoff (2027-01-02 04:00 SAST); not frozen yet
 - Torino – Venezia (Serie A): freeze opens 12 hours before kickoff (2027-01-02 04:00 SAST); not frozen yet
 - AS Roma – Frosinone (Serie A): freeze opens 12 hours before kickoff (2027-01-02 07:00 SAST); not frozen yet
-- … 112 additional no-prediction entries are omitted from this text report.
+- Monza – AC Milan (Serie A): freeze opens 12 hours before kickoff (2027-01-02 09:45 SAST); not frozen yet
+- … 111 additional no-prediction entries are omitted from this text report.
 
 ## Accuracy
 
 Historical Brier is a diagnostic, not a guarantee. Lower is better; `insufficient_sample` means fewer than 30 comparable observations.
 
-Frozen picks: 126 · won 89 · lost 27 · pending/held 10 · void 0.
+Frozen picks: 127 · won 89 · lost 27 · pending/held 11 · void 0.
 Live accuracy basis: settled frozen picks only (116 settled, 65 from the current model version); status `measured_on_settled_frozen_picks`. Walk-forward replay and calibration diagnostics are not live accuracy.
 
 ## Probability calibration

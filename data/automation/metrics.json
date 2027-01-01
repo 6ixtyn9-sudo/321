@@ -9,10 +9,10 @@
       "flat_roi_staked": 0,
       "flat_roi_units": 0,
       "hit_rate": 1.0,
-      "issued": 2,
+      "issued": 3,
       "lost": 0,
       "model_brier": 0.05764,
-      "pending": 0,
+      "pending": 1,
       "priced_settled": 0,
       "raw_model_brier": 0.04958,
       "settled": 2,
@@ -391,10 +391,10 @@
       "flat_roi_staked": 0,
       "flat_roi_units": 0,
       "hit_rate": 0.6154,
-      "issued": 13,
+      "issued": 14,
       "lost": 5,
       "model_brier": 0.2068,
-      "pending": 0,
+      "pending": 1,
       "priced_settled": 0,
       "raw_model_brier": 0.222,
       "settled": 13,
@@ -493,10 +493,10 @@
       "flat_roi_staked": 21,
       "flat_roi_units": 5.3351,
       "hit_rate": 0.75,
-      "issued": 85,
+      "issued": 86,
       "lost": 20,
       "model_brier": 0.16658,
-      "pending": 5,
+      "pending": 6,
       "priced_settled": 21,
       "raw_model_brier": 0.17072,
       "settled": 80,
@@ -1273,7 +1273,7 @@
     "settled": 116
   },
   "goalie_probe": {
-    "stored_events": 31,
+    "stored_events": 32,
     "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
@@ -1285,10 +1285,10 @@
     "flat_roi_staked": 41,
     "flat_roi_units": 10.0961,
     "hit_rate": 0.7672,
-    "issued": 126,
+    "issued": 127,
     "lost": 27,
     "model_brier": 0.16728,
-    "pending": 10,
+    "pending": 11,
     "priced_settled": 41,
     "raw_model_brier": 0.172,
     "settled": 116,
@@ -1343,7 +1343,7 @@
       "eligible": 0,
       "priced": 0,
       "qualified": 0,
-      "unpriced": 8
+      "unpriced": 9
     }
   },
   "tickets": {
