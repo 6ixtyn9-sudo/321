@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Thursday 31 December 2026 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 13 | pending 1 | held 0 | won 11 | lost 1 | void 0
+Frozen picks: 13 | pending 0 | held 0 | won 11 | lost 2 | void 0
 Decision frozen at: 2026-12-30 14:17 SAST
 Latest selection frozen at: 2026-12-31 12:28 SAST
 Combined odds: 24.943 (10/13 legs priced; all priced picks — not a ticket)
@@ -20,15 +20,15 @@ FROZEN PICKS
 BASKETBALL · NBA
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans  | Match winner: Detroit Pistons        | Model 77.8% | Baseline 50.5% | Edge +27.3 pp | 🟢 WON     | score 115–97 | espn | @1.270 DraftKings | ID espn:nba:401910220 | raw 75.6%; calibration +2.2 pp
-02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards    | Match winner: Toronto Raptors        | Model 61.5% | Baseline 50.5% | Edge +11.0 pp | 🟢 WON     | score 113–100 | espn | @1.341 DraftKings | ID espn:nba:401910221 | raw 58.8%; calibration +2.7 pp
-03:00 SAST     | NBA    | Chicago Bulls vs Boston Celtics          | Match winner: Boston Celtics         | Model 63.4% | Baseline 48.9% | Edge +14.5 pp | 🟢 WON     | score 100–115 | espn | @1.167 DraftKings | ID espn:nba:401910222 | raw 59.8%; calibration +3.6 pp
-22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks         | Match winner: Atlanta Hawks          | Model 78.0% | Baseline 51.1% | Edge +26.9 pp | 🟢 WON     | score 128–111 | espn | @1.228 DraftKings | ID espn:nba:401910227 | raw 75.5%; calibration +2.5 pp
-22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers       | Match winner: Cleveland Cavaliers    | Model 69.6% | Baseline 51.1% | Edge +18.4 pp | 🟢 WON     | score 135–123 | espn | @1.185 DraftKings | ID espn:nba:401910228 | raw 71.2%; calibration -1.6 pp
-22:00 SAST     | NBA    | Indiana Pacers vs Orlando Magic          | Match winner: Indiana Pacers         | Model 61.4% | Baseline 51.1% | Edge +10.2 pp | 🔴 LOST    | score 110–135 | espn | @1.704 DraftKings | ID espn:nba:401910229 | raw 58.2%; calibration +3.2 pp
-23:00 SAST     | NBA    | Minnesota Timberwolves vs Denver Nuggets | Match winner: Minnesota Timberwolves | Model 60.0% | Baseline 51.1% | Edge +8.9 pp  | ⚪ PENDING | @2.140 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910230 | raw 57.2%; calibration +2.8 pp
+Kickoff (SAST) | League | Match                                    | Selection                            | Model       | Baseline       | Edge          | Status
+───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
+02:00 SAST     | NBA    | Detroit Pistons vs New Orleans Pelicans  | Match winner: Detroit Pistons        | Model 77.8% | Baseline 50.5% | Edge +27.3 pp | 🟢 WON  | score 115–97 | espn | @1.270 DraftKings | ID espn:nba:401910220 | raw 75.6%; calibration +2.2 pp
+02:30 SAST     | NBA    | Toronto Raptors vs Washington Wizards    | Match winner: Toronto Raptors        | Model 61.5% | Baseline 50.5% | Edge +11.0 pp | 🟢 WON  | score 113–100 | espn | @1.341 DraftKings | ID espn:nba:401910221 | raw 58.8%; calibration +2.7 pp
+03:00 SAST     | NBA    | Chicago Bulls vs Boston Celtics          | Match winner: Boston Celtics         | Model 63.4% | Baseline 48.9% | Edge +14.5 pp | 🟢 WON  | score 100–115 | espn | @1.167 DraftKings | ID espn:nba:401910222 | raw 59.8%; calibration +3.6 pp
+22:00 SAST     | NBA    | Atlanta Hawks vs Milwaukee Bucks         | Match winner: Atlanta Hawks          | Model 78.0% | Baseline 51.1% | Edge +26.9 pp | 🟢 WON  | score 128–111 | espn | @1.228 DraftKings | ID espn:nba:401910227 | raw 75.5%; calibration +2.5 pp
+22:00 SAST     | NBA    | Cleveland Cavaliers vs LA Clippers       | Match winner: Cleveland Cavaliers    | Model 69.6% | Baseline 51.1% | Edge +18.4 pp | 🟢 WON  | score 135–123 | espn | @1.185 DraftKings | ID espn:nba:401910228 | raw 71.2%; calibration -1.6 pp
+22:00 SAST     | NBA    | Indiana Pacers vs Orlando Magic          | Match winner: Indiana Pacers         | Model 61.4% | Baseline 51.1% | Edge +10.2 pp | 🔴 LOST | score 110–135 | espn | @1.704 DraftKings | ID espn:nba:401910229 | raw 58.2%; calibration +3.2 pp
+23:00 SAST     | NBA    | Minnesota Timberwolves vs Denver Nuggets | Match winner: Minnesota Timberwolves | Model 60.0% | Baseline 51.1% | Edge +8.9 pp  | 🔴 LOST | score 114–123 | espn | @2.140 DraftKings | ID espn:nba:401910230 | raw 57.2%; calibration +2.8 pp
 
 ICE HOCKEY · NHL
 ────────────────
