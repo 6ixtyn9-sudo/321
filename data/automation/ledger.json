@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2027-01-01T03:18:02Z",
+    "as_of": "2027-01-01T04:17:59Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -120,42 +120,42 @@
             "wins": 125
           },
           {
-            "adjustment_pp": 3.72549,
-            "calibrated": 0.637255,
+            "adjustment_pp": 3.902439,
+            "calibrated": 0.639024,
             "calibrated_rank": 3,
-            "effective_observations": 194.0,
+            "effective_observations": 195.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.596543,
-            "n": 194,
-            "observed_error_pp": 4.263245,
+            "mean_probability": 0.596596,
+            "n": 195,
+            "observed_error_pp": 4.442968,
             "observed_rank": 3,
-            "probability_sum": 115.7293044852,
+            "probability_sum": 116.336211534118,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.639175,
-            "wins": 124
+            "win_rate": 0.641026,
+            "wins": 125
           },
           {
-            "adjustment_pp": -3.0,
-            "calibrated": 0.67,
+            "adjustment_pp": -2.673267,
+            "calibrated": 0.673267,
             "calibrated_rank": 2,
-            "effective_observations": 90.0,
+            "effective_observations": 91.0,
             "evidence": "direct",
             "label": 70,
-            "mean_probability": 0.691026,
-            "n": 90,
-            "observed_error_pp": -2.435971,
+            "mean_probability": 0.690851,
+            "n": 91,
+            "observed_error_pp": -2.05217,
             "observed_rank": 2,
-            "probability_sum": 62.192373932722,
+            "probability_sum": 62.86747433366,
             "range": [
               0.65,
               0.75
             ],
-            "win_rate": 0.666667,
-            "wins": 60
+            "win_rate": 0.67033,
+            "wins": 61
           },
           {
             "adjustment_pp": 8.0,
@@ -215,15 +215,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 424,
+        "fixtures": 426,
         "market": "winner",
         "market_counts": {
-          "winner": 848
+          "winner": 850
         },
-        "observations": 848,
+        "observations": 850,
         "restored": false,
         "sources": {
-          "frozen": 27,
+          "frozen": 29,
           "walk_forward": 821
         },
         "sport": "nba",
@@ -2121,7 +2121,7 @@
             "n": 2272,
             "observed_error_pp": 5.191874,
             "observed_rank": 6,
-            "probability_sum": 908.04061827519,
+            "probability_sum": 908.040618275191,
             "range": [
               0.35,
               0.45
@@ -2138,7 +2138,7 @@
             "label": 50,
             "mean_probability": 0.5,
             "n": 2254,
-            "observed_error_pp": 0.0,
+            "observed_error_pp": -0.0,
             "observed_rank": 5,
             "probability_sum": 1127.0,
             "range": [
@@ -2197,7 +2197,7 @@
             "n": 1407,
             "observed_error_pp": -0.912947,
             "observed_rank": 2,
-            "probability_sum": 1117.845158814248,
+            "probability_sum": 1117.845158814247,
             "range": [
               0.75,
               0.85
@@ -55087,6 +55087,8 @@
         "version": 1
       },
       "edge": 0.175932,
+      "espn_event_id": "401910232",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-31T13:17:51Z",
       "fixture_id": "401910232",
       "form": {
@@ -55108,7 +55110,6 @@
         "home_venue": 19,
         "league": 491
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "New Orleans Pelicans",
       "issued_at": "2026-12-31T13:17:51Z",
       "kickoff_confidence": "explicit_utc",
@@ -55166,11 +55167,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 12); rest adjustment +4.0 Elo.",
         "Raw model 67.5%; reliability adjustment -1.0 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        111,
+        116
+      ],
       "selection": "away",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2027-01-01T04:17:59Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=1000",
       "snapshot_sha256": "2be1b9b542114c988f81c652f7f135658013e00875019219092a85e100d90eff",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -55337,6 +55342,8 @@
         "version": 1
       },
       "edge": 0.129541,
+      "espn_event_id": "401910233",
+      "espn_league_id": "46",
       "feature_cutoff": "2026-12-31T13:17:51Z",
       "fixture_id": "401910233",
       "form": {
@@ -55358,7 +55365,6 @@
         "home_venue": 14,
         "league": 491
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Oklahoma City Thunder",
       "issued_at": "2026-12-31T13:17:51Z",
       "kickoff_confidence": "explicit_utc",
@@ -55416,11 +55422,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 13); rest adjustment +0.0 Elo.",
         "Raw model 60.7%; reliability adjustment +3.4 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        114,
+        109
+      ],
       "selection": "home",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2027-01-01T04:17:59Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=1000",
       "snapshot_sha256": "2be1b9b542114c988f81c652f7f135658013e00875019219092a85e100d90eff",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -80121,7 +80131,7 @@
       }
     }
   },
-  "last_scan_at": "2027-01-01T03:18:02Z",
+  "last_scan_at": "2027-01-01T04:17:59Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {

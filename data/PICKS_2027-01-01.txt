@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 24 | pending 24 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 24 | pending 22 | held 0 | won 2 | lost 0 | void 0
 Decision frozen at: 2026-12-31 15:17 SAST
 Latest selection frozen at: 2027-01-01 05:18 SAST
 Combined odds: 6.694 (4 legs priced)
@@ -24,8 +24,8 @@ BASKETBALL · NBA
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | ⚪ PENDING | @1.156 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910232 | raw 67.5%; calibration -1.0 pp
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | ⚪ PENDING | @1.746 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910233 | raw 60.7%; calibration +3.4 pp
+03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | 🟢 WON     | score 111–116 | espn | @1.156 DraftKings | ID espn:nba:401910232 | raw 67.5%; calibration -1.0 pp
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | 🟢 WON     | score 114–109 | espn | @1.746 DraftKings | ID espn:nba:401910233 | raw 60.7%; calibration +3.4 pp
 04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | ⚪ PENDING | @2.140 DraftKings | ticket leg | ESPN has no full-time result yet | ID espn:nba:401910234 | raw 60.6%; calibration +3.4 pp
 
 AMERICAN FOOTBALL · NFL
