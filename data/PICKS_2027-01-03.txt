@@ -8,8 +8,8 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 === 2027-01-03 ===
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
-Status: NO FROZEN PICKS YET — 32 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-01 02:18 SAST
+Status: NO FROZEN PICKS YET — 33 provisional pick(s) in this scan; each is re-decided when its freeze window opens
+Provisional scan recorded at: 2027-01-01 03:18 SAST
 
 PROVISIONAL PICKS
 
@@ -30,16 +30,17 @@ AMERICAN FOOTBALL · NFL
 Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 20:00 SAST     | NFL    | Cleveland Browns vs Indianapolis Colts     | Match winner: Cleveland Browns    | Model 60.3% | Baseline 50.9% | Edge +9.4 pp  | @1.330 (DraftKings) · EV -19.7% | 2027-01-03 08:00 SAST
-20:00 SAST     | NFL    | Miami Dolphins vs Buffalo Bills            | Match winner: Buffalo Bills       | Model 60.8% | Baseline 47.5% | Edge +13.2 pp | @1.065 (DraftKings) · EV -35.3% | 2027-01-03 08:00 SAST
-23:25 SAST     | NFL    | San Francisco 49ers vs Philadelphia Eagles | Match winner: San Francisco 49ers | Model 69.2% | Baseline 50.9% | Edge +18.3 pp | @1.073 (DraftKings) · EV -25.7% | 2027-01-03 11:25 SAST
+20:00 SAST     | NFL    | Miami Dolphins vs Buffalo Bills            | Match winner: Buffalo Bills       | Model 60.8% | Baseline 47.5% | Edge +13.2 pp | @1.062 (DraftKings) · EV -35.5% | 2027-01-03 08:00 SAST
+23:25 SAST     | NFL    | San Francisco 49ers vs Philadelphia Eagles | Match winner: San Francisco 49ers | Model 69.2% | Baseline 50.9% | Edge +18.3 pp | @1.075 (DraftKings) · EV -25.6% | 2027-01-03 11:25 SAST
 
 ICE HOCKEY · NHL
 ────────────────
 Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge         | Price / EV | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼──────────────┼────────────┼──────────────────────
-02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 60.8% | Baseline 52.5% | Edge +8.3 pp | —          | 2027-01-02 14:00 SAST
-02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 61.0% | Baseline 52.5% | Edge +8.5 pp | —          | 2027-01-02 14:00 SAST
-05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks          | Match winner: Utah Mammoth        | Model 61.3% | Baseline 52.5% | Edge +8.7 pp | —          | 2027-01-02 17:00 SAST
+02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 61.2% | Baseline 52.5% | Edge +8.7 pp | —          | 2027-01-02 14:00 SAST
+02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 61.5% | Baseline 52.5% | Edge +8.9 pp | —          | 2027-01-02 14:00 SAST
+03:00 SAST     | NHL    | Dallas Stars vs Chicago Blackhawks         | Match winner: Dallas Stars        | Model 60.2% | Baseline 52.5% | Edge +7.7 pp | —          | 2027-01-02 15:00 SAST
+05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks          | Match winner: Utah Mammoth        | Model 61.7% | Baseline 52.5% | Edge +9.2 pp | —          | 2027-01-02 17:00 SAST
 
 321
 ───

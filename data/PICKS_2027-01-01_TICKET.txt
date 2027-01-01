@@ -3,11 +3,11 @@
 Ticket date: 2027-01-01 (SAST kickoff date)
 Rule: ticket-hitrate-cover · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x
 Decision frozen at: 2026-12-31 15:17 SAST
-Latest selection frozen at: 2026-12-31 22:18 SAST
+Latest selection frozen at: 2027-01-01 03:18 SAST
 
 
 DRAFT TICKET (ticket-hitrate-cover) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2027-01-01 02:18 SAST (this scan)
+Draft assessed at: 2027-01-01 03:18 SAST (this scan)
 TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
 Combined odds: 6.694 · Model probability: 29.6% · Ticket EV: +98.0%
 
@@ -49,6 +49,6 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | ⚪ PENDING
 
 
-Gate census (this date): 5 pick(s) · 5 priced · 0 unpriced · 5 eligible · 5 qualified · 3 filler-eligible.
+Gate census (this date): 6 pick(s) · 5 priced · 1 unpriced · 5 eligible · 5 qualified · 3 filler-eligible.
 
 Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets. The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles.

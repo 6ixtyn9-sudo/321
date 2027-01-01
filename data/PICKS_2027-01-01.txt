@@ -2,17 +2,17 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-01 (SAST kickoff date)
-Frozen picks for this date: 5
+Frozen picks for this date: 6
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-01 ===
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 5 | pending 5 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 6 | pending 6 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2026-12-31 15:17 SAST
-Latest selection frozen at: 2026-12-31 22:18 SAST
-Combined odds: 6.338 (5 legs priced; all priced picks — not a ticket)
+Latest selection frozen at: 2027-01-01 03:18 SAST
+Combined odds: 6.338 (5/6 legs priced; all priced picks — not a ticket)
 TICKET: none today — 5 priced, 5 eligible, 5 qualified (2 anchor, 3 filler); only 2 anchor leg(s) in the qualified pool — cover tickets need at least 3 (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
 FROZEN PICKS
@@ -22,8 +22,8 @@ BASKETBALL · NBA
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | ⚪ PENDING | @1.156 DraftKings | ID espn:nba:401910232 | raw 67.5%; calibration -1.0 pp
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | ⚪ PENDING | @1.746 DraftKings | ID espn:nba:401910233 | raw 60.7%; calibration +3.4 pp
+03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | ⚪ PENDING | @1.156 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910232 | raw 67.5%; calibration -1.0 pp
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | ⚪ PENDING | @1.746 DraftKings | ESPN has no full-time result yet | ID espn:nba:401910233 | raw 60.7%; calibration +3.4 pp
 04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | ⚪ PENDING | @2.140 DraftKings | ID espn:nba:401910234 | raw 60.6%; calibration +3.4 pp
 
 AMERICAN FOOTBALL · NFL
@@ -31,22 +31,22 @@ AMERICAN FOOTBALL · NFL
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                  | Selection                        | Model       | Baseline       | Edge          | Status   
 ───────────────┼────────┼────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | ⚪ PENDING | @1.159 DraftKings | ID espn:nfl:401873156 | raw 62.3%; calibration -0.8 pp
+03:15 SAST     | NFL    | Cincinnati Bengals vs Baltimore Ravens | Match winner: Cincinnati Bengals | Model 61.5% | Baseline 50.9% | Edge +10.5 pp | ⚪ PENDING | @1.159 DraftKings | ESPN has no full-time result yet | ID espn:nfl:401873156 | raw 62.3%; calibration -0.8 pp
 
 321
 ───
 321 model: not proven optimal.
 Combo markets evaluated: 1X2 + Over/Under (derived line) and 1X2 + BTTS. None met the gates for these fixtures (calibration-adaptive probability gates, 8 pp edge, with component support).
-Kickoff (SAST) | League       | Match                                       | Selection                                             | Model       | Baseline       | Edge         | Status   
-───────────────┼──────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
-10:00 SAST     | A-League Men | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.9% | Baseline 70.3% | Edge +7.5 pp | ⚪ PENDING | @1.266 implied from captured 1x2 (DraftKings) | ID espn:3906:401892108 | raw 78.6%; calibration -0.7 pp
+Kickoff (SAST) | League           | Match                                       | Selection                                             | Model       | Baseline       | Edge          | Status   
+───────────────┼──────────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+10:00 SAST     | A-League Men     | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | Model 77.9% | Baseline 70.3% | Edge +7.5 pp  | ⚪ PENDING | @1.266 implied from captured 1x2 (DraftKings) | ID espn:3906:401892108 | raw 78.6%; calibration -0.7 pp
+14:50 SAST     | Saudi Pro League | Abha vs Al Fateh                            | Under 3.5 goals (0–3)                                 | Model 77.8% | Baseline 57.2% | Edge +20.6 pp | ⚪ PENDING | ID espn:21231:401900845 | raw 76.3%; calibration +1.4 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 321
 ───
 Kickoff (SAST) | League                 | Match                                 | Selection                             | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
 ───────────────┼────────────────────────┼───────────────────────────────────────┼───────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
-14:50 SAST     | Saudi Pro League       | Abha vs Al Fateh                      | Under 3.5 goals (0–3)                 | Model 77.8% | Baseline 57.2% | Edge +20.6 pp | —                                                           | 2027-01-01 02:50 SAST
 16:00 SAST     | Saudi Pro League       | Neom SC vs Al Ahli                    | Al Ahli or draw                       | Model 76.0% | Baseline 55.0% | Edge +21.0 pp | @1.417 (implied from captured 1x2 (DraftKings)) · EV +7.7%  | 2027-01-01 04:00 SAST
 17:00 SAST     | EFL Championship       | Birmingham City vs Portsmouth         | Birmingham City to win                | Model 57.4% | Baseline 42.4% | Edge +15.0 pp | @1.769 (DraftKings) · EV +1.5%                              | 2027-01-01 05:00 SAST
 17:00 SAST     | EFL Championship       | Bristol City vs West Ham United       | West Ham United to win                | Model 58.2% | Baseline 28.9% | Edge +29.3 pp | @1.667 (DraftKings) · EV -3.0%                              | 2027-01-01 05:00 SAST
