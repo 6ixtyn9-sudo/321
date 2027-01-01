@@ -1,10 +1,10 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 118 | won 74 | lost 23 | pending/held 21 | void 0
+Frozen picks: 119 | won 74 | lost 23 | pending/held 22 | void 0
 Hit rate: 0.7629 | model Brier: 0.17284 | raw model Brier: 0.17764 | baseline Brier: 0.22384
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +5.72u on 28u staked (+20.4%) · 28 priced settled of 97
-Tickets: 2 settled of 5 issued (won 0 / lost 2 / open 3 / void 0) · flat ROI -2.00u on 2u (-100.0%) · verdict insufficient_sample
+Tickets: 2 settled of 6 issued (won 0 / lost 2 / open 4 / void 0) · flat ROI -2.00u on 2u (-100.0%) · verdict insufficient_sample
 Basketball · NBA priced ROI: +5.03u on 17u (+29.6%) · 17 priced settled
 American football · NFL priced ROI: +0.16u on 1u (+15.9%) · 1 priced settled
 Ice hockey · NHL priced ROI: -0.43u on 2u (-21.4%) · 2 priced settled
@@ -17,13 +17,28 @@ Ticket eligibility nhl:winner: priced 2 · unpriced 0 · eligible 2 · qualified
 Ticket eligibility soccer:1x2: priced 5 · unpriced 0 · eligible 5 · qualified 5
 Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
-Ticket eligibility soccer:double_chance: priced 18 · unpriced 3 · eligible 18 · qualified 14
+Ticket eligibility soccer:double_chance: priced 19 · unpriced 3 · eligible 19 · qualified 15
 Ticket eligibility soccer:over25: priced 0 · unpriced 8 · eligible 0 · qualified 0
+
+TIER PANEL — RULE LIFECYCLE (RENDER-ONLY, PHASE 0)
+qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged
+  ticket-hitrate · anchor: n=2 W2 hit 100.0% vs implied(devig) 81.5% dev +18.5pp · n_eff 2.0 · se 1.1pp · z +18.18 · no action (below n_min (60))
+  ticket-standard · filler: n=2 W1 hit 50.0% vs implied(devig) 59.3% dev -9.3pp · n_eff 2.0 · se 40.4pp · z -0.18 · no action (below n_min (60))
+  all rules · anchor: n=2 W2 hit 100.0% vs implied(devig) 81.5% dev +18.5pp · n_eff 2.0 · se 1.1pp · z +18.18 · no action (below n_min (60))
+  all rules · filler: n=2 W1 hit 50.0% vs implied(devig) 59.3% dev -9.3pp · n_eff 2.0 · se 40.4pp · z -0.18 · no action (below n_min (60))
+  basis: 4 devigged legs testable · 9 legacy direct legs excluded (vig-in, no counterpart captured)
+  issued legs (on derived tickets; best-EV-selected so deviations run high — rendered alongside, never pooled into the test): filler n=2 hit 50.0% dev -9.3pp
+  issuance reference · ticket-hitrate (inactive rule): 2 ticket(s) issued in trailing 14 days
+  feasibility advisory · ticket-hitrate-cover (active rule): 4 ticket(s) issued in trailing 14 days
+  issuance reference · ticket-legacy (inactive rule): 0 ticket(s) issued in trailing 14 days
+  issuance reference · ticket-standard (inactive rule): 0 ticket(s) issued in trailing 14 days
+  awaiting settlement · ticket-hitrate-cover: 16 qualified priced legs not yet settled — tests cannot run until they settle
+  statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only
 NHL goalie probe: 25 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
 Basketball · NBA: 30 frozen | won 25 | lost 5 | pending/held 0 | void 0
 American football · NFL: 2 frozen | won 2 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0
-321: 82 frozen | won 45 | lost 16 | pending/held 21 | void 0
+321: 83 frozen | won 45 | lost 16 | pending/held 22 | void 0
 
 FACTOR CENSUS (SETTLED PICKS)
 Sport:

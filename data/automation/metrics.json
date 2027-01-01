@@ -89,10 +89,10 @@
       "flat_roi_staked": 0,
       "flat_roi_units": 0,
       "hit_rate": 0.5556,
-      "issued": 15,
+      "issued": 16,
       "lost": 4,
       "model_brier": 0.20508,
-      "pending": 6,
+      "pending": 7,
       "priced_settled": 0,
       "raw_model_brier": 0.24105,
       "settled": 9,
@@ -371,10 +371,10 @@
       "flat_roi_staked": 8,
       "flat_roi_units": 0.9586,
       "hit_rate": 0.8372,
-      "issued": 53,
+      "issued": 54,
       "lost": 7,
       "model_brier": 0.14418,
-      "pending": 10,
+      "pending": 11,
       "priced_settled": 8,
       "raw_model_brier": 0.14125,
       "settled": 43,
@@ -493,10 +493,10 @@
       "flat_roi_staked": 8,
       "flat_roi_units": 0.9586,
       "hit_rate": 0.7377,
-      "issued": 82,
+      "issued": 83,
       "lost": 16,
       "model_brier": 0.1752,
-      "pending": 21,
+      "pending": 22,
       "priced_settled": 8,
       "raw_model_brier": 0.17929,
       "settled": 61,
@@ -1285,10 +1285,10 @@
     "flat_roi_staked": 28,
     "flat_roi_units": 5.7196,
     "hit_rate": 0.7629,
-    "issued": 118,
+    "issued": 119,
     "lost": 23,
     "model_brier": 0.17284,
-    "pending": 21,
+    "pending": 22,
     "priced_settled": 28,
     "raw_model_brier": 0.17764,
     "settled": 97,
@@ -1334,9 +1334,9 @@
       "unpriced": 2
     },
     "soccer:double_chance": {
-      "eligible": 18,
-      "priced": 18,
-      "qualified": 14,
+      "eligible": 19,
+      "priced": 19,
+      "qualified": 15,
       "unpriced": 3
     },
     "soccer:over25": {
@@ -1350,14 +1350,134 @@
     "flat_roi": -1.0,
     "flat_roi_staked": 2,
     "flat_roi_units": -2.0,
-    "issued": 5,
+    "issued": 6,
     "lost": 2,
-    "open": 3,
+    "open": 4,
     "settled": 2,
     "suspended": false,
     "units_per_settled": -1.0,
     "verdict": "insufficient_sample",
     "void": 0,
     "won": 0
+  },
+  "tier_panel": {
+    "active_rule": "ticket-hitrate-cover",
+    "advisory": "statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only",
+    "basis": {
+      "devigged": 4,
+      "direct_vig_excluded": 9,
+      "note": "legacy direct legs carry vig-in prices with no captured counterpart; devigged implied is uncomputable, so they are excluded from the test population (not pooled into it)"
+    },
+    "cells": [
+      {
+        "avg_implied": 0.8154,
+        "hit_rate": 1.0,
+        "mean_dev": 0.1846,
+        "n": 2,
+        "rule": "ticket-hitrate",
+        "statistic": {
+          "mean_dev": 0.1846,
+          "n_eff": 2.0,
+          "n_raw": 2,
+          "p_below_margin": 0.0,
+          "reason": "below n_min (60)",
+          "se": 0.0113,
+          "would_fire": false,
+          "z": 18.184
+        },
+        "tier": "anchor",
+        "wins": 2
+      },
+      {
+        "avg_implied": 0.5934,
+        "hit_rate": 0.5,
+        "mean_dev": -0.0934,
+        "n": 2,
+        "rule": "ticket-standard",
+        "statistic": {
+          "mean_dev": -0.0934,
+          "n_eff": 2.0,
+          "n_raw": 2,
+          "p_below_margin": 0.572,
+          "reason": "below n_min (60)",
+          "se": 0.4044,
+          "would_fire": false,
+          "z": -0.182
+        },
+        "tier": "filler",
+        "wins": 1
+      },
+      {
+        "avg_implied": 0.8154,
+        "hit_rate": 1.0,
+        "mean_dev": 0.1846,
+        "n": 2,
+        "rule": "all rules",
+        "statistic": {
+          "mean_dev": 0.1846,
+          "n_eff": 2.0,
+          "n_raw": 2,
+          "p_below_margin": 0.0,
+          "reason": "below n_min (60)",
+          "se": 0.0113,
+          "would_fire": false,
+          "z": 18.184
+        },
+        "tier": "anchor",
+        "wins": 2
+      },
+      {
+        "avg_implied": 0.5934,
+        "hit_rate": 0.5,
+        "mean_dev": -0.0934,
+        "n": 2,
+        "rule": "all rules",
+        "statistic": {
+          "mean_dev": -0.0934,
+          "n_eff": 2.0,
+          "n_raw": 2,
+          "p_below_margin": 0.572,
+          "reason": "below n_min (60)",
+          "se": 0.4044,
+          "would_fire": false,
+          "z": -0.182
+        },
+        "tier": "filler",
+        "wins": 1
+      }
+    ],
+    "issued_legs": [
+      {
+        "avg_implied": 0.5934,
+        "hit_rate": 0.5,
+        "mean_dev": -0.0934,
+        "n": 2,
+        "tier": "filler",
+        "wins": 1
+      }
+    ],
+    "pending_by_rule": {
+      "ticket-hitrate-cover": 16
+    },
+    "phase": "render-only",
+    "population": "qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged",
+    "trailing_issuance_14d": [
+      {
+        "rule": "ticket-hitrate",
+        "tickets_14d": 2
+      },
+      {
+        "rule": "ticket-hitrate-cover",
+        "tickets_14d": 4
+      },
+      {
+        "rule": "ticket-legacy",
+        "tickets_14d": 0
+      },
+      {
+        "rule": "ticket-standard",
+        "tickets_14d": 0
+      }
+    ]
   }
 }

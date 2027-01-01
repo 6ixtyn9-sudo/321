@@ -2,20 +2,21 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-01 (SAST kickoff date)
-Frozen picks for this date: 25
+Frozen picks for this date: 26
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-01 ===
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 25 | pending 21 | held 0 | won 4 | lost 0 | void 0
+Frozen picks: 26 | pending 22 | held 0 | won 4 | lost 0 | void 0
 Decision frozen at: 2026-12-31 15:17 SAST
-Latest selection frozen at: 2027-01-01 07:18 SAST
+Latest selection frozen at: 2027-01-01 08:17 SAST
 Combined odds: 6.694 (4 legs priced)
 TICKET (ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.6% · EV +98.0% · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
 TICKET 2 (ticket-hitrate-cover): 4 legs · combined odds 7.077 · model 25.0% · EV +77.0% · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
-TICKET 3 (ticket-hitrate-cover): 4 legs · combined odds 5.115 · model 26.2% · EV +33.8% · flat 1u (paper) · strategy: overflow
+TICKET 3 (ticket-hitrate-cover): 4 legs · combined odds 5.409 · model 26.2% · EV +41.8% · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+TICKET 4 (ticket-hitrate-cover): 4 legs · combined odds 3.306 · model 24.9% · EV -17.6% · flat 1u (paper) · strategy: overflow · concentration: 2× NBA
 
 FROZEN PICKS
 
@@ -24,8 +25,8 @@ BASKETBALL · NBA
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
 Kickoff (SAST) | League | Match                                      | Selection                           | Model       | Baseline       | Edge          | Status
 ───────────────┼────────┼────────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼───────
-03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | 🟢 WON  | score 111–116 | espn | @1.156 DraftKings | ID espn:nba:401910232 | raw 67.5%; calibration -1.0 pp
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | 🟢 WON  | score 114–109 | espn | @1.746 DraftKings | ID espn:nba:401910233 | raw 60.7%; calibration +3.4 pp
+03:00 SAST     | NBA    | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers    | Model 66.5% | Baseline 48.9% | Edge +17.6 pp | 🟢 WON  | score 111–116 | espn | @1.156 DraftKings | ticket leg | ID espn:nba:401910232 | raw 67.5%; calibration -1.0 pp
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Miami Heat        | Match winner: Oklahoma City Thunder | Model 64.1% | Baseline 51.1% | Edge +13.0 pp | 🟢 WON  | score 114–109 | espn | @1.746 DraftKings | ticket leg | ID espn:nba:401910233 | raw 60.7%; calibration +3.4 pp
 04:00 SAST     | NBA    | Phoenix Suns vs New York Knicks            | Match winner: Phoenix Suns          | Model 64.1% | Baseline 51.1% | Edge +12.9 pp | 🟢 WON  | score 121–102 | espn | @2.140 DraftKings | ticket leg | ID espn:nba:401910234 | raw 60.6%; calibration +3.4 pp
 
 AMERICAN FOOTBALL · NFL
@@ -48,7 +49,7 @@ Kickoff (SAST) | League           | Match                                       
 17:00 SAST     | EFL Championship | Bristol City vs West Ham United             | West Ham United to win                                | Model 58.2% | Baseline 28.9% | Edge +29.3 pp | ⚪ PENDING | @1.667 DraftKings | ID espn:3914:401879664 | raw 60.7%; calibration -2.5 pp
 17:00 SAST     | EFL Championship | Norwich City vs Lincoln City                | Norwich City or draw                                  | Model 83.8% | Baseline 71.1% | Edge +12.7 pp | ⚪ PENDING | @1.243 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:3914:401879659 | raw 85.7%; calibration -1.9 pp
 17:00 SAST     | EFL Championship | Southampton vs Cardiff City                 | Over 2.5 goals (3 or more)                            | Model 62.5% | Baseline 52.3% | Edge +10.2 pp | ⚪ PENDING | ID espn:3914:401879658 | raw 67.7%; calibration -5.3 pp
-17:00 SAST     | EFL Championship | Swansea City vs Charlton Athletic           | Swansea City or draw                                  | Model 80.4% | Baseline 71.1% | Edge +9.3 pp  | ⚪ PENDING | @1.209 implied from captured 1x2 (DraftKings) | ID espn:3914:401879657 | raw 83.3%; calibration -2.9 pp
+17:00 SAST     | EFL Championship | Swansea City vs Charlton Athletic           | Swansea City or draw                                  | Model 80.4% | Baseline 71.1% | Edge +9.3 pp  | ⚪ PENDING | @1.209 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:3914:401879657 | raw 83.3%; calibration -2.9 pp
 17:00 SAST     | EFL Championship | Wrexham vs Bolton Wanderers                 | Wrexham or Bolton Wanderers (no draw)                 | Model 78.8% | Baseline 71.3% | Edge +7.5 pp  | ⚪ PENDING | @1.367 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:3914:401880564 | raw 80.7%; calibration -1.8 pp
 17:00 SAST     | EFL League One   | AFC Wimbledon vs Peterborough United        | Peterborough United or draw                           | Model 76.7% | Baseline 60.9% | Edge +15.9 pp | ⚪ PENDING | @1.472 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:3915:401880025 | raw 77.5%; calibration -0.8 pp
 17:00 SAST     | EFL League One   | Barnsley vs Notts County                    | Notts County or draw                                  | Model 75.3% | Baseline 60.9% | Edge +14.4 pp | ⚪ PENDING | @1.557 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:3915:401880024 | raw 75.3%; calibration -0.1 pp
@@ -62,19 +63,19 @@ Kickoff (SAST) | League           | Match                                       
 17:00 SAST     | EFL League Two   | Walsall vs Cheltenham Town                  | Walsall to win                                        | Model 58.5% | Baseline 47.3% | Edge +11.2 pp | ⚪ PENDING | @1.526 DraftKings | ID espn:3916:401880666 | raw 61.4%; calibration -2.9 pp
 17:00 SAST     | EFL League Two   | York City vs Salford City                   | Over 2.5 goals (3 or more)                            | Model 55.3% | Baseline 49.1% | Edge +6.2 pp  | ⚪ PENDING | ID espn:3916:401880665 | raw 63.0%; calibration -7.6 pp
 18:30 SAST     | Saudi Pro League | Al Nassr vs Al Hilal                        | Al Hilal or draw                                      | Model 72.8% | Baseline 55.0% | Edge +17.8 pp | ⚪ PENDING | @1.355 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:21231:401900840 | raw 71.6%; calibration +1.1 pp
+19:30 SAST     | EFL Championship | Burnley vs Sheffield United                 | Sheffield United or draw                              | Model 72.9% | Baseline 57.6% | Edge +15.3 pp | ⚪ PENDING | @1.432 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:3914:401879663 | raw 72.6%; calibration +0.3 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 321
 ───
-Kickoff (SAST) | League                 | Match                       | Selection                | Model       | Baseline       | Edge          | Price / EV                                                 | Freeze opens         
-───────────────┼────────────────────────┼─────────────────────────────┼──────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────────────────────────────────┼──────────────────────
-19:30 SAST     | EFL Championship       | Burnley vs Sheffield United | Sheffield United or draw | Model 72.9% | Baseline 57.6% | Edge +15.3 pp | @1.432 (implied from captured 1x2 (DraftKings)) · EV +4.4% | 2027-01-01 07:30 SAST
-22:00 SAST     | English Premier League | Leeds United vs Everton     | Leeds United or draw     | Model 84.3% | Baseline 69.7% | Edge +14.5 pp | @1.263 (implied from captured 1x2 (DraftKings)) · EV +6.4% | 2027-01-01 10:00 SAST
+Kickoff (SAST) | League                 | Match                   | Selection            | Model       | Baseline       | Edge          | Price / EV                                                 | Freeze opens         
+───────────────┼────────────────────────┼─────────────────────────┼──────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────────────────────────────────┼──────────────────────
+22:00 SAST     | English Premier League | Leeds United vs Everton | Leeds United or draw | Model 84.3% | Baseline 69.7% | Edge +14.5 pp | @1.255 (implied from captured 1x2 (DraftKings)) · EV +5.7% | 2027-01-01 10:00 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
 TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.077 · model 25.0% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.395 · model 28.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.360 · model 28.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
 TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.620 · model 29.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).

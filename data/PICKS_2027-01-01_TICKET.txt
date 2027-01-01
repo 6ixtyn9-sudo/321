@@ -3,7 +3,7 @@
 Ticket date: 2027-01-01 (SAST kickoff date)
 Rule: ticket-hitrate-cover · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x
 Decision frozen at: 2026-12-31 15:17 SAST
-Latest selection frozen at: 2027-01-01 07:18 SAST
+Latest selection frozen at: 2027-01-01 08:17 SAST
 
 TICKET (ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.6% · EV +98.0% · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
 Combined odds: 6.694 · Model probability: 29.6% · Ticket EV: +98.0%
@@ -29,21 +29,33 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 
 Result: OPEN · awaiting settlement (paper)
 
-TICKET 3 (ticket-hitrate-cover): 4 legs · combined odds 5.115 · model 26.2% · EV +33.8% · flat 1u (paper) · strategy: overflow
-Combined odds: 5.115 · Model probability: 26.2% · Ticket EV: +33.8%
+TICKET 3 (ticket-hitrate-cover): 4 legs · combined odds 5.409 · model 26.2% · EV +41.8% · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+Combined odds: 5.409 · Model probability: 26.2% · Ticket EV: +41.8%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.8% | @1.243 (implied from captured 1x2 (DraftKings)) | +4.1% | ⚪ PENDING
 10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 77.9% | @1.266 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
-18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
+19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | ⚪ PENDING
 17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.1% | @2.400 (DraftKings) | +32.2% | ⚪ PENDING
+
+Result: OPEN · awaiting settlement (paper)
+
+TICKET 4 (ticket-hitrate-cover): 4 legs · combined odds 3.306 · model 24.9% · EV -17.6% · flat 1u (paper) · strategy: overflow · concentration: 2× NBA
+Combined odds: 3.306 · Model probability: 24.9% · Ticket EV: -17.6%
+
+LEGS (ranked from freeze-time stamps)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.4% | @1.209 (implied from captured 1x2 (DraftKings)) | -2.8% | ⚪ PENDING
+18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
+03:00 | New Orleans Pelicans vs Los Angeles Lakers | Match winner: Los Angeles Lakers | 66.5% | @1.156 (DraftKings) | -23.2% | 🟢 WON (111–116)
+03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | 🟢 WON (114–109)
 
 Result: OPEN · awaiting settlement (paper)
 
 
 DRAFT TICKET (ticket-hitrate-cover) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2027-01-01 07:18 SAST (this scan)
+Draft assessed at: 2027-01-01 08:17 SAST (this scan)
 TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.694 · model 29.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× EFL League One
 Combined odds: 6.694 · Model probability: 29.6% · Ticket EV: +98.0%
 
@@ -64,14 +76,14 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 76.0% | @1.417 (implied from captured 1x2 (DraftKings)) | +7.7% | ⚪ PENDING
 17:00 | Colchester United vs Rotherham United | Colchester United to win | 55.5% | @2.400 (DraftKings) | +33.1% | ⚪ PENDING
 
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.395 · model 28.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
-Combined odds: 5.395 · Model probability: 28.4% · Ticket EV: +53.0%
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 5.360 · model 28.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× EFL Championship
+Combined odds: 5.360 · Model probability: 28.4% · Ticket EV: +52.0%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-22:00 | Leeds United vs Everton | Leeds United or draw | 84.3% | @1.263 (implied from captured 1x2 (DraftKings)) | +6.4% | PROVISIONAL (not frozen)
+22:00 | Leeds United vs Everton | Leeds United or draw | 84.3% | @1.255 (implied from captured 1x2 (DraftKings)) | +5.7% | PROVISIONAL (not frozen)
 17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.8% | @1.243 (implied from captured 1x2 (DraftKings)) | +4.1% | ⚪ PENDING
-19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | PROVISIONAL (not frozen)
+19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | ⚪ PENDING
 17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.1% | @2.400 (DraftKings) | +32.2% | ⚪ PENDING
 
 TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.620 · model 29.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
@@ -85,6 +97,6 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | 🟢 WON (114–109)
 
 
-Gate census (this date): 25 pick(s) · 19 priced · 6 unpriced · 19 eligible · 19 qualified · 8 filler-eligible.
+Gate census (this date): 26 pick(s) · 20 priced · 6 unpriced · 20 eligible · 20 qualified · 8 filler-eligible.
 
 Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets. The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles.
