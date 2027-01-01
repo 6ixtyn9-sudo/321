@@ -14,6 +14,7 @@ from itertools import combinations
 from math import prod
 
 from .calibration import COMBO_MARKETS
+from .lifecycle import render_tier_panel, tier_of
 from .segments import MIN_N_DISPLAY, backed_side
 from .source import SAST, team_matches
 from .sports import SPORTS, league_sport, sport_label
@@ -896,17 +897,13 @@ def _stamped_gate_text(rows: list[dict]) -> str:
 def _ticket_anchor(stamp: dict) -> bool:
     """Whether a stamped leg counts as an anchor (>= min_probability) leg.
 
-    Cover-legged stamps carry the frozen ``anchor`` flag. Legacy hit-rate
-    stamps carry no such field, but their ``qualifies`` already meant the
-    leg cleared the probability gate, so they count as anchors; EV-rule
-    stamps (no ``min_probability``) never do — their legs qualified on EV
-    at unknown probability and must not anchor a cover ticket.
+    Canonical implementation lives in ``lifecycle.tier_of`` (shared with
+    the rule-lifecycle tier panel); this alias keeps derivation's call
+    sites and tests unchanged. Cover-legged stamps carry the frozen
+    ``anchor`` flag; legacy hit-rate legs that cleared the probability
+    gate count as anchors; EV-rule legs never do.
     """
-    anchor = stamp.get("anchor")
-    if isinstance(anchor, bool):
-        return anchor
-    min_probability = stamp.get("min_probability")
-    return bool(stamp.get("qualifies")) and isinstance(min_probability, (int, float)) and not isinstance(min_probability, bool)
+    return tier_of(stamp)
 
 
 def _min_anchors(stamps) -> int:
@@ -1487,6 +1484,9 @@ def _ticket_performance(metrics: dict, calibration: dict | None = None) -> str:
             lines.append(f"Market {market} priced ROI: {row.get('flat_roi_units', 0):+.2f}u on {row.get('flat_roi_staked', 0)}u ({market_roi}) · {row['priced_settled']} priced settled")
     for scope, row in sorted(metrics.get("ticket_eligibility", {}).items()):
         lines.append(f"Ticket eligibility {scope}: priced {row.get('priced', 0)} · unpriced {row.get('unpriced', 0)} · eligible {row.get('eligible', 0)} · qualified {row.get('qualified', 0)}")
+    tier_lines = render_tier_panel(metrics.get("tier_panel"))
+    if tier_lines:
+        lines.extend(["", *tier_lines])
     probe = metrics.get("goalie_probe") or {}
     if probe.get("verdict"):
         lines.append(f"NHL goalie probe: {probe.get('stored_events', 0)} pre-kickoff events stored · {probe['verdict']}")
