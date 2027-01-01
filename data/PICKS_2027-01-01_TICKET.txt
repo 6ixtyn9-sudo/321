@@ -24,7 +24,7 @@ LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Wigan Athletic vs Bradford City | Bradford City or draw | 77.3% | @1.414 (implied from captured 1x2 (DraftKings)) | +9.4% | ⚪ PENDING
 17:00 | AFC Wimbledon vs Peterborough United | Peterborough United or draw | 76.7% | @1.472 (implied from captured 1x2 (DraftKings)) | +13.0% | ⚪ PENDING
-16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 76.0% | @1.417 (implied from captured 1x2 (DraftKings)) | +7.7% | ⚪ PENDING
+16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 76.0% | @1.417 (implied from captured 1x2 (DraftKings)) | +7.7% | 🟢 WON (2–2)
 17:00 | Colchester United vs Rotherham United | Colchester United to win | 55.5% | @2.400 (DraftKings) | +33.1% | 🟡 HELD
 
 Result: OPEN · awaiting settlement (paper)
