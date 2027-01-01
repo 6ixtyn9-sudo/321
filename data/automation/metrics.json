@@ -1273,7 +1273,7 @@
     "settled": 97
   },
   "goalie_probe": {
-    "stored_events": 27,
+    "stored_events": 29,
     "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
