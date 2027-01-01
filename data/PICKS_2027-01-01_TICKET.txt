@@ -48,10 +48,10 @@ LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.4% | @1.209 (implied from captured 1x2 (DraftKings)) | -2.8% | 🟢 WON (3–1)
 10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 77.9% | @1.266 (implied from captured 1x2 (DraftKings)) | -1.4% | 🟢 WON (3–1)
-18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
+18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | 🟢 WON (0–1)
 03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | 🟢 WON (114–109)
 
-Result: OPEN · awaiting settlement (paper)
+Result: WON · +2.620u on flat 1u (paper)
 
 
 Gate census (this date): 27 pick(s) · 21 priced · 6 unpriced · 21 eligible · 21 qualified · 8 filler-eligible.

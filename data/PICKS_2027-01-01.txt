@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Friday 01 January 2027 (SAST, UTC+02:00)
 Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 27 | pending 3 | held 1 | won 19 | lost 4 | void 0
+Frozen picks: 27 | pending 2 | held 1 | won 20 | lost 4 | void 0
 Decision frozen at: 2026-12-31 15:17 SAST
 Latest selection frozen at: 2027-01-01 10:18 SAST
 Combined odds: 6.694 (4 legs priced)
@@ -62,7 +62,7 @@ Kickoff (SAST) | League                 | Match                                 
 17:00 SAST     | EFL League Two         | Crewe Alexandra vs Oldham Athletic          | Crewe Alexandra to win                                | Model 55.1% | Baseline 47.3% | Edge +7.8 pp  | 🔴 LOST    | score 1–2 | espn | @2.400 DraftKings | ticket leg | ID espn:3916:401880674 | raw 57.2%; calibration -2.1 pp
 17:00 SAST     | EFL League Two         | Walsall vs Cheltenham Town                  | Walsall to win                                        | Model 58.5% | Baseline 47.3% | Edge +11.2 pp | 🟢 WON     | score 3–2 | espn | @1.526 DraftKings | ID espn:3916:401880666 | raw 61.4%; calibration -2.9 pp
 17:00 SAST     | EFL League Two         | York City vs Salford City                   | Over 2.5 goals (3 or more)                            | Model 55.3% | Baseline 49.1% | Edge +6.2 pp  | 🟢 WON     | score 1–2 | espn | ID espn:3916:401880665 | raw 63.0%; calibration -7.6 pp
-18:30 SAST     | Saudi Pro League       | Al Nassr vs Al Hilal                        | Al Hilal or draw                                      | Model 72.8% | Baseline 55.0% | Edge +17.8 pp | ⚪ PENDING | @1.355 implied from captured 1x2 (DraftKings) | ticket leg | ESPN has no full-time result yet | ID espn:21231:401900840 | raw 71.6%; calibration +1.1 pp
+18:30 SAST     | Saudi Pro League       | Al Nassr vs Al Hilal                        | Al Hilal or draw                                      | Model 72.8% | Baseline 55.0% | Edge +17.8 pp | 🟢 WON     | score 0–1 | espn | @1.355 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:21231:401900840 | raw 71.6%; calibration +1.1 pp
 19:30 SAST     | EFL Championship       | Burnley vs Sheffield United                 | Sheffield United or draw                              | Model 72.9% | Baseline 57.6% | Edge +15.3 pp | ⚪ PENDING | @1.432 implied from captured 1x2 (DraftKings) | ticket leg | ESPN has no full-time result yet | ID espn:3914:401879663 | raw 72.6%; calibration +0.3 pp
 22:00 SAST     | English Premier League | Leeds United vs Everton                     | Leeds United or draw                                  | Model 84.3% | Baseline 69.7% | Edge +14.5 pp | ⚪ PENDING | @1.269 implied from captured 1x2 (DraftKings) | ticket leg | ID espn:700:401879182 | raw 86.3%; calibration -2.0 pp
 
