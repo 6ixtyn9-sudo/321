@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2027-01-01T22:18:14Z",
+    "as_of": "2027-01-01T23:18:02Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -1397,41 +1397,41 @@
             "wins": 10
           },
           {
-            "adjustment_pp": 1.405493,
-            "calibrated": 0.214055,
+            "adjustment_pp": 1.388216,
+            "calibrated": 0.213882,
             "calibrated_rank": 6,
-            "effective_observations": 1228.0,
+            "effective_observations": 1229.0,
             "evidence": "direct",
             "label": 20,
-            "mean_probability": 0.206183,
-            "n": 1228,
-            "observed_error_pp": 0.798633,
+            "mean_probability": 0.206189,
+            "n": 1229,
+            "observed_error_pp": 0.780628,
             "observed_rank": 6,
-            "probability_sum": 253.192786075231,
+            "probability_sum": 253.40607669961,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": 0.214169,
+            "win_rate": 0.213995,
             "wins": 263
           },
           {
-            "adjustment_pp": -2.961373,
-            "calibrated": 0.270386,
+            "adjustment_pp": -2.990354,
+            "calibrated": 0.270096,
             "calibrated_rank": 5,
-            "effective_observations": 922.0,
+            "effective_observations": 923.0,
             "evidence": "direct",
             "label": 30,
-            "mean_probability": 0.293017,
-            "n": 922,
-            "observed_error_pp": -2.295235,
+            "mean_probability": 0.293005,
+            "n": 923,
+            "observed_error_pp": -2.323292,
             "observed_rank": 5,
-            "probability_sum": 270.162070471704,
+            "probability_sum": 270.443980663519,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": 0.270065,
+            "win_rate": 0.269772,
             "wins": 249
           },
           {
@@ -1454,23 +1454,23 @@
             "wins": 217
           },
           {
-            "adjustment_pp": 2.588556,
-            "calibrated": 0.525886,
+            "adjustment_pp": 2.717391,
+            "calibrated": 0.527174,
             "calibrated_rank": 3,
-            "effective_observations": 357.0,
+            "effective_observations": 358.0,
             "evidence": "direct",
             "label": 50,
-            "mean_probability": 0.49895,
-            "n": 357,
-            "observed_error_pp": 2.766022,
+            "mean_probability": 0.498967,
+            "n": 358,
+            "observed_error_pp": 2.89662,
             "observed_rank": 3,
-            "probability_sum": 178.125302032832,
+            "probability_sum": 178.630101216638,
             "range": [
               0.45,
               0.55
             ],
-            "win_rate": 0.526611,
-            "wins": 188
+            "win_rate": 0.527933,
+            "wins": 189
           },
           {
             "adjustment_pp": -3.575419,
@@ -1568,16 +1568,16 @@
             "wins": 0
           }
         ],
-        "fixtures": 1169,
+        "fixtures": 1170,
         "market": "1x2",
         "market_counts": {
-          "1x2": 3503
+          "1x2": 3506
         },
-        "observations": 3503,
+        "observations": 3506,
         "restored": false,
         "sources": {
           "frozen": 4,
-          "walk_forward": 3499
+          "walk_forward": 3502
         },
         "sport": "soccer",
         "status": "active"
@@ -1585,79 +1585,79 @@
       "soccer:1x2_btts": {
         "bins": [
           {
-            "adjustment_pp": 3.519669,
-            "calibrated": 0.035197,
+            "adjustment_pp": 3.512397,
+            "calibrated": 0.035124,
             "calibrated_rank": 6,
-            "effective_observations": 473.0,
+            "effective_observations": 474.0,
             "evidence": "direct",
             "label": 0,
-            "mean_probability": 0.033098,
-            "n": 473,
-            "observed_error_pp": 0.284311,
+            "mean_probability": 0.033094,
+            "n": 474,
+            "observed_error_pp": 0.277095,
             "observed_rank": 6,
-            "probability_sum": 15.655208657031,
+            "probability_sum": 15.686570987994,
             "range": [
               0.0,
               0.05
             ],
-            "win_rate": 0.035941,
+            "win_rate": 0.035865,
             "wins": 17
           },
           {
-            "adjustment_pp": 0.156548,
-            "calibrated": 0.101565,
+            "adjustment_pp": 0.152672,
+            "calibrated": 0.101527,
             "calibrated_rank": 5,
-            "effective_observations": 2609.0,
+            "effective_observations": 2610.0,
             "evidence": "direct",
             "label": 10,
-            "mean_probability": 0.102249,
-            "n": 2609,
-            "observed_error_pp": -0.067722,
+            "mean_probability": 0.10225,
+            "n": 2610,
+            "observed_error_pp": -0.071745,
             "observed_rank": 5,
-            "probability_sum": 266.766864651097,
+            "probability_sum": 266.872540638143,
             "range": [
               0.05,
               0.15
             ],
-            "win_rate": 0.101571,
+            "win_rate": 0.101533,
             "wins": 265
           },
           {
-            "adjustment_pp": 0.511896,
-            "calibrated": 0.205119,
+            "adjustment_pp": 0.525747,
+            "calibrated": 0.205257,
             "calibrated_rank": 4,
-            "effective_observations": 2764.0,
+            "effective_observations": 2767.0,
             "evidence": "direct",
             "label": 20,
-            "mean_probability": 0.189745,
-            "n": 2764,
-            "observed_error_pp": 1.539247,
+            "mean_probability": 0.189746,
+            "n": 2767,
+            "observed_error_pp": 1.553061,
             "observed_rank": 4,
-            "probability_sum": 524.455220338389,
+            "probability_sum": 525.026794362783,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": 0.205137,
-            "wins": 567
+            "win_rate": 0.205276,
+            "wins": 568
           },
           {
-            "adjustment_pp": -3.879781,
-            "calibrated": 0.261202,
+            "adjustment_pp": -3.908297,
+            "calibrated": 0.260917,
             "calibrated_rank": 3,
-            "effective_observations": 905.0,
+            "effective_observations": 906.0,
             "evidence": "direct",
             "label": 30,
             "mean_probability": 0.291226,
-            "n": 905,
-            "observed_error_pp": -3.045226,
+            "n": 906,
+            "observed_error_pp": -3.074027,
             "observed_rank": 3,
-            "probability_sum": 263.559298809105,
+            "probability_sum": 263.850686466702,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": 0.260773,
+            "win_rate": 0.260486,
             "wins": 236
           },
           {
@@ -1794,15 +1794,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 1167,
+        "fixtures": 1168,
         "market": "1x2_btts",
         "market_counts": {
-          "1x2_btts": 7002
+          "1x2_btts": 7008
         },
-        "observations": 7002,
+        "observations": 7008,
         "restored": false,
         "sources": {
-          "walk_forward": 7002
+          "walk_forward": 7008
         },
         "sport": "soccer",
         "status": "active"
@@ -1829,60 +1829,60 @@
             "wins": 27
           },
           {
-            "adjustment_pp": 0.019392,
-            "calibrated": 0.100194,
+            "adjustment_pp": 0.009687,
+            "calibrated": 0.100097,
             "calibrated_rank": 5,
-            "effective_observations": 3084.0,
+            "effective_observations": 3087.0,
             "evidence": "direct",
             "label": 10,
-            "mean_probability": 0.098559,
-            "n": 3084,
-            "observed_error_pp": 0.1636,
+            "mean_probability": 0.098568,
+            "n": 3087,
+            "observed_error_pp": 0.152954,
             "observed_rank": 5,
-            "probability_sum": 303.954586264581,
+            "probability_sum": 304.278296346348,
             "range": [
               0.05,
               0.15
             ],
-            "win_rate": 0.100195,
+            "win_rate": 0.100097,
             "wins": 309
           },
           {
-            "adjustment_pp": -0.868802,
-            "calibrated": 0.191312,
+            "adjustment_pp": -0.841736,
+            "calibrated": 0.191583,
             "calibrated_rank": 4,
-            "effective_observations": 2269.0,
+            "effective_observations": 2271.0,
             "evidence": "direct",
             "label": 20,
-            "mean_probability": 0.194606,
-            "n": 2269,
-            "observed_error_pp": -0.333206,
+            "mean_probability": 0.194618,
+            "n": 2271,
+            "observed_error_pp": -0.307255,
             "observed_rank": 4,
-            "probability_sum": 441.560448562474,
+            "probability_sum": 441.97777020793,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": 0.191274,
-            "wins": 434
+            "win_rate": 0.191546,
+            "wins": 435
           },
           {
-            "adjustment_pp": -0.678337,
-            "calibrated": 0.293217,
+            "adjustment_pp": -0.710383,
+            "calibrated": 0.292896,
             "calibrated_rank": 3,
-            "effective_observations": 904.0,
+            "effective_observations": 905.0,
             "evidence": "direct",
             "label": 30,
-            "mean_probability": 0.28888,
-            "n": 904,
-            "observed_error_pp": 0.426167,
+            "mean_probability": 0.288847,
+            "n": 905,
+            "observed_error_pp": 0.397081,
             "observed_rank": 3,
-            "probability_sum": 261.147446788955,
+            "probability_sum": 261.406415061731,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": 0.293142,
+            "win_rate": 0.292818,
             "wins": 265
           },
           {
@@ -2019,16 +2019,16 @@
             "wins": 0
           }
         ],
-        "fixtures": 1167,
+        "fixtures": 1168,
         "market": "1x2_over25",
         "market_counts": {
-          "1x2_over25": 7004
+          "1x2_over25": 7010
         },
-        "observations": 7004,
+        "observations": 7010,
         "restored": false,
         "sources": {
           "frozen": 2,
-          "walk_forward": 7002
+          "walk_forward": 7008
         },
         "sport": "soccer",
         "status": "active"
@@ -2074,98 +2074,98 @@
             "wins": 10
           },
           {
-            "adjustment_pp": 1.24105,
-            "calibrated": 0.212411,
+            "adjustment_pp": 1.224165,
+            "calibrated": 0.212242,
             "calibrated_rank": 8,
-            "effective_observations": 1247.0,
+            "effective_observations": 1248.0,
             "evidence": "direct",
             "label": 20,
-            "mean_probability": 0.206573,
-            "n": 1247,
-            "observed_error_pp": 0.593714,
+            "mean_probability": 0.206578,
+            "n": 1248,
+            "observed_error_pp": 0.576148,
             "observed_rank": 8,
-            "probability_sum": 257.596380797651,
+            "probability_sum": 257.80967142203,
             "range": [
               0.15,
               0.25
             ],
-            "win_rate": 0.21251,
+            "win_rate": 0.21234,
             "wins": 265
           },
           {
-            "adjustment_pp": -0.067568,
-            "calibrated": 0.299324,
+            "adjustment_pp": -0.087779,
+            "calibrated": 0.299122,
             "calibrated_rank": 7,
-            "effective_observations": 1470.0,
+            "effective_observations": 1471.0,
             "evidence": "direct",
             "label": 30,
-            "mean_probability": 0.30241,
-            "n": 1470,
-            "observed_error_pp": -0.308989,
+            "mean_probability": 0.302396,
+            "n": 1471,
+            "observed_error_pp": -0.327944,
             "observed_rank": 7,
-            "probability_sum": 444.542143374167,
+            "probability_sum": 444.824053565983,
             "range": [
               0.25,
               0.35
             ],
-            "win_rate": 0.29932,
+            "win_rate": 0.299116,
             "wins": 440
           },
           {
-            "adjustment_pp": 5.43222,
-            "calibrated": 0.454322,
+            "adjustment_pp": 5.459008,
+            "calibrated": 0.45459,
             "calibrated_rank": 6,
-            "effective_observations": 2026.0,
+            "effective_observations": 2027.0,
             "evidence": "direct",
             "label": 40,
-            "mean_probability": 0.399569,
-            "n": 2026,
-            "observed_error_pp": 5.502152,
+            "mean_probability": 0.399545,
+            "n": 2027,
+            "observed_error_pp": 5.531482,
             "observed_rank": 6,
-            "probability_sum": 809.526408534442,
+            "probability_sum": 809.876858378659,
             "range": [
               0.35,
               0.45
             ],
-            "win_rate": 0.45459,
-            "wins": 921
+            "win_rate": 0.454859,
+            "wins": 922
           },
           {
             "adjustment_pp": 0.0,
             "calibrated": 0.5,
             "calibrated_rank": 5,
-            "effective_observations": 2054.0,
+            "effective_observations": 2058.0,
             "evidence": "direct",
             "label": 50,
             "mean_probability": 0.5,
-            "n": 2054,
+            "n": 2058,
             "observed_error_pp": 0.0,
             "observed_rank": 5,
-            "probability_sum": 1027.0,
+            "probability_sum": 1029.0,
             "range": [
               0.45,
               0.55
             ],
             "win_rate": 0.5,
-            "wins": 1027
+            "wins": 1029
           },
           {
-            "adjustment_pp": -5.414419,
-            "calibrated": 0.545856,
+            "adjustment_pp": -5.441176,
+            "calibrated": 0.545588,
             "calibrated_rank": 4,
-            "effective_observations": 2029.0,
+            "effective_observations": 2030.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.600454,
-            "n": 2029,
-            "observed_error_pp": -5.486539,
+            "mean_probability": 0.600479,
+            "n": 2030,
+            "observed_error_pp": -5.515834,
             "observed_rank": 4,
-            "probability_sum": 1218.321873691124,
+            "probability_sum": 1218.971423846906,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.545589,
+            "win_rate": 0.54532,
             "wins": 1107
           },
           {
@@ -2188,23 +2188,23 @@
             "wins": 1034
           },
           {
-            "adjustment_pp": -1.190476,
-            "calibrated": 0.788095,
+            "adjustment_pp": -1.173672,
+            "calibrated": 0.788263,
             "calibrated_rank": 2,
-            "effective_observations": 1250.0,
+            "effective_observations": 1251.0,
             "evidence": "direct",
             "label": 80,
-            "mean_probability": 0.793499,
-            "n": 1250,
-            "observed_error_pp": -0.549894,
+            "mean_probability": 0.793494,
+            "n": 1251,
+            "observed_error_pp": -0.532405,
             "observed_rank": 2,
-            "probability_sum": 991.873676572933,
+            "probability_sum": 992.660385948554,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": 0.788,
-            "wins": 985
+            "win_rate": 0.788169,
+            "wins": 986
           },
           {
             "adjustment_pp": -4.473684,
@@ -2248,16 +2248,16 @@
         "fixtures": 1177,
         "market": "all",
         "market_counts": {
-          "1x2": 3503,
-          "btts": 2334,
-          "double_chance": 3507,
-          "over25": 2338
+          "1x2": 3506,
+          "btts": 2336,
+          "double_chance": 3509,
+          "over25": 2340
         },
-        "observations": 11682,
+        "observations": 11691,
         "restored": false,
         "sources": {
           "frozen": 44,
-          "walk_forward": 11638
+          "walk_forward": 11647
         },
         "sport": "soccer",
         "status": "active"
@@ -2341,23 +2341,23 @@
             "wins": 71
           },
           {
-            "adjustment_pp": 5.590682,
-            "calibrated": 0.455907,
+            "adjustment_pp": 5.681063,
+            "calibrated": 0.456811,
             "calibrated_rank": 4,
-            "effective_observations": 591.0,
+            "effective_observations": 592.0,
             "evidence": "direct",
             "label": 40,
-            "mean_probability": 0.404242,
-            "n": 591,
-            "observed_error_pp": 5.26109,
+            "mean_probability": 0.404151,
+            "n": 592,
+            "observed_error_pp": 5.361925,
             "observed_rank": 4,
-            "probability_sum": 238.90695623722,
+            "probability_sum": 239.257406081438,
             "range": [
               0.35,
               0.45
             ],
-            "win_rate": 0.456853,
-            "wins": 270
+            "win_rate": 0.45777,
+            "wins": 271
           },
           {
             "adjustment_pp": 0.0,
@@ -2379,22 +2379,22 @@
             "wins": 393
           },
           {
-            "adjustment_pp": -5.590682,
-            "calibrated": 0.544093,
+            "adjustment_pp": -5.681063,
+            "calibrated": 0.543189,
             "calibrated_rank": 2,
-            "effective_observations": 591.0,
+            "effective_observations": 592.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.595741,
-            "n": 591,
-            "observed_error_pp": -5.259337,
+            "mean_probability": 0.595831,
+            "n": 592,
+            "observed_error_pp": -5.360175,
             "observed_rank": 2,
-            "probability_sum": 352.082683487056,
+            "probability_sum": 352.732233642839,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.543147,
+            "win_rate": 0.54223,
             "wins": 321
           },
           {
@@ -2474,16 +2474,16 @@
             "wins": 0
           }
         ],
-        "fixtures": 1167,
+        "fixtures": 1168,
         "market": "btts",
         "market_counts": {
-          "btts": 2334
+          "btts": 2336
         },
-        "observations": 2334,
+        "observations": 2336,
         "restored": false,
         "sources": {
           "frozen": 3,
-          "walk_forward": 2331
+          "walk_forward": 2333
         },
         "sport": "soccer",
         "status": "active"
@@ -2586,22 +2586,22 @@
             "wins": 152
           },
           {
-            "adjustment_pp": -2.588556,
-            "calibrated": 0.474114,
+            "adjustment_pp": -2.717391,
+            "calibrated": 0.472826,
             "calibrated_rank": 5,
-            "effective_observations": 357.0,
+            "effective_observations": 358.0,
             "evidence": "direct",
             "label": 50,
-            "mean_probability": 0.50105,
-            "n": 357,
-            "observed_error_pp": -2.766022,
+            "mean_probability": 0.501033,
+            "n": 358,
+            "observed_error_pp": -2.89662,
             "observed_rank": 5,
-            "probability_sum": 178.874697967168,
+            "probability_sum": 179.369898783362,
             "range": [
               0.45,
               0.55
             ],
-            "win_rate": 0.473389,
+            "win_rate": 0.472067,
             "wins": 169
           },
           {
@@ -2643,23 +2643,23 @@
             "wins": 674
           },
           {
-            "adjustment_pp": -1.353747,
-            "calibrated": 0.786463,
+            "adjustment_pp": -1.336554,
+            "calibrated": 0.786634,
             "calibrated_rank": 2,
-            "effective_observations": 1231.0,
+            "effective_observations": 1232.0,
             "evidence": "direct",
             "label": 80,
-            "mean_probability": 0.793889,
-            "n": 1231,
-            "observed_error_pp": -0.753599,
+            "mean_probability": 0.793883,
+            "n": 1232,
+            "observed_error_pp": -0.735675,
             "observed_rank": 2,
-            "probability_sum": 977.276809242201,
+            "probability_sum": 978.063518617822,
             "range": [
               0.75,
               0.85
             ],
-            "win_rate": 0.786353,
-            "wins": 968
+            "win_rate": 0.786526,
+            "wins": 969
           },
           {
             "adjustment_pp": -4.473684,
@@ -2703,13 +2703,13 @@
         "fixtures": 1173,
         "market": "double_chance",
         "market_counts": {
-          "double_chance": 3507
+          "double_chance": 3509
         },
-        "observations": 3507,
+        "observations": 3509,
         "restored": false,
         "sources": {
           "frozen": 24,
-          "walk_forward": 3483
+          "walk_forward": 3485
         },
         "sport": "soccer",
         "status": "active"
@@ -2815,20 +2815,20 @@
             "adjustment_pp": 0.0,
             "calibrated": 0.5,
             "calibrated_rank": 4,
-            "effective_observations": 554.0,
+            "effective_observations": 556.0,
             "evidence": "direct",
             "label": 50,
             "mean_probability": 0.5,
-            "n": 554,
+            "n": 556,
             "observed_error_pp": 0.0,
             "observed_rank": 4,
-            "probability_sum": 277.0,
+            "probability_sum": 278.0,
             "range": [
               0.45,
               0.55
             ],
             "win_rate": 0.5,
-            "wins": 277
+            "wins": 278
           },
           {
             "adjustment_pp": -9.22813,
@@ -2926,16 +2926,16 @@
             "wins": 0
           }
         ],
-        "fixtures": 1169,
+        "fixtures": 1170,
         "market": "over25",
         "market_counts": {
-          "over25": 2338
+          "over25": 2340
         },
-        "observations": 2338,
+        "observations": 2340,
         "restored": false,
         "sources": {
           "frozen": 13,
-          "walk_forward": 2325
+          "walk_forward": 2327
         },
         "sport": "soccer",
         "status": "active"
@@ -91226,7 +91226,7 @@
       }
     }
   },
-  "last_scan_at": "2027-01-01T22:18:14Z",
+  "last_scan_at": "2027-01-01T23:18:02Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
