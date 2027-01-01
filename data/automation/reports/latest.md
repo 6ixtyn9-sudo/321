@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2027-01-01 13:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2027-01-01 14:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -154,29 +154,29 @@ Rest stamp coverage: 14/98 settled picks carry rest_days (14%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **A-League Men**: 58 fixtures parsed; 55 finished; 3 scheduled; snapshot `2f8ac046023b`
-- **English Premier League**: 170 fixtures parsed; 160 finished; 10 scheduled; snapshot `82332ac0191d`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `bf6f04661a48`
-- **A-League Women**: 47 fixtures parsed; 44 finished; 3 scheduled; snapshot `05d7284a4db4`
-- **Saudi Pro League**: 117 fixtures parsed; 111 finished; 6 scheduled; snapshot `dbf3dd9624d3`
-- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `de1bd14178e0`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `549c111ec407`
-- **LALIGA**: 151 fixtures parsed; 142 finished; 9 scheduled; snapshot `5656180e4541`
-- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `09d416c279e6`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `02ab506a47b8`
-- **Ligue 1**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `a2f21395a57f`
-- **SPFL Premiership**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `1d0bfbf9d48b`
-- **Liga Portugal**: 111 fixtures parsed; 108 finished; 3 scheduled; snapshot `0e3be79704cc`
-- **LALIGA 2**: 185 fixtures parsed; 176 finished; 9 scheduled; snapshot `3952024333dc`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `2bffec6470ca`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `2be20c0a6834`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `3cb70168f028`
-- **Indian Football League**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `2a1c49358c28`
-- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `69a9357b134e`
-- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `fa03bbe97335`
-- **NBA**: 522 fixtures parsed; 506 finished; 16 scheduled; snapshot `2ecb825a2fda`
-- **NFL**: 254 fixtures parsed; 241 finished; 13 scheduled; snapshot `2067e4ddb88f`
-- **NHL**: 669 fixtures parsed; 649 finished; 20 scheduled; snapshot `bc759c101722`
+- **A-League Men**: 58 fixtures parsed; 55 finished; 3 scheduled; snapshot `4b98a49cc54e`
+- **English Premier League**: 170 fixtures parsed; 160 finished; 10 scheduled; snapshot `d76ac8a11dd7`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 12 scheduled; snapshot `ba9de7c1062e`
+- **A-League Women**: 47 fixtures parsed; 44 finished; 3 scheduled; snapshot `335515c73e38`
+- **Saudi Pro League**: 117 fixtures parsed; 111 finished; 6 scheduled; snapshot `d33f4d6e56d8`
+- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `fbae2da4ddd2`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `be181aa43242`
+- **LALIGA**: 151 fixtures parsed; 142 finished; 9 scheduled; snapshot `fb1bc2b6de08`
+- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `ed2613752747`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `9d354606ebad`
+- **Ligue 1**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `30f3e0b8d171`
+- **SPFL Premiership**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `75ee8ec8bc1b`
+- **Liga Portugal**: 111 fixtures parsed; 108 finished; 3 scheduled; snapshot `73db7aa00ff7`
+- **LALIGA 2**: 185 fixtures parsed; 176 finished; 9 scheduled; snapshot `ffd3afb7a247`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `ed8529284411`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `f0a16e64921b`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `b5db4eac63ff`
+- **Indian Football League**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `a43a2180ac0f`
+- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `c86ce9072c85`
+- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `db2dee0c5324`
+- **NBA**: 522 fixtures parsed; 506 finished; 16 scheduled; snapshot `59c88a02868e`
+- **NFL**: 254 fixtures parsed; 241 finished; 13 scheduled; snapshot `1356c253fb0c`
+- **NHL**: 669 fixtures parsed; 649 finished; 20 scheduled; snapshot `f670cd54b052`
 - Auckland FC – Adelaide United FC (A-League Men): not scheduled: finished
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
 - Sydney FC – Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
@@ -190,7 +190,7 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - AFC Bournemouth – Aston Villa (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 07:30 SAST); not frozen yet
 - Chelsea – Newcastle United (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 - Manchester City – Tottenham Hotspur (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 06:30 SAST); not frozen yet
-- Millwall – Wolverhampton Wanderers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
+- Millwall – Wolverhampton Wanderers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Middlesbrough – Preston North End (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 - Derby County – Blackburn Rovers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 - Watford – Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates

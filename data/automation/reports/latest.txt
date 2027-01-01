@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2027-01-01 13:17 SAST | auto | live | horizon 3 day(s)
+Run: 2027-01-01 14:18 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -197,7 +197,7 @@ Arsenal vs Ipswich Town (English Premier League): freeze opens 12 hours before k
 AFC Bournemouth vs Aston Villa (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 07:30 SAST); not frozen yet
 Chelsea vs Newcastle United (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 Manchester City vs Tottenham Hotspur (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 06:30 SAST); not frozen yet
-Millwall vs Wolverhampton Wanderers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
+Millwall vs Wolverhampton Wanderers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
 Middlesbrough vs Preston North End (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Derby County vs Blackburn Rovers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Watford vs Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
