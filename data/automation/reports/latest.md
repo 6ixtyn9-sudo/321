@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2027-01-01 15:18 SAST** · auto · live · horizon 3 day(s)
+Run: **2027-01-01 16:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -28,11 +28,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**25 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**24 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2027-01-01 16:00 | Saudi Pro League | Neom SC – Al Ahli | Al Ahli or draw | 76.0% | 55.0% | +21.0 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL Championship | Birmingham City – Portsmouth | Birmingham City to win | 57.4% | 42.4% | +15.0 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL Championship | Bristol City – West Ham United | West Ham United to win | 58.2% | 28.9% | +29.3 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL Championship | Norwich City – Lincoln City | Norwich City or draw | 83.8% | 71.1% | +12.7 pp | **⚪ PENDING** |
@@ -46,7 +45,7 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | 2027-01-01 17:00 | EFL League One | Wigan Athletic – Bradford City | Bradford City or draw | 77.3% | 60.9% | +16.5 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL League One | Wycombe Wanderers – Leicester City | Over 2.5 goals (3 or more) | 58.5% | 49.0% | +9.5 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL League Two | Accrington Stanley – Shrewsbury Town | Over 2.5 goals (3 or more) | 56.5% | 49.1% | +7.3 pp | **⚪ PENDING** |
-| 2027-01-01 17:00 | EFL League Two | Colchester United – Rotherham United | Colchester United to win | 55.5% | 47.3% | +8.2 pp | **⚪ PENDING** |
+| 2027-01-01 17:00 | EFL League Two | Colchester United – Rotherham United | Colchester United to win | 55.5% | 47.3% | +8.2 pp | **🟡 HELD** |
 | 2027-01-01 17:00 | EFL League Two | Crewe Alexandra – Oldham Athletic | Crewe Alexandra to win | 55.1% | 47.3% | +7.8 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL League Two | Walsall – Cheltenham Town | Walsall to win | 58.5% | 47.3% | +11.2 pp | **⚪ PENDING** |
 | 2027-01-01 17:00 | EFL League Two | York City – Salford City | Over 2.5 goals (3 or more) | 55.3% | 49.1% | +6.2 pp | **⚪ PENDING** |
@@ -63,7 +62,9 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
+| Neom SC – Al Ahli | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Abha – Al Fateh | **⚪ PENDING** | — | ESPN has no full-time result yet |
+| Colchester United – Rotherham United | **🟡 HELD** | — | ESPN explicitly reports postponed; waiting for reschedule |
 
 ## Factor census (settled picks)
 
@@ -158,29 +159,29 @@ Rest stamp coverage: 14/98 settled picks carry rest_days (14%)
 ## Coverage / no prediction
 
 Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **A-League Men**: 58 fixtures parsed; 55 finished; 3 scheduled; snapshot `d9b625f62b23`
-- **English Premier League**: 170 fixtures parsed; 160 finished; 10 scheduled; snapshot `1b8cda69cf48`
-- **EFL Championship**: 252 fixtures parsed; 240 finished; 11 scheduled; snapshot `b19ccdb41047`
-- **A-League Women**: 47 fixtures parsed; 44 finished; 3 scheduled; snapshot `0cf632758ba4`
-- **Saudi Pro League**: 117 fixtures parsed; 111 finished; 5 scheduled; snapshot `188fa8f8cb20`
-- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `26f6b240273d`
-- **EFL League Two**: 226 fixtures parsed; 214 finished; 12 scheduled; snapshot `8f984b35c11f`
-- **LALIGA**: 151 fixtures parsed; 142 finished; 9 scheduled; snapshot `92c31d0bb111`
-- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `7c39b2dd1601`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `71ffa4dbfdb2`
-- **Ligue 1**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `356cd067d950`
-- **SPFL Premiership**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `d922cd959bc0`
-- **Liga Portugal**: 111 fixtures parsed; 108 finished; 3 scheduled; snapshot `0f3d8eec94d7`
-- **LALIGA 2**: 185 fixtures parsed; 176 finished; 9 scheduled; snapshot `048e9eff5fcc`
-- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `f9ff020da1f9`
-- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `84fd1638dcbc`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `f158c8eef8b9`
-- **Indian Football League**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `1a6d1d37106f`
-- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `c8aade8325aa`
-- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `9de43d77665c`
-- **NBA**: 522 fixtures parsed; 506 finished; 16 scheduled; snapshot `a55537cce6cf`
-- **NFL**: 254 fixtures parsed; 241 finished; 13 scheduled; snapshot `ceff326b873d`
-- **NHL**: 669 fixtures parsed; 649 finished; 20 scheduled; snapshot `ece22c8e9c79`
+- **A-League Men**: 58 fixtures parsed; 55 finished; 3 scheduled; snapshot `ab2b25797e33`
+- **English Premier League**: 170 fixtures parsed; 160 finished; 10 scheduled; snapshot `a79a462f4f82`
+- **EFL Championship**: 252 fixtures parsed; 240 finished; 11 scheduled; snapshot `06d6ec5f1532`
+- **A-League Women**: 47 fixtures parsed; 44 finished; 3 scheduled; snapshot `04bbb963f7fb`
+- **Saudi Pro League**: 117 fixtures parsed; 111 finished; 4 scheduled; snapshot `f22b1cd08025`
+- **EFL League One**: 221 fixtures parsed; 209 finished; 12 scheduled; snapshot `cd086a89f126`
+- **EFL League Two**: 226 fixtures parsed; 214 finished; 10 scheduled; snapshot `95c777115388`
+- **LALIGA**: 151 fixtures parsed; 142 finished; 9 scheduled; snapshot `48bb1f33a81f`
+- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `7c3cd148f8c6`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `2dc9746321b6`
+- **Ligue 1**: 117 fixtures parsed; 108 finished; 9 scheduled; snapshot `f536203cd2d8`
+- **SPFL Premiership**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `22e4b105c701`
+- **Liga Portugal**: 111 fixtures parsed; 108 finished; 3 scheduled; snapshot `84f322459674`
+- **LALIGA 2**: 185 fixtures parsed; 176 finished; 9 scheduled; snapshot `71916c9dc568`
+- **Ligue 2**: 105 fixtures parsed; 99 finished; 6 scheduled; snapshot `7113ebcb2c8e`
+- **National League**: 242 fixtures parsed; 230 finished; 12 scheduled; snapshot `ce713d238957`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `24c129f3a00a`
+- **Indian Football League**: 44 fixtures parsed; 41 finished; 3 scheduled; snapshot `6e982cf40307`
+- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `2e847e36fdfa`
+- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `35e6fe2b036e`
+- **NBA**: 522 fixtures parsed; 506 finished; 16 scheduled; snapshot `c34088bf14cc`
+- **NFL**: 254 fixtures parsed; 241 finished; 13 scheduled; snapshot `0e9088adfda6`
+- **NHL**: 669 fixtures parsed; 649 finished; 20 scheduled; snapshot `7138c6418e02`
 - Auckland FC – Adelaide United FC (A-League Men): not scheduled: finished
 - Wellington Phoenix – Newcastle Jets (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 18:00 SAST); not frozen yet
 - Sydney FC – Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
@@ -195,10 +196,10 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Chelsea – Newcastle United (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 - Manchester City – Tottenham Hotspur (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 06:30 SAST); not frozen yet
 - Millwall – Wolverhampton Wanderers (EFL Championship): not scheduled: live
-- Middlesbrough – Preston North End (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Derby County – Blackburn Rovers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- Watford – Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
-- West Bromwich Albion – Stoke City (EFL Championship): no market clears its probability, baseline-edge and evidence gates
+- Middlesbrough – Preston North End (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Derby County – Blackburn Rovers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Watford – Queens Park Rangers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+- West Bromwich Albion – Stoke City (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Newcastle Jets  – Wellington Phoenix (A-League Women): not scheduled: finished
 - Sydney FC  – Brisbane Roar (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 19:50 SAST); not frozen yet
 - Canberra United  – Melbourne Victory  (A-League Women): freeze opens 12 hours before kickoff (2027-01-01 20:00 SAST); not frozen yet
@@ -206,17 +207,17 @@ Discovered **23** ESPN leagues; selected **23**; sports `321, Basketball · NBA,
 - Al Faisaly – Al Riyadh (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 03:30 SAST); not frozen yet
 - Al Diriyah – Al Shabab (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 04:55 SAST); not frozen yet
 - Al Qadsiah – Al Khaleej (Saudi Pro League): freeze opens 12 hours before kickoff (2027-01-02 06:30 SAST); not frozen yet
-- Sheffield Wednesday – Huddersfield Town (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Reading – Milton Keynes Dons (EFL League One): no market clears its probability, baseline-edge and evidence gates
-- Leyton Orient – Oxford United (EFL League One): no market clears its probability, baseline-edge and evidence gates
+- Sheffield Wednesday – Huddersfield Town (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Reading – Milton Keynes Dons (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Leyton Orient – Oxford United (EFL League One): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Stockport County – Burton Albion (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 - Plymouth Argyle – Luton Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 - Cambridge United – Mansfield Town (EFL League One): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
-- Swindon Town – Crawley Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Rochdale – Chesterfield (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Port Vale – Fleetwood Town (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Newport County – Barnet (EFL League Two): no market clears its probability, baseline-edge and evidence gates
-- Grimsby Town – Tranmere Rovers (EFL League Two): no market clears its probability, baseline-edge and evidence gates
+- Swindon Town – Crawley Town (EFL League Two): not scheduled: postponed
+- Rochdale – Chesterfield (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Port Vale – Fleetwood Town (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Newport County – Barnet (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Grimsby Town – Tranmere Rovers (EFL League Two): freeze cutoff passed (60 minutes before kickoff); no new pick
 - Northampton Town – Bristol Rovers (EFL League Two): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 - Gillingham – Exeter City (EFL League Two): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
 - Rayo Vallecano – Atlético Madrid (LALIGA): freeze opens 12 hours before kickoff (2027-01-02 03:00 SAST); not frozen yet

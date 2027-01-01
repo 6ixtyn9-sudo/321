@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 33 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-01 15:18 SAST
+Provisional scan recorded at: 2027-01-01 16:18 SAST
 
 PROVISIONAL PICKS
 
@@ -46,7 +46,7 @@ Kickoff (SAST) | League | Match                                      | Selection
 ───
 Kickoff (SAST) | League                 | Match                                    | Selection                       | Model       | Baseline       | Edge          | Price / EV                                                  | Freeze opens         
 ───────────────┼────────────────────────┼──────────────────────────────────────────┼─────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────────────────────────────────┼──────────────────────
-13:30 SAST     | Serie A                | Internazionale vs Sassuolo               | Internazionale or draw          | Model 81.3% | Baseline 68.1% | Edge +13.2 pp | @1.107 (implied from captured 1x2 (DraftKings)) · EV -10.0% | 2027-01-03 01:30 SAST
+13:30 SAST     | Serie A                | Internazionale vs Sassuolo               | Internazionale or draw          | Model 81.3% | Baseline 68.1% | Edge +13.2 pp | @1.114 (implied from captured 1x2 (DraftKings)) · EV -9.4%  | 2027-01-03 01:30 SAST
 14:00 SAST     | SPFL Premiership       | Rangers vs Celtic                        | Rangers or draw                 | Model 74.3% | Baseline 63.8% | Edge +10.5 pp | @1.297 (implied from captured 1x2 (DraftKings)) · EV -3.6%  | 2027-01-03 02:00 SAST
 15:00 SAST     | Indian Football League | Bengaluru United FC vs Gokulam Kerala FC | Gokulam Kerala FC or draw       | Model 73.2% | Baseline 63.0% | Edge +10.3 pp | —                                                           | 2027-01-03 03:00 SAST
 15:00 SAST     | LALIGA 2               | Córdoba vs FC Andorra                    | Córdoba to win + Over 2.5 goals | Model 43.2% | Baseline 26.8% | Edge +16.5 pp | —                                                           | 2027-01-03 03:00 SAST
