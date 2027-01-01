@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 56 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-01 08:17 SAST
+Provisional scan recorded at: 2027-01-01 09:18 SAST
 
 PROVISIONAL PICKS
 
@@ -19,10 +19,10 @@ BASKETBALL · NBA
 Kickoff (SAST) | League | Match                                    | Selection                        | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 00:00 SAST     | NBA    | Washington Wizards vs San Antonio Spurs  | Match winner: San Antonio Spurs  | Model 66.5% | Baseline 48.8% | Edge +17.7 pp | @1.135 (DraftKings) · EV -24.5% | 2027-01-01 12:00 SAST
-02:30 SAST     | NBA    | Detroit Pistons vs Orlando Magic         | Match winner: Detroit Pistons    | Model 62.0% | Baseline 51.2% | Edge +10.8 pp | @1.385 (DraftKings) · EV -14.1% | 2027-01-01 14:30 SAST
+02:30 SAST     | NBA    | Detroit Pistons vs Orlando Magic         | Match winner: Detroit Pistons    | Model 62.0% | Baseline 51.2% | Edge +10.8 pp | @1.418 (DraftKings) · EV -12.0% | 2027-01-01 14:30 SAST
 02:30 SAST     | NBA    | Toronto Raptors vs LA Clippers           | Match winner: Toronto Raptors    | Model 67.6% | Baseline 51.2% | Edge +16.4 pp | @1.307 (DraftKings) · EV -11.7% | 2027-01-01 14:30 SAST
 03:00 SAST     | NBA    | Milwaukee Bucks vs Philadelphia 76ers    | Match winner: Philadelphia 76ers | Model 64.9% | Baseline 48.8% | Edge +16.1 pp | @1.164 (DraftKings) · EV -24.4% | 2027-01-01 15:00 SAST
-04:30 SAST     | NBA    | Utah Jazz vs Boston Celtics              | Match winner: Boston Celtics     | Model 66.4% | Baseline 48.8% | Edge +17.6 pp | @1.325 (DraftKings) · EV -12.1% | 2027-01-01 16:30 SAST
+04:30 SAST     | NBA    | Utah Jazz vs Boston Celtics              | Match winner: Boston Celtics     | Model 66.4% | Baseline 48.8% | Edge +17.6 pp | @1.310 (DraftKings) · EV -13.1% | 2027-01-01 16:30 SAST
 20:00 SAST     | NBA    | Charlotte Hornets vs Cleveland Cavaliers | Match winner: Charlotte Hornets  | Model 62.9% | Baseline 51.2% | Edge +11.7 pp | —                               | 2027-01-02 08:00 SAST
 
 AMERICAN FOOTBALL · NFL
