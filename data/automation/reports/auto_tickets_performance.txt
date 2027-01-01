@@ -1,10 +1,10 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 100 | won 70 | lost 23 | pending/held 7 | void 0
+Frozen picks: 117 | won 70 | lost 23 | pending/held 24 | void 0
 Hit rate: 0.7527 | model Brier: 0.17469 | raw model Brier: 0.17928 | baseline Brier: 0.22293
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +3.52u on 24u staked (+14.7%) · 24 priced settled of 93
-Tickets: 2 settled of 3 issued (won 0 / lost 2 / open 1 / void 0) · flat ROI -2.00u on 2u (-100.0%) · verdict insufficient_sample
+Tickets: 2 settled of 5 issued (won 0 / lost 2 / open 3 / void 0) · flat ROI -2.00u on 2u (-100.0%) · verdict insufficient_sample
 Basketball · NBA priced ROI: +2.99u on 14u (+21.3%) · 14 priced settled
 Ice hockey · NHL priced ROI: -0.43u on 2u (-21.4%) · 2 priced settled
 321 priced ROI: +0.96u on 8u (+12.0%) · 8 priced settled
@@ -13,15 +13,16 @@ Market winner priced ROI: +2.56u on 16u (+16.0%) · 16 priced settled
 Ticket eligibility nba:winner: priced 17 · unpriced 0 · eligible 17 · qualified 7
 Ticket eligibility nfl:winner: priced 1 · unpriced 0 · eligible 1 · qualified 1
 Ticket eligibility nhl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 1
+Ticket eligibility soccer:1x2: priced 5 · unpriced 0 · eligible 5 · qualified 5
 Ticket eligibility soccer:1x2_over25: priced 0 · unpriced 2 · eligible 0 · qualified 0
 Ticket eligibility soccer:btts: priced 0 · unpriced 2 · eligible 0 · qualified 0
-Ticket eligibility soccer:double_chance: priced 10 · unpriced 3 · eligible 10 · qualified 6
-Ticket eligibility soccer:over25: priced 0 · unpriced 3 · eligible 0 · qualified 0
+Ticket eligibility soccer:double_chance: priced 17 · unpriced 3 · eligible 17 · qualified 13
+Ticket eligibility soccer:over25: priced 0 · unpriced 8 · eligible 0 · qualified 0
 NHL goalie probe: 25 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
 Basketball · NBA: 30 frozen | won 22 | lost 5 | pending/held 3 | void 0
 American football · NFL: 2 frozen | won 1 | lost 0 | pending/held 1 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0
-321: 64 frozen | won 45 | lost 16 | pending/held 3 | void 0
+321: 81 frozen | won 45 | lost 16 | pending/held 20 | void 0
 
 FACTOR CENSUS (SETTLED PICKS)
 Sport:
@@ -177,24 +178,24 @@ soccer:all: active | 1291 fixtures, 12903 selection-outcome observations | froze
   Adjacent ranks: 70% < 80% observed (-9.7 pp); < adjusted (-9.7 pp); 80% < 90% observed (-5.0 pp); < adjusted (-5.9 pp)
   Pairwise comparisons: 36/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
-nba:winner: active | 424 fixtures, 847 selection-outcome observations | frozen 27, walk-forward 820
+nba:winner: active | 424 fixtures, 848 selection-outcome observations | frozen 27, walk-forward 821
   Bands: 0% n=0; raw; 10% n=0; raw; 20% 1/13 (7.7% observed), mean raw 23.4%, gap -15.7 pp → 13.0% (-7.0 pp; obs rank 7, adj rank 7); 30% 29/91 (31.9% observed), mean raw 30.9%, gap +1.0 pp → 31.7% (+1.7 pp; obs rank 6, adj rank 6)
-  Bands: 40% 70/194 (36.1% observed), mean raw 40.3%, gap -4.3 pp → 36.3% (-3.7 pp; obs rank 5, adj rank 5); 50% 125/250 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 124/194 (63.9% observed), mean raw 59.7%, gap +4.3 pp → 63.7% (+3.7 pp; obs rank 3, adj rank 3); 70% 60/90 (66.7% observed), mean raw 69.1%, gap -2.4 pp → 67.0% (-3.0 pp; obs rank 2, adj rank 2)
+  Bands: 40% 71/195 (36.4% observed), mean raw 40.4%, gap -4.0 pp → 36.6% (-3.4 pp; obs rank 5, adj rank 5); 50% 125/250 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 124/194 (63.9% observed), mean raw 59.7%, gap +4.3 pp → 63.7% (+3.7 pp; obs rank 3, adj rank 3); 70% 60/90 (66.7% observed), mean raw 69.1%, gap -2.4 pp → 67.0% (-3.0 pp; obs rank 2, adj rank 2)
   Bands: 80% 14/15 (93.3% observed), mean raw 76.7%, gap +16.6 pp → 88.0% (+8.0 pp; obs rank 1, adj rank 1); 90% n=0; raw; 100% n=0; raw
-  Full-band ECE (descriptive): 2.9 pp | max direct-band gap: 16.6 pp | supported bands: 7/11.
-  Adjacent ranks: 20% < 30% observed (-24.2 pp); < adjusted (-18.6 pp); 30% < 40% observed (-4.2 pp); < adjusted (-4.6 pp); 40% < 50% observed (-13.9 pp); < adjusted (-13.7 pp)
+  Full-band ECE (descriptive): 2.8 pp | max direct-band gap: 16.6 pp | supported bands: 7/11.
+  Adjacent ranks: 20% < 30% observed (-24.2 pp); < adjusted (-18.6 pp); 30% < 40% observed (-4.5 pp); < adjusted (-4.9 pp); 40% < 50% observed (-13.6 pp); < adjusted (-13.4 pp)
   Adjacent ranks: 50% < 60% observed (-13.9 pp); < adjusted (-13.7 pp); 60% < 70% observed (-2.7 pp); < adjusted (-3.3 pp); 70% < 80% observed (-26.7 pp); < adjusted (-21.0 pp)
   Pairwise comparisons: 21/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
-nba:winner_total: active | 423 fixtures, 1692 selection-outcome observations | frozen 0, walk-forward 1692 | live frozen evidence: none (replay only; not live accuracy)
-  Bands: 0% 24/136 (17.6% observed), mean raw 1.2%, gap +16.5 pp → 16.4% (+16.4 pp; obs rank 6, adj rank 6); 10% 26/122 (21.3% observed), mean raw 10.2%, gap +11.1 pp → 20.5% (+10.5 pp; obs rank 5, adj rank 5); 20% 112/466 (24.0% observed), mean raw 21.0%, gap +3.1 pp → 23.9% (+3.9 pp; obs rank 4, adj rank 4); 30% 177/706 (25.1% observed), mean raw 29.6%, gap -4.6 pp → 25.1% (-4.9 pp; obs rank 2, adj rank 3)
-  Bands: 40% 81/250 (32.4% observed), mean raw 38.5%, gap -6.1 pp → 32.7% (-7.3 pp; obs rank 1, adj rank 2); 50% 3/12 (25.0% observed), mean raw 47.9%, gap -22.9 pp → 36.4% (-13.6 pp; obs rank 3, adj rank 1); 60% n=0; raw; 70% n=0; raw
+nba:winner_total: active | 424 fixtures, 1696 selection-outcome observations | frozen 0, walk-forward 1696 | live frozen evidence: none (replay only; not live accuracy)
+  Bands: 0% 24/136 (17.6% observed), mean raw 1.2%, gap +16.5 pp → 16.4% (+16.4 pp; obs rank 6, adj rank 6); 10% 26/123 (21.1% observed), mean raw 10.2%, gap +11.0 pp → 20.3% (+10.3 pp; obs rank 5, adj rank 5); 20% 112/467 (24.0% observed), mean raw 21.0%, gap +3.0 pp → 23.9% (+3.9 pp; obs rank 4, adj rank 4); 30% 177/706 (25.1% observed), mean raw 29.6%, gap -4.6 pp → 25.1% (-4.9 pp; obs rank 2, adj rank 3)
+  Bands: 40% 82/252 (32.5% observed), mean raw 38.4%, gap -5.9 pp → 32.8% (-7.2 pp; obs rank 1, adj rank 2); 50% 3/12 (25.0% observed), mean raw 47.9%, gap -22.9 pp → 36.4% (-13.6 pp; obs rank 3, adj rank 1); 60% n=0; raw; 70% n=0; raw
   Bands: 80% n=0; raw; 90% n=0; raw; 100% n=0; raw
   Full-band ECE (descriptive): 5.9 pp | max direct-band gap: 22.9 pp | supported bands: 6/11.
-  Adjacent ranks: 0% < 10% observed (-3.7 pp); < adjusted (-4.0 pp); 10% < 20% observed (-2.7 pp); < adjusted (-3.5 pp); 20% < 30% observed (-1.0 pp); < adjusted (-1.2 pp)
-  Adjacent ranks: 30% < 40% observed (-7.3 pp); < adjusted (-7.6 pp); 40% > 50% observed (+7.4 pp); < adjusted (-3.7 pp)
+  Adjacent ranks: 0% < 10% observed (-3.5 pp); < adjusted (-3.9 pp); 10% < 20% observed (-2.8 pp); < adjusted (-3.6 pp); 20% < 30% observed (-1.1 pp); < adjusted (-1.2 pp)
+  Adjacent ranks: 30% < 40% observed (-7.5 pp); < adjusted (-7.7 pp); 40% > 50% observed (+7.5 pp); < adjusted (-3.5 pp)
   Pairwise comparisons: 15/55 eligible; full list omitted from this text report.
-  Observed rank inversions (all pairs): 30% 25.1% > 50% 25.0% (+0.1 pp; adjusted 25.1% vs 36.4%); 40% 32.4% > 50% 25.0% (+7.4 pp; adjusted 32.7% vs 36.4%)
+  Observed rank inversions (all pairs): 30% 25.1% > 50% 25.0% (+0.1 pp; adjusted 25.1% vs 36.4%); 40% 32.5% > 50% 25.0% (+7.5 pp; adjusted 32.8% vs 36.4%)
 nfl:winner: active | 192 fixtures, 576 selection-outcome observations | frozen 1, walk-forward 575
   Bands: 0% 2/192 (1.0% observed), mean raw 1.7%, gap -0.7 pp → 1.0% (+1.0 pp; obs rank 4, adj rank 4); 10% n=0; raw; 20% n=0; raw; 30% 0/6 (0.0% observed), mean raw 32.8%, gap -32.8 pp; raw (insufficient band evidence)
   Bands: 40% 51/124 (41.1% observed), mean raw 40.8%, gap +0.4 pp → 41.0% (+1.0 pp; obs rank 3, adj rank 3); 50% 72/152 (47.4% observed), mean raw 50.0%, gap -2.7 pp → 47.5% (-2.5 pp; obs rank 2, adj rank 2); 60% 63/98 (64.3% observed), mean raw 58.7%, gap +5.6 pp → 63.9% (+3.9 pp; obs rank 1, adj rank 1); 70% 4/4 (100.0% observed), mean raw 66.3%, gap +33.7 pp; raw (insufficient band evidence)
