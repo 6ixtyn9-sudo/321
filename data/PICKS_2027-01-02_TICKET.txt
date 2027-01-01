@@ -19,46 +19,46 @@ Result: OPEN · awaiting settlement (paper)
 
 
 DRAFT TICKET (ticket-hitrate-cover) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2027-01-01 23:17 SAST (this scan)
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 9.291 · model 25.7% · EV not shown (draft) · flat 1u (paper) · strategy: builder
-Combined odds: 9.291 · Model probability: 25.7% · Ticket EV: +138.5%
+Draft assessed at: 2027-01-02 00:18 SAST (this scan)
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 8.864 · model 32.3% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× English Premier League
+Combined odds: 8.864 · Model probability: 32.3% · Ticket EV: +186.0%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-20:00 | Clermont Foot vs Pau | Pau or draw | 77.9% | @1.524 (implied from captured 1x2 (DraftKings)) | +18.7% | PROVISIONAL (not frozen)
-17:00 | Boston United vs Eastleigh | Eastleigh or draw | 75.7% | @1.730 (implied from captured 1x2 (DraftKings)) | +30.9% | PROVISIONAL (not frozen)
-19:30 | AFC Bournemouth vs Aston Villa | Aston Villa or draw | 75.0% | @1.762 (implied from captured 1x2 (DraftKings)) | +32.1% | PROVISIONAL (not frozen)
+20:00 | Clermont Foot vs Pau | Pau or draw | 78.1% | @1.524 (implied from captured 1x2 (DraftKings)) | +19.0% | PROVISIONAL (not frozen)
+17:00 | Boston United vs Eastleigh | Eastleigh or draw | 75.6% | @1.730 (implied from captured 1x2 (DraftKings)) | +30.8% | PROVISIONAL (not frozen)
+19:30 | AFC Bournemouth vs Aston Villa | Aston Villa or draw | 75.0% | @1.762 (implied from captured 1x2 (DraftKings)) | +32.2% | PROVISIONAL (not frozen)
+17:00 | Sunderland vs Hull City | Hull City or draw | 72.8% | @1.908 (implied from captured 1x2 (DraftKings)) | +39.0% | PROVISIONAL (not frozen)
+
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.009 · model 28.4% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+Combined odds: 6.009 · Model probability: 28.4% · Ticket EV: +70.9%
+
+LEGS (draft: frozen legs as marked; provisional legs not frozen)
+Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
+15:30 | Al Faisaly vs Al Riyadh | Al Faisaly or draw | 82.1% | @1.375 (implied from captured 1x2 (DraftKings)) | +12.9% | PROVISIONAL (not frozen)
+16:00 | Torino vs Venezia | Torino or draw | 79.6% | @1.405 (implied from captured 1x2 (DraftKings)) | +11.8% | PROVISIONAL (not frozen)
+20:00 | Rodez Aveyron vs Red Star FC 93 | Red Star FC 93 or draw | 74.9% | @1.556 (implied from captured 1x2 (DraftKings)) | +16.6% | PROVISIONAL (not frozen)
 06:00 | Wellington Phoenix vs Newcastle Jets | Wellington Phoenix to win | 58.1% | @2.000 (DraftKings) | +16.2% | ⚪ PENDING
 
-TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 4.203 · model 39.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× Saudi Pro League
-Combined odds: 4.203 · Model probability: 39.1% · Ticket EV: +64.2%
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.642 · model 39.5% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+Combined odds: 3.642 · Model probability: 39.5% · Ticket EV: +43.9%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-15:30 | Al Faisaly vs Al Riyadh | Al Faisaly or draw | 83.3% | @1.375 (implied from captured 1x2 (DraftKings)) | +14.5% | PROVISIONAL (not frozen)
-16:00 | Torino vs Venezia | Torino or draw | 79.4% | @1.405 (implied from captured 1x2 (DraftKings)) | +11.5% | PROVISIONAL (not frozen)
-16:55 | Al Diriyah vs Al Shabab | Al Shabab or draw | 79.3% | @1.399 (implied from captured 1x2 (DraftKings)) | +10.9% | PROVISIONAL (not frozen)
-20:00 | Rodez Aveyron vs Red Star FC 93 | Red Star FC 93 or draw | 74.5% | @1.556 (implied from captured 1x2 (DraftKings)) | +16.0% | PROVISIONAL (not frozen)
+17:00 | Woking vs Scunthorpe United | Woking or draw | 80.4% | @1.359 (implied from captured 1x2 (DraftKings)) | +9.3% | PROVISIONAL (not frozen)
+17:00 | Plymouth Argyle vs Luton Town | Luton Town or draw | 79.9% | @1.369 (implied from captured 1x2 (DraftKings)) | +9.5% | PROVISIONAL (not frozen)
+16:55 | Al Diriyah vs Al Shabab | Al Shabab or draw | 78.7% | @1.399 (implied from captured 1x2 (DraftKings)) | +10.0% | PROVISIONAL (not frozen)
+16:00 | Fiorentina vs Lazio | Lazio or draw | 78.1% | @1.399 (implied from captured 1x2 (DraftKings)) | +9.3% | PROVISIONAL (not frozen)
 
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.824 · model 36.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-Combined odds: 3.824 · Model probability: 36.8% · Ticket EV: +40.8%
-
-LEGS (draft: frozen legs as marked; provisional legs not frozen)
-Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | Woking vs Scunthorpe United | Woking or draw | 80.4% | @1.359 (implied from captured 1x2 (DraftKings)) | +9.2% | PROVISIONAL (not frozen)
-17:00 | Plymouth Argyle vs Luton Town | Luton Town or draw | 79.8% | @1.369 (implied from captured 1x2 (DraftKings)) | +9.3% | PROVISIONAL (not frozen)
-16:00 | Fiorentina vs Lazio | Lazio or draw | 78.0% | @1.406 (implied from captured 1x2 (DraftKings)) | +9.6% | PROVISIONAL (not frozen)
-14:30 | Dundee vs Dundee United | Dundee United or draw | 73.6% | @1.463 (implied from captured 1x2 (DraftKings)) | +7.7% | PROVISIONAL (not frozen)
-
-TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.613 · model 35.6% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-Combined odds: 3.613 · Model probability: 35.6% · Ticket EV: +28.7%
+TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.728 · model 35.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+Combined odds: 3.728 · Model probability: 35.7% · Ticket EV: +33.0%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:15 | Girona vs CD Sabadell | Girona or draw | 81.2% | @1.314 (implied from captured 1x2 (DraftKings)) | +6.7% | PROVISIONAL (not frozen)
-17:00 | Sutton United vs Harrogate Town | Harrogate Town or draw | 78.2% | @1.365 (implied from captured 1x2 (DraftKings)) | +6.8% | PROVISIONAL (not frozen)
-17:00 | Inverness Caledonian Thistle vs Dunfermline Athletic | Dunfermline Athletic or draw | 75.0% | @1.421 (implied from captured 1x2 (DraftKings)) | +6.5% | PROVISIONAL (not frozen)
-17:00 | Cambridge United vs Mansfield Town | Cambridge United or draw | 74.9% | @1.417 (implied from captured 1x2 (DraftKings)) | +6.1% | PROVISIONAL (not frozen)
+17:15 | Girona vs CD Sabadell | Girona or draw | 81.6% | @1.314 (implied from captured 1x2 (DraftKings)) | +7.2% | PROVISIONAL (not frozen)
+17:00 | Sutton United vs Harrogate Town | Harrogate Town or draw | 78.3% | @1.365 (implied from captured 1x2 (DraftKings)) | +6.9% | PROVISIONAL (not frozen)
+17:00 | Inverness Caledonian Thistle vs Dunfermline Athletic | Dunfermline Athletic or draw | 75.5% | @1.421 (implied from captured 1x2 (DraftKings)) | +7.3% | PROVISIONAL (not frozen)
+14:30 | Dundee vs Dundee United | Dundee United or draw | 73.9% | @1.463 (implied from captured 1x2 (DraftKings)) | +8.1% | PROVISIONAL (not frozen)
 
 
 Gate census (this date): 8 pick(s) · 7 priced · 1 unpriced · 7 eligible · 7 qualified · 3 filler-eligible.

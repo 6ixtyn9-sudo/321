@@ -1,0 +1,7 @@
+321 AUTO TICKET
+===============
+Ticket date: 2027-01-04 (SAST kickoff date)
+
+TICKET (DRAFT): none yet — 11 provisional pick(s) assessed · 3 priced · 3 eligible · 3 qualified (2 anchor, 1 filler); only 2 anchor leg(s) in the qualified pool — cover tickets need at least 3 (each pick is re-decided and re-stamped at freeze).
+
+Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets.
