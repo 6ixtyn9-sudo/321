@@ -1,6 +1,6 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 121 | won 75 | lost 23 | pending/held 23 | void 0
+Frozen picks: 124 | won 75 | lost 23 | pending/held 26 | void 0
 Hit rate: 0.7653 | model Brier: 0.17157 | raw model Brier: 0.17629 | baseline Brier: 0.22245
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +5.99u on 29u staked (+20.6%) · 29 priced settled of 98
@@ -11,7 +11,7 @@ Ice hockey · NHL priced ROI: -0.43u on 2u (-21.4%) · 2 priced settled
 321 priced ROI: +1.22u on 9u (+13.6%) · 9 priced settled
 Market double_chance priced ROI: +1.22u on 9u (+13.6%) · 9 priced settled
 Market winner priced ROI: +4.76u on 20u (+23.8%) · 20 priced settled
-Ticket eligibility nba:winner: priced 18 · unpriced 0 · eligible 18 · qualified 8
+Ticket eligibility nba:winner: priced 21 · unpriced 0 · eligible 21 · qualified 11
 Ticket eligibility nfl:winner: priced 1 · unpriced 0 · eligible 1 · qualified 1
 Ticket eligibility nhl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 1
 Ticket eligibility soccer:1x2: priced 5 · unpriced 0 · eligible 5 · qualified 5
@@ -33,10 +33,10 @@ qualified priced settled legs; tier per frozen anchor flag (legacy resolved); im
   feasibility advisory · ticket-hitrate-cover (active rule): 4 ticket(s) issued in trailing 14 days
   issuance reference · ticket-legacy (inactive rule): 0 ticket(s) issued in trailing 14 days
   issuance reference · ticket-standard (inactive rule): 0 ticket(s) issued in trailing 14 days
-  awaiting settlement · ticket-hitrate-cover: 17 qualified priced legs not yet settled — tests cannot run until they settle
+  awaiting settlement · ticket-hitrate-cover: 20 qualified priced legs not yet settled — tests cannot run until they settle
   statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only
 NHL goalie probe: 30 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
-Basketball · NBA: 31 frozen | won 25 | lost 5 | pending/held 1 | void 0
+Basketball · NBA: 34 frozen | won 25 | lost 5 | pending/held 4 | void 0
 American football · NFL: 2 frozen | won 2 | lost 0 | pending/held 0 | void 0
 Ice hockey · NHL: 4 frozen | won 2 | lost 2 | pending/held 0 | void 0
 321: 84 frozen | won 46 | lost 16 | pending/held 22 | void 0
@@ -187,7 +187,7 @@ soccer:1x2_btts: active | 1290 fixtures, 7740 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 1292 fixtures, 12904 selection-outcome observations | frozen 23, walk-forward 12881 | markets: 1x2 3870, over25 2582, btts 2580, double_chance 3872
   Bands: 0% n=0; raw; 10% 11/68 (16.2% observed), mean raw 14.0%, gap +2.2 pp → 15.4% (+5.4 pp; obs rank 9, adj rank 9); 20% 302/1405 (21.5% observed), mean raw 20.6%, gap +0.9 pp → 21.5% (+1.5 pp; obs rank 8, adj rank 8); 30% 493/1578 (31.2% observed), mean raw 30.2%, gap +1.0 pp → 31.2% (+1.2 pp; obs rank 7, adj rank 7)
-  Bands: 40% 1026/2272 (45.2% observed), mean raw 40.0%, gap +5.2 pp → 45.1% (+5.1 pp; obs rank 6, adj rank 6); 50% 1127/2254 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1246/2273 (54.8% observed), mean raw 60.0%, gap -5.2 pp → 54.8% (-5.2 pp; obs rank 4, adj rank 4); 70% 1087/1579 (68.8% observed), mean raw 69.8%, gap -0.9 pp → 68.8% (-1.2 pp; obs rank 3, adj rank 3)
+  Bands: 40% 1026/2272 (45.2% observed), mean raw 40.0%, gap +5.2 pp → 45.1% (+5.1 pp; obs rank 6, adj rank 6); 50% 1127/2254 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1246/2273 (54.8% observed), mean raw 60.0%, gap -5.2 pp → 54.8% (-5.2 pp; obs rank 4, adj rank 4); 70% 1087/1579 (68.8% observed), mean raw 69.8%, gap -0.9 pp → 68.8% (-1.2 pp; obs rank 3, adj rank 3)
   Bands: 80% 1106/1408 (78.6% observed), mean raw 79.4%, gap -0.9 pp → 78.6% (-1.4 pp; obs rank 2, adj rank 2); 90% 56/67 (83.6% observed), mean raw 86.0%, gap -2.4 pp → 84.4% (-5.6 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.3 pp | max direct-band gap: 5.2 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-5.3 pp); < adjusted (-6.1 pp); 20% < 30% observed (-9.7 pp); < adjusted (-9.8 pp); 30% < 40% observed (-13.9 pp); < adjusted (-13.9 pp)

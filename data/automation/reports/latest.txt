@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2027-01-01 14:18 SAST | auto | live | horizon 3 day(s)
+Run: 2027-01-01 15:18 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -24,7 +24,7 @@ data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
 data/PICKS_2027-01-03_TICKET.txt
 2027-01-01 | frozen | 27 frozen pick(s) | data/PICKS_2027-01-01.txt
-2027-01-02 | frozen | 1 frozen pick(s) | data/PICKS_2027-01-02.txt
+2027-01-02 | frozen | 4 frozen pick(s) | data/PICKS_2027-01-02.txt
 2027-01-03 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-03.txt
 
 MODEL STATUS
@@ -90,7 +90,7 @@ soccer:1x2_btts: active | 1290 fixtures, 7740 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 1292 fixtures, 12904 selection-outcome observations | frozen 23, walk-forward 12881 | markets: 1x2 3870, over25 2582, btts 2580, double_chance 3872
   Bands: 0% n=0; raw; 10% 11/68 (16.2% observed), mean raw 14.0%, gap +2.2 pp → 15.4% (+5.4 pp; obs rank 9, adj rank 9); 20% 302/1405 (21.5% observed), mean raw 20.6%, gap +0.9 pp → 21.5% (+1.5 pp; obs rank 8, adj rank 8); 30% 493/1578 (31.2% observed), mean raw 30.2%, gap +1.0 pp → 31.2% (+1.2 pp; obs rank 7, adj rank 7)
-  Bands: 40% 1026/2272 (45.2% observed), mean raw 40.0%, gap +5.2 pp → 45.1% (+5.1 pp; obs rank 6, adj rank 6); 50% 1127/2254 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1246/2273 (54.8% observed), mean raw 60.0%, gap -5.2 pp → 54.8% (-5.2 pp; obs rank 4, adj rank 4); 70% 1087/1579 (68.8% observed), mean raw 69.8%, gap -0.9 pp → 68.8% (-1.2 pp; obs rank 3, adj rank 3)
+  Bands: 40% 1026/2272 (45.2% observed), mean raw 40.0%, gap +5.2 pp → 45.1% (+5.1 pp; obs rank 6, adj rank 6); 50% 1127/2254 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1246/2273 (54.8% observed), mean raw 60.0%, gap -5.2 pp → 54.8% (-5.2 pp; obs rank 4, adj rank 4); 70% 1087/1579 (68.8% observed), mean raw 69.8%, gap -0.9 pp → 68.8% (-1.2 pp; obs rank 3, adj rank 3)
   Bands: 80% 1106/1408 (78.6% observed), mean raw 79.4%, gap -0.9 pp → 78.6% (-1.4 pp; obs rank 2, adj rank 2); 90% 56/67 (83.6% observed), mean raw 86.0%, gap -2.4 pp → 84.4% (-5.6 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.3 pp | max direct-band gap: 5.2 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-5.3 pp); < adjusted (-6.1 pp); 20% < 30% observed (-9.7 pp); < adjusted (-9.8 pp); 30% < 40% observed (-13.9 pp); < adjusted (-13.9 pp)
@@ -153,19 +153,19 @@ nhl:winner_total: active | 561 fixtures, 2244 selection-outcome observations | f
   Observed rank inversions (all pairs): 40% 28.2% > 50% 27.3% (+0.9 pp; adjusted 28.6% vs 38.1%)
 
 PREDICTIONS
-23 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+25 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-No frozen picks were due for settlement.
+Abha vs Al Fateh | pending | score — | ESPN has no full-time result yet
 
 COVERAGE / NO PREDICTION
 Discovered 23 leagues; selected 23; source espn.
 Slug boards: eng.1 10 events/10 parsed; esp.1 10 events/10 parsed; fra.1 9 events/9 parsed; ger.1 0 events/0 parsed; ita.1 10 events/10 parsed; uefa.champions 0 events/0 parsed.
 A-League Men: 58 fixtures; 55 finished; 3 scheduled.
 English Premier League: 170 fixtures; 160 finished; 10 scheduled.
-EFL Championship: 252 fixtures; 240 finished; 12 scheduled.
+EFL Championship: 252 fixtures; 240 finished; 11 scheduled.
 A-League Women: 47 fixtures; 44 finished; 3 scheduled.
-Saudi Pro League: 117 fixtures; 111 finished; 6 scheduled.
+Saudi Pro League: 117 fixtures; 111 finished; 5 scheduled.
 EFL League One: 221 fixtures; 209 finished; 12 scheduled.
 EFL League Two: 226 fixtures; 214 finished; 12 scheduled.
 LALIGA: 151 fixtures; 142 finished; 9 scheduled.
@@ -197,7 +197,7 @@ Arsenal vs Ipswich Town (English Premier League): freeze opens 12 hours before k
 AFC Bournemouth vs Aston Villa (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 07:30 SAST); not frozen yet
 Chelsea vs Newcastle United (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 Manchester City vs Tottenham Hotspur (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 06:30 SAST); not frozen yet
-Millwall vs Wolverhampton Wanderers (EFL Championship): freeze cutoff passed (60 minutes before kickoff); no new pick
+Millwall vs Wolverhampton Wanderers (EFL Championship): not scheduled: live
 Middlesbrough vs Preston North End (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Derby County vs Blackburn Rovers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
 Watford vs Queens Park Rangers (EFL Championship): no market clears its probability, baseline-edge and evidence gates
@@ -234,10 +234,10 @@ Celta Vigo vs Deportivo (LALIGA): freeze opens 12 hours before kickoff (2027-01-
 Cagliari vs Genoa (Serie A): freeze opens 12 hours before kickoff (2027-01-02 01:30 SAST); not frozen yet
 Fiorentina vs Lazio (Serie A): freeze opens 12 hours before kickoff (2027-01-02 04:00 SAST); not frozen yet
 Torino vs Venezia (Serie A): freeze opens 12 hours before kickoff (2027-01-02 04:00 SAST); not frozen yet
-117 additional no-prediction entries are omitted from this text report.
+114 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 121 | won 75 | lost 23 | pending/held 23 | void 0.
+Frozen picks: 124 | won 75 | lost 23 | pending/held 26 | void 0.
 Hit rate: 0.7653 | model Brier: 0.17157 | raw model Brier: 0.17629 | baseline Brier: 0.22245 | model_better.
 Basis: 98 settled frozen pick(s) (47 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.

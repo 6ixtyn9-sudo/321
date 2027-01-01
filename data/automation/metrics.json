@@ -249,10 +249,10 @@
       "flat_roi_staked": 17,
       "flat_roi_units": 5.0309,
       "hit_rate": 0.8333,
-      "issued": 31,
+      "issued": 34,
       "lost": 5,
       "model_brier": 0.15951,
-      "pending": 1,
+      "pending": 4,
       "priced_settled": 17,
       "raw_model_brier": 0.16414,
       "settled": 30,
@@ -411,10 +411,10 @@
       "flat_roi_staked": 20,
       "flat_roi_units": 4.761,
       "hit_rate": 0.8056,
-      "issued": 37,
+      "issued": 40,
       "lost": 7,
       "model_brier": 0.16883,
-      "pending": 1,
+      "pending": 4,
       "priced_settled": 20,
       "raw_model_brier": 0.17484,
       "settled": 36,
@@ -433,10 +433,10 @@
       "flat_roi_staked": 17,
       "flat_roi_units": 5.0309,
       "hit_rate": 0.8333,
-      "issued": 31,
+      "issued": 34,
       "lost": 5,
       "model_brier": 0.15951,
-      "pending": 1,
+      "pending": 4,
       "priced_settled": 17,
       "raw_model_brier": 0.16414,
       "settled": 30,
@@ -1285,10 +1285,10 @@
     "flat_roi_staked": 29,
     "flat_roi_units": 5.9856,
     "hit_rate": 0.7653,
-    "issued": 121,
+    "issued": 124,
     "lost": 23,
     "model_brier": 0.17157,
-    "pending": 23,
+    "pending": 26,
     "priced_settled": 29,
     "raw_model_brier": 0.17629,
     "settled": 98,
@@ -1298,9 +1298,9 @@
   },
   "ticket_eligibility": {
     "nba:winner": {
-      "eligible": 18,
-      "priced": 18,
-      "qualified": 8,
+      "eligible": 21,
+      "priced": 21,
+      "qualified": 11,
       "unpriced": 0
     },
     "nfl:winner": {
@@ -1484,7 +1484,7 @@
       }
     ],
     "pending_by_rule": {
-      "ticket-hitrate-cover": 17
+      "ticket-hitrate-cover": 20
     },
     "phase": "render-only",
     "population": "qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged",
