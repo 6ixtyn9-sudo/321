@@ -47,7 +47,7 @@ Combined odds: 3.620 · Model probability: 29.2% · Ticket EV: +5.7%
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.4% | @1.209 (implied from captured 1x2 (DraftKings)) | -2.8% | ⚪ PENDING
-10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 77.9% | @1.266 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
+10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 77.9% | @1.266 (implied from captured 1x2 (DraftKings)) | -1.4% | 🟢 WON (3–1)
 18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
 03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | 🟢 WON (114–109)
 
