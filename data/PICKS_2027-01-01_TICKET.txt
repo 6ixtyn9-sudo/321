@@ -36,7 +36,7 @@ LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 22:00 | Leeds United vs Everton | Leeds United or draw | 84.3% | @1.269 (implied from captured 1x2 (DraftKings)) | +7.0% | ⚪ PENDING
 17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.8% | @1.243 (implied from captured 1x2 (DraftKings)) | +4.1% | 🟢 WON (3–0)
-19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | ⚪ PENDING
+19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | 🔴 LOST (4–2)
 17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.1% | @2.400 (DraftKings) | +32.2% | 🔴 LOST (1–2)
 
 Result: LOST · -1.000u on flat 1u (paper)
