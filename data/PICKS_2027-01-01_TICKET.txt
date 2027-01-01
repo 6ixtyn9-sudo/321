@@ -10,20 +10,20 @@ Combined odds: 6.694 · Model probability: 29.6% · Ticket EV: +98.0%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | Wrexham vs Bolton Wanderers | Wrexham or Bolton Wanderers (no draw) | 78.8% | @1.367 (implied from captured 1x2 (DraftKings)) | +7.7% | ⚪ PENDING
-17:00 | Blackpool vs Doncaster Rovers | Doncaster Rovers or draw | 77.8% | @1.470 (implied from captured 1x2 (DraftKings)) | +14.4% | ⚪ PENDING
-17:00 | Barnsley vs Notts County | Notts County or draw | 75.3% | @1.557 (implied from captured 1x2 (DraftKings)) | +17.2% | ⚪ PENDING
+17:00 | Wrexham vs Bolton Wanderers | Wrexham or Bolton Wanderers (no draw) | 78.8% | @1.367 (implied from captured 1x2 (DraftKings)) | +7.7% | 🟢 WON (1–2)
+17:00 | Blackpool vs Doncaster Rovers | Doncaster Rovers or draw | 77.8% | @1.470 (implied from captured 1x2 (DraftKings)) | +14.4% | 🟢 WON (2–2)
+17:00 | Barnsley vs Notts County | Notts County or draw | 75.3% | @1.557 (implied from captured 1x2 (DraftKings)) | +17.2% | 🟢 WON (1–2)
 04:00 | Phoenix Suns vs New York Knicks | Match winner: Phoenix Suns | 64.1% | @2.140 (DraftKings) | +37.1% | 🟢 WON (121–102)
 
-Result: OPEN · awaiting settlement (paper)
+Result: WON · +5.694u on flat 1u (paper)
 
 TICKET 2 (ticket-hitrate-cover): 4 legs · combined odds 7.077 · model 25.0% · EV +77.0% · flat 1u (paper) · strategy: overflow · concentration: 2× EFL League One
 Combined odds: 7.077 · Model probability: 25.0% · Ticket EV: +77.0%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | Wigan Athletic vs Bradford City | Bradford City or draw | 77.3% | @1.414 (implied from captured 1x2 (DraftKings)) | +9.4% | ⚪ PENDING
-17:00 | AFC Wimbledon vs Peterborough United | Peterborough United or draw | 76.7% | @1.472 (implied from captured 1x2 (DraftKings)) | +13.0% | ⚪ PENDING
+17:00 | Wigan Athletic vs Bradford City | Bradford City or draw | 77.3% | @1.414 (implied from captured 1x2 (DraftKings)) | +9.4% | 🟢 WON (1–1)
+17:00 | AFC Wimbledon vs Peterborough United | Peterborough United or draw | 76.7% | @1.472 (implied from captured 1x2 (DraftKings)) | +13.0% | 🟢 WON (0–3)
 16:00 | Neom SC vs Al Ahli | Al Ahli or draw | 76.0% | @1.417 (implied from captured 1x2 (DraftKings)) | +7.7% | 🟢 WON (2–2)
 17:00 | Colchester United vs Rotherham United | Colchester United to win | 55.5% | @2.400 (DraftKings) | +33.1% | 🟡 HELD
 
@@ -35,18 +35,18 @@ Combined odds: 5.423 · Model probability: 28.4% · Ticket EV: +53.8%
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 22:00 | Leeds United vs Everton | Leeds United or draw | 84.3% | @1.269 (implied from captured 1x2 (DraftKings)) | +7.0% | ⚪ PENDING
-17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.8% | @1.243 (implied from captured 1x2 (DraftKings)) | +4.1% | ⚪ PENDING
+17:00 | Norwich City vs Lincoln City | Norwich City or draw | 83.8% | @1.243 (implied from captured 1x2 (DraftKings)) | +4.1% | 🟢 WON (3–0)
 19:30 | Burnley vs Sheffield United | Sheffield United or draw | 72.9% | @1.432 (implied from captured 1x2 (DraftKings)) | +4.4% | ⚪ PENDING
-17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.1% | @2.400 (DraftKings) | +32.2% | ⚪ PENDING
+17:00 | Crewe Alexandra vs Oldham Athletic | Crewe Alexandra to win | 55.1% | @2.400 (DraftKings) | +32.2% | 🔴 LOST (1–2)
 
-Result: OPEN · awaiting settlement (paper)
+Result: LOST · -1.000u on flat 1u (paper)
 
 TICKET 4 (ticket-hitrate-cover): 4 legs · combined odds 3.620 · model 29.2% · EV +5.7% · flat 1u (paper) · strategy: overflow
 Combined odds: 3.620 · Model probability: 29.2% · Ticket EV: +5.7%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.4% | @1.209 (implied from captured 1x2 (DraftKings)) | -2.8% | ⚪ PENDING
+17:00 | Swansea City vs Charlton Athletic | Swansea City or draw | 80.4% | @1.209 (implied from captured 1x2 (DraftKings)) | -2.8% | 🟢 WON (3–1)
 10:00 | Western Sydney Wanderers FC vs Macarthur FC | Western Sydney Wanderers FC or Macarthur FC (no draw) | 77.9% | @1.266 (implied from captured 1x2 (DraftKings)) | -1.4% | 🟢 WON (3–1)
 18:30 | Al Nassr vs Al Hilal | Al Hilal or draw | 72.8% | @1.355 (implied from captured 1x2 (DraftKings)) | -1.4% | ⚪ PENDING
 03:00 | Oklahoma City Thunder vs Miami Heat | Match winner: Oklahoma City Thunder | 64.1% | @1.746 (DraftKings) | +11.9% | 🟢 WON (114–109)
