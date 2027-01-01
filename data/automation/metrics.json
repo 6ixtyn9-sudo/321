@@ -69,10 +69,10 @@
       "flat_roi_staked": 2,
       "flat_roi_units": 0.5123,
       "hit_rate": 0.75,
-      "issued": 5,
+      "issued": 6,
       "lost": 1,
       "model_brier": 0.12678,
-      "pending": 1,
+      "pending": 2,
       "priced_settled": 2,
       "raw_model_brier": 0.13631,
       "settled": 4,
@@ -371,10 +371,10 @@
       "flat_roi_staked": 19,
       "flat_roi_units": 3.7274,
       "hit_rate": 0.8519,
-      "issued": 55,
+      "issued": 56,
       "lost": 8,
       "model_brier": 0.13402,
-      "pending": 1,
+      "pending": 2,
       "priced_settled": 19,
       "raw_model_brier": 0.13097,
       "settled": 54,
@@ -493,10 +493,10 @@
       "flat_roi_staked": 23,
       "flat_roi_units": 4.6896,
       "hit_rate": 0.7439,
-      "issued": 86,
+      "issued": 87,
       "lost": 21,
       "model_brier": 0.16991,
-      "pending": 4,
+      "pending": 5,
       "priced_settled": 23,
       "raw_model_brier": 0.17396,
       "settled": 82,
@@ -1283,7 +1283,7 @@
     "settled": 118
   },
   "goalie_probe": {
-    "stored_events": 34,
+    "stored_events": 35,
     "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
@@ -1295,10 +1295,10 @@
     "flat_roi_staked": 43,
     "flat_roi_units": 9.4506,
     "hit_rate": 0.7627,
-    "issued": 127,
+    "issued": 128,
     "lost": 28,
     "model_brier": 0.16958,
-    "pending": 9,
+    "pending": 10,
     "priced_settled": 43,
     "raw_model_brier": 0.17423,
     "settled": 118,
@@ -1344,9 +1344,9 @@
       "unpriced": 2
     },
     "soccer:double_chance": {
-      "eligible": 20,
-      "priced": 20,
-      "qualified": 16,
+      "eligible": 21,
+      "priced": 21,
+      "qualified": 17,
       "unpriced": 3
     },
     "soccer:over25": {
@@ -1360,9 +1360,9 @@
     "flat_roi": 1.0629,
     "flat_roi_staked": 5,
     "flat_roi_units": 5.3145,
-    "issued": 6,
+    "issued": 7,
     "lost": 3,
-    "open": 1,
+    "open": 2,
     "settled": 5,
     "suspended": false,
     "units_per_settled": 1.0629,
@@ -1494,7 +1494,7 @@
       }
     ],
     "pending_by_rule": {
-      "ticket-hitrate-cover": 8
+      "ticket-hitrate-cover": 9
     },
     "phase": "render-only",
     "population": "qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged",
@@ -1505,7 +1505,7 @@
       },
       {
         "rule": "ticket-hitrate-cover",
-        "tickets_14d": 4
+        "tickets_14d": 5
       },
       {
         "rule": "ticket-legacy",

@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2027-01-01 22:18 SAST | auto | live | horizon 3 day(s)
+Run: 2027-01-01 23:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -24,7 +24,7 @@ data/PICKS_2027-01-01_TICKET.txt
 data/PICKS_2027-01-02_TICKET.txt
 data/PICKS_2027-01-03_TICKET.txt
 2027-01-01 | frozen | 27 frozen pick(s) | data/PICKS_2027-01-01.txt
-2027-01-02 | frozen | 7 frozen pick(s) | data/PICKS_2027-01-02.txt
+2027-01-02 | frozen | 8 frozen pick(s) | data/PICKS_2027-01-02.txt
 2027-01-03 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-03.txt
 
 MODEL STATUS
@@ -153,10 +153,9 @@ nhl:winner_total: active | 561 fixtures, 2244 selection-outcome observations | f
   Observed rank inversions (all pairs): 40% 28.2% > 50% 27.3% (+0.9 pp; adjusted 28.6% vs 38.1%)
 
 PREDICTIONS
-7 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+8 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
-Burnley vs Sheffield United | loss | score 4–2 | espn
 Colchester United vs Rotherham United | hold | score — | ESPN explicitly reports postponed; waiting for reschedule
 Leeds United vs Everton | pending | score — | ESPN has no full-time result yet
 
@@ -185,9 +184,8 @@ Taca de Portugal: 81 fixtures; 79 finished; 2 scheduled.
 Indian Super League: 64 fixtures; 62 finished; 2 scheduled.
 NBA: 522 fixtures; 506 finished; 16 scheduled.
 NFL: 254 fixtures; 241 finished; 13 scheduled.
-NHL: 669 fixtures; 649 finished; 18 scheduled.
+NHL: 669 fixtures; 649 finished; 16 scheduled.
 Auckland FC vs Adelaide United FC (A-League Men): not scheduled: finished
-Sydney FC vs Brisbane Roar FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-01 22:40 SAST); not frozen yet
 Melbourne Victory vs Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-02 20:00 SAST); not frozen yet
 Brighton & Hove Albion vs Manchester United (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 02:30 SAST); not frozen yet
 Sunderland vs Hull City (English Premier League): freeze opens 12 hours before kickoff (2027-01-02 05:00 SAST); not frozen yet
@@ -236,10 +234,11 @@ Fiorentina vs Lazio (Serie A): freeze opens 12 hours before kickoff (2027-01-02 
 Torino vs Venezia (Serie A): freeze opens 12 hours before kickoff (2027-01-02 04:00 SAST); not frozen yet
 AS Roma vs Frosinone (Serie A): freeze opens 12 hours before kickoff (2027-01-02 07:00 SAST); not frozen yet
 Monza vs AC Milan (Serie A): freeze opens 12 hours before kickoff (2027-01-02 09:45 SAST); not frozen yet
-111 additional no-prediction entries are omitted from this text report.
+Internazionale vs Sassuolo (Serie A): freeze opens 12 hours before kickoff (2027-01-03 01:30 SAST); not frozen yet
+110 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 127 | won 90 | lost 28 | pending/held 9 | void 0.
+Frozen picks: 128 | won 90 | lost 28 | pending/held 10 | void 0.
 Hit rate: 0.7627 | model Brier: 0.16958 | raw model Brier: 0.17423 | baseline Brier: 0.2216 | model_better.
 Basis: 118 settled frozen pick(s) (67 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.
