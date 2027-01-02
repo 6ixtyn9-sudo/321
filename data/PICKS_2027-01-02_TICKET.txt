@@ -49,7 +49,7 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Sutton United vs Harrogate Town | Harrogate Town or draw | 78.4% | @1.370 (implied from captured 1x2 (DraftKings)) | +7.4% | ⚪ PENDING
 16:00 | Fiorentina vs Lazio | Lazio or draw | 78.1% | @1.399 (implied from captured 1x2 (DraftKings)) | +9.3% | ⚪ PENDING
 17:00 | Inverness Caledonian Thistle vs Dunfermline Athletic | Dunfermline Athletic or draw | 75.6% | @1.421 (implied from captured 1x2 (DraftKings)) | +7.4% | ⚪ PENDING
-14:30 | Dundee vs Dundee United | Dundee United or draw | 74.0% | @1.463 (implied from captured 1x2 (DraftKings)) | +8.2% | ⚪ PENDING
+14:30 | Dundee vs Dundee United | Dundee United or draw | 74.0% | @1.463 (implied from captured 1x2 (DraftKings)) | +8.2% | 🟢 WON (2–2)
 
 Result: OPEN · awaiting settlement (paper)
 

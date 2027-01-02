@@ -2,31 +2,32 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-03 (SAST kickoff date)
-Frozen picks for this date: 7
+Frozen picks for this date: 9
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-03 ===
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
 Scope: Basketball · NBA, Ice hockey · NHL | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 7 | pending 7 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 9 | pending 9 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2027-01-02 12:17 SAST
-Latest selection frozen at: 2027-01-02 16:18 SAST
-Combined odds: 10.639 (7 legs priced; all priced picks — not a ticket)
-TICKET: none today — 7 priced, 7 eligible, 7 qualified (3 anchor, 4 filler); no subset within the caps carries at least 3 anchor legs (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
+Latest selection frozen at: 2027-01-02 17:18 SAST
+Combined odds: 25.953 (9 legs priced; all priced picks — not a ticket)
+TICKET: none today — 9 priced, 9 eligible, 9 qualified (3 anchor, 6 filler); no subset within the caps carries at least 3 anchor legs (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
 FROZEN PICKS
 
 BASKETBALL · NBA
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                                  | Selection                           | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks      | Match winner: Denver Nuggets        | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | ⚪ PENDING | @1.524 DraftKings | ID espn:nba:401910242 | raw 66.2%; calibration +0.6 pp
-02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat     | Match winner: Miami Heat            | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | ⚪ PENDING | @1.379 DraftKings | ID espn:nba:401910244 | raw 60.0%; calibration +4.1 pp
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz     | Match winner: Oklahoma City Thunder | Model 70.5% | Baseline 51.2% | Edge +19.3 pp | ⚪ PENDING | @1.161 DraftKings | ID espn:nba:401910247 | raw 71.1%; calibration -0.6 pp
-03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets | Match winner: Golden State Warriors | Model 64.1% | Baseline 51.2% | Edge +12.9 pp | ⚪ PENDING | @1.326 DraftKings | ID espn:nba:401910248 | raw 60.0%; calibration +4.1 pp
-04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings       | Match winner: Phoenix Suns          | Model 81.2% | Baseline 51.2% | Edge +30.0 pp | ⚪ PENDING | @1.149 DraftKings | ID espn:nba:401910249 | raw 76.7%; calibration +4.5 pp
+Kickoff (SAST) | League | Match                                    | Selection                           | Model       | Baseline       | Edge          | Status   
+───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks        | Match winner: Denver Nuggets        | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | ⚪ PENDING | @1.524 DraftKings | ID espn:nba:401910242 | raw 66.2%; calibration +0.6 pp
+02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | ⚪ PENDING | @1.379 DraftKings | ID espn:nba:401910244 | raw 60.0%; calibration +4.1 pp
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.5% | Baseline 51.2% | Edge +19.3 pp | ⚪ PENDING | @1.161 DraftKings | ID espn:nba:401910247 | raw 71.1%; calibration -0.6 pp
+03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 64.1% | Baseline 51.2% | Edge +12.9 pp | ⚪ PENDING | @1.326 DraftKings | ID espn:nba:401910248 | raw 60.0%; calibration +4.1 pp
+04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings         | Match winner: Phoenix Suns          | Model 81.2% | Baseline 51.2% | Edge +30.0 pp | ⚪ PENDING | @1.149 DraftKings | ID espn:nba:401910249 | raw 76.7%; calibration +4.5 pp
+05:00 SAST     | NBA    | Portland Trail Blazers vs Boston Celtics | Match winner: Boston Celtics        | Model 60.9% | Baseline 48.8% | Edge +12.1 pp | ⚪ PENDING | @1.885 DraftKings | ID espn:nba:401910250 | raw 57.7%; calibration +3.2 pp
 
 ICE HOCKEY · NHL
 ────────────────
@@ -35,27 +36,16 @@ Kickoff (SAST) | League | Match                                      | Selection
 ───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
 02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.278 DraftKings | ID espn:nhl:401893051 | raw 67.5%; calibration -6.6 pp
 02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 60.8% | Baseline 52.8% | Edge +8.0 pp | ⚪ PENDING | @2.240 DraftKings | ID espn:nhl:401893055 | raw 67.0%; calibration -6.2 pp
+05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks          | Match winner: Utah Mammoth        | Model 61.8% | Baseline 52.8% | Edge +9.0 pp | ⚪ PENDING | @1.294 DraftKings | ID espn:nhl:401893058 | raw 71.3%; calibration -9.5 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-BASKETBALL · NBA
-────────────────
-Kickoff (SAST) | League | Match                                    | Selection                    | Model       | Baseline       | Edge          | Price / EV                     | Freeze opens         
-───────────────┼────────┼──────────────────────────────────────────┼──────────────────────────────┼─────────────┼────────────────┼───────────────┼────────────────────────────────┼──────────────────────
-05:00 SAST     | NBA    | Portland Trail Blazers vs Boston Celtics | Match winner: Boston Celtics | Model 60.9% | Baseline 48.8% | Edge +12.1 pp | @1.800 (DraftKings) · EV +9.6% | 2027-01-02 17:00 SAST
-
 AMERICAN FOOTBALL · NFL
 ───────────────────────
 Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 20:00 SAST     | NFL    | Cleveland Browns vs Indianapolis Colts     | Match winner: Cleveland Browns    | Model 60.6% | Baseline 51.2% | Edge +9.4 pp  | @1.344 (DraftKings) · EV -18.5% | 2027-01-03 08:00 SAST
 20:00 SAST     | NFL    | Miami Dolphins vs Buffalo Bills            | Match winner: Buffalo Bills       | Model 61.0% | Baseline 47.2% | Edge +13.7 pp | @1.062 (DraftKings) · EV -35.2% | 2027-01-03 08:00 SAST
-23:25 SAST     | NFL    | San Francisco 49ers vs Philadelphia Eagles | Match winner: San Francisco 49ers | Model 69.1% | Baseline 51.2% | Edge +17.9 pp | @1.066 (DraftKings) · EV -26.3% | 2027-01-03 11:25 SAST
-
-ICE HOCKEY · NHL
-────────────────
-Kickoff (SAST) | League | Match                             | Selection                  | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
-───────────────┼────────┼───────────────────────────────────┼────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
-05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks | Match winner: Utah Mammoth | Model 61.8% | Baseline 52.8% | Edge +9.0 pp | @1.294 (DraftKings) · EV -20.0% | 2027-01-02 17:00 SAST
+23:25 SAST     | NFL    | San Francisco 49ers vs Philadelphia Eagles | Match winner: San Francisco 49ers | Model 69.1% | Baseline 51.2% | Edge +17.9 pp | @1.067 (DraftKings) · EV -26.3% | 2027-01-03 11:25 SAST
 
 321
 ───
@@ -65,29 +55,29 @@ Kickoff (SAST) | League                 | Match                                 
 13:30 SAST     | Indian Super League    | East Bengal FC vs Odisha FC              | East Bengal FC or Odisha FC (no draw) | Model 76.4% | Baseline 68.8% | Edge +7.5 pp  | @1.253 (implied from captured 1x2 (DraftKings)) · EV -4.3%  | 2027-01-03 01:30 SAST
 13:30 SAST     | Serie A                | Internazionale vs Sassuolo               | Over 3.5 goals (4 or more)            | Model 56.0% | Baseline 35.4% | Edge +20.6 pp | —                                                           | 2027-01-03 01:30 SAST
 14:00 SAST     | SPFL Premiership       | Rangers vs Celtic                        | Rangers or draw                       | Model 74.6% | Baseline 64.2% | Edge +10.4 pp | @1.289 (implied from captured 1x2 (DraftKings)) · EV -3.9%  | 2027-01-03 02:00 SAST
-15:00 SAST     | LALIGA 2               | Córdoba vs FC Andorra                    | Córdoba to win + Over 2.5 goals       | Model 44.3% | Baseline 26.7% | Edge +17.6 pp | —                                                           | 2027-01-03 03:00 SAST
+15:00 SAST     | LALIGA 2               | Córdoba vs FC Andorra                    | Córdoba to win + Over 2.5 goals       | Model 44.4% | Baseline 26.7% | Edge +17.6 pp | —                                                           | 2027-01-03 03:00 SAST
 16:00 SAST     | English Premier League | Chelsea vs Newcastle United              | Over 2.5 goals (3 or more)            | Model 61.1% | Baseline 51.7% | Edge +9.5 pp  | —                                                           | 2027-01-03 04:00 SAST
 16:00 SAST     | Indian Super League    | Bengaluru FC vs Kerala Blasters FC       | Bengaluru FC or draw                  | Model 76.5% | Baseline 61.3% | Edge +15.2 pp | —                                                           | 2027-01-03 04:00 SAST
 16:00 SAST     | Serie A                | Como vs Lecce                            | Como or draw                          | Model 81.9% | Baseline 68.1% | Edge +13.8 pp | @1.108 (implied from captured 1x2 (DraftKings)) · EV -9.3%  | 2027-01-03 04:00 SAST
 16:00 SAST     | Serie A                | Udinese vs Atalanta                      | Atalanta or draw                      | Model 75.9% | Baseline 53.7% | Edge +22.2 pp | @1.400 (implied from captured 1x2 (DraftKings)) · EV +6.3%  | 2027-01-03 04:00 SAST
-16:30 SAST     | SPFL Premiership       | St Mirren vs Aberdeen                    | Aberdeen or draw                      | Model 79.0% | Baseline 56.2% | Edge +22.7 pp | @1.640 (implied from captured 1x2 (DraftKings)) · EV +29.5% | 2027-01-03 04:30 SAST
+16:30 SAST     | SPFL Premiership       | St Mirren vs Aberdeen                    | Aberdeen or draw                      | Model 79.0% | Baseline 56.2% | Edge +22.8 pp | @1.644 (implied from captured 1x2 (DraftKings)) · EV +29.9% | 2027-01-03 04:30 SAST
 17:15 SAST     | LALIGA                 | Real Madrid vs Getafe                    | Real Madrid to win + BTTS No          | Model 42.3% | Baseline 17.9% | Edge +24.4 pp | —                                                           | 2027-01-03 05:15 SAST
 18:15 SAST     | Ligue 1                | Paris FC vs Le Havre AC                  | Paris FC or draw                      | Model 80.8% | Baseline 64.8% | Edge +16.0 pp | @1.127 (implied from captured 1x2 (DraftKings)) · EV -8.9%  | 2027-01-03 06:15 SAST
-18:30 SAST     | English Premier League | Manchester City vs Tottenham Hotspur     | Manchester City or draw               | Model 76.3% | Baseline 70.0% | Edge +6.3 pp  | @1.260 (implied from captured 1x2 (DraftKings)) · EV -3.8%  | 2027-01-03 06:30 SAST
-19:00 SAST     | Serie A                | Parma vs Napoli                          | Napoli or draw                        | Model 77.6% | Baseline 53.7% | Edge +23.9 pp | @1.153 (implied from captured 1x2 (DraftKings)) · EV -10.6% | 2027-01-03 07:00 SAST
-19:30 SAST     | LALIGA                 | Málaga vs Elche                          | Elche or draw                         | Model 74.0% | Baseline 60.5% | Edge +13.5 pp | @1.624 (implied from captured 1x2 (DraftKings)) · EV +20.1% | 2027-01-03 07:30 SAST
-19:30 SAST     | LALIGA                 | Racing Santander vs Athletic Club        | Athletic Club or draw                 | Model 79.7% | Baseline 60.5% | Edge +19.2 pp | @1.287 (implied from captured 1x2 (DraftKings)) · EV +2.5%  | 2027-01-03 07:30 SAST
+18:30 SAST     | English Premier League | Manchester City vs Tottenham Hotspur     | Manchester City or draw               | Model 76.3% | Baseline 70.0% | Edge +6.4 pp  | @1.260 (implied from captured 1x2 (DraftKings)) · EV -3.8%  | 2027-01-03 06:30 SAST
+19:00 SAST     | Serie A                | Parma vs Napoli                          | Napoli or draw                        | Model 77.6% | Baseline 53.7% | Edge +23.9 pp | @1.153 (implied from captured 1x2 (DraftKings)) · EV -10.5% | 2027-01-03 07:00 SAST
+19:30 SAST     | LALIGA                 | Málaga vs Elche                          | Elche or draw                         | Model 74.0% | Baseline 60.5% | Edge +13.4 pp | @1.624 (implied from captured 1x2 (DraftKings)) · EV +20.1% | 2027-01-03 07:30 SAST
+19:30 SAST     | LALIGA                 | Racing Santander vs Athletic Club        | Athletic Club or draw                 | Model 79.7% | Baseline 60.5% | Edge +19.2 pp | @1.287 (implied from captured 1x2 (DraftKings)) · EV +2.6%  | 2027-01-03 07:30 SAST
 19:30 SAST     | LALIGA 2               | Real Oviedo vs Castellón                 | Castellón or draw                     | Model 80.6% | Baseline 54.0% | Edge +26.6 pp | @1.337 (implied from captured 1x2 (DraftKings)) · EV +7.8%  | 2027-01-03 07:30 SAST
 21:45 SAST     | Ligue 1                | Lens vs Paris Saint-Germain              | Paris Saint-Germain or draw           | Model 80.2% | Baseline 53.1% | Edge +27.1 pp | @1.236 (implied from captured 1x2 (DraftKings)) · EV -1.0%  | 2027-01-03 09:45 SAST
 21:45 SAST     | Serie A                | Bologna vs Juventus                      | Under 3.5 goals (0–3)                 | Model 70.6% | Baseline 64.6% | Edge +6.0 pp  | —                                                           | 2027-01-03 09:45 SAST
 22:00 SAST     | LALIGA                 | Celta Vigo vs Deportivo                  | Under 3.5 goals (0–3)                 | Model 76.5% | Baseline 65.0% | Edge +11.5 pp | —                                                           | 2027-01-03 10:00 SAST
-22:00 SAST     | LALIGA 2               | Mallorca vs Sporting Gijón               | Mallorca or draw                      | Model 81.7% | Baseline 72.7% | Edge +9.0 pp  | @1.276 (implied from captured 1x2 (DraftKings)) · EV +4.3%  | 2027-01-03 10:00 SAST
-22:30 SAST     | Liga Portugal          | Vitória de Guimaraes vs Rio Ave          | Vitória de Guimaraes or draw          | Model 81.3% | Baseline 64.5% | Edge +16.8 pp | @1.205 (implied from captured 1x2 (DraftKings)) · EV -2.1%  | 2027-01-03 10:30 SAST
+22:00 SAST     | LALIGA 2               | Mallorca vs Sporting Gijón               | Mallorca or draw                      | Model 81.8% | Baseline 72.7% | Edge +9.1 pp  | @1.276 (implied from captured 1x2 (DraftKings)) · EV +4.3%  | 2027-01-03 10:00 SAST
+22:30 SAST     | Liga Portugal          | Vitória de Guimaraes vs Rio Ave          | Vitória de Guimaraes or draw          | Model 81.3% | Baseline 64.5% | Edge +16.8 pp | @1.205 (implied from captured 1x2 (DraftKings)) · EV -2.0%  | 2027-01-03 10:30 SAST
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.973 · model 28.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder
-TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 4.137 · model 30.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.858 · model 33.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.994 · model 28.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 4.333 · model 30.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.858 · model 33.3% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.559 · model 29.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× NBA
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).

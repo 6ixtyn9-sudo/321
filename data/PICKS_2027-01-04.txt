@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Monday 04 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 11 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-02 16:18 SAST
+Provisional scan recorded at: 2027-01-02 17:18 SAST
 
 PROVISIONAL PICKS
 
@@ -32,7 +32,7 @@ Kickoff (SAST) | League                 | Match                                 
 00:00 SAST     | Liga FPD               | Saprissa vs Cartaginés                    | Saprissa or draw           | Model 78.3% | Baseline 69.6% | Edge +8.7 pp  | —                                                          | 2027-01-03 12:00 SAST
 15:00 SAST     | Indian Football League | Nagaland United SC vs Rajasthan United FC | Nagaland United SC or draw | Model 77.4% | Baseline 57.7% | Edge +19.6 pp | —                                                          | 2027-01-04 03:00 SAST
 21:45 SAST     | Ligue 2                | Stade de Reims vs Stade Laval             | Stade de Reims or draw     | Model 77.8% | Baseline 65.5% | Edge +12.3 pp | @1.297 (implied from captured 1x2 (DraftKings)) · EV +0.9% | 2027-01-04 09:45 SAST
-22:00 SAST     | LALIGA 2               | Eldense vs Ceuta                          | Eldense to win             | Model 61.7% | Baseline 46.0% | Edge +15.7 pp | @1.667 (DraftKings) · EV +2.8%                             | 2027-01-04 10:00 SAST
+22:00 SAST     | LALIGA 2               | Eldense vs Ceuta                          | Eldense to win             | Model 61.7% | Baseline 46.0% | Edge +15.8 pp | @1.667 (DraftKings) · EV +2.9%                             | 2027-01-04 10:00 SAST
 22:15 SAST     | Liga Portugal          | Estoril vs Maritimo                       | Estoril or draw            | Model 74.2% | Baseline 64.5% | Edge +9.7 pp  | @1.416 (implied from captured 1x2 (DraftKings)) · EV +5.1% | 2027-01-04 10:15 SAST
 
 TICKET (DRAFT): none yet — 11 provisional pick(s) assessed · 3 priced · 3 eligible · 3 qualified (2 anchor, 1 filler); only 2 anchor leg(s) in the qualified pool — cover tickets need at least 3 (each pick is re-decided and re-stamped at freeze).
