@@ -369,10 +369,10 @@
       "flat_roi_staked": 22,
       "flat_roi_units": 6.2803,
       "hit_rate": 0.8571,
-      "issued": 37,
+      "issued": 38,
       "lost": 5,
       "model_brier": 0.1538,
-      "pending": 2,
+      "pending": 3,
       "priced_settled": 22,
       "raw_model_brier": 0.15854,
       "settled": 35,
@@ -409,10 +409,10 @@
       "flat_roi_staked": 2,
       "flat_roi_units": -0.4286,
       "hit_rate": 0.5,
-      "issued": 4,
+      "issued": 6,
       "lost": 2,
       "model_brier": 0.26056,
-      "pending": 0,
+      "pending": 2,
       "priced_settled": 2,
       "raw_model_brier": 0.27375,
       "settled": 4,
@@ -531,10 +531,10 @@
       "flat_roi_staked": 25,
       "flat_roi_units": 6.0104,
       "hit_rate": 0.8293,
-      "issued": 44,
+      "issued": 47,
       "lost": 7,
       "model_brier": 0.16282,
-      "pending": 3,
+      "pending": 6,
       "priced_settled": 25,
       "raw_model_brier": 0.16876,
       "settled": 41,
@@ -553,10 +553,10 @@
       "flat_roi_staked": 22,
       "flat_roi_units": 6.2803,
       "hit_rate": 0.8571,
-      "issued": 37,
+      "issued": 38,
       "lost": 5,
       "model_brier": 0.1538,
-      "pending": 2,
+      "pending": 3,
       "priced_settled": 22,
       "raw_model_brier": 0.15854,
       "settled": 35,
@@ -593,10 +593,10 @@
       "flat_roi_staked": 2,
       "flat_roi_units": -0.4286,
       "hit_rate": 0.5,
-      "issued": 4,
+      "issued": 6,
       "lost": 2,
       "model_brier": 0.26056,
-      "pending": 0,
+      "pending": 2,
       "priced_settled": 2,
       "raw_model_brier": 0.27375,
       "settled": 4,
@@ -1403,7 +1403,7 @@
     "settled": 127
   },
   "goalie_probe": {
-    "stored_events": 37,
+    "stored_events": 40,
     "verdict": "feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed"
   },
   "overall": {
@@ -1415,10 +1415,10 @@
     "flat_roi_staked": 51,
     "flat_roi_units": 10.2358,
     "hit_rate": 0.7717,
-    "issued": 177,
+    "issued": 180,
     "lost": 29,
     "model_brier": 0.16618,
-    "pending": 50,
+    "pending": 53,
     "priced_settled": 51,
     "raw_model_brier": 0.17084,
     "settled": 127,
@@ -1428,9 +1428,9 @@
   },
   "ticket_eligibility": {
     "nba:winner": {
-      "eligible": 24,
-      "priced": 24,
-      "qualified": 14,
+      "eligible": 25,
+      "priced": 25,
+      "qualified": 15,
       "unpriced": 0
     },
     "nfl:winner": {
@@ -1440,9 +1440,9 @@
       "unpriced": 0
     },
     "nhl:winner": {
-      "eligible": 2,
-      "priced": 2,
-      "qualified": 1,
+      "eligible": 4,
+      "priced": 4,
+      "qualified": 3,
       "unpriced": 0
     },
     "soccer:1x2": {
@@ -1633,7 +1633,7 @@
       }
     ],
     "pending_by_rule": {
-      "ticket-hitrate-cover": 41
+      "ticket-hitrate-cover": 44
     },
     "phase": "render-only",
     "population": "qualified priced settled legs; tier per frozen anchor flag (legacy resolved); implied = devigged",

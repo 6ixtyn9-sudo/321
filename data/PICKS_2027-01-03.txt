@@ -2,33 +2,42 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-03 (SAST kickoff date)
-Frozen picks for this date: 1
+Frozen picks for this date: 4
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-03 ===
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
-Scope: Basketball · NBA | leagues: published frozen picks
+Scope: Basketball · NBA, Ice hockey · NHL | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 1 | pending 1 | held 0 | won 0 | lost 0 | void 0
+Frozen picks: 4 | pending 4 | held 0 | won 0 | lost 0 | void 0
 Decision frozen at: 2027-01-02 12:17 SAST
-Combined odds: 1.524 (1 legs priced; all priced picks — not a ticket)
-TICKET: none today — 1 priced, 1 eligible, 1 qualified (1 anchor, 0 filler); only 1 anchor leg(s) in the qualified pool — cover tickets need at least 3 (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
+Latest selection frozen at: 2027-01-02 14:17 SAST
+Combined odds: 6.013 (4 legs priced; all priced picks — not a ticket)
+TICKET: none today — 4 priced, 4 eligible, 4 qualified (1 anchor, 3 filler); only 1 anchor leg(s) in the qualified pool — cover tickets need at least 3 (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
 FROZEN PICKS
 
 BASKETBALL · NBA
 ────────────────
 EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
-Kickoff (SAST) | League | Match                             | Selection                    | Model       | Baseline       | Edge          | Status   
-───────────────┼────────┼───────────────────────────────────┼──────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
-00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks | Match winner: Denver Nuggets | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | ⚪ PENDING | @1.524 DraftKings | ID espn:nba:401910242 | raw 66.2%; calibration +0.6 pp
+Kickoff (SAST) | League | Match                              | Selection                    | Model       | Baseline       | Edge          | Status   
+───────────────┼────────┼────────────────────────────────────┼──────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks  | Match winner: Denver Nuggets | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | ⚪ PENDING | @1.524 DraftKings | ID espn:nba:401910242 | raw 66.2%; calibration +0.6 pp
+02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat | Match winner: Miami Heat     | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | ⚪ PENDING | @1.379 DraftKings | ID espn:nba:401910244 | raw 60.0%; calibration +4.1 pp
+
+ICE HOCKEY · NHL
+────────────────
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge         | Status   
+───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
+02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | ⚪ PENDING | @1.278 DraftKings | ID espn:nhl:401893051 | raw 67.5%; calibration -6.6 pp
+02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 60.8% | Baseline 52.8% | Edge +8.0 pp | ⚪ PENDING | @2.240 DraftKings | ID espn:nhl:401893055 | raw 67.0%; calibration -6.2 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                           | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | @1.402 (DraftKings) · EV -10.1% | 2027-01-02 14:00 SAST
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.5% | Baseline 51.2% | Edge +19.3 pp | @1.161 (DraftKings) · EV -18.1% | 2027-01-02 15:00 SAST
 03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 64.1% | Baseline 51.2% | Edge +12.9 pp | @1.311 (DraftKings) · EV -16.0% | 2027-01-02 15:30 SAST
 04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings         | Match winner: Phoenix Suns          | Model 81.2% | Baseline 51.2% | Edge +30.0 pp | @1.149 (DraftKings) · EV -6.6%  | 2027-01-02 16:00 SAST
@@ -44,11 +53,9 @@ Kickoff (SAST) | League | Match                                      | Selection
 
 ICE HOCKEY · NHL
 ────────────────
-Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
-───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
-02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | @1.278 (DraftKings) · EV -22.1% | 2027-01-02 14:00 SAST
-02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 60.8% | Baseline 52.8% | Edge +8.0 pp | @2.240 (DraftKings) · EV +36.1% | 2027-01-02 14:00 SAST
-05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks          | Match winner: Utah Mammoth        | Model 61.8% | Baseline 52.8% | Edge +9.0 pp | @1.294 (DraftKings) · EV -20.0% | 2027-01-02 17:00 SAST
+Kickoff (SAST) | League | Match                             | Selection                  | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
+───────────────┼────────┼───────────────────────────────────┼────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
+05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks | Match winner: Utah Mammoth | Model 61.8% | Baseline 52.8% | Edge +9.0 pp | @1.294 (DraftKings) · EV -20.0% | 2027-01-02 17:00 SAST
 
 321
 ───
@@ -57,7 +64,7 @@ Kickoff (SAST) | League                 | Match                                 
 12:00 SAST     | Indian Football League | Bengaluru United FC vs Gokulam Kerala FC | Gokulam Kerala FC or draw             | Model 73.5% | Baseline 63.0% | Edge +10.6 pp | —                                                           | 2027-01-03 00:00 SAST
 13:30 SAST     | Indian Super League    | East Bengal FC vs Odisha FC              | East Bengal FC or Odisha FC (no draw) | Model 76.4% | Baseline 68.8% | Edge +7.5 pp  | @1.253 (implied from captured 1x2 (DraftKings)) · EV -4.3%  | 2027-01-03 01:30 SAST
 13:30 SAST     | Serie A                | Internazionale vs Sassuolo               | Over 3.5 goals (4 or more)            | Model 56.0% | Baseline 35.4% | Edge +20.6 pp | —                                                           | 2027-01-03 01:30 SAST
-14:00 SAST     | SPFL Premiership       | Rangers vs Celtic                        | Rangers or draw                       | Model 74.6% | Baseline 64.2% | Edge +10.4 pp | @1.287 (implied from captured 1x2 (DraftKings)) · EV -3.9%  | 2027-01-03 02:00 SAST
+14:00 SAST     | SPFL Premiership       | Rangers vs Celtic                        | Rangers or draw                       | Model 74.6% | Baseline 64.2% | Edge +10.4 pp | @1.289 (implied from captured 1x2 (DraftKings)) · EV -3.9%  | 2027-01-03 02:00 SAST
 15:00 SAST     | LALIGA 2               | Córdoba vs FC Andorra                    | Córdoba to win + Over 2.5 goals       | Model 44.3% | Baseline 26.7% | Edge +17.6 pp | —                                                           | 2027-01-03 03:00 SAST
 16:00 SAST     | English Premier League | Chelsea vs Newcastle United              | Over 2.5 goals (3 or more)            | Model 61.1% | Baseline 51.7% | Edge +9.5 pp  | —                                                           | 2027-01-03 04:00 SAST
 16:00 SAST     | Indian Super League    | Bengaluru FC vs Kerala Blasters FC       | Bengaluru FC or draw                  | Model 76.5% | Baseline 61.3% | Edge +15.2 pp | —                                                           | 2027-01-03 04:00 SAST
@@ -81,7 +88,7 @@ DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, dra
 TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.973 · model 28.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder
 TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 4.152 · model 30.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.858 · model 33.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.599 · model 29.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× NBA
+TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.559 · model 29.7% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× NBA
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.
