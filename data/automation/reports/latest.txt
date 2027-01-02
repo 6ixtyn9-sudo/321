@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2027-01-02 08:17 SAST | auto | live | horizon 3 day(s)
+Run: 2027-01-02 09:18 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -160,7 +160,6 @@ PREDICTIONS
 
 SETTLEMENT
 Canberra United  vs Melbourne Victory  | pending | score — | ESPN has no full-time result yet
-Wellington Phoenix vs Newcastle Jets | loss | score 2–3 | espn
 Colchester United vs Rotherham United | hold | score — | ESPN explicitly reports postponed; waiting for reschedule
 
 COVERAGE / NO PREDICTION
@@ -170,10 +169,10 @@ A-League Men: 58 fixtures; 56 finished; 2 scheduled.
 English Premier League: 170 fixtures; 161 finished; 9 scheduled.
 LALIGA: 151 fixtures; 141 finished; 10 scheduled.
 Serie A: 150 fixtures; 140 finished; 10 scheduled.
-Men's International Friendly: 119 fixtures; 118 finished; 1 scheduled.
+Men's International Friendly: 119 fixtures; 118 finished; 0 scheduled.
 Ligue 1: 116 fixtures; 107 finished; 9 scheduled.
 SPFL Premiership: 104 fixtures; 98 finished; 6 scheduled.
-A-League Women: 47 fixtures; 44 finished; 1 scheduled.
+A-League Women: 47 fixtures; 44 finished; 0 scheduled.
 Saudi Pro League: 114 fixtures; 111 finished; 3 scheduled.
 Liga Portugal: 112 fixtures; 108 finished; 4 scheduled.
 LALIGA 2: 187 fixtures; 176 finished; 11 scheduled.
@@ -207,7 +206,7 @@ Udinese vs Atalanta (Serie A): freeze opens 12 hours before kickoff (2027-01-03 
 Como vs Lecce (Serie A): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 Parma vs Napoli (Serie A): freeze opens 12 hours before kickoff (2027-01-03 07:00 SAST); not frozen yet
 Bologna vs Juventus (Serie A): freeze opens 12 hours before kickoff (2027-01-03 09:45 SAST); not frozen yet
-Saudi Arabia vs Jordan (Men's International Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
+Saudi Arabia vs Jordan (Men's International Friendly): not scheduled: cancelled
 Brest vs Marseille (Ligue 1): no market clears its probability, baseline-edge and evidence gates
 Troyes vs Stade Rennais (Ligue 1): freeze opens 12 hours before kickoff (2027-01-02 10:00 SAST); not frozen yet
 Toulouse vs Angers (Ligue 1): freeze opens 12 hours before kickoff (2027-01-02 10:00 SAST); not frozen yet
@@ -221,7 +220,7 @@ Motherwell vs St Johnstone (SPFL Premiership): no market clears its probability,
 Rangers vs Celtic (SPFL Premiership): freeze opens 12 hours before kickoff (2027-01-03 02:00 SAST); not frozen yet
 St Mirren vs Aberdeen (SPFL Premiership): freeze opens 12 hours before kickoff (2027-01-03 04:30 SAST); not frozen yet
 Sydney FC  vs Brisbane Roar (A-League Women): not scheduled: live
-Western Sydney  vs Adelaide United  (A-League Women): freeze cutoff passed (60 minutes before kickoff); no new pick
+Western Sydney  vs Adelaide United  (A-League Women): not scheduled: live
 Sporting CP vs Santa Clara (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-02 10:30 SAST); not frozen yet
 Moreirense vs Académico de Viseu (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-03 05:30 SAST); not frozen yet
 Vitória de Guimaraes vs Rio Ave (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-03 10:30 SAST); not frozen yet

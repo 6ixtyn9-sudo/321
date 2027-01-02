@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2027-01-02 08:17 SAST** · auto · live · horizon 3 day(s)
+Run: **2027-01-02 09:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -85,7 +85,6 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 | Fixture | Result | Score | Source |
 |---|---|---|---|
 | Canberra United  – Melbourne Victory  | **⚪ PENDING** | — | ESPN has no full-time result yet |
-| Wellington Phoenix – Newcastle Jets | **🔴 LOST** | 2–3 | espn |
 | Colchester United – Rotherham United | **🟡 HELD** | — | ESPN explicitly reports postponed; waiting for reschedule |
 
 ## Factor census (settled picks)
@@ -182,30 +181,30 @@ Rest stamp coverage: 41/125 settled picks carry rest_days (33%)
 ## Coverage / no prediction
 
 Discovered **24** ESPN leagues; selected **24**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **A-League Men**: 58 fixtures parsed; 56 finished; 2 scheduled; snapshot `3c6a0d473429`
-- **English Premier League**: 170 fixtures parsed; 161 finished; 9 scheduled; snapshot `10cd74ceba4a`
-- **LALIGA**: 151 fixtures parsed; 141 finished; 10 scheduled; snapshot `fc04623e7a6d`
-- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `c87a39b2aa7e`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 1 scheduled; snapshot `e407be39c8e7`
-- **Ligue 1**: 116 fixtures parsed; 107 finished; 9 scheduled; snapshot `2b2851bc7b3c`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `eae42276895a`
-- **A-League Women**: 47 fixtures parsed; 44 finished; 1 scheduled; snapshot `f2c6901a833c`
-- **Saudi Pro League**: 114 fixtures parsed; 111 finished; 3 scheduled; snapshot `9f2d5bc09280`
-- **Liga Portugal**: 112 fixtures parsed; 108 finished; 4 scheduled; snapshot `001641c9fd08`
-- **LALIGA 2**: 187 fixtures parsed; 176 finished; 11 scheduled; snapshot `849a96f3ff49`
-- **Ligue 2**: 108 fixtures parsed; 99 finished; 9 scheduled; snapshot `afaf946c48d3`
-- **EFL League One**: 221 fixtures parsed; 218 finished; 3 scheduled; snapshot `30b6ed64f2bc`
-- **EFL League Two**: 224 fixtures parsed; 222 finished; 2 scheduled; snapshot `4b7e4f113725`
-- **National League**: 242 fixtures parsed; 230 finished; 10 scheduled; snapshot `a36946515d09`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `1d64fb2b3824`
-- **Indian Football League**: 46 fixtures parsed; 41 finished; 4 scheduled; snapshot `ecd3f6aa0538`
-- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `2dd1b216a34b`
-- **Brazil Mineiro**: 1 fixtures parsed; 0 finished; 1 scheduled; snapshot `038966e4ef92`
-- **Liga FPD**: 66 fixtures parsed; 65 finished; 1 scheduled; snapshot `7ed36716a736`
-- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `ecd4e2e5b831`
-- **NBA**: 530 fixtures parsed; 512 finished; 18 scheduled; snapshot `750413788fa2`
-- **NFL**: 255 fixtures parsed; 241 finished; 14 scheduled; snapshot `214452bf2b92`
-- **NHL**: 673 fixtures parsed; 654 finished; 19 scheduled; snapshot `0dbd70cdb981`
+- **A-League Men**: 58 fixtures parsed; 56 finished; 2 scheduled; snapshot `22714984c513`
+- **English Premier League**: 170 fixtures parsed; 161 finished; 9 scheduled; snapshot `3cbb0d04e4d1`
+- **LALIGA**: 151 fixtures parsed; 141 finished; 10 scheduled; snapshot `2599d7e3e42b`
+- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `4eaa5508c4db`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `d308b67a99b2`
+- **Ligue 1**: 116 fixtures parsed; 107 finished; 9 scheduled; snapshot `67f0fe4cbf05`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `a6d73c577eec`
+- **A-League Women**: 47 fixtures parsed; 44 finished; 0 scheduled; snapshot `13130f53608e`
+- **Saudi Pro League**: 114 fixtures parsed; 111 finished; 3 scheduled; snapshot `c473d739cb03`
+- **Liga Portugal**: 112 fixtures parsed; 108 finished; 4 scheduled; snapshot `4f90457576a4`
+- **LALIGA 2**: 187 fixtures parsed; 176 finished; 11 scheduled; snapshot `9df037c55bbc`
+- **Ligue 2**: 108 fixtures parsed; 99 finished; 9 scheduled; snapshot `97a183609e5c`
+- **EFL League One**: 221 fixtures parsed; 218 finished; 3 scheduled; snapshot `ee732eeca38c`
+- **EFL League Two**: 224 fixtures parsed; 222 finished; 2 scheduled; snapshot `53eb456b3ec2`
+- **National League**: 242 fixtures parsed; 230 finished; 10 scheduled; snapshot `76c1118d6e5e`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `b94512a1f5ba`
+- **Indian Football League**: 46 fixtures parsed; 41 finished; 4 scheduled; snapshot `c7a6f1899cc3`
+- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `0c47d6818232`
+- **Brazil Mineiro**: 1 fixtures parsed; 0 finished; 1 scheduled; snapshot `e849601624a7`
+- **Liga FPD**: 66 fixtures parsed; 65 finished; 1 scheduled; snapshot `3cc51fa19368`
+- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `14329c272313`
+- **NBA**: 530 fixtures parsed; 512 finished; 18 scheduled; snapshot `0c4937748d3d`
+- **NFL**: 255 fixtures parsed; 241 finished; 14 scheduled; snapshot `c834a8ae8029`
+- **NHL**: 673 fixtures parsed; 654 finished; 19 scheduled; snapshot `4a664cf99f01`
 - Melbourne Victory – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-02 20:00 SAST); not frozen yet
 - Chelsea – Newcastle United (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 - Manchester City – Tottenham Hotspur (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 06:30 SAST); not frozen yet
@@ -223,7 +222,7 @@ Discovered **24** ESPN leagues; selected **24**; sports `321, Basketball · NBA,
 - Como – Lecce (Serie A): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 - Parma – Napoli (Serie A): freeze opens 12 hours before kickoff (2027-01-03 07:00 SAST); not frozen yet
 - Bologna – Juventus (Serie A): freeze opens 12 hours before kickoff (2027-01-03 09:45 SAST); not frozen yet
-- Saudi Arabia – Jordan (Men's International Friendly): insufficient prior league or venue samples (30 league, 3 per venue)
+- Saudi Arabia – Jordan (Men's International Friendly): not scheduled: cancelled
 - Brest – Marseille (Ligue 1): no market clears its probability, baseline-edge and evidence gates
 - Troyes – Stade Rennais (Ligue 1): freeze opens 12 hours before kickoff (2027-01-02 10:00 SAST); not frozen yet
 - Toulouse – Angers (Ligue 1): freeze opens 12 hours before kickoff (2027-01-02 10:00 SAST); not frozen yet
@@ -237,7 +236,7 @@ Discovered **24** ESPN leagues; selected **24**; sports `321, Basketball · NBA,
 - Rangers – Celtic (SPFL Premiership): freeze opens 12 hours before kickoff (2027-01-03 02:00 SAST); not frozen yet
 - St Mirren – Aberdeen (SPFL Premiership): freeze opens 12 hours before kickoff (2027-01-03 04:30 SAST); not frozen yet
 - Sydney FC  – Brisbane Roar (A-League Women): not scheduled: live
-- Western Sydney  – Adelaide United  (A-League Women): freeze cutoff passed (60 minutes before kickoff); no new pick
+- Western Sydney  – Adelaide United  (A-League Women): not scheduled: live
 - Sporting CP – Santa Clara (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-02 10:30 SAST); not frozen yet
 - Moreirense – Académico de Viseu (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-03 05:30 SAST); not frozen yet
 - Vitória de Guimaraes – Rio Ave (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-03 10:30 SAST); not frozen yet
