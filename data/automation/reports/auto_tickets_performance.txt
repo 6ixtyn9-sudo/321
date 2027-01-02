@@ -1,6 +1,6 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 180 | won 98 | lost 29 | pending/held 53 | void 0
+Frozen picks: 181 | won 98 | lost 29 | pending/held 54 | void 0
 Hit rate: 0.7717 | model Brier: 0.16618 | raw model Brier: 0.17084 | baseline Brier: 0.21974
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
 Flat-stake ROI (priced picks only): +10.24u on 51u staked (+20.1%) · 51 priced settled of 127
@@ -12,7 +12,7 @@ Ice hockey · NHL priced ROI: -0.43u on 2u (-21.4%) · 2 priced settled
 Market 1x2 priced ROI: -0.04u on 5u (-0.8%) · 5 priced settled
 Market double_chance priced ROI: +4.26u on 21u (+20.3%) · 21 priced settled
 Market winner priced ROI: +6.01u on 25u (+24.0%) · 25 priced settled
-Ticket eligibility nba:winner: priced 25 · unpriced 0 · eligible 25 · qualified 15
+Ticket eligibility nba:winner: priced 26 · unpriced 0 · eligible 26 · qualified 16
 Ticket eligibility nfl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 2
 Ticket eligibility nhl:winner: priced 4 · unpriced 0 · eligible 4 · qualified 3
 Ticket eligibility soccer:1x2: priced 10 · unpriced 0 · eligible 10 · qualified 10
@@ -35,10 +35,10 @@ qualified priced settled legs; tier per frozen anchor flag (legacy resolved); im
   feasibility advisory · ticket-hitrate-cover (active rule): 8 ticket(s) issued in trailing 14 days
   issuance reference · ticket-legacy (inactive rule): 0 ticket(s) issued in trailing 14 days
   issuance reference · ticket-standard (inactive rule): 0 ticket(s) issued in trailing 14 days
-  awaiting settlement · ticket-hitrate-cover: 44 qualified priced legs not yet settled — tests cannot run until they settle
+  awaiting settlement · ticket-hitrate-cover: 45 qualified priced legs not yet settled — tests cannot run until they settle
   statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only
 NHL goalie probe: 40 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
-Basketball · NBA: 38 frozen | won 30 | lost 5 | pending/held 3 | void 0
+Basketball · NBA: 39 frozen | won 30 | lost 5 | pending/held 4 | void 0
 American football · NFL: 3 frozen | won 2 | lost 0 | pending/held 1 | void 0
 Ice hockey · NHL: 6 frozen | won 2 | lost 2 | pending/held 2 | void 0
 321: 133 frozen | won 64 | lost 22 | pending/held 47 | void 0
