@@ -1,9 +1,9 @@
 321 AUTO TICKETS PERFORMANCE
 ============================
-Frozen picks: 181 | won 98 | lost 29 | pending/held 54 | void 0
-Hit rate: 0.7717 | model Brier: 0.16618 | raw model Brier: 0.17084 | baseline Brier: 0.21974
+Frozen picks: 183 | won 99 | lost 29 | pending/held 55 | void 0
+Hit rate: 0.7734 | model Brier: 0.16507 | raw model Brier: 0.16984 | baseline Brier: 0.219
 Verdict: model_better. Fewer than 30 comparable observations is insufficient sample.
-Flat-stake ROI (priced picks only): +10.24u on 51u staked (+20.1%) · 51 priced settled of 127
+Flat-stake ROI (priced picks only): +10.24u on 51u staked (+20.1%) · 51 priced settled of 128
 Tickets: 6 settled of 10 issued (won 2 / lost 4 / open 4 / void 0) · flat ROI +4.31u on 6u (+71.9%) · verdict insufficient_sample
 Basketball · NBA priced ROI: +6.28u on 22u (+28.5%) · 22 priced settled
 American football · NFL priced ROI: +0.16u on 1u (+15.9%) · 1 priced settled
@@ -12,7 +12,7 @@ Ice hockey · NHL priced ROI: -0.43u on 2u (-21.4%) · 2 priced settled
 Market 1x2 priced ROI: -0.04u on 5u (-0.8%) · 5 priced settled
 Market double_chance priced ROI: +4.26u on 21u (+20.3%) · 21 priced settled
 Market winner priced ROI: +6.01u on 25u (+24.0%) · 25 priced settled
-Ticket eligibility nba:winner: priced 26 · unpriced 0 · eligible 26 · qualified 16
+Ticket eligibility nba:winner: priced 28 · unpriced 0 · eligible 28 · qualified 18
 Ticket eligibility nfl:winner: priced 2 · unpriced 0 · eligible 2 · qualified 2
 Ticket eligibility nhl:winner: priced 4 · unpriced 0 · eligible 4 · qualified 3
 Ticket eligibility soccer:1x2: priced 10 · unpriced 0 · eligible 10 · qualified 10
@@ -35,17 +35,17 @@ qualified priced settled legs; tier per frozen anchor flag (legacy resolved); im
   feasibility advisory · ticket-hitrate-cover (active rule): 8 ticket(s) issued in trailing 14 days
   issuance reference · ticket-legacy (inactive rule): 0 ticket(s) issued in trailing 14 days
   issuance reference · ticket-standard (inactive rule): 0 ticket(s) issued in trailing 14 days
-  awaiting settlement · ticket-hitrate-cover: 45 qualified priced legs not yet settled — tests cannot run until they settle
+  awaiting settlement · ticket-hitrate-cover: 47 qualified priced legs not yet settled — tests cannot run until they settle
   statistical sunset armed at n_eff >= 60 legs with margin 2pp (DEFF 1.5, half-life 90d); feasibility floor 2 tickets/14d; nothing here acts — Phase 0 renders only
 NHL goalie probe: 40 pre-kickoff events stored · feed-limited: no pre-kickoff goalie key met the bar; goalie factor closed
-Basketball · NBA: 39 frozen | won 30 | lost 5 | pending/held 4 | void 0
+Basketball · NBA: 41 frozen | won 30 | lost 5 | pending/held 6 | void 0
 American football · NFL: 3 frozen | won 2 | lost 0 | pending/held 1 | void 0
 Ice hockey · NHL: 6 frozen | won 2 | lost 2 | pending/held 2 | void 0
-321: 133 frozen | won 64 | lost 22 | pending/held 47 | void 0
+321: 133 frozen | won 65 | lost 22 | pending/held 46 | void 0
 
 FACTOR CENSUS (SETTLED PICKS)
 Sport:
-  soccer: n=86 W64/L22 win 74.4% vs model 71.0% (delta +3.4pp)
+  soccer: n=87 W65/L22 win 74.7% vs model 71.2% (delta +3.5pp)
   nba: n=35 W30/L5 win 85.7% vs model 65.6% (delta +20.1pp)
   nfl: n=2 W2/L0 (collecting — delta hidden until n≥30)
   nhl: n=4 W2/L2 (collecting — delta hidden until n≥30)
@@ -54,81 +54,81 @@ Market:
   1x2_over25: n=2 W1/L1 (collecting — delta hidden until n≥30)
   btts: n=3 W1/L2 (collecting — delta hidden until n≥30)
   double_chance: n=56 W48/L8 win 85.7% vs model 77.0% (delta +8.8pp)
-  over25: n=14 W9/L5 (collecting — delta hidden until n≥30)
+  over25: n=15 W10/L5 (collecting — delta hidden until n≥30)
   winner: n=41 W34/L7 win 82.9% vs model 65.1% (delta +17.8pp)
 Model probability:
   model <60%: n=21 W8/L13 (collecting — delta hidden until n≥30)
   model 60-70%: n=41 W33/L8 win 80.5% vs model 63.2% (delta +17.3pp)
   model 70-80%: n=56 W49/L7 win 87.5% vs model 76.0% (delta +11.5pp)
-  model 80%+: n=9 W8/L1 (collecting — delta hidden until n≥30)
+  model 80%+: n=10 W9/L1 (collecting — delta hidden until n≥30)
 Backed side:
   home: n=63 W47/L16 win 74.6% vs model 68.3% (delta +6.3pp)
   away: n=41 W38/L3 win 92.7% vs model 73.8% (delta +18.9pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Edge over baseline:
   edge <10pp: n=34 W19/L15 win 55.9% vs model 68.6% (delta -12.7pp)
-  edge 10-20pp: n=73 W63/L10 win 86.3% vs model 68.1% (delta +18.2pp)
+  edge 10-20pp: n=74 W64/L10 win 86.5% vs model 68.4% (delta +18.1pp)
   edge 20pp+: n=20 W16/L4 (collecting — delta hidden until n≥30)
 Calibration adjustment:
   calibration <-2pp: n=65 W45/L20 win 69.2% vs model 67.4% (delta +1.8pp)
   calibration -2..+2pp: n=44 W37/L7 win 84.1% vs model 72.0% (delta +12.0pp)
-  calibration >+2pp: n=18 W16/L2 (collecting — delta hidden until n≥30)
+  calibration >+2pp: n=19 W17/L2 (collecting — delta hidden until n≥30)
 Price vs model:
   model below price: n=29 W29/L0 (collecting — delta hidden until n≥30)
   model 0-10pp above price: n=14 W10/L4 (collecting — delta hidden until n≥30)
   model >10pp above price: n=8 W5/L3 (collecting — delta hidden until n≥30)
-  unpriced: n=76 W54/L22 win 71.0% vs model 68.6% (delta +2.4pp)
+  unpriced: n=77 W55/L22 win 71.4% vs model 68.8% (delta +2.6pp)
 Opponent table position (window):
   top quartile: n=1 W1/L0 (collecting — delta hidden until n≥30)
   middle half: n=15 W12/L3 (collecting — delta hidden until n≥30)
   bottom quartile: n=26 W23/L3 (collecting — delta hidden until n≥30)
-  no context stamp: n=85 W62/L23 win 72.9% vs model 68.5% (delta +4.4pp)
+  no context stamp: n=86 W63/L23 win 73.3% vs model 68.7% (delta +4.6pp)
 Backed table position (window):
   top quartile: n=15 W13/L2 (collecting — delta hidden until n≥30)
   middle half: n=25 W21/L4 (collecting — delta hidden until n≥30)
   bottom quartile: n=2 W2/L0 (collecting — delta hidden until n≥30)
-  no context stamp: n=85 W62/L23 win 72.9% vs model 68.5% (delta +4.4pp)
+  no context stamp: n=86 W63/L23 win 73.3% vs model 68.7% (delta +4.6pp)
 Table-position gap:
   backed 5+ places higher: n=32 W28/L4 win 87.5% vs model 70.4% (delta +17.1pp)
   within 4 places: n=10 W8/L2 (collecting — delta hidden until n≥30)
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Motivation mismatch (window quartile):
   opponent in bottom quartile, backed not: n=24 W21/L3 (collecting — delta hidden until n≥30)
   both in bottom quartile: n=2 W2/L0 (collecting — delta hidden until n≥30)
   neither in bottom quartile: n=16 W13/L3 (collecting — delta hidden until n≥30)
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Rest advantage (backed minus opponent):
   under -2: n=4 W3/L1 (collecting — delta hidden until n≥30)
   -2..2: n=36 W31/L5 win 86.1% vs model 69.8% (delta +16.3pp)
   over 2: n=2 W2/L0 (collecting — delta hidden until n≥30)
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Last-5 points advantage (backed minus opponent):
   -3..3: n=29 W24/L5 (collecting — delta hidden until n≥30)
   over 3: n=13 W12/L1 (collecting — delta hidden until n≥30)
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Season progress at freeze (backed):
   middle of window: n=1 W1/L0 (collecting — delta hidden until n≥30)
   late window (0.8+): n=41 W35/L6 win 85.4% vs model 70.3% (delta +15.1pp)
   unknown/no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Last head-to-head meeting:
   backed won last meeting: n=16 W12/L4 (collecting — delta hidden until n≥30)
   opponent won last meeting: n=3 W3/L0 (collecting — delta hidden until n≥30)
   last meeting drawn: n=4 W4/L0 (collecting — delta hidden until n≥30)
   never met in window: n=19 W17/L2 (collecting — delta hidden until n≥30)
   no context stamp: n=62 W49/L13 win 79.0% vs model 70.4% (delta +8.6pp)
-  no single backed team: n=23 W13/L10 (collecting — delta hidden until n≥30)
+  no single backed team: n=24 W14/L10 (collecting — delta hidden until n≥30)
 Pre-registered segments:
   Calibration haircut ≤−5pp (ticket picks) [PR-2026-12-30-01/deep]: n=5 W2/L3 (collecting (n=5))
-  Calibration boost ≥+5pp (ticket picks) [PR-2026-12-30-01/positive]: n=0 W0/L0 (collecting (n=0))
+  Calibration boost ≥+5pp (ticket picks) [PR-2026-12-30-01/positive]: n=1 W1/L0 (collecting (n=1))
   Calibration haircut ≤−5pp (all picks) [PR-2026-12-30-01/all-deep]: n=31 W14/L17 win 45.2% vs model 61.6% (delta -16.4pp, σ 8.7pp) [active]
   Backed team rest disadvantage ≥−1 day [PR-2026-12-30-02/rest-disadvantage]: n=3 W2/L1 (collecting (n=3))
   Backed team rest advantage ≥+1 day [PR-2026-12-30-02/rest-advantage]: n=9 W9/L0 (collecting (n=9))
-Rest stamp coverage: 43/127 settled picks carry rest_days (34%)
+Rest stamp coverage: 44/128 settled picks carry rest_days (34%)
 Window positions are from fetched history before kickoff, not official tables; buckets under n=30 show counts only (collecting) — deltas there are small-n noise until n≥30, reviewable at n≥50.
 
 PROBABILITY CALIBRATION
@@ -152,13 +152,13 @@ soccer:double_chance: active | 1174 fixtures, 3512 selection-outcome observation
   Adjacent ranks: 60% < 70% observed (-14.9 pp); < adjusted (-14.8 pp); 70% < 80% observed (-5.7 pp); < adjusted (-5.8 pp); 80% < 90% observed (-6.2 pp); < adjusted (-6.8 pp)
   Pairwise comparisons: 21/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
-soccer:over25: active | 1172 fixtures, 2343 selection-outcome observations | frozen 14, walk-forward 2329
+soccer:over25: active | 1173 fixtures, 2344 selection-outcome observations | frozen 15, walk-forward 2329
   Bands: 0% n=0; raw; 10% n=0; raw; 20% 2/19 (10.5% observed), mean raw 23.2%, gap -12.7 pp → 13.8% (-6.2 pp; obs rank 7, adj rank 7); 30% 100/299 (33.4% observed), mean raw 31.3%, gap +2.1 pp → 33.3% (+3.3 pp; obs rank 6, adj rank 6)
   Bands: 40% 282/572 (49.3% observed), mean raw 39.9%, gap +9.4 pp → 49.1% (+9.1 pp; obs rank 5, adj rank 5); 50% 279/558 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 4, adj rank 4); 60% 290/573 (50.6% observed), mean raw 60.1%, gap -9.5 pp → 50.8% (-9.2 pp; obs rank 3, adj rank 3); 70% 203/303 (67.0% observed), mean raw 68.7%, gap -1.7 pp → 67.1% (-2.9 pp; obs rank 2, adj rank 2)
-  Bands: 80% 17/19 (89.5% observed), mean raw 76.8%, gap +12.6 pp → 86.2% (+6.2 pp; obs rank 1, adj rank 1); 90% n=0; raw; 100% n=0; raw
-  Full-band ECE (descriptive): 5.3 pp | max direct-band gap: 12.7 pp | supported bands: 7/11.
+  Bands: 80% 18/20 (90.0% observed), mean raw 76.9%, gap +13.1 pp → 86.7% (+6.7 pp; obs rank 1, adj rank 1); 90% n=0; raw; 100% n=0; raw
+  Full-band ECE (descriptive): 5.3 pp | max direct-band gap: 13.1 pp | supported bands: 7/11.
   Adjacent ranks: 20% < 30% observed (-22.9 pp); < adjusted (-19.5 pp); 30% < 40% observed (-15.9 pp); < adjusted (-15.8 pp); 40% < 50% observed (-0.7 pp); < adjusted (-0.9 pp)
-  Adjacent ranks: 50% < 60% observed (-0.6 pp); < adjusted (-0.8 pp); 60% < 70% observed (-16.4 pp); < adjusted (-16.3 pp); 70% < 80% observed (-22.5 pp); < adjusted (-19.1 pp)
+  Adjacent ranks: 50% < 60% observed (-0.6 pp); < adjusted (-0.8 pp); 60% < 70% observed (-16.4 pp); < adjusted (-16.3 pp); 70% < 80% observed (-23.0 pp); < adjusted (-19.6 pp)
   Pairwise comparisons: 21/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:btts: active | 1169 fixtures, 2338 selection-outcome observations | frozen 3, walk-forward 2335
@@ -188,14 +188,14 @@ soccer:1x2_btts: active | 1169 fixtures, 7014 selection-outcome observations | f
   Adjacent ranks: 30% < 40% observed (-5.5 pp); < adjusted (-5.8 pp); 40% < 50% observed (-23.0 pp); < adjusted (-20.5 pp)
   Pairwise comparisons: 15/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
-soccer:all: active | 1180 fixtures, 11703 selection-outcome observations | frozen 47, walk-forward 11656 | markets: 1x2 3510, over25 2343, btts 2338, double_chance 3512
+soccer:all: active | 1181 fixtures, 11704 selection-outcome observations | frozen 48, walk-forward 11656 | markets: 1x2 3510, over25 2344, btts 2338, double_chance 3512
   Bands: 0% n=0; raw; 10% 10/66 (15.2% observed), mean raw 14.0%, gap +1.2 pp → 14.5% (+4.5 pp; obs rank 9, adj rank 9); 20% 265/1249 (21.2% observed), mean raw 20.7%, gap +0.6 pp → 21.2% (+1.2 pp; obs rank 8, adj rank 8); 30% 440/1471 (29.9% observed), mean raw 30.2%, gap -0.3 pp → 29.9% (-0.1 pp; obs rank 7, adj rank 7)
   Bands: 40% 923/2029 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.5% (+5.5 pp; obs rank 6, adj rank 6); 50% 1030/2060 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1108/2033 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 1035/1476 (70.1% observed), mean raw 69.8%, gap +0.4 pp → 70.1% (+0.1 pp; obs rank 3, adj rank 3)
-  Bands: 80% 988/1253 (78.9% observed), mean raw 79.3%, gap -0.5 pp → 78.9% (-1.1 pp; obs rank 2, adj rank 2); 90% 56/66 (84.8% observed), mean raw 86.0%, gap -1.1 pp → 85.5% (-4.5 pp; obs rank 1, adj rank 1); 100% n=0; raw
+  Bands: 80% 989/1254 (78.9% observed), mean raw 79.3%, gap -0.5 pp → 78.9% (-1.1 pp; obs rank 2, adj rank 2); 90% 56/66 (84.8% observed), mean raw 86.0%, gap -1.1 pp → 85.5% (-4.5 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.1 pp | max direct-band gap: 5.5 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-6.1 pp); < adjusted (-6.7 pp); 20% < 30% observed (-8.7 pp); < adjusted (-8.7 pp); 30% < 40% observed (-15.6 pp); < adjusted (-15.6 pp)
   Adjacent ranks: 40% < 50% observed (-4.5 pp); < adjusted (-4.5 pp); 50% < 60% observed (-4.5 pp); < adjusted (-4.5 pp); 60% < 70% observed (-15.6 pp); < adjusted (-15.6 pp)
-  Adjacent ranks: 70% < 80% observed (-8.7 pp); < adjusted (-8.7 pp); 80% < 90% observed (-6.0 pp); < adjusted (-6.7 pp)
+  Adjacent ranks: 70% < 80% observed (-8.7 pp); < adjusted (-8.8 pp); 80% < 90% observed (-6.0 pp); < adjusted (-6.6 pp)
   Pairwise comparisons: 36/55 eligible; full list omitted from this text report.
   Observed rank inversions (all pairs): none among eligible bands.
 nba:winner: active | 433 fixtures, 861 selection-outcome observations | frozen 35, walk-forward 826

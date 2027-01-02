@@ -37,7 +37,7 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Woking vs Scunthorpe United | Woking or draw | 80.4% | @1.365 (implied from captured 1x2 (DraftKings)) | +9.8% | ⚪ PENDING
 17:00 | Plymouth Argyle vs Luton Town | Luton Town or draw | 80.0% | @1.369 (implied from captured 1x2 (DraftKings)) | +9.5% | ⚪ PENDING
 16:00 | Torino vs Venezia | Torino or draw | 79.6% | @1.405 (implied from captured 1x2 (DraftKings)) | +11.9% | ⚪ PENDING
-16:55 | Al Diriyah vs Al Shabab | Al Shabab or draw | 78.7% | @1.399 (implied from captured 1x2 (DraftKings)) | +10.1% | ⚪ PENDING
+16:55 | Al Diriyah vs Al Shabab | Al Shabab or draw | 78.7% | @1.399 (implied from captured 1x2 (DraftKings)) | +10.1% | 🟡 HELD
 
 Result: OPEN · awaiting settlement (paper)
 
