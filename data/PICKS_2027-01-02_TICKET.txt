@@ -22,7 +22,7 @@ Combined odds: 6.518 · Model probability: 27.9% · Ticket EV: +82.1%
 
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-15:30 | Al Faisaly vs Al Riyadh | Al Faisaly or draw | 82.2% | @1.375 (implied from captured 1x2 (DraftKings)) | +12.9% | ⚪ PENDING
+15:30 | Al Faisaly vs Al Riyadh | Al Faisaly or draw | 82.2% | @1.375 (implied from captured 1x2 (DraftKings)) | +12.9% | 🟢 WON (3–1)
 20:00 | Clermont Foot vs Pau | Pau or draw | 78.1% | @1.524 (implied from captured 1x2 (DraftKings)) | +19.0% | ⚪ PENDING
 20:00 | Rodez Aveyron vs Red Star FC 93 | Red Star FC 93 or draw | 74.9% | @1.556 (implied from captured 1x2 (DraftKings)) | +16.6% | ⚪ PENDING
 06:00 | Wellington Phoenix vs Newcastle Jets | Wellington Phoenix to win | 58.1% | @2.000 (DraftKings) | +16.2% | 🔴 LOST (2–3)
@@ -36,7 +36,7 @@ LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Woking vs Scunthorpe United | Woking or draw | 80.4% | @1.365 (implied from captured 1x2 (DraftKings)) | +9.8% | ⚪ PENDING
 17:00 | Plymouth Argyle vs Luton Town | Luton Town or draw | 80.0% | @1.369 (implied from captured 1x2 (DraftKings)) | +9.5% | ⚪ PENDING
-16:00 | Torino vs Venezia | Torino or draw | 79.6% | @1.405 (implied from captured 1x2 (DraftKings)) | +11.9% | ⚪ PENDING
+16:00 | Torino vs Venezia | Torino or draw | 79.6% | @1.405 (implied from captured 1x2 (DraftKings)) | +11.9% | 🟢 WON (2–1)
 16:55 | Al Diriyah vs Al Shabab | Al Shabab or draw | 78.7% | @1.399 (implied from captured 1x2 (DraftKings)) | +10.1% | 🟡 HELD
 
 Result: OPEN · awaiting settlement (paper)
@@ -47,11 +47,11 @@ Combined odds: 3.986 · Model probability: 34.2% · Ticket EV: +36.4%
 LEGS (ranked from freeze-time stamps)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 17:00 | Sutton United vs Harrogate Town | Harrogate Town or draw | 78.4% | @1.370 (implied from captured 1x2 (DraftKings)) | +7.4% | ⚪ PENDING
-16:00 | Fiorentina vs Lazio | Lazio or draw | 78.1% | @1.399 (implied from captured 1x2 (DraftKings)) | +9.3% | ⚪ PENDING
+16:00 | Fiorentina vs Lazio | Lazio or draw | 78.1% | @1.399 (implied from captured 1x2 (DraftKings)) | +9.3% | 🔴 LOST (5–2)
 17:00 | Inverness Caledonian Thistle vs Dunfermline Athletic | Dunfermline Athletic or draw | 75.6% | @1.421 (implied from captured 1x2 (DraftKings)) | +7.4% | ⚪ PENDING
 14:30 | Dundee vs Dundee United | Dundee United or draw | 74.0% | @1.463 (implied from captured 1x2 (DraftKings)) | +8.2% | 🟢 WON (2–2)
 
-Result: OPEN · awaiting settlement (paper)
+Result: LOST · -1.000u on flat 1u (paper)
 
 
 Gate census (this date): 56 pick(s) · 46 priced · 10 unpriced · 46 eligible · 46 qualified · 9 filler-eligible.
