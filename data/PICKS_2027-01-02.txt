@@ -2,16 +2,16 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-02 (SAST kickoff date)
-Frozen picks for this date: 55
+Frozen picks for this date: 56
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-02 ===
 Kickoff date: Saturday 02 January 2027 (SAST, UTC+02:00)
-Scope: Basketball · NBA, 321 | leagues: published frozen picks
+Scope: Basketball · NBA, American football · NFL, 321 | leagues: published frozen picks
 Status: FROZEN PICKS
-Frozen picks: 55 | pending 48 | held 0 | won 6 | lost 1 | void 0
+Frozen picks: 56 | pending 49 | held 0 | won 6 | lost 1 | void 0
 Decision frozen at: 2027-01-01 12:17 SAST
-Latest selection frozen at: 2027-01-02 10:18 SAST
+Latest selection frozen at: 2027-01-02 12:17 SAST
 Combined odds: 12.757 (4 legs priced)
 TICKET (ticket-hitrate-cover): 4 legs · combined odds 12.757 · model 26.2% · EV +234.1% · flat 1u (paper) · strategy: builder · concentration: 2× English Premier League
 TICKET 2 (ticket-hitrate-cover): 4 legs · combined odds 6.518 · model 27.9% · EV +82.1% · flat 1u (paper) · strategy: overflow · concentration: 2× Ligue 2
@@ -31,6 +31,13 @@ Kickoff (SAST) | League | Match                                    | Selection  
 03:00 SAST     | NBA    | Milwaukee Bucks vs Philadelphia 76ers    | Match winner: Philadelphia 76ers | Model 64.9% | Baseline 48.8% | Edge +16.1 pp | 🟢 WON     | score 101–113 | espn | @1.164 DraftKings | ID espn:nba:401910238 | raw 62.9%; calibration +2.0 pp
 04:30 SAST     | NBA    | Utah Jazz vs Boston Celtics              | Match winner: Boston Celtics     | Model 66.4% | Baseline 48.8% | Edge +17.6 pp | 🟢 WON     | score 107–121 | espn | @1.287 DraftKings | ID espn:nba:401910240 | raw 66.5%; calibration -0.1 pp
 20:00 SAST     | NBA    | Charlotte Hornets vs Cleveland Cavaliers | Match winner: Charlotte Hornets  | Model 63.3% | Baseline 51.2% | Edge +12.1 pp | ⚪ PENDING | @2.240 DraftKings | ticket leg | ID espn:nba:401910241 | raw 59.5%; calibration +3.9 pp
+
+AMERICAN FOOTBALL · NFL
+───────────────────────
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+Kickoff (SAST) | League | Match                                         | Selection                          | Model       | Baseline       | Edge         | Status   
+───────────────┼────────┼───────────────────────────────────────────────┼────────────────────────────────────┼─────────────┼────────────────┼──────────────┼──────────
+23:30 SAST     | NFL    | Jacksonville Jaguars vs Washington Commanders | Match winner: Jacksonville Jaguars | Model 60.6% | Baseline 51.2% | Edge +9.4 pp | ⚪ PENDING | @1.324 DraftKings | ID espn:nfl:401873160 | raw 60.3%; calibration +0.3 pp
 
 321
 ───
@@ -87,19 +94,6 @@ Kickoff (SAST) | League                 | Match                                 
 22:00 SAST     | Ligue 1                | Lorient vs AJ Auxerre                                | Lorient or draw                                | Model 79.4% | Baseline 64.8% | Edge +14.7 pp | ⚪ PENDING | @1.211 implied from captured 1x2 (DraftKings) | ID espn:710:401876364 | raw 81.1%; calibration -1.7 pp
 22:00 SAST     | Ligue 1                | Toulouse vs Angers                                   | Toulouse or draw                               | Model 81.0% | Baseline 64.8% | Edge +16.3 pp | ⚪ PENDING | @1.188 implied from captured 1x2 (DraftKings) | ID espn:710:401876361 | raw 83.0%; calibration -2.0 pp
 22:00 SAST     | Ligue 1                | Troyes vs Stade Rennais                              | Over 2.5 goals (3 or more)                     | Model 63.6% | Baseline 50.8% | Edge +12.8 pp | ⚪ PENDING | ID espn:710:401876360 | raw 67.9%; calibration -4.4 pp
-
-NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
-AMERICAN FOOTBALL · NFL
-───────────────────────
-Kickoff (SAST) | League | Match                                         | Selection                          | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
-───────────────┼────────┼───────────────────────────────────────────────┼────────────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
-23:30 SAST     | NFL    | Jacksonville Jaguars vs Washington Commanders | Match winner: Jacksonville Jaguars | Model 60.6% | Baseline 51.2% | Edge +9.4 pp | @1.321 (DraftKings) · EV -19.9% | 2027-01-02 11:30 SAST
-
-DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 12.757 · model 26.2% · EV not shown (draft) · flat 1u (paper) · strategy: builder · concentration: 2× English Premier League
-TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 6.518 · model 27.9% · EV not shown (draft) · flat 1u (paper) · strategy: overflow · concentration: 2× Ligue 2
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.672 · model 40.3% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-TICKET 4 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.986 · model 34.2% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
 Frozen selections never rotate; empty or failed scans do not cancel current picks. Grades refresh from the ledger.

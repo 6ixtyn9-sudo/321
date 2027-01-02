@@ -3,7 +3,7 @@
 Ticket date: 2027-01-02 (SAST kickoff date)
 Rule: ticket-hitrate-cover · flat 1u (paper) · leg gate: priced moneyline (winner/1x2 or derived double-chance), at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x
 Decision frozen at: 2027-01-01 12:17 SAST
-Latest selection frozen at: 2027-01-02 10:18 SAST
+Latest selection frozen at: 2027-01-02 12:17 SAST
 
 TICKET (ticket-hitrate-cover): 4 legs · combined odds 12.757 · model 26.2% · EV +234.1% · flat 1u (paper) · strategy: builder · concentration: 2× English Premier League
 Combined odds: 12.757 · Model probability: 26.2% · Ticket EV: +234.1%
@@ -54,6 +54,6 @@ Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 Result: OPEN · awaiting settlement (paper)
 
 
-Gate census (this date): 55 pick(s) · 45 priced · 10 unpriced · 45 eligible · 45 qualified · 8 filler-eligible.
+Gate census (this date): 56 pick(s) · 46 priced · 10 unpriced · 46 eligible · 46 qualified · 9 filler-eligible.
 
 Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets.

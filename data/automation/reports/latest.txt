@@ -1,6 +1,6 @@
 321 SPORTS AUTOMATION REPORT
 ============================
-Run: 2027-01-02 11:18 SAST | auto | live | horizon 3 day(s)
+Run: 2027-01-02 12:17 SAST | auto | live | horizon 3 day(s)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Source: ESPN available.
 
@@ -26,8 +26,8 @@ data/PICKS_2027-01-02_TICKET.txt
 data/PICKS_2027-01-03_TICKET.txt
 data/PICKS_2027-01-04_TICKET.txt
 2027-01-01 | frozen | 27 frozen pick(s) | data/PICKS_2027-01-01.txt
-2027-01-02 | frozen | 55 frozen pick(s) | data/PICKS_2027-01-02.txt
-2027-01-03 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-03.txt
+2027-01-02 | frozen | 56 frozen pick(s) | data/PICKS_2027-01-02.txt
+2027-01-03 | frozen | 1 frozen pick(s) | data/PICKS_2027-01-03.txt
 2027-01-04 | no_picks | 0 frozen pick(s) | data/PICKS_2027-01-04.txt
 
 MODEL STATUS
@@ -93,7 +93,7 @@ soccer:1x2_btts: active | 1169 fixtures, 7014 selection-outcome observations | f
   Observed rank inversions (all pairs): none among eligible bands.
 soccer:all: active | 1179 fixtures, 11702 selection-outcome observations | frozen 46, walk-forward 11656 | markets: 1x2 3510, over25 2343, btts 2338, double_chance 3511
   Bands: 0% n=0; raw; 10% 10/66 (15.2% observed), mean raw 14.0%, gap +1.2 pp → 14.5% (+4.5 pp; obs rank 9, adj rank 9); 20% 265/1249 (21.2% observed), mean raw 20.7%, gap +0.6 pp → 21.2% (+1.2 pp; obs rank 8, adj rank 8); 30% 440/1471 (29.9% observed), mean raw 30.2%, gap -0.3 pp → 29.9% (-0.1 pp; obs rank 7, adj rank 7)
-  Bands: 40% 923/2029 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.5% (+5.5 pp; obs rank 6, adj rank 6); 50% 1030/2060 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1108/2033 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 1035/1476 (70.1% observed), mean raw 69.8%, gap +0.4 pp → 70.1% (+0.1 pp; obs rank 3, adj rank 3)
+  Bands: 40% 923/2029 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.5% (+5.5 pp; obs rank 6, adj rank 6); 50% 1030/2060 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1108/2033 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 1035/1476 (70.1% observed), mean raw 69.8%, gap +0.4 pp → 70.1% (+0.1 pp; obs rank 3, adj rank 3)
   Bands: 80% 987/1252 (78.8% observed), mean raw 79.3%, gap -0.5 pp → 78.8% (-1.2 pp; obs rank 2, adj rank 2); 90% 56/66 (84.8% observed), mean raw 86.0%, gap -1.1 pp → 85.5% (-4.5 pp; obs rank 1, adj rank 1); 100% n=0; raw
   Full-band ECE (descriptive): 2.1 pp | max direct-band gap: 5.5 pp | supported bands: 9/11.
   Adjacent ranks: 10% < 20% observed (-6.1 pp); < adjusted (-6.7 pp); 20% < 30% observed (-8.7 pp); < adjusted (-8.7 pp); 30% < 40% observed (-15.6 pp); < adjusted (-15.6 pp)
@@ -156,7 +156,7 @@ nhl:winner_total: active | 568 fixtures, 2272 selection-outcome observations | f
   Observed rank inversions (all pairs): 10% 23.9% > 20% 23.9% (+0.0 pp; adjusted 23.1% vs 23.8%); 40% 28.0% > 50% 27.3% (+0.8 pp; adjusted 28.5% vs 38.1%)
 
 PREDICTIONS
-47 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
+49 frozen pick(s) in this window; selections are listed once in their SAST kickoff-date file.
 
 SETTLEMENT
 Sydney FC vs Brisbane Roar FC | pending | score — | ESPN has no full-time result yet
@@ -239,10 +239,10 @@ Worthing vs Kidderminster Harriers (National League): no market clears its proba
 Forest Green Rovers vs Barrow (National League): not scheduled: postponed
 FC Halifax Town vs Southend United (National League): no market clears its probability, baseline-edge and evidence gates
 Altrincham vs Yeovil Town (National League): no market clears its probability, baseline-edge and evidence gates
-64 additional no-prediction entries are omitted from this text report.
+62 additional no-prediction entries are omitted from this text report.
 
 LIVE ACCURACY (SETTLED FROZEN PICKS ONLY)
-Frozen picks: 175 | won 97 | lost 29 | pending/held 49 | void 0.
+Frozen picks: 177 | won 97 | lost 29 | pending/held 51 | void 0.
 Hit rate: 0.7698 | model Brier: 0.16705 | raw model Brier: 0.17176 | baseline Brier: 0.22061 | model_better.
 Basis: 126 settled frozen pick(s) (75 from the current model version); status measured_on_settled_frozen_picks.
 Walk-forward replay and calibration sections above are historical diagnostics, not live accuracy.

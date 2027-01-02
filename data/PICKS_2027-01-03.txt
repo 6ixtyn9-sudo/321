@@ -2,23 +2,32 @@
 ================
 One file per SAST kickoff date; this file contains only the date below.
 File date: 2027-01-03 (SAST kickoff date)
-Frozen picks for this date: 0
+Frozen picks for this date: 1
 Freeze policy: new picks open 12 hours before kickoff and close 60 minutes before kickoff; existing decisions never rotate.
 
 === 2027-01-03 ===
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
-Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
-Status: NO FROZEN PICKS YET — 34 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-02 11:18 SAST
+Scope: Basketball · NBA | leagues: published frozen picks
+Status: FROZEN PICKS
+Frozen picks: 1 | pending 1 | held 0 | won 0 | lost 0 | void 0
+Decision frozen at: 2027-01-02 12:17 SAST
+Combined odds: 1.524 (1 legs priced; all priced picks — not a ticket)
+TICKET: none today — 1 priced, 1 eligible, 1 qualified (1 anchor, 0 filler); only 1 anchor leg(s) in the qualified pool — cover tickets need at least 3 (at least 3 legs model probability >= 65% (raw probability gates NBA winner legs), other legs >= 55%, calibration-active market, ECE <= 5.0pp at freeze; ticket combined odds >= 2.5x).
 
-PROVISIONAL PICKS
+FROZEN PICKS
+
+BASKETBALL · NBA
+────────────────
+EXPERIMENTAL — probability feedback active; not independently validated on live outcomes.
+Kickoff (SAST) | League | Match                             | Selection                    | Model       | Baseline       | Edge          | Status   
+───────────────┼────────┼───────────────────────────────────┼──────────────────────────────┼─────────────┼────────────────┼───────────────┼──────────
+00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks | Match winner: Denver Nuggets | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | ⚪ PENDING | @1.524 DraftKings | ID espn:nba:401910242 | raw 66.2%; calibration +0.6 pp
 
 NOT FROZEN YET — provisional picks (re-decided when the freeze window opens; not graded)
 BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                           | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks        | Match winner: Denver Nuggets        | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | @1.524 (DraftKings) · EV +1.8%  | 2027-01-02 12:00 SAST
 02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | @1.402 (DraftKings) · EV -10.1% | 2027-01-02 14:00 SAST
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.5% | Baseline 51.2% | Edge +19.3 pp | @1.161 (DraftKings) · EV -18.1% | 2027-01-02 15:00 SAST
 03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 64.1% | Baseline 51.2% | Edge +12.9 pp | @1.299 (DraftKings) · EV -16.7% | 2027-01-02 15:30 SAST
