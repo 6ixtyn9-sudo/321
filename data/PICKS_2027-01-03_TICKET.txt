@@ -4,36 +4,36 @@ Ticket date: 2027-01-03 (SAST kickoff date)
 
 
 DRAFT TICKET (ticket-hitrate-cover) — known before freeze; regenerates each run and is re-decided at freeze. Only frozen stamps settle; a draft never settles.
-Draft assessed at: 2027-01-02 01:18 SAST (this scan)
-TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.831 · model 28.9% · EV not shown (draft) · flat 1u (paper) · strategy: builder
-Combined odds: 7.831 · Model probability: 28.9% · Ticket EV: +126.3%
+Draft assessed at: 2027-01-02 02:18 SAST (this scan)
+TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.973 · model 28.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder
+Combined odds: 7.973 · Model probability: 28.6% · Ticket EV: +128.1%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 19:30 | Real Oviedo vs Castellón | Castellón or draw | 80.6% | @1.337 (implied from captured 1x2 (DraftKings)) | +7.7% | PROVISIONAL (not frozen)
 16:30 | St Mirren vs Aberdeen | Aberdeen or draw | 79.0% | @1.640 (implied from captured 1x2 (DraftKings)) | +29.5% | PROVISIONAL (not frozen)
 19:30 | Málaga vs Elche | Elche or draw | 74.0% | @1.624 (implied from captured 1x2 (DraftKings)) | +20.1% | PROVISIONAL (not frozen)
-02:00 | San Jose Sharks vs Toronto Maple Leafs | Match winner: San Jose Sharks | 61.4% | @2.200 (DraftKings) | +35.1% | PROVISIONAL (not frozen)
+02:00 | San Jose Sharks vs Toronto Maple Leafs | Match winner: San Jose Sharks | 60.8% | @2.240 (DraftKings) | +36.2% | PROVISIONAL (not frozen)
 
-TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.876 · model 39.6% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-Combined odds: 2.876 · Model probability: 39.6% · Ticket EV: +13.9%
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.629 · model 32.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+Combined odds: 3.629 · Model probability: 32.8% · Ticket EV: +19.1%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
 22:00 | Mallorca vs Sporting Gijón | Mallorca or draw | 81.7% | @1.284 (implied from captured 1x2 (DraftKings)) | +4.9% | PROVISIONAL (not frozen)
-21:45 | Lens vs Paris Saint-Germain | Paris Saint-Germain or draw | 80.2% | @1.243 (implied from captured 1x2 (DraftKings)) | -0.4% | PROVISIONAL (not frozen)
 19:30 | Racing Santander vs Athletic Club | Athletic Club or draw | 79.6% | @1.287 (implied from captured 1x2 (DraftKings)) | +2.5% | PROVISIONAL (not frozen)
 16:00 | Udinese vs Atalanta | Atalanta or draw | 75.9% | @1.400 (implied from captured 1x2 (DraftKings)) | +6.3% | PROVISIONAL (not frozen)
+00:00 | Denver Nuggets vs New York Knicks | Match winner: Denver Nuggets | 66.5% | @1.568 (DraftKings) | +4.2% | PROVISIONAL (not frozen)
 
-TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.632 · model 28.1% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
-Combined odds: 2.632 · Model probability: 28.1% · Ticket EV: -26.2%
+TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.533 · model 34.8% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+Combined odds: 2.533 · Model probability: 34.8% · Ticket EV: -11.7%
 
 LEGS (draft: frozen legs as marked; provisional legs not frozen)
 Kickoff (SAST) | Match | Selection | Model | @Price | EV | Status
-22:30 | Vitória de Guimaraes vs Rio Ave | Vitória de Guimaraes or draw | 81.3% | @1.205 (implied from captured 1x2 (DraftKings)) | -2.1% | PROVISIONAL (not frozen)
+21:45 | Lens vs Paris Saint-Germain | Paris Saint-Germain or draw | 80.2% | @1.243 (implied from captured 1x2 (DraftKings)) | -0.4% | PROVISIONAL (not frozen)
+13:30 | East Bengal FC vs Odisha FC | East Bengal FC or Odisha FC (no draw) | 76.3% | @1.253 (implied from captured 1x2 (DraftKings)) | -4.3% | PROVISIONAL (not frozen)
 18:30 | Manchester City vs Tottenham Hotspur | Manchester City or draw | 76.3% | @1.254 (implied from captured 1x2 (DraftKings)) | -4.3% | PROVISIONAL (not frozen)
 14:00 | Rangers vs Celtic | Rangers or draw | 74.6% | @1.297 (implied from captured 1x2 (DraftKings)) | -3.2% | PROVISIONAL (not frozen)
-20:00 | Cleveland Browns vs Indianapolis Colts | Match winner: Cleveland Browns | 60.6% | @1.344 (DraftKings) | -18.5% | PROVISIONAL (not frozen)
 
 
 Prices are a single book's ESPN-published odds captured at freeze or by a later pre-deadline capture (double-chance legs use prices implied by devigging the captured 1x2 moneyline, not quoted book prices); no closing line is captured, so closing-line value is not measured. Derived from the stamps in data/automation/ledger.json (selection and probability frozen at issue; only the price stamp may be captured by a later pre-deadline scan) — identical derivation from those stamps on every run; a paper record, not placed bets. The DRAFT section above is a scan-time preview only; it is not derived from the ledger and never settles.
