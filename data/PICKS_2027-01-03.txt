@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 34 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-02 04:17 SAST
+Provisional scan recorded at: 2027-01-02 05:17 SAST
 
 PROVISIONAL PICKS
 
@@ -18,11 +18,11 @@ BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                           | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks        | Match winner: Denver Nuggets        | Model 66.5% | Baseline 51.2% | Edge +15.3 pp | @1.524 (DraftKings) · EV +1.4%  | 2027-01-02 12:00 SAST
-02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 63.9% | Baseline 48.8% | Edge +15.1 pp | @1.444 (DraftKings) · EV -7.6%  | 2027-01-02 14:00 SAST
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.2% | Baseline 51.2% | Edge +19.0 pp | —                               | 2027-01-02 15:00 SAST
-03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 63.9% | Baseline 51.2% | Edge +12.7 pp | @1.311 (DraftKings) · EV -16.3% | 2027-01-02 15:30 SAST
-04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings         | Match winner: Phoenix Suns          | Model 81.1% | Baseline 51.2% | Edge +29.9 pp | @1.137 (DraftKings) · EV -7.7%  | 2027-01-02 16:00 SAST
+00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks        | Match winner: Denver Nuggets        | Model 66.7% | Baseline 51.2% | Edge +15.5 pp | @1.524 (DraftKings) · EV +1.6%  | 2027-01-02 12:00 SAST
+02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 64.0% | Baseline 48.8% | Edge +15.2 pp | @1.444 (DraftKings) · EV -7.5%  | 2027-01-02 14:00 SAST
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.4% | Baseline 51.2% | Edge +19.2 pp | —                               | 2027-01-02 15:00 SAST
+03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 64.0% | Baseline 51.2% | Edge +12.8 pp | @1.311 (DraftKings) · EV -16.1% | 2027-01-02 15:30 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings         | Match winner: Phoenix Suns          | Model 81.2% | Baseline 51.2% | Edge +30.0 pp | @1.149 (DraftKings) · EV -6.7%  | 2027-01-02 16:00 SAST
 05:00 SAST     | NBA    | Portland Trail Blazers vs Boston Celtics | Match winner: Boston Celtics        | Model 60.8% | Baseline 48.8% | Edge +12.0 pp | —                               | 2027-01-02 17:00 SAST
 
 AMERICAN FOOTBALL · NFL
@@ -37,8 +37,8 @@ ICE HOCKEY · NHL
 ────────────────
 Kickoff (SAST) | League | Match                                      | Selection                         | Model       | Baseline       | Edge         | Price / EV                      | Freeze opens         
 ───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼──────────────┼─────────────────────────────────┼──────────────────────
-02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 61.0% | Baseline 52.8% | Edge +8.2 pp | @1.278 (DraftKings) · EV -22.1% | 2027-01-02 14:00 SAST
-02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 60.8% | Baseline 52.8% | Edge +8.0 pp | @2.240 (DraftKings) · EV +36.2% | 2027-01-02 14:00 SAST
+02:00 SAST     | NHL    | Carolina Hurricanes vs Nashville Predators | Match winner: Carolina Hurricanes | Model 60.9% | Baseline 52.8% | Edge +8.2 pp | @1.278 (DraftKings) · EV -22.1% | 2027-01-02 14:00 SAST
+02:00 SAST     | NHL    | San Jose Sharks vs Toronto Maple Leafs     | Match winner: San Jose Sharks     | Model 60.8% | Baseline 52.8% | Edge +8.0 pp | @2.240 (DraftKings) · EV +36.1% | 2027-01-02 14:00 SAST
 05:00 SAST     | NHL    | Utah Mammoth vs Vancouver Canucks          | Match winner: Utah Mammoth        | Model 61.8% | Baseline 52.8% | Edge +9.0 pp | @1.308 (DraftKings) · EV -19.2% | 2027-01-02 17:00 SAST
 
 321
@@ -70,7 +70,7 @@ Kickoff (SAST) | League                 | Match                                 
 
 DRAFT TICKET — provisional legs are not frozen; only frozen stamps settle, drafts never do.
 TICKET (DRAFT ticket-hitrate-cover): 4 legs · combined odds 7.973 · model 28.6% · EV not shown (draft) · flat 1u (paper) · strategy: builder
-TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.525 · model 32.9% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
+TICKET 2 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 3.525 · model 33.0% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 TICKET 3 (DRAFT ticket-hitrate-cover): 4 legs · combined odds 2.545 · model 34.9% · EV not shown (draft) · flat 1u (paper) · strategy: overflow
 
 Decision evidence: data/automation/ledger.json (fixture ID, selection, model, baseline, edge and issue timestamp).
