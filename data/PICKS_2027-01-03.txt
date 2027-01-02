@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Sunday 03 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 34 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-02 06:18 SAST
+Provisional scan recorded at: 2027-01-02 07:18 SAST
 
 PROVISIONAL PICKS
 
@@ -18,11 +18,11 @@ BASKETBALL · NBA
 ────────────────
 Kickoff (SAST) | League | Match                                    | Selection                           | Model       | Baseline       | Edge          | Price / EV                      | Freeze opens         
 ───────────────┼────────┼──────────────────────────────────────────┼─────────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
-00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks        | Match winner: Denver Nuggets        | Model 66.7% | Baseline 51.2% | Edge +15.5 pp | @1.524 (DraftKings) · EV +1.6%  | 2027-01-02 12:00 SAST
-02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | @1.444 (DraftKings) · EV -7.4%  | 2027-01-02 14:00 SAST
-03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.4% | Baseline 51.2% | Edge +19.2 pp | —                               | 2027-01-02 15:00 SAST
-03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 64.1% | Baseline 51.2% | Edge +12.9 pp | @1.311 (DraftKings) · EV -16.0% | 2027-01-02 15:30 SAST
-04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings         | Match winner: Phoenix Suns          | Model 81.2% | Baseline 51.2% | Edge +30.0 pp | @1.149 (DraftKings) · EV -6.7%  | 2027-01-02 16:00 SAST
+00:00 SAST     | NBA    | Denver Nuggets vs New York Knicks        | Match winner: Denver Nuggets        | Model 66.8% | Baseline 51.2% | Edge +15.6 pp | @1.524 (DraftKings) · EV +1.8%  | 2027-01-02 12:00 SAST
+02:00 SAST     | NBA    | New Orleans Pelicans vs Miami Heat       | Match winner: Miami Heat            | Model 64.1% | Baseline 48.8% | Edge +15.3 pp | @1.420 (DraftKings) · EV -8.9%  | 2027-01-02 14:00 SAST
+03:00 SAST     | NBA    | Oklahoma City Thunder vs Utah Jazz       | Match winner: Oklahoma City Thunder | Model 70.5% | Baseline 51.2% | Edge +19.3 pp | @1.175 (DraftKings) · EV -17.1% | 2027-01-02 15:00 SAST
+03:30 SAST     | NBA    | Golden State Warriors vs Brooklyn Nets   | Match winner: Golden State Warriors | Model 64.1% | Baseline 51.2% | Edge +12.9 pp | @1.299 (DraftKings) · EV -16.7% | 2027-01-02 15:30 SAST
+04:00 SAST     | NBA    | Phoenix Suns vs Sacramento Kings         | Match winner: Phoenix Suns          | Model 81.2% | Baseline 51.2% | Edge +30.0 pp | @1.149 (DraftKings) · EV -6.6%  | 2027-01-02 16:00 SAST
 05:00 SAST     | NBA    | Portland Trail Blazers vs Boston Celtics | Match winner: Boston Celtics        | Model 60.9% | Baseline 48.8% | Edge +12.1 pp | —                               | 2027-01-02 17:00 SAST
 
 AMERICAN FOOTBALL · NFL
@@ -31,7 +31,7 @@ Kickoff (SAST) | League | Match                                      | Selection
 ───────────────┼────────┼────────────────────────────────────────────┼───────────────────────────────────┼─────────────┼────────────────┼───────────────┼─────────────────────────────────┼──────────────────────
 20:00 SAST     | NFL    | Cleveland Browns vs Indianapolis Colts     | Match winner: Cleveland Browns    | Model 60.6% | Baseline 51.2% | Edge +9.4 pp  | @1.344 (DraftKings) · EV -18.5% | 2027-01-03 08:00 SAST
 20:00 SAST     | NFL    | Miami Dolphins vs Buffalo Bills            | Match winner: Buffalo Bills       | Model 61.0% | Baseline 47.2% | Edge +13.7 pp | @1.058 (DraftKings) · EV -35.5% | 2027-01-03 08:00 SAST
-23:25 SAST     | NFL    | San Francisco 49ers vs Philadelphia Eagles | Match winner: San Francisco 49ers | Model 69.1% | Baseline 51.2% | Edge +17.9 pp | @1.062 (DraftKings) · EV -26.6% | 2027-01-03 11:25 SAST
+23:25 SAST     | NFL    | San Francisco 49ers vs Philadelphia Eagles | Match winner: San Francisco 49ers | Model 69.1% | Baseline 51.2% | Edge +17.9 pp | @1.061 (DraftKings) · EV -26.7% | 2027-01-03 11:25 SAST
 
 ICE HOCKEY · NHL
 ────────────────

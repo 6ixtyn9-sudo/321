@@ -9,7 +9,7 @@ Freeze policy: new picks open 12 hours before kickoff and close 60 minutes befor
 Kickoff date: Monday 04 January 2027 (SAST, UTC+02:00)
 Scope: 321, Basketball · NBA, American football · NFL, Ice hockey · NHL | leagues: all
 Status: NO FROZEN PICKS YET — 11 provisional pick(s) in this scan; each is re-decided when its freeze window opens
-Provisional scan recorded at: 2027-01-02 06:18 SAST
+Provisional scan recorded at: 2027-01-02 07:18 SAST
 
 PROVISIONAL PICKS
 
@@ -22,7 +22,7 @@ Kickoff (SAST) | League | Match                                       | Selectio
 00:30 SAST     | NBA    | Milwaukee Bucks vs Charlotte Hornets        | Match winner: Charlotte Hornets     | Model 64.4% | Baseline 48.8% | Edge +15.6 pp | —          | 2027-01-03 12:30 SAST
 02:00 SAST     | NBA    | Houston Rockets vs Cleveland Cavaliers      | Match winner: Houston Rockets       | Model 65.1% | Baseline 51.2% | Edge +13.9 pp | —          | 2027-01-03 14:00 SAST
 02:00 SAST     | NBA    | Minnesota Timberwolves vs San Antonio Spurs | Match winner: San Antonio Spurs     | Model 60.3% | Baseline 48.8% | Edge +11.5 pp | —          | 2027-01-03 14:00 SAST
-02:00 SAST     | NBA    | Washington Wizards vs LA Clippers           | Match winner: Washington Wizards    | Model 66.4% | Baseline 51.2% | Edge +15.2 pp | —          | 2027-01-03 14:00 SAST
+02:00 SAST     | NBA    | Washington Wizards vs LA Clippers           | Match winner: Washington Wizards    | Model 66.5% | Baseline 51.2% | Edge +15.3 pp | —          | 2027-01-03 14:00 SAST
 03:00 SAST     | NBA    | Oklahoma City Thunder vs Sacramento Kings   | Match winner: Oklahoma City Thunder | Model 84.7% | Baseline 51.2% | Edge +33.5 pp | —          | 2027-01-03 15:00 SAST
 
 321
