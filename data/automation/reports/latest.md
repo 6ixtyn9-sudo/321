@@ -1,6 +1,6 @@
 # Sports automation report
 
-Run: **2027-01-02 10:18 SAST** · auto · live · horizon 3 day(s)
+Run: **2027-01-02 11:18 SAST** · auto · live · horizon 3 day(s)
 
 Model status: 321 is not proven optimal; NBA/NFL/NHL are experimental; probability feedback is active but not independently validated on live outcomes.
 
@@ -30,11 +30,10 @@ One human-readable file per SAST kickoff date:
 
 New picks freeze between 12 hours and 60 minutes before kickoff; existing decisions never rotate.
 
-**48 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
+**47 frozen picks** in this window. Kickoffs are in South Africa Standard Time (SAST). Edge is model minus baseline in percentage points. Selections are also listed once in their kickoff-date file.
 
 | Kickoff (SAST) | League | Match | Selection | Model | Baseline | Edge | Status |
 |---|---|---|---|---|---|---|---|
-| 2027-01-02 10:40 | A-League Men | Sydney FC – Brisbane Roar FC | Sydney FC or draw | 76.2% | 66.8% | +9.4 pp | **⚪ PENDING** |
 | 2027-01-02 13:30 | Serie A | Cagliari – Genoa | Under 3.5 goals (0–3) | 84.6% | 64.6% | +19.9 pp | **⚪ PENDING** |
 | 2027-01-02 14:30 | English Premier League | Brighton & Hove Albion – Manchester United | Brighton & Hove Albion to win + Over 2.5 goals | 43.2% | 24.7% | +18.5 pp | **⚪ PENDING** |
 | 2027-01-02 14:30 | SPFL Premiership | Dundee – Dundee United | Dundee United or draw | 74.0% | 56.2% | +17.7 pp | **⚪ PENDING** |
@@ -88,7 +87,7 @@ New picks freeze between 12 hours and 60 minutes before kickoff; existing decisi
 
 | Fixture | Result | Score | Source |
 |---|---|---|---|
-| Canberra United  – Melbourne Victory  | **🟢 WON** | 2–0 | espn |
+| Sydney FC – Brisbane Roar FC | **⚪ PENDING** | — | ESPN has no full-time result yet |
 | Colchester United – Rotherham United | **🟡 HELD** | — | ESPN explicitly reports postponed; waiting for reschedule |
 
 ## Factor census (settled picks)
@@ -185,30 +184,30 @@ Rest stamp coverage: 42/126 settled picks carry rest_days (33%)
 ## Coverage / no prediction
 
 Discovered **24** ESPN leagues; selected **24**; sports `321, Basketball · NBA, American football · NFL, Ice hockey · NHL`; filter `all`.
-- **A-League Men**: 58 fixtures parsed; 56 finished; 2 scheduled; snapshot `87ba891f5b4a`
-- **English Premier League**: 170 fixtures parsed; 161 finished; 9 scheduled; snapshot `dfba5583fe40`
-- **LALIGA**: 151 fixtures parsed; 141 finished; 10 scheduled; snapshot `dd0c7cca9869`
-- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `3cba377764dd`
-- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `be06e3ca7926`
-- **Ligue 1**: 116 fixtures parsed; 107 finished; 9 scheduled; snapshot `5bc260ef85d4`
-- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `8a9a407d4260`
-- **A-League Women**: 47 fixtures parsed; 46 finished; 0 scheduled; snapshot `953135f12868`
-- **Saudi Pro League**: 114 fixtures parsed; 111 finished; 3 scheduled; snapshot `66204726e0f9`
-- **Liga Portugal**: 112 fixtures parsed; 108 finished; 4 scheduled; snapshot `30c17ce1977e`
-- **LALIGA 2**: 187 fixtures parsed; 176 finished; 11 scheduled; snapshot `403fb7607cc6`
-- **Ligue 2**: 108 fixtures parsed; 99 finished; 9 scheduled; snapshot `4f663b3fcbd1`
-- **EFL League One**: 221 fixtures parsed; 218 finished; 3 scheduled; snapshot `49d172c5b725`
-- **EFL League Two**: 224 fixtures parsed; 222 finished; 2 scheduled; snapshot `10008f790240`
-- **National League**: 242 fixtures parsed; 230 finished; 10 scheduled; snapshot `ca14f7c94dc3`
-- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `a05a5f08fbc8`
-- **Indian Football League**: 46 fixtures parsed; 41 finished; 4 scheduled; snapshot `5c4e514cd099`
-- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `51befdc333a3`
-- **Brazil Mineiro**: 1 fixtures parsed; 0 finished; 1 scheduled; snapshot `b0119be4eb96`
-- **Liga FPD**: 66 fixtures parsed; 65 finished; 1 scheduled; snapshot `25764af83a69`
-- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `da86f5c600d6`
-- **NBA**: 530 fixtures parsed; 512 finished; 18 scheduled; snapshot `5dac485802ff`
-- **NFL**: 255 fixtures parsed; 241 finished; 14 scheduled; snapshot `d6996549c3d2`
-- **NHL**: 673 fixtures parsed; 654 finished; 19 scheduled; snapshot `5cbbe9ddf0a6`
+- **A-League Men**: 58 fixtures parsed; 56 finished; 1 scheduled; snapshot `36b3aa392334`
+- **English Premier League**: 170 fixtures parsed; 161 finished; 9 scheduled; snapshot `12b74a9023c5`
+- **LALIGA**: 151 fixtures parsed; 141 finished; 10 scheduled; snapshot `7ae138b15815`
+- **Serie A**: 150 fixtures parsed; 140 finished; 10 scheduled; snapshot `c173be9939f9`
+- **Men's International Friendly**: 119 fixtures parsed; 118 finished; 0 scheduled; snapshot `32d98437d33b`
+- **Ligue 1**: 116 fixtures parsed; 107 finished; 9 scheduled; snapshot `741447213df2`
+- **SPFL Premiership**: 104 fixtures parsed; 98 finished; 6 scheduled; snapshot `e3d9339b7ed0`
+- **A-League Women**: 47 fixtures parsed; 47 finished; 0 scheduled; snapshot `307a67c99652`
+- **Saudi Pro League**: 114 fixtures parsed; 111 finished; 3 scheduled; snapshot `d960f0eedab3`
+- **Liga Portugal**: 112 fixtures parsed; 108 finished; 4 scheduled; snapshot `55181bd54d8c`
+- **LALIGA 2**: 187 fixtures parsed; 176 finished; 11 scheduled; snapshot `db0042e5ea3d`
+- **Ligue 2**: 108 fixtures parsed; 99 finished; 9 scheduled; snapshot `6a9dc7d418d5`
+- **EFL League One**: 221 fixtures parsed; 218 finished; 3 scheduled; snapshot `3f17490a07f6`
+- **EFL League Two**: 224 fixtures parsed; 222 finished; 2 scheduled; snapshot `cf63dc14b5f9`
+- **National League**: 242 fixtures parsed; 230 finished; 10 scheduled; snapshot `6824a4b00779`
+- **SPFL Championship**: 84 fixtures parsed; 79 finished; 5 scheduled; snapshot `ff61e2b6106e`
+- **Indian Football League**: 46 fixtures parsed; 41 finished; 4 scheduled; snapshot `98be431c6976`
+- **Taca de Portugal**: 81 fixtures parsed; 79 finished; 2 scheduled; snapshot `d4f306046a2e`
+- **Brazil Mineiro**: 1 fixtures parsed; 0 finished; 1 scheduled; snapshot `5e84404358ff`
+- **Liga FPD**: 66 fixtures parsed; 65 finished; 1 scheduled; snapshot `76f460b2225f`
+- **Indian Super League**: 64 fixtures parsed; 62 finished; 2 scheduled; snapshot `73fc1128cb9e`
+- **NBA**: 530 fixtures parsed; 512 finished; 18 scheduled; snapshot `c829ff1b9e6e`
+- **NFL**: 255 fixtures parsed; 241 finished; 14 scheduled; snapshot `aca2e1a8f5a0`
+- **NHL**: 673 fixtures parsed; 654 finished; 19 scheduled; snapshot `0cd550cb57d3`
 - Melbourne Victory – Perth Glory FC (A-League Men): freeze opens 12 hours before kickoff (2027-01-02 20:00 SAST); not frozen yet
 - Chelsea – Newcastle United (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 04:00 SAST); not frozen yet
 - Manchester City – Tottenham Hotspur (English Premier League): freeze opens 12 hours before kickoff (2027-01-03 06:30 SAST); not frozen yet
@@ -236,8 +235,8 @@ Discovered **24** ESPN leagues; selected **24**; sports `321, Basketball · NBA,
 - Rangers – Celtic (SPFL Premiership): freeze opens 12 hours before kickoff (2027-01-03 02:00 SAST); not frozen yet
 - St Mirren – Aberdeen (SPFL Premiership): freeze opens 12 hours before kickoff (2027-01-03 04:30 SAST); not frozen yet
 - Sydney FC  – Brisbane Roar (A-League Women): not scheduled: finished
-- Western Sydney  – Adelaide United  (A-League Women): not scheduled: live
-- Sporting CP – Santa Clara (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-02 10:30 SAST); not frozen yet
+- Western Sydney  – Adelaide United  (A-League Women): not scheduled: finished
+- Sporting CP – Santa Clara (Liga Portugal): no market clears its probability, baseline-edge and evidence gates
 - Moreirense – Académico de Viseu (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-03 05:30 SAST); not frozen yet
 - Vitória de Guimaraes – Rio Ave (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-03 10:30 SAST); not frozen yet
 - Estoril – Maritimo (Liga Portugal): freeze opens 12 hours before kickoff (2027-01-04 10:15 SAST); not frozen yet
@@ -328,7 +327,7 @@ Live accuracy basis: settled frozen picks only (126 settled, 75 from the current
 -   Observed rank inversions (all pairs): none among eligible bands.
 - soccer:all: active | 1179 fixtures, 11702 selection-outcome observations | frozen 46, walk-forward 11656 | markets: 1x2 3510, over25 2343, btts 2338, double_chance 3511
 -   Bands: 0% n=0; raw; 10% 10/66 (15.2% observed), mean raw 14.0%, gap +1.2 pp → 14.5% (+4.5 pp; obs rank 9, adj rank 9); 20% 265/1249 (21.2% observed), mean raw 20.7%, gap +0.6 pp → 21.2% (+1.2 pp; obs rank 8, adj rank 8); 30% 440/1471 (29.9% observed), mean raw 30.2%, gap -0.3 pp → 29.9% (-0.1 pp; obs rank 7, adj rank 7)
--   Bands: 40% 923/2029 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.5% (+5.5 pp; obs rank 6, adj rank 6); 50% 1030/2060 (50.0% observed), mean raw 50.0%, gap +0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1108/2033 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 1035/1476 (70.1% observed), mean raw 69.8%, gap +0.4 pp → 70.1% (+0.1 pp; obs rank 3, adj rank 3)
+-   Bands: 40% 923/2029 (45.5% observed), mean raw 40.0%, gap +5.5 pp → 45.5% (+5.5 pp; obs rank 6, adj rank 6); 50% 1030/2060 (50.0% observed), mean raw 50.0%, gap -0.0 pp → 50.0% (+0.0 pp; obs rank 5, adj rank 5); 60% 1108/2033 (54.5% observed), mean raw 60.0%, gap -5.5 pp → 54.5% (-5.5 pp; obs rank 4, adj rank 4); 70% 1035/1476 (70.1% observed), mean raw 69.8%, gap +0.4 pp → 70.1% (+0.1 pp; obs rank 3, adj rank 3)
 -   Bands: 80% 987/1252 (78.8% observed), mean raw 79.3%, gap -0.5 pp → 78.8% (-1.2 pp; obs rank 2, adj rank 2); 90% 56/66 (84.8% observed), mean raw 86.0%, gap -1.1 pp → 85.5% (-4.5 pp; obs rank 1, adj rank 1); 100% n=0; raw
 -   Full-band ECE (descriptive): 2.1 pp | max direct-band gap: 5.5 pp | supported bands: 9/11.
 -   Adjacent ranks: 10% < 20% observed (-6.1 pp); < adjusted (-6.7 pp); 20% < 30% observed (-8.7 pp); < adjusted (-8.7 pp); 30% < 40% observed (-15.6 pp); < adjusted (-15.6 pp)
