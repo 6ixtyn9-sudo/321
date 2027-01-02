@@ -1,6 +1,6 @@
 {
   "calibration": {
-    "as_of": "2027-01-02T03:17:41Z",
+    "as_of": "2027-01-02T04:18:10Z",
     "restored_scopes": [],
     "scopes": {
       "nba:winner": {
@@ -120,23 +120,23 @@
             "wins": 126
           },
           {
-            "adjustment_pp": 4.251208,
-            "calibrated": 0.642512,
+            "adjustment_pp": 4.423077,
+            "calibrated": 0.644231,
             "calibrated_rank": 3,
-            "effective_observations": 197.0,
+            "effective_observations": 198.0,
             "evidence": "direct",
             "label": 60,
-            "mean_probability": 0.596599,
-            "n": 197,
-            "observed_error_pp": 4.807089,
+            "mean_probability": 0.596762,
+            "n": 198,
+            "observed_error_pp": 4.970231,
             "observed_rank": 3,
-            "probability_sum": 117.530034599054,
+            "probability_sum": 118.158942399566,
             "range": [
               0.55,
               0.65
             ],
-            "win_rate": 0.64467,
-            "wins": 127
+            "win_rate": 0.646465,
+            "wins": 128
           },
           {
             "adjustment_pp": -2.038835,
@@ -215,15 +215,15 @@
             "wins": 0
           }
         ],
-        "fixtures": 431,
+        "fixtures": 432,
         "market": "winner",
         "market_counts": {
-          "winner": 859
+          "winner": 860
         },
-        "observations": 859,
+        "observations": 860,
         "restored": false,
         "sources": {
-          "frozen": 33,
+          "frozen": 34,
           "walk_forward": 826
         },
         "sport": "nba",
@@ -11254,6 +11254,7 @@
         "home_venue": 5,
         "league": 53
       },
+      "hold_reason": "ESPN has no full-time result yet",
       "home": "Wellington Phoenix",
       "issued_at": "2027-01-01T16:18:12Z",
       "kickoff_confidence": "explicit_utc",
@@ -83009,6 +83010,8 @@
         "version": 1
       },
       "edge": 0.16143,
+      "espn_event_id": "401910238",
+      "espn_league_id": "46",
       "feature_cutoff": "2027-01-01T13:18:11Z",
       "fixture_id": "401910238",
       "form": {
@@ -83030,7 +83033,6 @@
         "home_venue": 17,
         "league": 502
       },
-      "hold_reason": "ESPN has no full-time result yet",
       "home": "Milwaukee Bucks",
       "issued_at": "2027-01-01T13:18:11Z",
       "kickoff_confidence": "explicit_utc",
@@ -83088,11 +83090,15 @@
         "Dynamic recent-form blend 35.0% (28-day window, 14-day decay; recent games 12 / 11); rest adjustment +0.0 Elo.",
         "Raw model 62.9%; reliability adjustment +2.0 pp"
       ],
-      "result": "pending",
-      "score": null,
+      "result": "win",
+      "score": [
+        101,
+        113
+      ],
       "selection": "away",
-      "settled_at": null,
-      "settlement_source": null,
+      "settled_at": "2027-01-02T04:18:10Z",
+      "settlement_source": "espn",
+      "settlement_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=1000",
       "snapshot_sha256": "a55537cce6cf6a44cbacca6a97958c28cb0726275e6145c4ffb57a73386103fb",
       "snapshot_transport": "direct",
       "snapshot_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard#league=nba",
@@ -113515,7 +113521,7 @@
       }
     }
   },
-  "last_scan_at": "2027-01-02T03:17:41Z",
+  "last_scan_at": "2027-01-02T04:18:10Z",
   "schema_version": 1,
   "ticket_days": {
     "2026-12-30": {
